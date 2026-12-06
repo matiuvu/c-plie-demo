@@ -345,6 +345,7 @@ const unlocked = () => S.premium || S.freeUsed === S.doc;
 function paywall() {
   const f = FIND[S.doc] || FIND.caf, rc = S.doc === 'recouv', plan = S.plan || 'm';
   return `<div class="pw">
+    <div class="pw-demo">${I('sparkles', 15, 'currentColor', 2.4)}<span><b>Démo gratuite</b> · aucun paiement. Touche un bouton violet pour tout débloquer.</span></div>
     <div class="pw-hero"><span class="pw-crown">${I('crown', 26, '#1B1340', 2.2)}</span><div><small>C-Plié Premium</small><h3>Règle tes courriers sans stress</h3></div></div>
     ${rc ? `<div class="pw-roi"><div class="pr-row"><span>Ce que je t'ai trouvé</span><i><u style="--w:100%"></u></i><b>69 €</b></div><div class="pr-row me"><span>Premium, par mois</span><i><u style="--w:7%"></u></i><b>4,99 €</b></div></div>` : ''}
     <ul class="pw-feat">
@@ -359,7 +360,7 @@ function paywall() {
     </div>
     <button class="btn" data-act="subscribe">${plan === 'm' ? 'Passer à Premium · 4,99 €/mois' : 'Débloquer ce courrier · 1,99 €'}</button>
     ${S.freeUsed ? '' : `<button class="btn ghost" data-act="usefree">${I('sparkles', 17, 'currentColor', 2.2)}Utiliser mon 1er courrier offert</button>`}
-    <p class="small pw-note">Démo : aucun paiement réel. Résiliable à tout moment.</p>
+    <p class="small pw-note">Résiliable à tout moment.</p>
   </div>`;
 }
 function resultCAF() {
