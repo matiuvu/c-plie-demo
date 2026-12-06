@@ -51,7 +51,7 @@ button:focus-visible,label:focus-within,a:focus-visible{outline:3px solid #9273F
 .topbar.on-dark .iconbtn{background:rgba(255,255,255,.12);box-shadow:none}
 .homebar{padding:48px 20px 4px;display:flex;justify-content:space-between;align-items:center;flex:none}
 .dotn{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:#FF4D6D;border:2px solid #fff}
-.logo-l{display:inline-flex;align-items:center}.logo-l b{font-weight:800;letter-spacing:-.04em;line-height:1}
+.logo-l{display:inline-flex;align-items:center}.logo-l b{line-height:1}
 .pill{height:28px;padding:0 10px;border-radius:14px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;white-space:nowrap;flex:none}
 .pill.red{background:#FFE4EA;color:#C21740}.pill.green{background:#DCFCEB;color:#047857}.pill.violet{background:#EFEAFF;color:var(--v2)}.pill.grey{background:#F0EEF6;color:#5B5578}.pill.sm{height:24px;font-size:11px}
 .dock{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 26px;background:linear-gradient(180deg,rgba(245,242,255,0),#F5F2FF 34%);display:flex;flex-direction:column;gap:10px;z-index:4}
@@ -939,8 +939,8 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 .wow-mini em{display:block;font-style:normal;font-size:11.5px;color:rgba(236,232,255,.65);margin-top:2px}
 
 /* ===== v11 : marque + nouvel accueil ===== */
-.wm{display:inline-flex;align-items:center;font-family:Bric,'Plus Jakarta Sans',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
-.wm-d{display:inline-block;width:.3em;height:.12em;border-radius:.1em;background:linear-gradient(90deg,#8F6BFF,#3EF0B0);margin:0 .07em;transform:translateY(.06em)}
+.wm{display:inline-flex;align-items:center;font-family:Syne,'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1}
+.wm-t{background:linear-gradient(100deg,#C9B8FF,#8B6BFF 45%,#3EF0B0);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.08em 0}.wm.on-light .wm-t{background-image:linear-gradient(100deg,#6A3DFF,#4318D1 45%,#0FB57E)}
 .wm sup{font-family:'Plus Jakarta Sans',sans-serif;font-size:.3em;font-weight:800;letter-spacing:.06em;margin-left:.28em;align-self:flex-start;margin-top:.04em;padding:.22em .4em .18em;border-radius:.45em;background:linear-gradient(135deg,#8F6BFF,#5122EE);color:#fff;line-height:1}
 .brand-ic{flex:none;filter:drop-shadow(0 6px 14px rgba(40,16,140,.35))}
 .onb{display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(130% 80% at 50% 0%,#2B1484 0%,#170B4A 55%,#0E0730 100%)}

@@ -109,4 +109,4 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 Voir `notes/FEUILLE-DE-ROUTE.md`. En bref :
 
 1. Mettre le site en ligne et lui donner le lien.
-2. Lui faire choisir le logo, puis l'intégrer partout. La fonction actuelle `brandIcon()` / `logo()` dans `app.js` est le logo qu'il n'aime pas.
+2. Logo choisi et intégré (« Ruban lumière » + nom en Syne dégradé). Prochaine étape : finitions du prototype (étape 2 de la feuille de route).

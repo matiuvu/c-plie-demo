@@ -54,9 +54,33 @@ def symbol(pfx=''):
     d, body = mark(pfx)
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 14 72 72"><defs>{d}</defs>{body}</svg>'
 
+# Version retenue (tour 3, choix « 1 + D ») : Ruban lumière.
+def lumiere(p=""):
+    return f'''<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>
+ <radialGradient id="{p}bg" cx="28%" cy="12%" r="100%"><stop offset="0" stop-color="#3B27A8"/><stop offset=".5" stop-color="#160D47"/><stop offset="1" stop-color="#05031A"/></radialGradient>
+ <radialGradient id="{p}gm" cx="85%" cy="92%" r="55%"><stop offset="0" stop-color="#2BE3A6" stop-opacity=".45"/><stop offset="1" stop-color="#2BE3A6" stop-opacity="0"/></radialGradient>
+ <radialGradient id="{p}gv" cx="45%" cy="45%" r="45%"><stop offset="0" stop-color="#8B6BFF" stop-opacity=".6"/><stop offset="1" stop-color="#8B6BFF" stop-opacity="0"/></radialGradient>
+ <linearGradient id="{p}top" x1=".1" y1="0" x2=".7" y2=".9"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F1ECFF"/><stop offset="1" stop-color="#C7B6FF"/></linearGradient>
+ <linearGradient id="{p}bot" x1="0" y1=".3" x2="1" y2=".9"><stop offset="0" stop-color="#3A12C9"/><stop offset=".55" stop-color="#6E45FF"/><stop offset="1" stop-color="#B49CFF"/></linearGradient>
+ <linearGradient id="{p}sh" x1="0" y1="0" x2="1" y2=".2"><stop offset="0" stop-color="#0A0430" stop-opacity=".75"/><stop offset=".35" stop-color="#0A0430" stop-opacity="0"/></linearGradient>
+ <linearGradient id="{p}spec" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset=".52" stop-color="#fff" stop-opacity=".9"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="{p}rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="{p}ds" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#03010F" flood-opacity=".7"/></filter>
+ <filter id="{p}gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>
+ <rect width="100" height="100" rx="23" fill="url(#{p}bg)"/><rect width="100" height="100" rx="23" fill="url(#{p}gm)"/>
+ <circle cx="52" cy="50" r="42" fill="url(#{p}gv)"/>
+ <rect width="100" height="100" rx="23" fill="url(#{p}rim)"/>
+ <rect x=".5" y=".5" width="99" height="99" rx="22.5" fill="none" stroke="#fff" stroke-opacity=".1"/>
+ <g transform="translate(2.5 0)"><g filter="url(#{p}ds)"><path d="{BOTTOM}" fill="url(#{p}bot)"/><path d="{BOTTOM}" fill="url(#{p}sh)"/>
+ <path d="{TOP}" fill="url(#{p}top)"/><path d="{TOP}" fill="url(#{p}spec)" opacity=".5"/></g>
+ <path d="M{P(CREASE_O, R)} L{P(CREASE_I, r)}" stroke="#fff" stroke-width="1" stroke-linecap="round"/>
+ <circle cx="77.5" cy="74" r="6" fill="#3EF0B0" filter="url(#{p}gl)" opacity=".8"/>
+ <circle cx="77.5" cy="74" r="4.4" fill="#3EF0B0"/><circle cx="76.3" cy="72.7" r="1.5" fill="#fff" opacity=".7"/></g></svg>'''
+
+
 if __name__ == '__main__':
     (HERE / 'svg').mkdir(exist_ok=True)
-    (HERE / 'svg' / 'icone.svg').write_text(icon())
-    (HERE / 'svg' / 'icone-carree.svg').write_text(icon(rx=0))
+    (HERE / 'svg' / 'icone.svg').write_text(lumiere())
+    (HERE / 'svg' / 'icone-carree.svg').write_text(lumiere().replace('rx="23"', 'rx="0"').replace('rx="22.5"', 'rx="0"'))
     (HERE / 'svg' / 'symbole.svg').write_text(symbol())
     print('svg ok')
