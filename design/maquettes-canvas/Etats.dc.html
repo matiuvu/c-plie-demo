@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Plié — Composants et états</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1A2A8F}a:hover{color:#101C6B}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.4px;color:#6A6558}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; padding: 56px 60px; background-color: #F2EDE3; background-image: repeating-linear-gradient(0deg, rgba(26,42,143,0.035) 0 1px, transparent 1px 4px); font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; color: #17161A; display: grid; grid-template-columns: 340px 1fr; gap: 64px">
+
+  <div style="display: flex; flex-direction: column; gap: 30px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div class="lbl">PLIÉ · SYSTÈME « LE SCEAU » · V0.1</div>
+      <h1 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 52px; line-height: 0.95; letter-spacing: -1.4px">L'administration, <span style="font-style: italic">annotée</span>.</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4A463E">Quatre matières, empruntées au vrai courrier : le papier, l'encre bleue, le tampon rouge et le surligneur.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 6px; background: #F2EDE3; border: 1px solid rgba(26,42,143,0.2)"></div><div style="font-size: 13px; font-weight: 600">Papier</div><div class="lbl">#F2EDE3 · FOND</div></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 6px; background: #1A2A8F"></div><div style="font-size: 13px; font-weight: 600">Encre</div><div class="lbl">#1A2A8F · ACTION</div></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 6px; background: #D9412A"></div><div style="font-size: 13px; font-weight: 600">Tampon</div><div class="lbl">#D9412A · URGENCE</div></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 6px; background: #FFE24A"></div><div style="font-size: 13px; font-weight: 600">Surligneur</div><div class="lbl">#FFE24A · À VÉRIFIER</div></div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px dashed rgba(26,42,143,0.3); padding-top: 20px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 34px; line-height: 1">Instrument Serif</span><span class="lbl">TITRES</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 18px; font-weight: 600">Inter Tight</span><span class="lbl">TEXTE · BOUTONS</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'JetBrains Mono', monospace; font-size: 14px">JetBrains Mono 487,32</span><span class="lbl">DATES · MONTANTS</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: Caveat, 'Comic Sans MS', cursive; font-size: 26px; font-weight: 700; color: #1A2A8F; line-height: 1">Caveat, la marge</span><span class="lbl">CONSEILS</span></div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 40px 48px; align-content: start">
+
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 26px">Bouton principal</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><button style="height: 52px; border: none; border-radius: 14px; background: #1A2A8F; color: #F2EDE3; font-family: inherit; font-size: 15px; font-weight: 600; box-shadow: 0 12px 22px -14px rgba(26,42,143,0.9), inset 0 1px 0 rgba(255,255,255,0.18)">Ma réponse</button><span class="lbl">PAR DÉFAUT</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><button style="height: 52px; border: none; border-radius: 14px; background: #101C6B; color: #F2EDE3; font-family: inherit; font-size: 15px; font-weight: 600; transform: scale(0.97); box-shadow: inset 0 2px 6px rgba(0,0,0,0.35)">Ma réponse</button><span class="lbl">APPUYÉ</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><button aria-busy="true" style="height: 52px; border: none; border-radius: 14px; background: #1A2A8F; color: #F2EDE3; font-family: inherit; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px"><span aria-hidden="true" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(242,237,227,0.35); border-top-color: #F2EDE3; animation: spin .8s linear infinite"></span>Rédaction…</button><span class="lbl">CHARGEMENT</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><button disabled style="height: 52px; border: none; border-radius: 14px; background: #DED7C8; color: #6F6A5E; font-family: inherit; font-size: 15px; font-weight: 600">Vérifie d'abord</button><span class="lbl">DÉSACTIVÉ</span></div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 26px">Tampons de statut</h2>
+      <div style="display: flex; gap: 22px; align-items: center; height: 120px">
+        <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><div style="border: 3px double #D9412A; border-radius: 6px; padding: 6px 10px; color: #D9412A; font-family: 'JetBrains Mono', monospace; text-align: center; white-space: nowrap; transform: rotate(-8deg)"><div style="font-size: 8.5px; font-weight: 700; letter-spacing: 1px">À TRAITER</div><div style="font-size: 18px; font-weight: 700">J-59</div></div><span class="lbl">URGENT</span></div>
+        <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><div style="border: 3px double #1A2A8F; border-radius: 6px; padding: 6px 12px; color: #1A2A8F; font-family: 'JetBrains Mono', monospace; text-align: center; white-space: nowrap; transform: rotate(5deg)"><div style="font-size: 8.5px; font-weight: 700; letter-spacing: 1px">RÉGLÉ LE 12.12</div><div style="font-size: 18px; font-weight: 700; letter-spacing: 2px">PLIÉ</div></div><span class="lbl">TERMINÉ</span></div>
+        <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><div style="border: 2px dashed #8C8678; border-radius: 6px; padding: 6px 12px; color: #6F6A5E; font-family: 'JetBrains Mono', monospace; text-align: center; white-space: nowrap; transform: rotate(-3deg)"><div style="font-size: 8.5px; font-weight: 700; letter-spacing: 1px">POUR INFO</div><div style="font-size: 15px; font-weight: 700">RIEN À FAIRE</div></div><span class="lbl">NEUTRE</span></div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 26px">Valeurs lues sur le courrier</h2>
+      <div style="background: #FFFDF8; border-radius: 4px; padding: 18px 20px; box-shadow: 0 18px 30px -26px rgba(23,22,26,0.6); display: flex; flex-direction: column; gap: 16px; font-size: 15px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span>Montant : <span style="border-bottom: 2px solid #1A2A8F; font-weight: 600">487,32 €</span></span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #1A2A8F"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A2A8F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>Vérifié</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center"><span>Mensualités : <span style="background: rgba(255,226,74,0.85); border-bottom: 2px dashed #B08A00; padding: 0 3px; font-weight: 600">6 × 81,22 €</span></span><span style="font-size: 12px; font-weight: 600; color: #7A5F00">À vérifier</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; align-items: center"><span>Date limite : <span style="text-decoration: underline wavy #D9412A; text-underline-offset: 4px; font-weight: 600">0?.02.2027</span></span><span style="font-size: 12px; font-weight: 600; color: #B8321D">Illisible</span></div><span style="font-size: 12.5px; color: #B8321D">Je n'arrive pas à lire le jour. Tape-le, il est en bas de la page 1.</span></div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 26px">Messages</h2>
+      <div role="alert" style="background: #17161A; color: #F2EDE3; border-radius: 16px; padding: 14px 14px 14px 16px; display: grid; grid-template-columns: 36px 1fr auto; gap: 12px; align-items: center">
+        <div style="width: 36px; height: 36px; border-radius: 50%; background: #D9412A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"></path><path d="M4 4l16 16"></path></svg></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Photo trop floue</span><span style="font-size: 13px; color: #C8C3B6">Rapproche-toi et évite les reflets.</span></div>
+        <button style="height: 44px; padding: 0 14px; border: none; border-radius: 12px; background: #F2EDE3; color: #17161A; font-family: inherit; font-size: 14px; font-weight: 600">Reprendre</button>
+      </div>
+      <div role="status" style="background: #FFFDF8; border: 1.5px solid #1A2A8F; border-radius: 16px; padding: 14px 16px; display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center">
+        <div style="width: 36px; height: 36px; border-radius: 50%; background: #1A2A8F; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2EDE3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Réponse copiée</span><span style="font-size: 13px; color: #4A463E">Colle-la dans la messagerie de ton espace CAF.</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

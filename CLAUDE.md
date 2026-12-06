@@ -1,0 +1,112 @@
+# C-Plié IA — consignes pour Claude Code
+
+Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE.md` (ce que l'utilisateur a aimé ou rejeté) et `notes/FEUILLE-DE-ROUTE.md` (quoi faire ensuite).
+
+## Qui tu aides et comment travailler avec lui
+
+- Un entrepreneur français, **débutant complet** en code. Il a peu de mémoire, **aucun budget**, **pas d'ordinateur** : il fait tout depuis son **téléphone Android**.
+- Il veut que tu sois **très autonome et franc**, et que tu agisses en expert de A à Z : produit, UI/UX, code, lancement, marketing TikTok.
+- Il juge **sur son téléphone, avec des captures d'écran**. Teste toujours en largeur mobile (390×633 et 360×592).
+- Il avance **étape par étape**. Une étape à la fois, puis tu lui montres le résultat.
+- Parle-lui en français simple, avec des messages courts. Pas de jargon. Si une étape doit être faite par lui (réglage GitHub, paiement, compte), donne-lui les étapes exactes, bouton par bouton, sur téléphone.
+- Il n'aime pas : ce qui est simpliste, ce qui fait « 2008 », les pages surchargées (« trop d'informations »), ce qui tourne uniquement autour de la CAF et des amendes.
+- Il aime : le premium, le « waouh » en 30 secondes, l'agréable, l'addictif, l'intuitif, les animations soignées.
+
+## Le produit
+
+**C-Plié IA** (se lit « c'est plié »). Tu photographies **n'importe quel courrier administratif**. L'appli :
+
+1. l'explique en mots simples ;
+2. montre le montant, la date limite et le risque ;
+3. propose des solutions ;
+4. prépare la réponse (lettre, e-mail, pièces jointes).
+
+- **Positionnement** : pour tous ceux qui détestent la paperasse. Ce n'est pas une appli « CAF » ou « amendes », ce ne sont que des exemples.
+- **Modèle économique** : l'analyse est gratuite, les solutions et les lettres sont payantes.
+  - Premium : **4,99 €/mois** ; ou **1,99 €** par courrier.
+  - Le **1er courrier est offert**.
+- **Ressort de vente** : on montre le danger (l'argent perdu, la majoration), puis la solution, qui est verrouillée derrière Premium. Le gain doit sauter aux yeux (« Tu allais payer 69 € de trop »).
+
+## Règles non négociables
+
+- **Aucun logo officiel** : pas de Marianne, pas de logo CAF, ANTAI ou impots.gouv. Les organismes sont représentés par leur nom et une couleur, avec la mention « C-Plié n'est pas affilié ».
+- **Aucun faux avis, faux témoignage ou faux chiffre d'utilisateurs.**
+- **Données de démo clairement marquées comme fictives.** Exemples utilisés : Inès Moreau, Arvel, Lumio Télécom, `contact@arvel.example`.
+- **Ne jamais inventer un fait juridique.**
+  - Chaque article de loi cité doit être vérifié sur Légifrance ou service-public.fr.
+  - La liste déjà vérifiée est dans `notes/FAITS-JURIDIQUES.md`. Revérifie-la avant le lancement, car les textes changent.
+- **Ne jamais publier les photos de vrais courriers de l'utilisateur** (données personnelles). Le dépôt doit être public pour GitHub Pages.
+- **Ne pas ajouter de clé API ou de secret dans le dépôt.**
+
+## Ce qui existe
+
+- `index.html` (racine) : le prototype complet, en **un seul fichier**, généré. **Ne pas l'éditer à la main.**
+- `prototype/src/` : les sources du prototype.
+  - `app.js` : écrans, données de démo, lettres, paywall.
+  - `style.css`
+  - `paper.css` : les courriers réalistes du scanner, écrits à l'échelle 1×.
+  - `icons.json` : les icônes Lucide.
+  - `shell.html` : la page autour du téléphone.
+- `prototype/build.py` : assemble les sources en `index.html`. Lance `python3 prototype/build.py` après chaque modification.
+- `brand/` : la recherche de logo.
+  - `svg/` : les 4 icônes vectorielles.
+  - `planches/` : les PNG de présentation.
+  - `scripts/` : `icons.py` génère les SVG, `board.py` les planches, `shot.py` fait la capture avec Playwright.
+  - `fonts/` : Bricolage Grotesque et Onest (licence OFL).
+  - Si `brand/planches/` ou `index.html` manquent (version légère du zip), régénère-les :
+    `python3 brand/scripts/board.py` (il faut Playwright et Chromium) et `python3 prototype/build.py`.
+- `design/maquettes-canvas/` : les anciennes maquettes de design (landing, vitrine, écrans). C'est une référence seulement : ce sont des fichiers `.dc.html` d'un outil de design de Claude.
+- `notes/` : l'historique, les faits juridiques vérifiés et la feuille de route.
+
+### Architecture du prototype (vanilla JS, sans framework)
+
+**Navigation et rendu**
+- État global `S` (écran, pile, document en cours, solution choisie, profil, pièces jointes, premium…).
+- Écrans dans `V.*` : `bienvenue`, `accueil`, `scan`, `analyse`, `resultat`, `solutions`, `reponse`, `regle`, calendrier, etc.
+- `render(dir)`, `go(screen)`, `back()`, `rerender()`.
+- `after()` lance les animations de l'écran affiché.
+- Délégation d'événements par attributs : `data-go`, `data-act`, `data-open`, `data-sol`, `data-scan`, `data-law`, `data-edit`, `data-att`…
+- `sheet(html)` / `closeSheet()` pour les panneaux du bas, `toast()` pour les notifications.
+
+**Les 4 courriers d'exemple**
+- `DOCS` contient `caf` (trop-perçu APL), `amende` (radar), `recouv` (mise en demeure avec 69 € de frais illégaux) et `impots` (avis d'impôt).
+- `PAPER` contient les courriers en HTML et `SCANS` les données de l'analyse « rayons X ».
+
+**Danger, solution et paiement**
+- `FIND` / `findCard()` : la carte danger → solution.
+- `paywall()` : le panneau d'abonnement.
+- `unlocked()` vérifie le premium ou le courrier offert.
+
+**Solutions et lettres**
+- `SOLS` : 5 solutions CAF, 4 solutions dette.
+- `CONTACT` : 3230 pour la CAF, 3039 (numéro national d'accès au droit) pour les dettes.
+- `letterText()`, `mailSubject()`, `mailBody()`, `letterHTML()` : les lettres sont pré-remplies avec le profil, et les champs sont modifiables au toucher.
+
+**Outils affichés selon le courrier**
+- `LAWS` / `law()` / `lawSheet()` : les puces « article de loi » cliquables.
+- Pour l'amende : `map3d()` / `mapInit()` (carte 3D animée du radar, « reconstitution »), `speedo()`, `pointsCard()`, `WHO` (qui conduisait), `telepayBox()` (numéro de télépaiement et clé à copier).
+
+**Envoi**
+- `sendSheet()` : bouton `mailto:` pré-rempli et pièces jointes.
+- Le `mailto:` est bloqué dans la visionneuse claude.ai, mais il marche sur un vrai site.
+
+## Comment tester
+
+- `python3 prototype/build.py`, puis ouvre `index.html`.
+- Avec Playwright, fais des captures en 390×633 et 360×592.
+- Vérifie qu'aucun texte ne déborde ou ne se chevauche, et qu'il n'y a aucune erreur dans la console.
+- Android impose une taille de police minimum (~8 px). D'où le ×3 de `paper.css`, à garder.
+
+## Mise en ligne (GitHub Pages)
+
+- Dépôt : `matiuvu/c-plie-demo`. Il doit être **public** : GitHub Pages gratuit ne marche pas sur un dépôt privé.
+- Settings → Pages → Source : « Deploy from a branch », branche `main`, dossier `/ (root)`.
+- URL attendue : `https://matiuvu.github.io/c-plie-demo/`.
+- C'est là que l'utilisateur pourra tester pour de vrai l'ouverture de l'e-mail, l'import de PDF et la caméra.
+
+## Priorité immédiate
+
+Voir `notes/FEUILLE-DE-ROUTE.md`. En bref :
+
+1. Mettre le site en ligne et lui donner le lien.
+2. Lui faire choisir le logo, puis l'intégrer partout. La fonction actuelle `brandIcon()` / `logo()` dans `app.js` est le logo qu'il n'aime pas.

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Plié — Résultat en clair</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1A2A8F}a:hover{color:#101C6B}
+@keyframes thunk{0%{transform:rotate(-2deg) scale(1.8);opacity:0}55%{transform:rotate(-9deg) scale(.95);opacity:1}100%{transform:rotate(-8deg) scale(1)}}
+@keyframes sweep{from{background-size:0% 60%}to{background-size:100% 60%}}
+@keyframes rise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.hl{background:linear-gradient(100deg,rgba(255,226,74,0) 1%,#FFE24A 3%,#FFD92E 95%,rgba(255,226,74,0) 99%) 0 88%/0% 60% no-repeat;animation:sweep .8s ease-out forwards .5s;padding:0 .06em}
+.opt:hover{background:rgba(26,42,143,0.05)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background-color: #F2EDE3; background-image: repeating-linear-gradient(0deg, rgba(26,42,143,0.035) 0 1px, transparent 1px 4px); font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; color: #17161A">
+
+  <div style="padding: 12px 14px 0; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center">
+    <a href="Accueil.dc.html" aria-label="Retour à ma pile" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(26,42,143,0.25); display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A2A8F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <div style="text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 1.6px; color: #6A6558">CAF · APL · REÇU LE 2 DÉC.</div>
+    <button aria-label="Partager" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(26,42,143,0.25); background: transparent; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1A2A8F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg>
+    </button>
+  </div>
+
+  <div style="position: absolute; top: 66px; right: 16px; width: 120px; border: 3px double #D9412A; border-radius: 6px; padding: 7px 6px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 1px; color: #D9412A; font-family: 'JetBrains Mono', monospace; background: rgba(242,237,227,0.6); animation: thunk .55s cubic-bezier(.2,.9,.3,1.25) both .15s; mix-blend-mode: multiply">
+    <div style="font-size: 8.5px; font-weight: 700; letter-spacing: 0.8px; white-space: nowrap">À TRAITER AVANT</div>
+    <div style="font-size: 19px; font-weight: 700; letter-spacing: 0.5px">02.02.27</div>
+    <div style="font-size: 9px; font-weight: 500; letter-spacing: 1.2px">J-59</div>
+  </div>
+
+  <div style="padding: 26px 22px 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 7px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #1A2A8F">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A2A8F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l6 6v10H4z"></path><path d="M14 4v6h6"></path></svg>
+      EN CLAIR
+    </div>
+    <h1 style="margin: 0; padding-right: 96px; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 35px; line-height: 1.02; letter-spacing: -0.8px; text-wrap: balance">La CAF pense t'avoir versé <span class="hl" style="font-style: italic">487,32&#160;€</span> d'APL en trop.</h1>
+    <p style="margin: 0; font-size: 15.5px; line-height: 1.45; color: #3F3B34; text-wrap: pretty">Ce n'est pas une amende. En recalculant tes droits de juillet à septembre, ils trouvent moins que ce qu'ils t'ont payé.</p>
+  </div>
+
+  <div style="margin: 18px 16px 0 22px; position: relative">
+    <div style="background: #FBF8F2; border: 1px solid rgba(26,42,143,0.12); border-radius: 2px; padding: 14px 16px 14px 16px; transform: rotate(-0.6deg); box-shadow: 0 16px 26px -22px rgba(23,22,26,0.6); width: 60%">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 1.4px; color: #6A6558; margin-bottom: 6px">CE QU'ILS ONT ÉCRIT</div>
+      <div style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 16px; line-height: 1.25; color: #4A463E">« il sera procédé au recouvrement de l'indu par retenues sur vos prestations à venir »</div>
+    </div>
+    <svg aria-hidden="true" style="position: absolute; left: 60%; top: 14px" width="44" height="40" viewBox="0 0 44 40" fill="none" stroke="#1A2A8F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M40 34C30 30 18 22 8 8"></path><path d="M6 17 7 7l10 1"></path></svg>
+    <div style="position: absolute; right: 0; top: 46px; width: 118px; font-family: Caveat, 'Comic Sans MS', cursive; font-size: 19px; font-weight: 700; line-height: 1.02; color: #1A2A8F; transform: rotate(-3deg)">= si tu ne fais rien, ils se paient sur tes prochaines APL</div>
+  </div>
+
+  <div style="padding: 22px 22px 0; display: flex; justify-content: space-between; align-items: baseline">
+    <h2 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 26px; letter-spacing: -0.4px">Tes options</h2>
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 1.4px; color: #6A6558">C'EST TOI QUI CHOISIS</div>
+  </div>
+
+  <ol style="list-style: none; margin: 8px 0 0; padding: 0 12px; display: flex; flex-direction: column">
+    <li><a class="opt" href="Reponse.dc.html" style="min-height: 58px; display: grid; grid-template-columns: 34px 1fr 20px; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px dashed rgba(26,42,143,0.25); text-decoration: none; color: inherit; border-radius: 6px">
+      <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 30px; line-height: 1; color: #1A2A8F">1</span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Rembourser en une fois</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #6A6558">ON N'EN PARLE PLUS</span></span>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A2A8F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+    </a></li>
+    <li><a class="opt" href="Reponse.dc.html" style="min-height: 58px; display: grid; grid-template-columns: 34px 1fr 20px; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px dashed rgba(26,42,143,0.25); text-decoration: none; color: inherit; border-radius: 6px">
+      <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 30px; line-height: 1; color: #1A2A8F">2</span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Payer en plusieurs fois</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #6A6558">SI 487 € D'UN COUP, C'EST TROP</span></span>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A2A8F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+    </a></li>
+    <li><a class="opt" href="Reponse.dc.html" style="min-height: 58px; display: grid; grid-template-columns: 34px 1fr 20px; align-items: center; gap: 8px; padding: 8px 10px; text-decoration: none; color: inherit; border-radius: 6px">
+      <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 30px; line-height: 1; color: #1A2A8F">3</span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Contester leur calcul</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #6A6558">SI TU PENSES QU'ILS SE TROMPENT</span></span>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A2A8F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+    </a></li>
+  </ol>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 18px 18px; background: linear-gradient(180deg, rgba(242,237,227,0) 0%, #F2EDE3 34%); display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; gap: 10px">
+      <a href="Reponse.dc.html" style="flex: 1; height: 56px; border-radius: 16px; background: #1A2A8F; color: #F2EDE3; text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 16px; font-weight: 600; box-shadow: 0 14px 26px -14px rgba(26,42,143,0.9), inset 0 1px 0 rgba(255,255,255,0.18)">
+        Préparer ma réponse
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2EDE3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
+      <button aria-label="Voir le courrier original" style="width: 56px; height: 56px; border-radius: 16px; border: 1.5px solid #1A2A8F; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A2A8F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg>
+      </button>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #6A6558">
+      <span style="width: 8px; height: 8px; border-radius: 2px; background: #FFE24A; outline: 1px solid #E5C62A"></span>
+      Surligné = lu sur ton courrier. Vérifie-le avant d'agir.
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

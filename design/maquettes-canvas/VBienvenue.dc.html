@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Plié — Bienvenue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6A3DFF}a:hover{color:#5326F0}
+.btn{height:56px;border:none;border-radius:18px;background:linear-gradient(135deg,#9273FF 0%,#6A3DFF 50%,#5122EE 100%);color:#fff;font:700 16px 'Plus Jakarta Sans',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 16px 32px -12px rgba(106,61,255,.8),inset 0 1px 0 rgba(255,255,255,.35);text-decoration:none;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.btn:active{transform:scale(.97)}
+.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.card{background:#fff;border-radius:22px;box-shadow:0 1px 0 rgba(91,46,255,.05),0 18px 40px -24px rgba(76,38,200,.5)}
+.gt{background:linear-gradient(100deg,#C4B2FF 0%,#E58BFF 60%,#FF9BD2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes float{50%{transform:translateY(-7px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.halo{position:absolute;left:50%;top:48%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:radial-gradient(circle,rgba(146,115,255,.5),transparent 62%)}
+.envelope{position:absolute;left:44px;top:58px;width:210px;height:136px;border-radius:12px;background:linear-gradient(160deg,#3B2A8C,#251768);transform:rotate(-9deg);box-shadow:0 30px 50px -20px rgba(0,0,0,.7);overflow:hidden}
+.env-flap{position:absolute;inset:0;background:linear-gradient(180deg,#4A37A8,#33238A);clip-path:polygon(0 0,100% 0,50% 52%)}
+.env-stamp{position:absolute;right:12px;top:12px;width:30px;height:36px;background:#E9E3FF;border:2px dotted #5122EE;display:flex;align-items:center;justify-content:center}
+.letter{position:absolute;left:78px;top:18px;width:214px;height:250px;border-radius:4px;transform:rotate(4deg);background:linear-gradient(180deg,#FFFFFF 0%,#FBFAFF 33%,#F2EFFA 33.4%,#FFFFFF 34%,#FBFAFF 66.4%,#F2EFFA 66.8%,#FFFFFF 67.2%);padding:14px 14px;color:#2A2440;box-shadow:0 40px 60px -24px rgba(5,2,25,.85),0 2px 0 rgba(255,255,255,.6) inset;animation:float 5s ease-in-out infinite;overflow:hidden}
+.crease{position:absolute;left:0;right:0;height:10px;background:linear-gradient(180deg,rgba(76,38,200,.06),transparent)}.c1{top:33%}.c2{top:66.5%}
+.l-head{display:flex;gap:7px;align-items:center}.l-head div{display:flex;flex-direction:column;line-height:1.15}.l-head b{font-size:7.5px;color:#2747D9;font-weight:800}.l-head span{font-size:6.5px;color:#7A7494}
+.l-addr{margin:6px 0 0 auto;width:86px;font-size:6.5px;line-height:1.35;color:#5B5578;border:1px solid #E6E1F5;border-radius:3px;padding:3px 5px}
+.l-obj{margin-top:9px;font-size:9.5px;font-weight:800}
+.letter p{margin:6px 0 0;font-size:7.2px;line-height:1.5;color:#4A4466}
+.letter mark{background:#FFE36B;color:#1B1340;font-weight:800;padding:0 2px;border-radius:2px}
+.l-table{margin-top:8px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:6.8px;color:#5B5578;border-top:1px solid #E6E1F5;border-bottom:1px solid #E6E1F5;padding:5px 0}.l-table b{color:#1B1340;font-size:7.5px}
+.l-lines{display:flex;flex-direction:column;gap:5px;margin-top:9px}.l-lines i{height:3.5px;border-radius:2px;background:#E3DEF2}
+.l-sign{margin-top:9px;text-align:right;font-family:Caveat,cursive;font-size:13px;color:#2747D9}
+.beam{position:absolute;left:0;right:0;height:46px;top:20%;background:linear-gradient(180deg,transparent,rgba(146,115,255,.28),transparent);border-bottom:1.5px solid rgba(146,115,255,.8);animation:beam 3.2s ease-in-out infinite}
+@keyframes beam{0%,100%{top:8%}50%{top:72%}}
+@keyframes float{50%{transform:rotate(4deg) translateY(-6px)}}
+.translate{position:absolute;right:14px;bottom:8px;width:226px;border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:rgba(40,20,110,.55);box-shadow:0 24px 40px -16px rgba(0,0,0,.7),0 0 0 1px rgba(196,178,255,.25) inset;animation:pop .7s cubic-bezier(.34,1.56,.64,1) .4s both}
+.t-top{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#C4B2FF;text-transform:uppercase}
+.spark{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#9273FF,#C026D3);display:flex;align-items:center;justify-content:center}
+.t-main{font-size:15px;font-weight:700;line-height:1.25}.t-main b{color:#FFE36B;white-space:nowrap}
+.t-row{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:600;color:#DCD2FF}.t-row span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.92)}}
+.letter,.translate,.envelope,.env-stamp{box-sizing:border-box}
+.orgs{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.orgs li{height:30px;padding:0 12px;border-radius:15px;display:flex;align-items:center;font-size:12.5px;font-weight:700;color:#EDE7FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #FFFFFF; background: radial-gradient(90% 50% at 85% 8%, rgba(124,77,255,0.55) 0%, rgba(124,77,255,0) 70%), radial-gradient(80% 45% at 0% 100%, rgba(217,70,239,0.35) 0%, rgba(217,70,239,0) 70%), linear-gradient(180deg, #170C42 0%, #0C0726 100%)">
+<div style="padding: 54px 24px 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; animation: rise .7s cubic-bezier(.23,1,.32,1) both">
+  <div style="display: flex; align-items: center; gap: 8px">
+  <svg aria-hidden="true" width="39" height="39" viewBox="0 0 40 40"><defs><linearGradient id="lg42" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B69CFF"></stop><stop offset="1" stop-color="#6A3DFF"></stop></linearGradient></defs><path d="M4 18.5 35 5.5 27.5 35 19 24z" fill="url(#lg42)"></path><path d="M19 24 35 5.5 15.5 21.5z" fill="#FFFFFF" opacity=".55"></path><path d="M15.5 21.5 19 24l-2.8 8z" fill="#4A1FD8"></path></svg>
+  <span style="font-size: 42px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: #FFFFFF">plié</span>
+</div>
+  <h1 style="margin: 6px 0 0; font-size: 31px; font-weight: 800; line-height: 1.08; letter-spacing: -0.035em">Tes courriers administratifs, <span class="gt" style="font-style: italic">enfin compris.</span></h1>
+  <p style="margin: 0; font-size: 15px; line-height: 1.5; color: rgba(236,232,255,0.8); max-width: 320px">Prends-les en photo. Plié te dit ce qu'ils veulent, avant quand, et t'aide à répondre.</p>
+  <ul class="orgs" aria-label="Courriers pris en charge"><li class="glass">CAF</li><li class="glass">Impôts</li><li class="glass">Ameli</li><li class="glass">Amendes</li></ul>
+</div>
+<div aria-hidden="true" style="position: relative; height: 350px">
+  <div class="halo"></div>
+  <div class="envelope"><div class="env-flap"></div><div class="env-stamp"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5122EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18v-7"></path><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"></path><path d="M14 18v-7"></path><path d="M18 18v-7"></path><path d="M3 22h18"></path><path d="M6 18v-7"></path></svg></div></div>
+  <div class="letter">
+    <div class="crease c1"></div><div class="crease c2"></div>
+    <div class="l-head"><div style="width: 22px; height: 22px; border-radius: 6px; flex: none; background: linear-gradient(145deg,#4F7BFF,#2747D9); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 16px -8px #2747D9"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18v-7"></path><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"></path><path d="M14 18v-7"></path><path d="M18 18v-7"></path><path d="M3 22h18"></path><path d="M6 18v-7"></path></svg></div><div><b>Caisse d'allocations familiales</b><span>Dossier 1234567 X</span></div></div>
+    <div class="l-addr">Mme Inès MOREAU<br>12 rue des Tanneurs<br>69001 LYON</div>
+    <div class="l-obj">Objet : notification de dette</div>
+    <p>Vous avez perçu à tort la somme de <mark>487,32 €</mark> au titre de l'aide personnalisée au logement pour la période du 1er juillet au 30 septembre 2026.</p>
+    <p>Recours possible avant le <mark>2 février 2027</mark>.</p>
+    <div class="l-table"><span>Période</span><span>07/2026 – 09/2026</span><span>Montant de l'indu</span><b>487,32 €</b></div>
+    <div class="l-lines"><i></i><i></i><i style="width: 62%"></i></div>
+    <div class="l-sign">Le directeur</div>
+    <div class="beam"></div>
+  </div>
+  <div class="translate glass">
+    <div class="t-top"><span class="spark"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg></span>En clair</div>
+    <div class="t-main">La CAF te réclame <b>487,32 €</b></div>
+    <div class="t-row"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C4B2FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>Avant le 2 févr.</span><span><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>3 options</span></div>
+  </div>
+</div>
+<div style="position: absolute; left: 22px; right: 22px; bottom: 30px; display: flex; flex-direction: column; gap: 6px; align-items: center">
+  <a class="btn" href="VScan.dc.html" style="width: 100%"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"></path><circle cx="12" cy="13" r="3"></circle></svg>Scanner mon premier courrier</a>
+  <a href="#" style="height: 44px; display: flex; align-items: center; gap: 8px; color: #D9CCFF; font-size: 15px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D9CCFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M12 12v6"></path><path d="m15 15-3-3-3 3"></path></svg>Importer un PDF</a>
+  <div style="display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: rgba(236,232,255,0.65)"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>Rien n'est envoyé sans ton accord</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

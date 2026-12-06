@@ -1,0 +1,1416 @@
+/* C-Plié IA — prototype interactif. Données fictives de démonstration. */
+const ICONS = __ICONS__;
+const I = (n, s = 20, c = 'currentColor', w = 2) =>
+  `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${(ICONS[n] || '').replace(/\s*\/>/g, '/>')}</svg>`;
+
+/* ---------- Données de démonstration (fictives) ---------- */
+const TODAY = new Date(2026, 11, 5); // 5 déc. 2026
+const DOCS = {
+  caf: {
+    id: 'caf', org: 'CAF', kind: 'caf', title: 'Trop-perçu d\'aide au logement', short: 'Trop-perçu d\'APL', received: '2 déc. 2026',
+    sens: 'payer', amount: 487.32, deadline: new Date(2027, 1, 2), status: 'action',
+    headline: 'La CAF te réclame', summary: 'Elle pense t\'avoir versé trop d\'aide au logement (APL) entre juillet et septembre. <b>Ce n\'est pas une amende.</b> Si tu ne fais rien, elle se remboursera sur tes prochaines aides.',
+    quote: '« Il sera procédé au recouvrement de l\'indu par retenues sur vos prestations à venir. »'
+  },
+  amende: {
+    id: 'amende', org: 'ANTAI', kind: 'amende', title: 'Excès de vitesse de moins de 20 km/h', short: 'Excès de vitesse (radar)',
+    radar: { route: 'D 1083', commune: 'Villars-les-Dombes (Ain)', sens: 'Lyon → Bourg-en-Bresse', quand: '28 nov. 2026 à 17 h 42', mesuree: 92, retenue: 87, limite: 80, exact: false, query: 'D1083 Villars-les-Dombes' }, received: '3 déc. 2026',
+    sens: 'payer', amount: 45, deadline: new Date(2027, 0, 2), status: 'action',
+    headline: 'Ton amende coûte', summary: 'Contravention de 3e classe, hors agglomération. <b>Plus tu paies tôt, moins tu paies.</b> Le prix monte à deux dates précises.',
+    tiers: [
+      { label: 'Minorée', amount: 45, until: new Date(2027, 0, 2), note: 'si tu paies en ligne avant le 2 janv. 2027' },
+      { label: 'Forfaitaire', amount: 68, until: new Date(2027, 1, 1), note: 'du 3 janv. au 1er févr. 2027' },
+      { label: 'Majorée', amount: 180, until: null, note: 'après le 1er févr. 2027' }
+    ]
+  },
+  recouv: {
+    id: 'recouv', org: 'Arvel', kind: 'recouv', title: 'Mise en demeure · facture internet', short: 'Mise en demeure (dette)', received: '4 déc. 2026',
+    sens: 'payer', amount: 261.40, due: 192.40, sure: 179.80, fees: 69, penal: 12.60, deadline: new Date(2027, 1, 2), status: 'action', creditor: 'Lumio Télécom', dossier: 'ARV-2026-118734'
+  },
+  impots: {
+    id: 'impots', org: 'Impôts', kind: 'impots', title: 'Avis d\'impôt 2026', short: 'Avis d\'impôt 2026', received: '18 nov. 2026',
+    sens: 'recevoir', amount: 214, deadline: null, status: 'info'
+  }
+};
+const EVENTS = [
+  { date: new Date(2027, 0, 2), doc: 'amende', label: 'Payer l\'amende au tarif minoré', amount: '45 €' },
+  { date: new Date(2027, 1, 1), doc: 'amende', label: 'Dernier jour avant majoration', amount: '68 €' },
+  { date: new Date(2027, 1, 2), doc: 'caf', label: 'Répondre à la CAF', amount: '487,32 €' }
+];
+
+/* ---------- Utilitaires ---------- */
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const MOIS_L = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+const fmtD = d => `${d.getDate() === 1 ? '1er' : d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`;
+const fmtE = n => n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+const daysLeft = d => Math.round((d - TODAY) / 86400000);
+const urg = n => n <= 14 ? { t: 'Urgent', bg: '#FFE4EA', fg: '#C21740' } : n <= 45 ? { t: 'Bientôt', bg: '#FFF1D6', fg: '#9A5B00' } : { t: 'Pas urgent', bg: '#EFEAFF', fg: '#5122EE' };
+
+const S = {
+  screen: 'bienvenue', stack: [], doc: 'caf', scanDoc: 'caf', sol: 1, months: 6, reminders: true,
+  calY: 2026, calM: 11, selDay: null, big: false, sent: {}, highlight: false, fileName: null,
+  refs: { ref: '' }, prof: { nom: 'Inès Moreau', adr: '12 rue des Tanneurs, 69001 Lyon' }, ov: {}, att: {}
+};
+/* Profil + infos lues sur le courrier (démo). src : 'courrier' | 'profil' | null (illisible) */
+const REFS = [
+  { k: 'nom', l: 'Nom', v: 'Inès Moreau', src: 'profil' },
+  { k: 'adr', l: 'Ton adresse', v: '12 rue des Tanneurs, 69001 Lyon', src: 'profil' },
+  { k: 'alloc', l: 'N° allocataire', v: '1234567 X', src: 'courrier' },
+  { k: 'ref', l: 'Référence du courrier', v: null, src: null, hint: 'Illisible sur ta photo. Elle est en haut à droite du courrier.' },
+  { k: 'dest', l: 'Destinataire', v: 'Caf', src: 'courrier' }
+];
+const refVal = k => k === 'ref' ? S.refs.ref.trim() : REFS.find(r => r.k === k).v;
+const REFS_R = [
+  { k: 'nom', l: 'Nom', v: 'Inès Moreau', src: 'profil' },
+  { k: 'adr', l: 'Ton adresse', v: '12 rue des Tanneurs, 69001 Lyon', src: 'profil' },
+  { k: 'dos', l: 'Réf. dossier', v: 'ARV-2026-118734', src: 'courrier' },
+  { k: 'cre', l: 'Créancier', v: 'Lumio Télécom', src: 'courrier' },
+  { k: 'dest', l: 'Destinataire', v: 'Arvel Recouvrement', src: 'courrier' }
+];
+const NEEDS = {
+  'caf2': [{ k: 'rev', t: 'Justificatifs de revenus', w: 'Juillet à septembre 2026', h: 'Tes bulletins de salaire de ces 3 mois, ou ton attestation France Travail. Tu les trouves dans ton espace salarié ou tes e-mails.' }],
+  'caf3': [{ k: 'res', t: 'Justificatifs de ressources', w: 'Les 3 derniers mois', h: 'Bulletins de salaire récents, ou attestation France Travail.' }, { k: 'chg', t: 'Justificatifs de charges', w: 'Loyer, énergie, crédits', h: 'Quittance de loyer, dernière facture d\'électricité, échéancier de crédit.' }],
+  'recouv1': [{ k: 'resil', t: 'Preuve de résiliation', w: 'Lumio Télécom', h: 'Dans ton espace client Lumio, rubrique documents, ou dans tes e-mails : cherche « résiliation ».' }]
+};
+const needs = () => NEEDS[S.doc + S.sol] || [];
+const attOf = k => S.att[S.doc + S.sol + k] || [];
+const attMissing = () => needs().filter(n => !attOf(n.k).length);
+function attCard() {
+  const N = needs(); if (!N.length) return '';
+  const ok = N.length - attMissing().length;
+  return `<div class="att card">
+    <div class="refs-h"><b>${I('paperclip', 17, '#1B1340', 2.2)}Pièces jointes</b><span class="pill ${ok === N.length ? 'green' : 'amber'}">${ok}/${N.length} ajoutée${N.length > 1 ? 's' : ''}</span></div>
+    <p class="att-p">Ta lettre les mentionne : ajoute-les ici, je te dirai comment les joindre à l'envoi.</p>
+    ${N.map(n => { const f = attOf(n.k); return `<div class="att-row ${f.length ? 'done' : ''}">
+      <span class="att-i">${I(f.length ? 'check' : 'file-text', 18, f.length ? '#fff' : '#6A3DFF', 2.2)}</span>
+      <div class="att-t"><b>${n.t}</b><small>${n.w}</small>
+        ${f.map((x, i) => `<span class="att-f">${I('paperclip', 12, 'currentColor', 2.2)}${esc(x.name)}<button data-act="attdel" data-k="${n.k}" data-i="${i}" aria-label="Retirer ${esc(x.name)}">${I('x', 12, 'currentColor', 2.6)}</button></span>`).join('')}
+        ${f.length ? '' : `<details class="att-h"><summary>Où le trouver ?</summary><p>${n.h}</p></details>`}</div>
+      <button class="att-add" data-act="attpick" data-k="${n.k}">${I('plus', 15, 'currentColor', 2.6)}${f.length ? 'Autre' : 'Ajouter'}</button>
+    </div>`; }).join('')}
+  </div>`;
+}
+const refsOk = () => S.doc !== 'caf' || !!S.refs.ref.trim();
+const fv = (k, d) => k === 'nom' ? S.prof.nom : k === 'adr' ? S.prof.adr : (S.ov[S.doc + k] !== undefined ? S.ov[S.doc + k] : d);
+const adrLines = () => { const p = S.prof.adr.split(','); return [p[0].trim(), p.slice(1).join(',').trim()]; };
+
+/* Badges d'organisme : nom en toutes lettres + couleur de l'organisme. Pas de logo officiel (C-Plié n'est pas affilié). */
+const ORGS = { caf: ['#1F6FD1', '#0B4FA3', 'CAF'], amende: ['#2B3A67', '#141D3B', 'ANTAI'], impots: ['#3F5BD8', '#23379E', 'impots<br>.gouv'], ameli: ['#2C8BD6', '#0F5FA8', 'ameli'], recouv: ['#C2273E', '#7A1027', 'ARVEL'] };
+function sender(kind, size = 46) {
+  const g = ORGS[kind], long = kind === 'impots';
+  const fs = Math.round(size * (long ? .19 : kind === 'amende' || kind === 'recouv' ? .21 : .27));
+  return `<span class="sender org" role="img" aria-label="${g[2].replace('<br>', '')}" style="width:${size}px;height:${size}px;border-radius:${Math.round(size * .3)}px;background:linear-gradient(145deg,${g[0]},${g[1]});font-size:${fs}px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 16px -8px ${g[1]}">${g[2]}</span>`;
+}
+const hdr = (title, back = true, right = '') => `
+  <header class="topbar">
+    ${back ? `<button class="iconbtn" data-act="back" aria-label="Retour">${I('chevron-left', 22, 'currentColor', 2.2)}</button>` : '<span></span>'}
+    <h2>${title}</h2>${right || '<span></span>'}
+  </header>`;
+const tabbar = active => `
+  <nav class="tabbar" aria-label="Navigation principale">
+    ${[['accueil', 'house', 'Accueil'], ['calendrier', 'calendar-days', 'Échéances'], null, ['historique', 'history', 'Historique'], ['profil', 'user', 'Profil']].map(t => t ? `
+      <button class="tab ${active === t[0] ? 'on' : ''}" data-tab="${t[0]}" ${active === t[0] ? 'aria-current="page"' : ''}>${I(t[1], 22, 'currentColor', active === t[0] ? 2.1 : 1.8)}<span>${t[2]}</span></button>` :
+      `<button class="fab" data-go="scan" aria-label="Scanner un courrier">${I('plus', 26, '#fff', 2.4)}</button>`).join('')}
+  </nav>`;
+
+/* ---------- Illustration de la page d'accueil ---------- */
+const heroIllu = () => `
+<div class="hero-illu" aria-hidden="true"><div class="illu-in">
+  <div class="halo"></div>
+  <div class="envelope"><div class="env-flap"></div><div class="env-stamp">${I('landmark', 14, '#5122EE', 2)}</div></div>
+  <div class="letter">
+    <div class="crease c1"></div><div class="crease c2"></div>
+    <div class="l-head">${sender('caf', 22)}<div><b>Caisse d'allocations familiales</b><span>Dossier 1234567 X</span></div></div>
+    <div class="l-addr">Mme Inès MOREAU<br>12 rue des Tanneurs<br>69001 LYON</div>
+    <div class="l-obj">Objet : notification de dette</div>
+    <p>Vous avez perçu à tort la somme de <mark>487,32 €</mark> au titre de l'aide personnalisée au logement pour la période du 1er juillet au 30 septembre 2026.</p>
+    <p>Recours possible avant le <mark>2 février 2027</mark>.</p>
+    <div class="l-table"><span>Période</span><span>07/2026 – 09/2026</span><span>Montant de l'indu</span><b>487,32 €</b></div>
+    <div class="l-lines"><i></i><i></i><i style="width:62%"></i></div>
+    <div class="l-sign">Le directeur</div>
+    <div class="beam"></div>
+  </div>
+  <div class="translate glass">
+    <div class="t-top"><span class="spark">${I('sparkles', 14, '#fff', 2.2)}</span>En clair</div>
+    <div class="t-main">La CAF te réclame <b>487,32 €</b></div>
+    <div class="t-row"><span>${I('calendar-days', 14, '#C4B2FF', 2)}Avant le 2 févr.</span><span class="ok">${I('check', 13, '#34D399', 3)}${SOLS.caf.length} solutions</span></div>
+  </div>
+</div></div>`;
+
+/* ---------- Écrans ---------- */
+const V = {};
+V.bienvenue = () => `
+<section class="screen dark home-screen">
+  <div class="welcome">
+    <div class="logo">${logo(32)}</div>
+    <h1>Tes courriers administratifs, <em class="gt">enfin compris.</em></h1>
+    <p class="lead">Prends-les en photo. C-Plié te dit ce qu'ils veulent, avant quand, et t'aide à répondre.</p>
+    <ul class="orgs" aria-label="Courriers pris en charge">${['CAF', 'Impôts', 'Ameli', 'Amendes'].map(o => `<li class="glass">${o}</li>`).join('')}</ul>
+  </div>
+  ${heroIllu()}
+  <div class="bottom-cta">
+    <button class="btn" data-go="scan">${I('camera', 20, '#fff')}Scanner mon premier courrier</button>
+    <button class="linkbtn ondark wl-imp" data-act="importpick">${I('file-up', 18, 'currentColor')}Importer un PDF</button>
+    <div class="trust">${I('shield-check', 15, '#A78BFA')}Rien n'est envoyé sans ton accord</div>
+  </div>
+</section>`;
+
+V.scan = () => `
+<section class="screen cam">
+  <div class="desk"></div>
+  <header class="topbar on-dark">
+    <button class="iconbtn glass" data-act="back" aria-label="Fermer">${I('x', 20, '#fff', 2.2)}</button>
+    <h2>Nouveau courrier</h2>
+    <button class="iconbtn glass" data-act="toast" data-msg="Flash activé" aria-label="Flash">${I('zap', 19, '#FFE36B')}</button>
+  </header>
+  <div class="demo-pick glass" role="radiogroup" aria-label="Courrier d'exemple pour la démo">
+    <span class="dp-l">${I('sparkles', 13, '#FFE36B', 2.4)}Démo</span>
+    <button role="radio" aria-checked="${S.scanDoc === 'caf'}" data-scan="caf" class="${S.scanDoc === 'caf' ? 'on' : ''}">CAF</button>
+    <button role="radio" aria-checked="${S.scanDoc === 'amende'}" data-scan="amende" class="${S.scanDoc === 'amende' ? 'on' : ''}">Amende</button>
+    <button role="radio" aria-checked="${S.scanDoc === 'recouv'}" data-scan="recouv" class="${S.scanDoc === 'recouv' ? 'on' : ''}">Dette</button>
+  </div>
+  <div class="stage"><div class="frame">
+  <div class="pa-fit"><div class="pa-box">${PAPER[S.scanDoc]()}</div></div>
+  <span class="scanline"></span></div></div>
+  <div class="detected glass">${I('check', 16, '#34D399', 2.6)}Courrier détecté, ne bouge plus</div>
+  <div class="cam-bar">
+    <button class="camside glass" data-act="importpick" aria-label="Choisir une photo">${I('image', 22, '#fff', 1.8)}</button>
+    <button class="shutter" data-act="shoot" aria-label="Prendre la photo"><span></span></button>
+    <button class="camside glass" data-act="importpick" aria-label="Importer un PDF">${I('file-up', 22, '#fff', 1.8)}</button>
+  </div>
+  <div class="flash"></div>
+</section>`;
+
+function flashcode(n = 21) {
+  const r = rnd(42); let o = '';
+  const fin = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#111"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#111"/>`;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const inF = (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9); if (!inF && r() > .52) o += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }
+  return `<svg viewBox="-1 -1 ${n + 2} ${n + 2}" class="qr" aria-hidden="true"><rect x="-1" y="-1" width="${n + 2}" height="${n + 2}" fill="#fff"/><g fill="#111">${o}</g>${fin(0, 0)}${fin(n - 7, 0)}${fin(0, n - 7)}</svg>`;
+}
+const bars = (n, seed) => { const r = rnd(seed); return `<svg class="bc" viewBox="0 0 ${n * 3} 10" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<rect x="${i * 3}" width="${1 + Math.round(r() * 1.4)}" height="10"/>`).join('')}</svg>`; };
+const PAPER = {
+  amende: () => `<div class="pa av">
+    <div class="av-side l">V11.01.35.03.01 · 2026108328 · AB-123-CD · FRFR</div><div class="av-side r">FSM-T38-554</div>
+    <i class="av-tick t1"></i><i class="av-tick t2"></i><i class="av-tick t3"></i>
+    <div class="av-qrs">${flashcode(17)}${flashcode(17)}</div>
+    <div class="av-band ob tg" data-t="0">
+      <div class="av-n">${bars(24, 9)}<i>Numéro de l'avis<br>de contravention</i><b>2026 1083 2811</b></div>
+      <b class="av-ti">AVIS DE CONTRAVENTION</b>
+      <div class="av-d"><i>Date de l'avis<br>de contravention</i><b>03/12/2026</b></div>
+    </div>
+    <div class="av-mid">
+      <p class="ob">Madame, Monsieur,<br>Le véhicule dont le certificat d'immatriculation est établi à votre nom a fait l'objet d'un contrôle ayant permis de constater l'infraction figurant ci-dessous.</p>
+      <div class="av-addr ob"><div class="av-dm">${flashcode(15)}<span>83896 · 2 · 1<br>1/3 · 554</span></div><span class="mono">MOREAU INES<br>12 RUE DES TANNEURS<br>69001 LYON</span></div>
+    </div>
+    <div class="av-g">
+      <div class="av-box ob"><h6>DESCRIPTION DE L'INFRACTION</h6>
+        <b>EXCÈS DE VITESSE INFÉRIEUR À 20 KM/H PAR CONDUCTEUR DE VÉHICULE À MOTEUR · VITESSE MAXIMALE AUTORISÉE SUPÉRIEURE À 50 KM/H</b>
+        <span>– Prévue et réprimée par Art. R. 413-14 §I du C. de la route.</span>
+        <span>Votre véhicule a été contrôlé à : 92 km/h</span><span>– Pour une vitesse limite autorisée de : 80 km/h</span><span class="tg" data-t="1">– La vitesse retenue est de : 87 km/h</span>
+        <span><b>Date / heure :</b> le 28/11/2026 à 17h42</span><span>D1083 · Direction : Lyon vers Bourg-en-Bresse</span><span>VILLARS-LES-DOMBES · 01330</span></div>
+      <div class="av-box ob"><h6>Identification du véhicule</h6><span>• Immatriculation : AB-123-CD</span><span>• Pays : FRANCE</span><span>• Marque : PEUGEOT</span>
+        <h6>Appareil de contrôle</h6><span>• Appareil de contrôle homologué : cinémomètre fixe</span><span>• Date de dernière vérification : 14/03/2026</span>
+        <h6>Agent verbalisateur</h6><span>• Code Service : CACIR</span></div>
+      <div class="av-box ob"><h6>Effet(s) sur le permis de conduire</h6><span class="tg" data-t="3">– Cette infraction entraîne un retrait de 1 point(s) du permis de conduire.</span></div>
+      <p class="av-info ob">Pour toute information complémentaire, consultez le site Internet www.antai.gouv.fr</p>
+      <div class="av-box ok ob"><h6>VOUS RECONNAISSEZ L'INFRACTION</h6>
+        <span>Le paiement de l'amende entraîne la reconnaissance de l'infraction et le retrait de point(s).</span>
+        <span class="av-mt">Montant de l'amende :</span>
+        <div class="av-t"><span>AMENDE<br>MINORÉE</span><em>Si vous payez dans les 15 jours à compter du 03/12/2026 (30 jours en cas de paiement en ligne)</em><b class="tg" data-t="2">45 €</b></div>
+        <div class="av-t"><span>AMENDE<br>FORFAITAIRE</span><em>Si vous payez du 16e au 45e jour (60e jour en ligne)</em><b>68 €</b></div>
+        <div class="av-t"><span>AMENDE<br>MAJORÉE</span><em>Si vous ne payez pas ou ne contestez pas dans les 45 jours</em><b>180 €</b></div></div>
+      <div class="av-box red ob"><h6>VOUS CONTESTEZ AVOIR COMMIS L'INFRACTION</h6>
+        <span>1. Si votre véhicule a été vendu, cédé, volé ou détruit, ou vos plaques usurpées,</span><span>2. ou si un autre conducteur utilisait votre véhicule :</span>
+        <span class="it">Dans ces deux cas, vous n'effectuez ni paiement ni consignation.</span>
+        <span>3. Pour tout autre motif, vous devez verser une consignation d'un montant égal à celui de l'amende forfaitaire.</span>
+</div>
+    </div>
+    <div class="av-foot">${flashcode(15)}</div>
+    <div class="pa-wm grey">SPECIMEN</div>
+  </div>`,
+  caf: () => `<div class="pa cr">
+    <div class="cr-l">
+      <div class="cr-logo tg" data-t="0"><span>Caf</span></div>
+      <div class="cr-b ob"><i>N° DOSSIER :</i><b>1234567 X</b><i class="k">Référence</i><b class="blur">2026-IND-4821</b></div>
+      <div class="cr-b ob"><i>NOUS CONTACTER :</i><span class="k">Nous téléphoner :</span><span class="cr-tel"><b>3230</b><em>Service gratuit<br>+ prix appel</em></span><span class="k">Nous écrire :</span><span>Caf<br>TSA 00000<br>69000 LYON</span><span class="k">Tous nos contacts sur caf.fr</span></div>
+      <div class="cr-b ob"><i>Dossier suivi par :</i><span>Service prestations</span><i>Service :</i><span>PÔLE LOGEMENT</span></div>
+    </div>
+    <div class="cr-r">
+      <div class="cr-t ob"><span>Les Prestations Caf</span><b>Notification de dette</b></div>
+      <div class="cr-a ob"><small>541</small>MME MOREAU INES<br>12 RUE DES TANNEURS<br>69001 LYON</div>
+      <div class="cr-d ob">Le 02/12/2026</div>
+      <p class="ob">Madame,</p>
+      <p class="ob">Suite au réexamen de vos droits à l'aide personnalisée au logement, vous avez perçu à tort la somme de <span class="tg" data-t="1">487,32 €</span> pour la période de 07/2026 à 09/2026.</p>
+      <div class="ob"><table class="cr-tab"><tr><th>Mois</th><th>Versé</th><th>Dû</th><th>Indu</th></tr><tr><td>07/2026</td><td>312,40</td><td>150,96</td><td>161,44</td></tr><tr><td>08/2026</td><td>312,40</td><td>149,80</td><td>162,60</td></tr><tr><td>09/2026</td><td>312,40</td><td>149,12</td><td>163,28</td></tr><tr class="tot"><td>Total</td><td></td><td></td><td>487,32</td></tr></table></div>
+      <p class="ob tg" data-t="3">Cette somme sera récupérée par retenues sur vos prochaines prestations.</p>
+      <p class="ob">Vous pouvez contester cette décision auprès de la commission de recours amiable <span class="tg" data-t="2">avant le 02/02/2027</span>.</p>
+      <p class="ob cr-sig">La caisse d'Allocations familiales.</p>
+    </div>
+    <div class="cr-f"><div><b>Emplacement réservé à la Caf</b><span>NCD MOREA R 011220261253 455004 AL</span></div>${bars(26, 4)}</div>
+    <div class="pa-wm">SPÉCIMEN</div>
+  </div>`,
+  recouv: () => `<div class="pa rc">
+    <div class="rc-top"><div class="rc-logo tg" data-t="0"><span>A</span><div><b>ARVEL</b><small>Recouvrement de créances</small></div></div>
+      <div class="rc-ref ob">Réf. dossier : <b>ARV-2026-118734</b><br>Créancier : <b>LUMIO TÉLÉCOM</b><br>Lyon, le 01/12/2026</div></div>
+    <div class="rc-a ob">MME INES MOREAU<br>12 RUE DES TANNEURS<br>69001 LYON</div>
+    <div class="rc-stamp">MISE EN DEMEURE</div>
+    <div class="rc-obj ob">Objet : <b>DERNIER AVIS AVANT POURSUITES</b></div>
+    <p class="ob">Madame,</p>
+    <p class="ob">Malgré nos précédentes relances, vous restez redevable envers notre client LUMIO TÉLÉCOM des sommes détaillées ci-dessous.</p>
+    <div class="ob"><table class="rc-tab">
+      <tr><td>Principal · factures 03/2026 et 04/2026</td><td>179,80 €</td></tr>
+      <tr class="tg" data-t="2"><td>Frais de recouvrement</td><td>45,00 €</td></tr>
+      <tr class="tg" data-t="2"><td>Frais de dossier</td><td>24,00 €</td></tr>
+      <tr><td>Pénalités de retard</td><td>12,60 €</td></tr>
+      <tr class="tot"><td>TOTAL À RÉGLER</td><td class="tg" data-t="1">261,40 €</td></tr></table></div>
+    <p class="ob rc-threat tg" data-t="3">Sans règlement sous 8 jours, votre dossier sera transmis à notre service contentieux en vue d'engager des poursuites judiciaires à votre encontre.</p>
+    <p class="ob">Veuillez agréer, Madame, nos salutations distinguées.</p>
+    <div class="rc-cut"><span>✂</span></div>
+    <div class="rc-slip ob"><div><i>TALON À JOINDRE À VOTRE RÈGLEMENT</i><span>Dossier ARV-2026-118734</span><span>Montant : <b>261,40 €</b></span></div>${bars(20, 7)}</div>
+    <div class="pa-wm">SPÉCIMEN</div>
+  </div>`
+};
+const SCANS = {
+  caf: { words: 236, chips: [['Expéditeur', 'Caf', 'v'], ['Montant', '487,32 €', 'y'], ['Date limite', '2 févr. 2027', 'y'], ['Conséquence', 'Retenues sur aides', 'r']],
+    checks: ['Délai de recours : 2 mois', 'Total des 3 mois = 487,32 €', 'Retenues plafonnées par la loi'], found: '5 solutions trouvées', id: ['caf', 'Notification de dette', 'Caf'] },
+  amende: { words: 312, chips: [['Expéditeur', 'ANTAI', 'v'], ['Vitesse retenue', '87 km/h', 'y'], ['À payer', '45 € (minorée)', 'y'], ['Permis', '−1 point', 'r']],
+    checks: ['Radar vérifié il y a moins d\'un an', 'Barème 3e classe : 45 / 68 / 180 €', 'Délai de contestation : 45 jours'], found: '4 options trouvées', id: ['amende', 'Avis de contravention', 'ANTAI'] },
+  recouv: { words: 198, chips: [['Expéditeur', 'Recouvrement', 'v'], ['Réclamé', '261,40 €', 'y'], ['Frais non dus', '− 69 €', 'g'], ['Menace', 'Pas un huissier', 'g']],
+    checks: ['Frais sans décision de justice : non dus', 'Mention légale obligatoire : absente', 'Dette de mars 2026 : pas prescrite'], found: '4 solutions trouvées', id: ['recouv', 'Mise en demeure', 'Société de recouvrement'] }
+};
+const AN_STEPS = ['Lecture', 'Extraction', 'Vérification', 'Conseils'];
+V.analyse = () => {
+  const d = SCANS[S.doc] || SCANS.caf;
+  return `
+<section class="screen dark an-screen">
+  <div class="an-head"><h1>Analyse en cours</h1>
+    <div class="an-steps">${AN_STEPS.map((t, i) => `<span class="as" data-s="${i}"><i>${I('check', 10, '#fff', 3.4)}</i>${t}</span>`).join('')}</div>
+    <div class="an-prog"><i></i><b class="an-pct">0 %</b></div>
+    <p class="an-status" aria-live="polite">${S.fileName ? `J'ouvre ${esc(S.fileName)}…` : 'Je cadre ton courrier…'}</p></div>
+  <div class="hx" data-n="${d.chips.length}">
+    <div class="hx-floor"></div><div class="hx-halo"></div>
+    ${Array.from({ length: 14 }, (_, i) => `<i class="hx-dot" style="--x:${(i * 37) % 100}%;--d:${(i % 7) * .35}s;--s:${2 + (i % 4)}px"></i>`).join('')}
+    <div class="hx-orbit"><i></i><i></i></div>
+    <div class="hx-sc"><div class="hx-doc">
+      <div class="hx-paper">${(PAPER[S.doc] || PAPER.caf)()}</div>
+      <div class="hx-holo"></div>
+      <div class="hx-laser"></div>
+      <span class="hx-c c1"></span><span class="hx-c c2"></span><span class="hx-c c3"></span><span class="hx-c c4"></span>
+      <div class="hx-ok">${I('check', 26, '#fff', 3)}</div>
+    </div></div>
+    <div class="hx-id">${sender(d.id[0], 30)}<span><small>Document reconnu</small><b>${d.id[1]}</b><em>${d.id[2]}</em></span>${I('circle-check', 18, '#34D399', 2.4)}</div>
+    <div class="hx-verify">${d.checks.map((c, i) => `<div class="hv" data-v="${i}"><span class="hv-i"><em></em>${I('check', 12, '#fff', 3.2)}</span>${c}</div>`).join('')}</div>
+  </div>
+  <svg class="hx-beams" aria-hidden="true"></svg>
+  <div class="hx-chips">${d.chips.map((c, i) => `<div class="hx-chip ${c[2]}" data-c="${i}"><small>${c[0]}</small><b data-final="${esc(c[1])}">${c[1]}</b></div>`).join('')}</div>
+</section>`;
+};
+
+const FIND = {
+  recouv: { kick: 'Attention', t: 'Tu allais payer 69 € de trop', pre: '−', big: 69, bigT: 'perdus si tu paies cette lettre telle quelle',
+    items: [['Frais de recouvrement', '45 €'], ['Frais de dossier', '24 €']], note: 'Ces frais sont interdits sans décision de justice.',
+    st: 'Ta lettre de contestation est prête', doc: 'Contestation des frais · dossier ARV-2026-118734', gain: 'Tu paies <b>192,40 €</b> au lieu de 261,40 €',
+    cta: 'Débloquer ma lettre', sub: '4,99 €/mois · rentabilisé 13 fois sur ce courrier' },
+  amende: { kick: 'Le prix monte', t: 'Ton amende va augmenter toute seule', pre: '+', big: 135, bigT: 'en plus si tu oublies de payer',
+    items: [['À partir du 3 janv.', '68 €'], ['À partir du 2 févr.', '180 €']], note: 'Personne ne te préviendra avant ces hausses.',
+    st: 'Je te préviens avant chaque hausse', doc: 'Rappel du 26 déc. · « Paie 45 € avant le 2 janvier »', gain: 'Tu paies <b>45 €</b>, jamais 180 €',
+    cta: 'Activer mes rappels', sub: 'Inclus dans Premium · 4,99 €/mois' },
+  caf: { kick: 'Sans réponse', t: 'La Caf va se rembourser sur tes aides', pre: '−', big: 487.32, bigT: 'retenus sur tes prochaines aides',
+    items: [['Tu peux répondre jusqu\'au', '2 févr.'], ['Ensuite', 'retenues auto.']], note: 'Tu peux étaler, contester ou demander une remise.',
+    st: 'Ta demande d\'échéancier est prête', doc: 'Demande d\'échéancier · 6 × 81,22 €', gain: '<b>81,22 €</b> par mois au lieu de tout d\'un coup',
+    cta: 'Débloquer ma lettre', sub: '4,99 €/mois · tes 5 solutions prêtes' }
+};
+function findCard(k) {
+  const f = FIND[k], open = unlocked() || (k === 'amende' && S.premium);
+  return `<div class="fx">
+    <div class="fx-risk">
+      <span class="fx-pulse"></span>
+      <div class="fx-kick">${I('triangle-alert', 14, '#FF9DB0', 2.6)}${f.kick}</div>
+      <div class="fx-t">${f.t}</div>
+      <div class="fx-big"><b>${f.pre}<span data-count="${f.big}">${fmtE(f.big)}</span></b><small>${f.bigT}</small></div>
+      <div class="fx-items ${k === 'recouv' ? 'strike' : ''}">${f.items.map(x => `<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
+      <p class="fx-note">${f.note}${k === 'recouv' ? law('l1118') : ''}</p>
+    </div>
+    <div class="fx-arrow"><span>${I('arrow-down', 16, '#fff', 2.6)}</span>C-Plié a la solution</div>
+    <div class="fx-sol">
+      <div class="fx-st">${I('circle-check', 18, '#34D399', 2.4)}${f.st}</div>
+      <div class="fx-doc"><div class="fd-paper"><b>${f.doc}</b><i></i><i></i><i style="width:78%"></i><i style="width:56%"></i></div>${open ? '' : `<span class="fd-lock">${I('lock', 16, '#fff', 2.4)}</span>`}</div>
+      <p class="fx-gain">${f.gain}</p>
+      ${open ? `<button class="fx-cta on" ${k === 'amende' ? 'data-act="toast" data-msg="Rappels activés : 26 déc. et 1er janv."' : 'data-go="solutions"'}><span><b>${k === 'amende' ? 'Rappels activés' : 'Voir ma lettre'}</b><small>${k === 'amende' ? 'Je te préviens avant le 2 janvier' : 'Débloquée'}</small></span>${I('chevron-right', 18, '#fff', 2.4)}</button>`
+      : `<button class="fx-cta" data-act="paywall"><span class="fc-i">${I('crown', 18, '#1B1340', 2.2)}</span><span><b>${f.cta}</b><small>${f.sub}</small></span>${I('chevron-right', 18, '#1B1340', 2.6)}</button>`}
+    </div>
+  </div>`;
+}
+const unlocked = () => S.premium || S.freeUsed === S.doc;
+function paywall() {
+  const f = FIND[S.doc] || FIND.caf, rc = S.doc === 'recouv', plan = S.plan || 'm';
+  return `<div class="pw">
+    <div class="pw-hero"><span class="pw-crown">${I('crown', 26, '#1B1340', 2.2)}</span><div><small>C-Plié Premium</small><h3>Règle tes courriers sans stress</h3></div></div>
+    ${rc ? `<div class="pw-roi"><div class="pr-row"><span>Ce que je t'ai trouvé</span><i><u style="--w:100%"></u></i><b>69 €</b></div><div class="pr-row me"><span>Premium, par mois</span><i><u style="--w:7%"></u></i><b>4,99 €</b></div></div>` : ''}
+    <ul class="pw-feat">
+      <li>${I('file-text', 17, '#6A3DFF', 2.2)}<span><b>Ta lettre prête à envoyer</b><small>Avec la bonne loi et tes références</small></span></li>
+      <li>${I('shield-check', 17, '#6A3DFF', 2.2)}<span><b>Je vérifie chaque courrier</b><small>Erreurs, frais illégaux, délais</small></span></li>
+      <li>${I('bell-ring', 17, '#6A3DFF', 2.2)}<span><b>Rappels avant chaque date limite</b><small>Fini les majorations</small></span></li>
+      <li>${I('sparkles', 17, '#6A3DFF', 2.2)}<span><b>Courriers illimités</b><small>Caf, impôts, amendes, dettes…</small></span></li>
+    </ul>
+    <div class="pw-plans" role="radiogroup" aria-label="Formule">
+      <button role="radio" aria-checked="${plan === 'm'}" class="pw-plan ${plan === 'm' ? 'on' : ''}" data-act="plan" data-p="m"><span class="pp-badge">Le plus choisi</span><b>Mensuel</b><span class="pp-price">4,99 €<small>/mois</small></span><small>Sans engagement</small></button>
+      <button role="radio" aria-checked="${plan === 'u'}" class="pw-plan ${plan === 'u' ? 'on' : ''}" data-act="plan" data-p="u"><b>Ce courrier</b><span class="pp-price">1,99 €</span><small>Paiement unique</small></button>
+    </div>
+    <button class="btn" data-act="subscribe">${plan === 'm' ? 'Passer à Premium · 4,99 €/mois' : 'Débloquer ce courrier · 1,99 €'}</button>
+    ${S.freeUsed ? '' : `<button class="btn ghost" data-act="usefree">${I('sparkles', 17, 'currentColor', 2.2)}Utiliser mon 1er courrier offert</button>`}
+    <p class="small pw-note">Démo : aucun paiement réel. Résiliable à tout moment.</p>
+  </div>`;
+}
+function resultCAF() {
+  const d = DOCS.caf, n = daysLeft(d.deadline), u = urg(n);
+  return `
+<section class="screen light">
+  ${hdr('Courrier analysé', true, `<button class="iconbtn" data-act="toast" data-msg="Lien de partage copié" aria-label="Partager">${I('share', 19)}</button>`)}
+  <div class="scroll pad">
+    <div class="from">${sender('caf')}<div><b>CAF</b><span>Reçu le ${d.received}</span></div><span class="pill red">${I('circle-alert', 15, 'currentColor', 2.4)}Action requise</span></div>
+    ${findCard('caf')}
+    <div class="amount-card">
+      <span class="sens pay">${I('arrow-up-right', 14, 'currentColor', 2.4)}Tu dois payer</span>
+      <div class="amt"><span data-count="${d.amount}">${fmtE(d.amount)}</span></div>
+      <p>${d.headline.replace('te réclame', 'te réclame cette somme')}.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><span class="fi violet">${I('calendar-days', 19, '#6A3DFF')}</span><small>Réponds avant le</small><b>${fmtD(d.deadline)}</b></div>
+      <div class="fact"><span class="fi" style="background:${u.bg}">${I('clock-3', 19, u.fg)}</span><small>Il te reste</small><b>${n} jours <em style="color:${u.fg}">· ${u.t}</em></b></div>
+    </div>
+    <div class="summary"><div class="kicker">${I('sparkles', 16, '#6A3DFF')}EN RÉSUMÉ</div><p>${d.summary}</p></div>
+    <button class="quote ${S.highlight ? 'open' : ''}" data-act="quote" aria-expanded="${S.highlight}">
+      <span class="q-top">${I('file-text', 16, '#6A3DFF')}Voir la phrase sur ton courrier ${I('chevron-down', 16, '#6A3DFF')}</span>
+      <span class="q-body"><span class="qi">${d.quote}</span></span>
+    </button>
+    <div class="rights card">
+      <div class="tc-h"><b>Tes droits face à cette dette</b></div>
+      <div class="ck ok">${I('circle-check', 18, '#059669', 2.2)}<span><b>Tu peux contester jusqu'au 2 février 2027</b><small>Par un recours amiable, gratuit, auprès de la Caf.</small>${law('r1421')}</span></div>
+      <div class="ck ok">${I('circle-check', 18, '#059669', 2.2)}<span><b>Tu peux demander une remise de dette</b><small>Si ta situation est difficile et que tu n'as fait aucune fausse déclaration.</small>${law('l5532')}</span></div>
+    </div>
+    ${toolsHead('Outils pour ce courrier', 'Caf · dette')}
+    <button class="tool-card sim" data-go="solutions">
+      <span class="tc-txt"><b>Simuler un paiement en plusieurs fois</b><small>Vois combien tu paierais chaque mois</small></span>
+      <span class="bars" aria-hidden="true">${[2, 3, 4, 6, 8, 10].map((m, i) => `<i style="--h:${Math.round(100 / m * 2.2)}%;--d:${i * .06}s"><em>${m}</em></i>`).join('')}</span>
+    </button>
+    <button class="tool-card" data-go="reponse">${I('file-text', 22, '#6A3DFF')}<span class="tc-txt"><b>Préparer ma lettre</b><small>Avec ton n° d'allocataire, prête à envoyer ou imprimer</small></span>${I('chevron-right', 18, '#A79FC4')}</button>
+    <p class="affil">Organisme reconnu : CAF. C-Plié n'est pas affilié à la CAF.</p>
+  </div>
+  <div class="dock"><button class="btn" data-go="solutions">Voir mes ${SOLS.caf.length} solutions${I('arrow-right', 19, '#fff', 2.2)}</button></div>
+</section>`;
+}
+
+function resultAmende() {
+  const d = DOCS.amende;
+  const cur = d.tiers.findIndex(t => !t.until || TODAY <= t.until);
+  const n = daysLeft(d.tiers[0].until), u = urg(n);
+  return `
+<section class="screen light">
+  ${hdr('Courrier analysé', true, `<button class="iconbtn" data-act="toast" data-msg="Lien de partage copié" aria-label="Partager">${I('share', 19)}</button>`)}
+  <div class="scroll pad">
+    <div class="from">${sender('amende')}<div><b>ANTAI · radar</b><span>Avis envoyé le ${d.received}</span></div><span class="pill red">${I('circle-alert', 15, 'currentColor', 2.4)}À payer</span></div>
+    ${findCard('amende')}
+    ${toolsHead('Ton passage au radar', 'Reconstitué à partir de ton avis')}
+    ${mapCard(d.radar)}
+    ${speedo(d.radar)}
+    ${pointsCard()}
+    <div class="amount-card">
+      <span class="sens pay">${I('arrow-up-right', 14, 'currentColor', 2.4)}Tu dois payer à l'État</span>
+      <div class="amt"><span data-count="45">45&nbsp;€</span><small>aujourd'hui</small></div>
+      <p>${d.title} · contravention de 3e classe.</p>
+    </div>
+    <div class="tiers" role="list" aria-label="Évolution du montant">
+      ${d.tiers.map((t, i) => `<div role="listitem" class="tier ${i === cur ? 'now' : i < cur ? 'past' : ''}">
+        <span class="dot"></span><div><b>${t.amount} €</b>${i === cur ? `<span class="pill violet sm">Maintenant</span>` : `<small>${t.label}</small>`}</div><span class="tn">${i === cur ? `<b class="tl">${t.label}</b>` : ''}${t.note}</span></div>`).join('')}
+    </div>
+    <div class="facts one"><div class="fact row"><span class="fi" style="background:${u.bg}">${I('clock-3', 19, u.fg)}</span><div><small>Pour payer 45 € au lieu de 68 €, il te reste</small><b>${n} jours <em style="color:${u.fg}">· ${u.t}</em></b></div></div></div>
+    <div class="summary"><div class="kicker">${I('sparkles', 16, '#6A3DFF')}EN RÉSUMÉ</div><p>${d.summary}</p></div>
+    ${toolsHead('Que faire maintenant ?', 'Selon qui conduisait')}
+    ${whoCard()}
+    ${avisCheck()}
+    ${telepayBox(false)}
+    <p class="affil">Organisme reconnu : ANTAI. C-Plié n'est pas affilié à l'ANTAI. Données d'exemple fictives.</p>
+  </div>
+  <div class="dock two">
+    ${offBtn('payAmende', 'payopen')}
+    <button class="btn ghost" data-act="contest">Je ne suis pas d'accord</button>
+  </div>
+</section>`;
+}
+function resultRecouv() {
+  const d = DOCS.recouv, w = v => (v / d.amount * 100).toFixed(1) + '%';
+  return `
+<section class="screen light">
+  ${hdr('Courrier analysé', true, `<button class="iconbtn" data-act="toast" data-msg="Lien de partage copié" aria-label="Partager">${I('share', 19)}</button>`)}
+  <div class="scroll pad">
+    <div class="from">${sender('recouv')}<div><b>Arvel · recouvrement</b><span>Pour ${d.creditor} · reçu le ${d.received}</span></div><span class="pill amber">${I('shield-alert', 15, 'currentColor', 2.4)}À vérifier</span></div>
+    ${findCard('recouv')}
+    <div class="calm card">${I('shield-check', 22, '#047857', 2.2)}<div><b>Respire : ce n'est ni un huissier, ni un tribunal.</b><small>C'est une société payée par ${d.creditor} pour te relancer. Elle ne peut rien saisir et ne peut pas te forcer à payer sans décision d'un juge.</small></div></div>
+    ${toolsHead('Outils pour ce courrier', 'Recouvrement de dette')}
+    <div class="tool-card checks">
+      <div class="tc-h"><b>Contrôle de la lettre</b><span class="pill amber sm">1 anomalie</span></div>
+      <div class="ck ok">${I('circle-check', 18, '#059669', 2.2)}<span><b>Créancier nommé</b><small>${d.creditor}, ton ancien opérateur internet.</small></span></div>
+      <div class="ck ok">${I('circle-check', 18, '#059669', 2.2)}<span><b>Sommes détaillées</b><small>Principal, frais et pénalités apparaissent séparément.</small></span></div>
+      <div class="ck no">${I('circle-x', 18, '#C21740', 2.2)}<span><b>Mention légale obligatoire absente</b><small>Une mise en demeure de recouvrement doit reproduire l'article L111-8 sur les frais. Elle n'y est pas.</small>${law('r1244')}</span></div>
+      <div class="ck warn">${I('triangle-alert', 18, '#9A5B00', 2.2)}<span><b>« Sous 8 jours » : délai choisi par la société</b><small>Rien ne se déclenche automatiquement le 9 décembre.</small></span></div>
+    </div>
+    <div class="tool-card presc">
+      <div class="tc-h"><b>Est-ce que la dette est trop vieille ?</b><span class="pill violet sm">Prescription</span></div>
+      <div class="pr-line"><span class="pr-fill" style="--p:${Math.round((TODAY - new Date(2026, 2, 15)) / (new Date(2028, 2, 15) - new Date(2026, 2, 15)) * 100)}%"></span><i class="pr-now" style="left:${Math.round((TODAY - new Date(2026, 2, 15)) / (new Date(2028, 2, 15) - new Date(2026, 2, 15)) * 100)}%"><em>Aujourd'hui</em></i></div>
+      <div class="pr-ends"><span>Facture<br><b>mars 2026</b></span><span>Prescrite en<br><b>mars 2028</b></span></div>
+      <small>Une entreprise a 2 ans pour réclamer une facture en justice à un particulier. Ici, la dette n'est <b>pas prescrite</b> : elle reste due si elle est réelle. Les lettres de relance ne relancent pas ce délai.</small>${law('l2182')}
+    </div>
+    <div class="tool-card ladder">
+      <div class="tc-h"><b>Ce qui peut vraiment arriver</b></div>
+      <div class="ld now"><span class="ld-n">1</span><div><b>Lettres et appels</b><small>Tu es ici. Rien d'obligatoire, aucune saisie possible.</small></div><span class="pill violet sm">Maintenant</span></div>
+      <div class="ld"><span class="ld-n">2</span><div><b>Le créancier saisit un juge</b><small>Injonction de payer. Un commissaire de justice te remet la décision : tu as 1 mois pour t'y opposer.</small>${law('c1416')}</div></div>
+      <div class="ld"><span class="ld-n">3</span><div><b>Saisie possible</b><small>Seulement après une décision de justice devenue définitive.</small></div></div>
+    </div>
+    <p class="affil">Exemple fictif : Arvel et Lumio Télécom sont des noms inventés. C-Plié ne remplace pas un avocat : pour un litige important, appelle le 3039 (gratuit) pour être orienté vers un point-justice.</p>
+  </div>
+  <div class="dock"><button class="btn" data-go="solutions">Voir mes ${SOLS.recouv.length} solutions${I('arrow-right', 19, '#fff', 2.2)}</button></div>
+</section>`;
+}
+V.resultat = () => S.doc === 'amende' ? resultAmende() : S.doc === 'recouv' ? resultRecouv() : resultCAF();
+
+const SOLS = {
+  caf: [
+    { i: 'send', bg: '#E8F0FF', fg: '#2F6BFF', t: 'Rembourser en une fois', s: 'Un seul paiement de 487,32 € et c\'est terminé.' },
+    { i: 'calendar-days', bg: '#EFEAFF', fg: '#6A3DFF', t: 'Payer en plusieurs fois', s: 'Tu choisis le nombre de mois. Je rédige la demande.' },
+    { i: 'scale', bg: '#FFF1D6', fg: '#9A5B00', t: 'Contester leur calcul', s: 'Recours amiable si tes revenus ont été mal pris en compte.', law: 'r1421' },
+    { i: 'heart-handshake', bg: '#E6F6F0', fg: '#047857', t: 'Demander une remise de dette', s: 'Si ta situation est difficile, la Caf peut annuler tout ou partie de la dette.', law: 'l5532' },
+    { i: 'file-search', bg: '#F1EEF8', fg: '#5B5578', t: 'Demander le détail du calcul', s: 'Tu ne comprends pas d\'où vient la somme ? Demande-le avant de décider.' }
+  ],
+  recouv: [
+    { i: 'hand-coins', bg: '#E6F6F0', fg: '#047857', t: 'Payer seulement ce que je dois', s: '179,80 €, sans les 69 € de frais. Je cite la loi pour toi.', law: 'l1118' },
+    { i: 'circle-x', bg: '#FFE4EA', fg: '#C21740', t: 'Je ne dois rien', s: 'Tu avais résilié ou déjà payé : tu contestes la dette.' },
+    { i: 'file-search', bg: '#FFF1D6', fg: '#9A5B00', t: 'Demander les preuves d\'abord', s: 'Contrat, factures et mandat de la société, avant de payer.', law: 'r1244' },
+    { i: 'calendar-days', bg: '#EFEAFF', fg: '#6A3DFF', t: 'Payer en plusieurs fois', s: 'Un échéancier sur les 179,80 € seulement.' }
+  ]
+};
+const CONTACT = {
+  caf: { tel: '3230', t: 'Appeler la Caf · 3230', s: 'Service gratuit + prix de l\'appel. Pour une question sur ton dossier.' },
+  recouv: { tel: '3039', t: 'Parler à un juriste · 3039', s: 'Gratuit et anonyme : le numéro du ministère de la Justice pour être orienté vers un point-justice.' }
+};
+const TIPS = {
+  caf: '<b>Tu penses qu\'ils se trompent ?</b> Conteste ou demande le détail d\'abord : tu as jusqu\'au 2 février 2027.',
+  recouv: '<b>Ne paie jamais les frais de recouvrement.</b> Sans décision de justice, la loi les met à la charge de l\'entreprise.'
+};
+V.solutions = () => {
+  const L = SOLS[S.doc] || SOLS.caf;
+  if (S.sol >= L.length) S.sol = 0;
+  return `
+<section class="screen light">
+  ${hdr('Solutions')}
+  <div class="scroll pad">
+    <h1 class="h1">${L.length} solutions possibles</h1>
+    <p class="sub">Choisis celle qui te correspond. Je prépare le reste.</p>
+    <div class="tip">${I('lightbulb', 18, '#9A5B00')}<span>${TIPS[S.doc] || TIPS.caf}</span></div>
+    <div role="radiogroup" aria-label="Solutions" class="sols">
+      ${L.map((o, i) => `<button role="radio" aria-checked="${S.sol === i}" class="sol ${S.sol === i ? 'on' : ''}" data-sol="${i}">
+        <span class="si" style="background:${o.bg}">${I(o.i, 24, o.fg)}</span><span class="st2"><b>${o.t}</b><small>${o.s}</small></span><span class="radio">${I('check', 14, '#fff', 3)}</span></button>`).join('')}
+    </div>
+    ${L[S.sol] && L[S.sol].law ? `<div class="sol-law">${I('book-open', 16, '#6A3DFF', 2.2)}<span>Ta lettre s'appuie sur la loi.${law(L[S.sol].law)}</span></div>` : ''}
+    ${CONTACT[S.doc] ? `<a class="human" href="tel:${CONTACT[S.doc].tel}"><span class="hu-i">${I('phone', 18, '#0E9C8E', 2.2)}</span><span><b>${CONTACT[S.doc].t}</b><small>${CONTACT[S.doc].s}</small></span>${I('chevron-right', 18, '#A79FC4')}</a>` : ''}
+    <div style="height:40px"></div>
+  </div>
+  <div class="dock"><button class="btn" data-go="reponse">Préparer ma lettre${I('arrow-right', 19, '#fff', 2.2)}</button></div>
+</section>`;
+};
+function letterText() {
+  const m = S.months, ref = S.refs.ref.trim(), PROFIL = [S.prof.nom, ...adrLines()];
+  const base = { from: PROFIL, lieu: 'Lyon, le 5 décembre 2026', hello: 'Madame, Monsieur,', bye: 'Je vous prie d\'agréer, Madame, Monsieur, l\'expression de mes salutations distinguées.', sign: S.prof.nom };
+  if (S.doc === 'recouv') {
+    const d = DOCS.recouv, per = fmtE(Math.round(d.sure / m * 100) / 100), law = 'article L111-8 du code des procédures civiles d\'exécution';
+    const L = [
+      { objet: `Règlement du principal et contestation des frais · dossier ${d.dossier}`,
+        body: `Je reconnais devoir le montant des factures de mars et avril 2026, soit 179,80 €, que je vous règle ce jour. En revanche, je conteste les frais de recouvrement (45,00 €) et de dossier (24,00 €) : sans titre exécutoire, ces frais restent à la charge du créancier (${law}).`,
+        more: 'Je vous remercie de m\'indiquer sur quelle clause de mon contrat reposent les pénalités de retard de 12,60 €. À défaut, je ne les réglerai pas. Je considérerai ce dossier comme soldé à réception de mon règlement.' },
+      { objet: `Contestation de créance · dossier ${d.dossier}`,
+        body: 'Je conteste devoir cette somme : j\'ai résilié mon abonnement Lumio Télécom avant la période facturée et je ne suis redevable d\'aucune facture.',
+        more: `Vous trouverez ci-joint la preuve de ma résiliation. Je vous demande de cesser toute relance et de me confirmer par écrit la clôture de ce dossier. Je rappelle que, sans titre exécutoire, aucuns frais de recouvrement ne peuvent m'être réclamés (${law}).`, pj: 'Pièce jointe : preuve de résiliation' },
+      { objet: `Demande de justificatifs · dossier ${d.dossier}`,
+        body: 'Avant tout règlement, je vous demande de me transmettre le contrat signé avec Lumio Télécom, le détail des factures réclamées et le mandat qui vous autorise à agir pour son compte.',
+        more: `Je constate que votre courrier ne reproduit pas l'${law}, mention pourtant obligatoire, et que les frais de recouvrement réclamés ne sont pas dus sans titre exécutoire. Dans l'attente de ces documents, je ne procéderai à aucun paiement.` },
+      { objet: `Proposition d'échéancier · dossier ${d.dossier}`,
+        body: `Je reconnais devoir le montant des factures de mars et avril 2026, soit 179,80 €. Ma situation ne me permet pas de régler cette somme en une fois : je vous propose ${m} mensualités de ${per}, à partir de janvier 2027.`,
+        more: `Les frais de recouvrement et de dossier (69,00 €) ne sont pas dus sans titre exécutoire (${law}). Je vous remercie de me confirmer votre accord par écrit.` }
+    ][Math.min(S.sol, 3)];
+    const dos = fv('dos', d.dossier), cre = fv('cre', d.creditor);
+    return { ...base, ...L, ref: dos, idLabel: 'Réf. dossier', idVal: dos, refLine: `Réf. dossier : ${dos} · Créancier : ${cre}`,
+      dest: [fv('dest', 'Arvel Recouvrement'), 'Service clients', '69003 Lyon'], mail: 'contact@arvel.example',
+      intro: 'J\'ai bien reçu votre courrier du 1er décembre 2026 me réclamant la somme de 261,40 € pour le compte de Lumio Télécom.' };
+  }
+  const per = fmtE(Math.round(DOCS.caf.amount / m * 100) / 100), indu = 'indu d\'aide personnalisée au logement de 487,32 €';
+  const L = [
+    { objet: `Remboursement d'un ${indu}`, to: 'Service des prestations',
+      body: 'Je vous informe que je souhaite rembourser cette somme en une seule fois, sans retenue sur mes prestations à venir.',
+      more: 'Je vous remercie de bien vouloir m\'indiquer les modalités de paiement ainsi que la référence à rappeler lors de mon règlement.' },
+    { objet: `Demande d'échéancier pour un ${indu}`, to: 'Service des prestations',
+      body: `Ma situation financière ne me permet pas de rembourser cette somme en une seule fois. Je sollicite donc un échéancier de ${m} mensualités de ${per}, à compter de janvier 2027.`,
+      more: 'Je reste à votre disposition pour vous transmettre tout justificatif de ma situation.' },
+    { objet: `Recours amiable contre une décision d'${indu}`, to: 'À l\'attention de la Commission de recours amiable',
+      body: 'Je forme un recours amiable contre cette décision, conformément aux articles L142-4 et R142-1 du code de la sécurité sociale : mes revenus de cette période ne me semblent pas avoir été correctement pris en compte. Je vous demande de bien vouloir réexaminer mon dossier.',
+      more: 'Dans l\'attente de votre réponse, je vous remercie de bien vouloir suspendre le recouvrement de cette somme. Vous trouverez ci-joint mes justificatifs de revenus pour la période concernée.',
+      pj: 'Pièces jointes : justificatifs de revenus de juillet à septembre 2026' },
+    { objet: `Demande de remise de dette · ${indu}`, to: 'Service des prestations',
+      body: 'Ma situation financière est aujourd\'hui précaire et ne me permet pas de rembourser cette somme. En application de l\'article L553-2 du code de la sécurité sociale, je vous demande de bien vouloir m\'accorder une remise totale ou partielle de cette dette.',
+      more: 'Je n\'ai fait aucune fausse déclaration. Vous trouverez ci-joint les justificatifs de mes ressources et de mes charges actuelles.',
+      pj: 'Pièces jointes : justificatifs de ressources et de charges' },
+    { objet: `Demande de détail du calcul · ${indu}`, to: 'Service des prestations',
+      body: 'Afin de comprendre l\'origine de cette somme, je vous remercie de me communiquer le détail du calcul : les ressources retenues pour chaque mois et le motif précis du réexamen de mes droits.',
+      more: 'Dans l\'attente de ces éléments, je me réserve la possibilité de contester cette décision dans le délai de recours.' }
+  ][Math.min(S.sol, 4)];
+  const al = fv('alloc', '1234567 X');
+  return { ...base, ...L, ref, idLabel: 'N° allocataire', idVal: al, refLine: `N° allocataire : ${al}${ref ? ` · Réf. du courrier : ${ref}` : ''}`,
+    dest: [fv('dest', 'Caf'), L.to, 'TSA 00000, 69000 Lyon'],
+    intro: 'J\'ai bien reçu votre courrier du 2 décembre 2026 m\'informant d\'un trop-perçu d\'aide personnalisée au logement de 487,32 € pour la période de juillet à septembre 2026.' };
+}
+function letterPlain() {
+  const t = letterText();
+  return [t.from.join('\n'), t.dest.join('\n'), t.lieu, `Objet : ${t.objet}\n${t.refLine}`,
+    t.hello, t.intro, t.body, t.more, t.bye, t.sign, t.pj || ''].filter(Boolean).join('\n\n');
+}
+const mailSubject = () => letterText().objet;
+function mailBody() {
+  const t = letterText();
+  return [t.hello, t.intro, t.body, t.more, t.bye, `${t.sign}\n${t.from[1]}, ${t.from[2]}\n${t.refLine}`, t.pj ? t.pj.replace('Pièce jointe', 'En pièce jointe').replace('Pièces jointes', 'En pièces jointes') : ''].filter(Boolean).join('\n\n');
+}
+function letterHTML(kind) {
+  const t = letterText(), refH = S.doc === 'caf' ? (t.ref ? esc(t.ref) : '<mark>à compléter</mark>') : '';
+  return `<article class="lt ${kind}">
+    <div class="lt-from"><b>${t.from[0]}</b><span>${t.from[1]}</span><span>${t.from[2]}</span></div>
+    <div class="lt-to"><b>${t.dest[0]}</b><span>${t.dest[1]}</span><span>${t.dest[2]}</span></div>
+    <div class="lt-date">${t.lieu}</div>
+    <div class="lt-obj"><b>Objet :</b> ${t.objet}</div>
+    <div class="lt-ref">${S.doc === 'caf' ? `N° allocataire : ${t.idVal} · Réf. du courrier : <span data-refout>${refH}</span>` : t.refLine}</div>
+    <p>${t.hello}</p><p>${t.intro}</p><p class="ls-key">${t.body}</p><p>${t.more}</p><p>${t.bye}</p>
+    <div class="lt-sign">${kind === 'pdf' ? '<span>Signature</span>' : ''}<b>${t.sign}</b></div>
+    ${t.pj ? `<div class="lt-pj">${t.pj}${needs().some(n => attOf(n.k).length) ? ` (${needs().flatMap(n => attOf(n.k)).map(f => esc(f.name)).join(', ')})` : ''}</div>` : ''}
+  </article>`;
+}
+V.reponse = () => {
+  return `
+<section class="screen light">
+  ${hdr('Ta réponse')}
+  <div class="scroll pad">
+    ${(S.doc === 'caf' && S.sol === 1) || (S.doc === 'recouv' && S.sol === 3) ? `<div class="stepper card">
+      <div><b>Combien de mois ?</b><small>${fmtE(Math.round((S.doc === 'caf' ? DOCS.caf.amount : DOCS.recouv.sure) / S.months * 100) / 100)} par mois</small></div>
+      <div class="sp"><button class="iconbtn sm" data-months="-1" aria-label="Moins de mois">${I('minus', 18)}</button><output aria-live="polite">${S.months}</output><button class="iconbtn sm" data-months="1" aria-label="Plus de mois">${I('plus', 18)}</button></div>
+    </div>` : ''}
+    <div class="refs card">
+      <div class="refs-h"><b>Infos du dossier</b><span class="pill ${refsOk() ? 'green' : 'amber'}" data-refpill>${refsOk() ? '5/5 vérifiées' : '4/5 vérifiées'}</span></div>
+      ${(S.doc === 'recouv' ? REFS_R : REFS).map(r => r.v ? `<label class="ref-row ed"><span class="ref-ok">${I('check', 13, '#fff', 3)}</span><span class="rt"><small>${r.l} <em class="src">· ${r.src === 'profil' ? 'ton profil' : 'lu sur le courrier'}</em></small><input data-edit="${r.k}" value="${esc(fv(r.k, r.v))}" autocomplete="off" aria-label="${r.l}"></span><span class="pen">${I('pencil', 15, '#6A3DFF', 2.2)}</span></label>` :
+      `<label class="ref-row miss" for="ref-in"><span class="ref-warn">!</span><span class="rt"><small>${r.l} · à compléter</small><input id="ref-in" data-ref="${r.k}" value="${esc(S.refs.ref)}" placeholder="Ex. : 2026-IND-48213" autocomplete="off"><em>${r.hint}</em></span></label>`).join('')}
+    </div>
+    ${attCard()}
+    ${letterHTML('screen')}
+    <p class="note">${I('info', 15, '#6B6585')}Relis bien ta lettre. C-Plié ne l'envoie jamais à ta place.</p>
+    <div style="height:96px" aria-hidden="true"></div>
+  </div>
+  <div class="dock two">
+    <p class="needref-hint" data-needhint ${refsOk() ? 'hidden' : ''}>${I('lock', 14, '#9A5B00', 2.2)}Ajoute la référence de ton courrier en haut pour débloquer l'envoi.</p>
+    <button class="btn" data-act="send" ${refsOk() ? '' : 'disabled'} data-needref>${I('send', 19, '#fff')}Envoyer ma lettre</button>
+    <button class="btn ghost" data-go="pdf" ${refsOk() ? '' : 'disabled'} data-needref>${I('file-text', 18, 'currentColor')}Lettre PDF à imprimer</button>
+  </div>
+</section>`;
+};
+
+function okBurst() {
+  const cols = ['#9273FF', '#FF6FB1', '#FFC83D', '#34D399', '#5AA9FF', '#C4B2FF'];
+  const conf = Array.from({ length: 22 }, (_, i) => { const a = i / 22 * Math.PI * 2 + (i % 3) * .2, d = 95 + (i * 37) % 70; return `<i style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d - 20).toFixed(0)}px;--r:${(i * 67) % 360}deg;--c:${cols[i % 6]};--w:${[7, 5, 9, 4][i % 4]}px;--h:${[12, 5, 4, 10][i % 4]}px;--dl:${(i % 5) * .03}s"></i>`; }).join('');
+  const rays = Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('');
+  return `<div class="ok-rays">${rays}</div><div class="ok-conf">${conf}</div>
+  <div class="ok-badge"><span class="ok-glow"></span><svg viewBox="0 0 120 120"><defs><linearGradient id="okg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EEAB0"/><stop offset="1" stop-color="#10B981"/></linearGradient></defs>
+    <circle cx="60" cy="60" r="50" fill="url(#okg)" class="ok-disc"/><circle cx="60" cy="60" r="56" fill="none" stroke="#34D399" stroke-width="3" stroke-linecap="round" pathLength="100" class="ok-ring"/>
+    <path d="M38 61 L53 76 L83 45" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="ok-check"/></svg></div>`;
+}
+function envAnim() {
+  const t = letterText();
+  return `<div class="ok-stage env" aria-hidden="true">
+    <div class="ok-env">
+      <div class="env-back"></div>
+      <div class="env-letter"><b>${esc(t.objet.split(' · ')[0])}</b><i></i><i></i><i></i><i style="width:60%"></i><em>${esc(t.sign)}</em></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="env-seal"><svg viewBox="0 0 40 40" width="16" height="16" aria-hidden="true"><path d="M4 18.5 35 5.5 27.5 35 19 24z" fill="#fff"/><path d="M19 24 35 5.5 15.5 21.5z" fill="#E9E2FF"/></svg></div>
+    </div>
+    <div class="ok-trail">${Array.from({ length: 7 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
+    ${okBurst()}
+  </div>`;
+}
+function receiptAnim() {
+  return `<div class="ok-stage rec" aria-hidden="true">
+    <div class="rec-wrap">
+      <div class="rec-slot"></div>
+      <div class="rec-clip"><div class="rec-paper">
+        <b>ANTAI · Amende</b><span>Avis n° 2026 1083 2811</span><hr>
+        <div><span>Montant</span><b>45,00 €</b></div><div><span>Tarif</span><b>minoré</b></div><div><span>Date</span><b>05/12/2026</b></div><div><span>Économie</span><b class="g">−23,00 €</b></div>
+        <i class="zig"></i>
+      </div></div>
+      <div class="rec-stamp">PAYÉ</div>
+    </div>
+    ${okBurst()}
+  </div>`;
+}
+V.regle = () => {
+  const paid = S.doc === 'amende', rc = S.doc === 'recouv', sl = (SOLS[S.doc] || SOLS.caf)[S.sol];
+  const contest = S.doc === 'caf' && S.sol === 2;
+  const steps = paid ? [
+    ['check', 'Amende payée', 'Aujourd\'hui · 45 € au lieu de 68 €', 'done'],
+    ['file-check', 'Preuve rangée dans ton coffre', 'Ton reçu de paiement, toujours avec toi', 'done'],
+    ['calendar-days', 'Ton point revient', 'Le 5 juin 2027, si aucune nouvelle infraction', 'next']
+  ] : [
+    ['check', rc ? 'Lettre envoyée à Arvel' : 'Lettre envoyée à la Caf', 'Aujourd\'hui, 5 déc. 2026', 'done'],
+    ['clock-3', 'Réponse attendue', contest ? 'La commission a 2 mois pour répondre' : 'Je surveille tes nouveaux courriers', 'now'],
+    ['bell-ring', 'Je te relance', 'Le 5 janv. 2027 si rien n\'arrive', 'next']
+  ];
+  return `
+<section class="screen light okscreen">
+  <div class="scroll" style="padding-bottom:130px">
+  <div class="ok-wrap">
+    ${paid ? receiptAnim() : envAnim()}
+    <div class="ok-txt">
+      <h1>${paid ? 'Amende réglée' : 'Lettre envoyée'}</h1>
+      <p>${paid ? 'Payée au tarif minoré. Tu ne pourras plus la contester, mais c\'est terminé.' : `Je te préviens dès que ${rc ? 'Arvel' : 'la Caf'} répond.`}</p>
+      ${paid || rc ? `<div class="ok-gain"><b data-count="${paid ? 23 : 69}">${paid ? 23 : 69} €</b><span>${paid ? 'économisés' : 'de frais refusés'}</span></div>` : ''}
+    </div>
+  </div>
+  <div class="card ok-next">
+    <b class="ok-h">Et maintenant ?</b>
+    ${steps.map((x, i) => `<div class="ok-step ${x[3]}" style="--i:${i}"><span class="ok-dot">${I(x[0], 15, x[3] === 'done' ? '#fff' : x[3] === 'now' ? '#6A3DFF' : '#8E87A8', 2.6)}</span><div><b>${x[1]}</b><small>${x[2]}</small></div></div>`).join('')}
+  </div>
+  <div class="card recap ok-recap">
+    <div class="from">${sender(paid ? 'amende' : S.doc, 44)}<div><b>${paid ? 'ANTAI · amende' : rc ? 'Arvel · dette' : 'Caf · trop-perçu'}</b><span>${paid ? 'Payée' : 'Envoyée'} le 5 déc. 2026</span></div><span class="pill green">${I('check', 13, 'currentColor', 3)}${paid ? 'Payée' : 'Envoyée'}</span></div>
+    ${paid ? '' : `<hr><div class="kv"><span>Ta demande</span><b>${sl ? sl.t : ''}</b></div>`}
+  </div>
+  </div>
+  <div class="dock"><button class="btn" data-go="accueil" data-reset="1">Voir mes courriers${I('arrow-right', 19, '#fff', 2.2)}</button></div>
+</section>`;
+};
+
+function docRow(id) {
+  const d = DOCS[id];
+  let badge;
+  if (S.sent[id]) badge = `<span class="pill green">${S.sent[id]}</span>`;
+  else if (id === 'recouv') badge = `<span class="pill green">−69 €</span>`;
+  else if (d.sens === 'recevoir') badge = `<span class="pill green">+${fmtE(d.amount)}</span>`;
+  else { const n = daysLeft(d.deadline), u = urg(n); badge = `<span class="pill" style="background:${u.bg};color:${u.fg}">J-${n}</span>`; }
+  const sub = S.sent[id] ? 'Réglé le 5 déc. 2026' : id === 'recouv' ? '261,40 € réclamés · 69 € pas dus' : d.sens === 'recevoir' ? 'Remboursement à venir' : `${d.sens === 'payer' ? fmtE(d.amount) + ' · ' : ''}avant le ${fmtD(d.deadline)}`;
+  return `<button class="row" data-open="${id}">${sender(d.kind, 42)}<span class="rt"><b>${d.org} · ${d.short}</b><small>${sub}</small></span>${badge}</button>`;
+}
+V.accueil = () => {
+  const toPay = ['caf', 'amende', 'recouv'].filter(k => !S.sent[k]).reduce((a, k) => a + (DOCS[k].due || DOCS[k].amount), 0);
+  const actions = ['caf', 'amende', 'recouv'].filter(k => !S.sent[k]).length;
+  return `
+<section class="screen light">
+  <header class="homebar">${logo(28, '#1B1340')}<button class="iconbtn" data-act="toast" data-msg="Aucune nouvelle notification" aria-label="Notifications">${I('bell', 20)}<span class="dotn"></span></button></header>
+  <div class="scroll pad tabpad">
+    <h1 class="h1">Bonjour Inès</h1>
+    <p class="sub">${actions ? `${actions === 1 ? 'Un courrier attend' : actions + ' courriers attendent'} une action de ta part.` : 'Tout est à jour. Bravo !'}</p>
+    <div class="wow-mini" data-open="recouv" role="button">
+      <span class="wm-i">${I('sparkles', 18, '#FFE36B', 2.2)}</span>
+      <div><small>Trouvé pour toi</small><b><span data-count="69">69 €</span> à ne pas payer</b><em>Frais illégaux sur ta mise en demeure Arvel</em></div>
+      ${I('chevron-right', 18, '#C4B2FF', 2.4)}
+    </div>
+    <div class="balance">
+      <div class="bal pay"><small>${I('arrow-up-right', 14, 'currentColor', 2.4)}À payer</small><b>${fmtE(toPay)}</b><span>${actions} courrier${actions > 1 ? 's' : ''}</span></div>
+      <div class="bal get"><small>${I('arrow-down-left', 14, 'currentColor', 2.4)}À recevoir</small><b>${fmtE(DOCS.impots.amount)}</b><span>Impôts</span></div>
+    </div>
+    <div class="sec"><h2>Mes courriers</h2><button class="lnk" data-tab="historique">Tout voir</button></div>
+    <div class="card list">${['recouv', 'amende', 'caf', 'impots'].map(docRow).join('')}</div>
+    <div class="ask">
+      <div><b>Une question sur un courrier ?</b><small>Pose-la comme à un ami.</small></div>
+      <button data-act="toast" data-msg="Démo : l'assistant arrive bientôt">${I('message-circle', 17, '#5122EE', 2.2)}Demander</button>
+    </div>
+  </div>
+  ${tabbar('accueil')}
+</section>`;
+};
+
+V.calendrier = () => {
+  const y = S.calY, m = S.calM;
+  const first = new Date(y, m, 1), start = (first.getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < start; i++) cells.push('<span class="cd out"></span>');
+  for (let d = 1; d <= nd; d++) {
+    const date = new Date(y, m, d);
+    const ev = EVENTS.filter(e => +e.date === +date && !S.sent[e.doc]);
+    const isT = +date === +TODAY, sel = S.selDay === d;
+    cells.push(`<button class="cd ${isT ? 'today' : ''} ${ev.length ? 'ev ' + ev[0].doc : ''} ${sel ? 'sel' : ''}" data-day="${d}" aria-label="${d} ${MOIS_L[m]}${ev.length ? ', ' + ev.length + ' échéance' : ''}">${d}${ev.length ? '<i></i>' : ''}</button>`);
+  }
+  const list = EVENTS.filter(e => !S.sent[e.doc] && (S.selDay ? e.date.getFullYear() === y && e.date.getMonth() === m && e.date.getDate() === S.selDay : e.date >= TODAY));
+  return `
+<section class="screen light">
+  <div class="scroll">
+  <div class="cal-head dark-bg">
+    <div class="ch-t"><h1>Mes échéances</h1><p>${EVENTS.filter(e => !S.sent[e.doc]).length} dates à ne pas rater</p></div>
+    <div class="cal glass">
+      <div class="cal-nav"><button class="iconbtn clear" data-cal="-1" aria-label="Mois précédent">${I('chevron-left', 20, '#fff')}</button><b>${MOIS_L[m]} ${y}</b><button class="iconbtn clear" data-cal="1" aria-label="Mois suivant">${I('chevron-right', 20, '#fff')}</button></div>
+      <div class="grid7">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="wd">${x}</span>`).join('')}${cells.join('')}</div>
+    </div>
+  </div>
+  <div class="pad tabpad cal-list">
+    <div class="sec"><h2>${S.selDay ? `Le ${S.selDay} ${MOIS_L[m].toLowerCase()}` : 'À venir'}</h2>${S.selDay ? '<button class="lnk" data-day="0">Tout afficher</button>' : ''}</div>
+    ${list.length ? list.map(e => { const n = daysLeft(e.date), u = urg(n); return `<button class="card evrow" data-open="${e.doc}">${sender(DOCS[e.doc].kind, 42)}<span class="rt"><b>${e.label}</b><small>${fmtD(e.date)} · ${e.amount}</small></span><span class="pill" style="background:${u.bg};color:${u.fg}">J-${n}</span></button>`; }).join('') : `<div class="empty">${I('calendar-days', 22, '#A79FC4')}Rien ce jour-là.</div>`}
+    <div class="remind">
+      <span class="fi violet">${I('bell-ring', 18, '#6A3DFF')}</span>
+      <span class="rt"><b>Rappels</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span>
+      <button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button>
+    </div>
+  </div>
+  </div>
+  ${tabbar('calendrier')}
+</section>`;
+};
+
+V.historique = () => `
+<section class="screen light">
+  <header class="homebar"><h1 class="h1" style="margin:0">Historique</h1><span></span></header>
+  <div class="scroll pad tabpad">
+    <p class="sub">Tous tes courriers, rangés au même endroit.</p>
+    <div class="card list">${['recouv', 'amende', 'caf', 'impots'].map(docRow).join('')}</div>
+    <div class="card list" style="margin-top:12px">
+      <div class="row static">${sender('ameli', 42)}<span class="rt"><b>Ameli · Relevé de remboursements</b><small>Pour info · 9 nov. 2026</small></span><span class="pill grey">Rien à faire</span></div>
+    </div>
+  </div>
+  ${tabbar('historique')}
+</section>`;
+
+V.profil = () => `
+<section class="screen light">
+  <header class="homebar"><h1 class="h1" style="margin:0">Profil</h1><span></span></header>
+  <div class="scroll pad tabpad">
+    <div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration</small></div></div>
+    <div class="card list" style="margin-top:14px">
+      <div class="row static"><span class="fi violet">${I('type', 18, '#6A3DFF')}</span><span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
+      <div class="row static"><span class="fi violet">${I('bell-ring', 18, '#6A3DFF')}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? 'Activés' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
+      <div class="row static"><span class="fi violet">${I('info', 18, '#6A3DFF')}</span><span class="rt"><b>Mentions</b><small style="white-space:normal">C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</small></span></div>
+      <button class="row" data-act="restart"><span class="fi violet">${I('history', 18, '#6A3DFF')}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, '#A79FC4')}</button>
+    </div>
+  </div>
+  ${tabbar('profil')}
+</section>`;
+
+function brandIcon(px) {
+  const id = 'bt' + px + Math.round(Math.random() * 1e4);
+  return `<svg aria-hidden="true" width="${px}" height="${px}" viewBox="0 0 48 48"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFF"/><stop offset=".55" stop-color="#6A3DFF"/><stop offset="1" stop-color="#4318D1"/></linearGradient></defs>
+    <rect width="48" height="48" rx="14" fill="url(#${id})"/><rect x=".75" y=".75" width="46.5" height="46.5" rx="13.3" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
+    <path d="M15.5 10.5h12.2l7.3 7.3v18.7a2 2 0 0 1-2 2H15.5a2 2 0 0 1-2-2V12.5a2 2 0 0 1 2-2z" fill="#fff"/><path d="M27.7 10.5v5.3a2 2 0 0 0 2 2H35z" fill="#D9CCFF"/>
+    <path d="M18 22h10M18 26.5h12M18 31h7" stroke="#C4B2FF" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="34" cy="34.5" r="7.6" fill="#22C38E" stroke="url(#${id})" stroke-width="2.4"/><path d="M30.6 34.6l2.3 2.3 4.2-4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function logo(size = 40, color = '#fff') {
+  return `<span class="logo-l" style="gap:${Math.round(size * .28)}px">${brandIcon(Math.round(size * 1.12))}<b class="wm" style="font-size:${size}px;color:${color}">C<i class="wm-d"></i>Plié<sup>IA</sup></b></span>`;
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- Liens officiels vérifiés (un bouton = la bonne page) ---------- */
+const OFFICIAL = {
+  payAmende: { url: 'https://www.amendes.gouv.fr/tai', host: 'amendes.gouv.fr', label: 'Payer 45 € sur amendes.gouv.fr' },
+  contest: { url: 'https://www.antai.gouv.fr/particulier/designation-ou-contestation/', host: 'antai.gouv.fr', label: 'Contester sur antai.gouv.fr' },
+  caf: { url: 'https://www.caf.fr', host: 'caf.fr', label: 'Ouvrir mon espace CAF', steps: ['Mon Compte', 'Contacter ma Caf', 'Par mail ou réclamation'] },
+  impots: { url: 'https://www.impots.gouv.fr', host: 'impots.gouv.fr', label: 'Ouvrir impots.gouv.fr', steps: ['Votre espace particulier', 'Documents', 'Avis d\'impôt 2026'] }
+};
+const offBtn = (k, act, ghost) => { const o = OFFICIAL[k]; return `<a class="btn off ${ghost ? 'ghost' : ''}" href="${o.url}" target="_blank" rel="noopener" ${act ? `data-act="${act}"` : ''}>${I('external-link', 18, ghost ? '#5122EE' : '#fff', 2.2)}<span class="ob-t">${o.label}<small>${I('shield-check', 12, ghost ? '#047857' : '#BFF5DB', 2.4)}Site officiel vérifié</small></span></a>`; };
+const stepsPath = k => OFFICIAL[k].steps ? `<div class="path">${OFFICIAL[k].steps.map((x, i) => `<span>${x}</span>${i < OFFICIAL[k].steps.length - 1 ? I('chevron-right', 14, '#A79FC4', 2.2) : ''}`).join('')}</div>` : '';
+const TELEPAY = { num: '44121083281126', cle: '07' };
+const telepayBox = inSheet => `<div class="tp ${inSheet ? 'in-sheet' : 'card'}">
+  <div class="tp-h">${I('copy', 15, '#6A3DFF', 2.2)}<b>Ce qu'on te demandera sur amendes.gouv.fr</b></div>
+  <div class="tp-row"><span class="tp-n">1</span><div class="tp-v"><small>N° de télépaiement · 14 chiffres</small><b>${TELEPAY.num.replace(/(\d{4})(\d{4})(\d{4})(\d{2})/, '$1 $2 $3 $4')}</b></div><button class="tp-copy" data-act="copyv" data-v="${TELEPAY.num}" data-what="Numéro">${I('copy', 15, 'currentColor', 2.2)}<span>Copier</span></button></div>
+  <div class="tp-row"><span class="tp-n">2</span><div class="tp-v"><small>Clé · 2 chiffres</small><b class="tp-key">${TELEPAY.cle}</b></div><button class="tp-copy" data-act="copyv" data-v="${TELEPAY.cle}" data-what="Clé">${I('copy', 15, 'currentColor', 2.2)}<span>Copier</span></button></div>
+  ${inSheet ? '' : `<p class="tp-warn">${I('triangle-alert', 14, '#9A5B00', 2.2)}Payer = reconnaître l'infraction. Si tu veux contester, ne paie pas.</p>`}
+</div>`;
+
+/* ---------- Outils (apparaissent selon le courrier) ---------- */
+const LAWS = {
+  l1118: { s: 'Art. L111-8 · procédures civiles d\'exécution', ref: 'Article L111-8 du code des procédures civiles d\'exécution', t: 'Sans décision de justice, les frais de recouvrement restent à la charge de l\'entreprise qui réclame l\'argent, pas à la tienne.' },
+  r1244: { s: 'Art. R124-4 · procédures civiles d\'exécution', ref: 'Article R124-4 du code des procédures civiles d\'exécution', t: 'Une lettre de recouvrement amiable doit contenir certaines mentions obligatoires, dont le texte de l\'article L111-8 sur les frais.' },
+  l2182: { s: 'Art. L218-2 · code de la consommation', ref: 'Article L218-2 du code de la consommation', t: 'Une entreprise a 2 ans pour réclamer en justice le paiement d\'un produit ou d\'un service vendu à un particulier. Les lettres de relance ne prolongent pas ce délai.' },
+  c1416: { s: 'Art. 1416 · procédure civile', ref: 'Article 1416 du code de procédure civile', t: 'Quand un commissaire de justice te remet une injonction de payer, tu as 1 mois pour t\'y opposer.' },
+  r1421: { s: 'Art. R142-1 · sécurité sociale', ref: 'Articles L142-4 et R142-1 du code de la sécurité sociale', t: 'Pour contester une décision de la Caf, tu saisis d\'abord sa commission de recours amiable, dans les 2 mois. Si elle ne répond pas en 2 mois, c\'est un refus et tu peux aller au tribunal.' },
+  l5532: { s: 'Art. L553-2 · sécurité sociale', ref: 'Article L553-2 du code de la sécurité sociale, appliqué à l\'APL par l\'article L823-9 du code de la construction et de l\'habitation', t: 'La Caf peut réduire ou annuler une dette si ta situation est précaire, sauf fraude ou fausse déclaration. Ce n\'est pas automatique : il faut le demander.' },
+  p5292: { s: 'Art. 529-2 · procédure pénale', ref: 'Article 529-2 du code de procédure pénale', t: 'Tu as 45 jours après l\'envoi de l\'avis pour payer ou contester. Passé ce délai, l\'amende est majorée.' },
+  p52910: { s: 'Art. 529-10 · procédure pénale', ref: 'Article 529-10 du code de procédure pénale', t: 'Pour contester une amende radar sans désigner un autre conducteur, tu verses une consignation égale à l\'amende forfaitaire. Elle ne retire pas de point et elle est remboursée si tu gagnes.' },
+  l2236: { s: 'Art. L223-6 · code de la route', ref: 'Article L223-6 du code de la route', t: 'Un point perdu revient au bout de 6 mois sans nouvelle infraction.' },
+  a2009: { s: 'Arrêté du 4 juin 2009 · radars', ref: 'Arrêté du 4 juin 2009 relatif aux cinémomètres de contrôle routier', t: 'Chaque radar doit être vérifié une fois par an par un organisme désigné par l\'État.' },
+  p13113: { s: 'Art. 131-13 · code pénal', ref: 'Article 131-13 du code pénal', t: 'Une contravention de 3e classe peut aller jusqu\'à 450 € si un juge fixe l\'amende.' }
+};
+const law = (...ks) => `<span class="laws">${ks.map(k => `<button class="law" data-law="${k}">${I('scale', 12, 'currentColor', 2.4)}${LAWS[k].s}</button>`).join('')}</span>`;
+const lawSheet = k => `<div class="sh-ic">${I('book-open', 24, '#6A3DFF', 2.2)}</div><h3>Ce que dit la loi</h3><p class="law-ref">${LAWS[k].ref}</p><p>${LAWS[k].t}</p><p class="small">Résumé en mots simples. Le texte officiel complet est sur Légifrance, le site du gouvernement qui publie les lois.</p><a class="btn ghost" href="https://www.legifrance.gouv.fr" target="_blank" rel="noopener">${I('external-link', 17, 'currentColor', 2.2)}Ouvrir Légifrance</a><button class="btn" data-act="close">J'ai compris</button>`;
+const CONTEST_END = new Date(2027, 0, 17);
+const WHO = [
+  { i: 'user-round', bg: '#EFEAFF', fg: '#6A3DFF', t: 'C\'était moi', s: 'Tu paies 45 € et perds 1 point' },
+  { i: 'users', bg: '#E6F6F0', fg: '#047857', t: 'Quelqu\'un d\'autre conduisait', s: 'Tu le désignes : 0 € et 0 point pour toi' },
+  { i: 'car', bg: '#FFF1D6', fg: '#9A5B00', t: 'Voiture volée, vendue ou plaques copiées', s: 'Tu contestes sans rien payer' },
+  { i: 'scale', bg: '#FFE4EA', fg: '#C21740', t: 'C\'était moi, mais je conteste', s: 'Tu avances 68 € et un juge décide' }
+];
+const whoCard = () => `<div class="tool-card who">
+  <div class="tc-h"><b>Qui conduisait ce jour-là ?</b><span class="pill violet sm">Choisis ton cas</span></div>
+  ${WHO.map((w, i) => `<button class="who-row" data-who="${i}"><span class="si" style="background:${w.bg}">${I(w.i, 20, w.fg, 2.2)}</span><span class="rt"><b>${w.t}</b><small>${w.s}</small></span>${I('chevron-right', 18, '#A79FC4')}</button>`).join('')}
+</div>`;
+const avisCheck = () => `<div class="tool-card checks">
+  <div class="tc-h"><b>J'ai vérifié ton avis</b><span class="pill green sm">Aucune erreur</span></div>
+  <div class="ck ok">${I('circle-check', 18, '#059669', 2.2)}<span><b>Radar contrôlé à temps</b><small>Dernière vérification le 14 mars 2026, moins d'un an avant ton passage. Un radar doit être vérifié chaque année : sinon, ce serait un motif de contestation.</small>${law('a2009')}</span></div>
+  <div class="ck ok">${I('circle-check', 18, '#059669', 2.2)}<span><b>C'est bien ta voiture</b><small>AB-123-CD, comme sur ton profil.</small></span></div>
+  <div class="ck ok">${I('circle-check', 18, '#059669', 2.2)}<span><b>Marge d'erreur appliquée</b><small>92 − 5 = 87 km/h retenus.</small></span></div>
+  <div class="ck warn">${I('clock-3', 18, '#9A5B00', 2.2)}<span><b>Pour contester : avant le ${fmtD(CONTEST_END)}</b><small>45 jours après l'envoi de l'avis.</small>${law('p5292')}</span></div>
+</div>`;
+function whoSheet(i) {
+  const w = WHO[i], head = `<div class="sh-ic" style="background:${w.bg}">${I(w.i, 24, w.fg, 2.2)}</div><h3>${w.t}</h3>`;
+  const facts = (a) => `<div class="facts3">${a.map(f => `<div><small>${f[0]}</small><b class="${f[2] || ''}">${f[1]}</b></div>`).join('')}</div>`;
+  if (i === 0) return `${head}${facts([['Tu paies', '45 €'], ['Points', '−1', 'red'], ['Avant le', '2 janv.']])}<p>Payer, c'est reconnaître l'infraction : tu ne pourras plus contester ensuite.</p>${telepayBox(true)}${offBtn('payAmende', 'payopen')}<button class="btn ghost" data-act="close">Plus tard</button>`;
+  if (i === 1) return `${head}${facts([['Tu paies', '0 €', 'green'], ['Tes points', 'Aucun retiré', 'green'], ['Avant le', '17 janv.']])}
+    <p>Tu indiques qui conduisait. L'amende et le retrait de point iront à cette personne.</p>
+    <div class="need"><b>Prépare ces infos sur le conducteur</b><span>${I('check', 14, '#059669', 3)}Nom, prénom et adresse</span><span>${I('check', 14, '#059669', 3)}Numéro de permis de conduire</span><span>${I('check', 14, '#059669', 3)}Ton numéro d'avis : 2026 1083 2811</span></div>
+    <p class="small">Ne désigne que la personne qui conduisait vraiment : une fausse désignation est un délit.</p>${law('p5292')}${offBtn('contest')}<button class="btn ghost" data-act="close">Plus tard</button>`;
+  if (i === 2) return `${head}${facts([['Tu paies', '0 €', 'green'], ['Points', 'Aucun', 'green'], ['Avant le', '17 janv.']])}
+    <p>Tu contestes en ligne en joignant la preuve qui correspond à ton cas.</p>
+    <div class="need"><b>La preuve à joindre</b><span>${I('check', 14, '#059669', 3)}Vol ou plaques copiées : récépissé de plainte</span><span>${I('check', 14, '#059669', 3)}Vente : déclaration de cession</span><span>${I('check', 14, '#059669', 3)}Voiture détruite : certificat de destruction</span></div>${offBtn('contest')}<button class="btn ghost" data-act="close">Plus tard</button>`;
+  return `${head}${facts([['Tu avances', '68 €'], ['Si tu gagnes', 'Remboursé', 'green'], ['Avant le', '17 janv.']])}
+    <p>Tu verses une consignation égale à l'amende forfaitaire, puis un juge examine ta contestation.</p>
+    <div class="need warn"><b>À savoir avant de te lancer</b><span>${I('triangle-alert', 14, '#9A5B00', 2.4)}Si le juge te donne tort, l'amende peut être plus élevée, jusqu'à 450 € pour ce type d'infraction.</span><span>${I('info', 14, '#9A5B00', 2.4)}Ici, je n'ai trouvé aucune erreur sur ton avis.</span></div>${law('p52910', 'p13113')}${offBtn('contest')}<button class="btn ghost" data-act="close">Plus tard</button>`;
+}
+function toolsHead(t, sub) {
+  return `<div class="tools-h"><span class="spark sm">${I('sparkles', 13, '#fff', 2.2)}</span><div><b>${t}</b><small>${sub}</small></div></div>`;
+}
+function speedo(r) {
+  const max = 160, a0 = -120, span = 240, ang = v => a0 + span * v / max;
+  const R = 92, cx = 120, cy = 118;
+  const pt = (v, rr) => { const t = (ang(v) - 90) * Math.PI / 180; return [cx + rr * Math.cos(t), cy + rr * Math.sin(t)]; };
+  const arc = (v1, v2, rr) => { const [x1, y1] = pt(v1, rr), [x2, y2] = pt(v2, rr); return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${rr} ${rr} 0 ${(v2 - v1) / max * span > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+  const ticks = Array.from({ length: 17 }, (_, i) => { const v = i * 10, [x1, y1] = pt(v, R - 4), [x2, y2] = pt(v, R - (i % 2 ? 10 : 16)); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${v > r.limite ? '#FF8DA1' : 'rgba(255,255,255,.55)'}" stroke-width="${i % 2 ? 1.2 : 2}"/>${i % 2 || v === r.limite ? '' : (() => { const [tx, ty] = pt(v, R - 30); return `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}">${v}</text>`; })()}`; }).join('');
+  const [lx, ly] = pt(r.limite, R + 9);
+  return `<div class="dash" style="--rot:${ang(r.retenue)}deg">
+    <div class="dash-top"><span>${I('gauge', 15, '#C4B2FF', 2)}Ta vitesse ce jour-là</span><span class="mono">${r.quand}</span></div>
+    <div class="gauge">
+      <svg viewBox="0 0 240 196" role="img" aria-label="Vitesse retenue ${r.retenue} km/h pour une limite de ${r.limite} km/h">
+        <defs><linearGradient id="gArc" x1="0" x2="1"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".55" stop-color="#C084FC"/><stop offset="1" stop-color="#FF5C7A"/></linearGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="3"/></filter></defs>
+        <path d="${arc(0, max, R)}" stroke="rgba(255,255,255,.08)" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <path class="g-fill" d="${arc(0, r.retenue, R)}" stroke="url(#gArc)" stroke-width="12" fill="none" stroke-linecap="round" pathLength="100"/>
+        <path class="g-fill" d="${arc(0, r.retenue, R)}" stroke="url(#gArc)" stroke-width="12" fill="none" stroke-linecap="round" pathLength="100" filter="url(#glow)" opacity=".7"/>
+        <path d="${arc(r.limite, max, R + 9)}" stroke="#FF5C7A" stroke-width="3" fill="none" stroke-dasharray="2 4"/>
+        <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="11" fill="#fff" stroke="#E0344F" stroke-width="3"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" class="lim">${r.limite}</text>
+        <g class="tk">${ticks}</g>
+        <g class="needle"><path d="M${cx - 4} ${cy}L${cx} ${cy - R + 14}L${cx + 4} ${cy}Z" fill="#fff"/><circle cx="${cx}" cy="${cy}" r="9" fill="#1C0F57" stroke="#fff" stroke-width="3"/></g>
+      </svg>
+      <div class="g-read"><b data-countint="${r.retenue}">${r.retenue}</b><small>km/h retenus</small></div>
+    </div>
+    <div class="dash-row">
+      <div><small>Mesurée</small><b>${r.mesuree} km/h</b></div>
+      <div class="minus"><small>Marge</small><b>−5 km/h</b></div>
+      <div><small>Limite</small><b>${r.limite} km/h</b></div>
+      <div class="over"><small>Excès</small><b>+${r.retenue - r.limite} km/h</b></div>
+    </div>
+    <p class="dash-note">En dessous de 100 km/h, on retire 5 km/h à la vitesse mesurée pour tenir compte de la marge d'erreur du radar.</p>
+  </div>`;
+}
+/* ---------- Carte 3D v5 : scène en relief, voiture animée, flash, replay ---------- */
+const ROUTE = 'M-20 262 C 70 236, 120 214, 170 176 S 250 96, 300 70 S 380 30, 430 12';
+const BLD = [[205, 175, 18, 12, 10], [228, 166, 14, 14, 15], [214, 194, 22, 10, 8], [248, 148, 16, 12, 12], [242, 182, 12, 16, 9], [264, 163, 20, 12, 17], [200, 212, 14, 10, 7], [272, 192, 16, 12, 10], [290, 176, 12, 12, 13], [128, 148, 14, 12, 8], [146, 126, 18, 10, 11], [112, 170, 12, 12, 6], [232, 210, 18, 10, 6]];
+function rnd(seed) { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+function trees(x, y, w, h, n, seed) {
+  const r = rnd(seed); let o = '';
+  for (let i = 0; i < n; i++) { const cx = x + r() * w, cy = y + r() * h, rr = 3 + r() * 4; o += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rr.toFixed(1)}" fill="#123A33"/><circle cx="${(cx - rr * .25).toFixed(1)}" cy="${(cy - rr * .3).toFixed(1)}" r="${(rr * .55).toFixed(1)}" fill="#1B5446"/>`; }
+  return o;
+}
+function map3d(r, big) {
+  const g = `
+  <svg class="m3-ground" viewBox="0 0 400 300" preserveAspectRatio="none">
+    <defs>
+      <pattern id="m3rows" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="6" height="6" fill="#17153A"/><path d="M0 3H6" stroke="#221F4E" stroke-width="2"/></pattern>
+      <pattern id="m3rows2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><rect width="7" height="7" fill="#191A3C"/><path d="M0 3.5H7" stroke="#252656" stroke-width="2.4"/></pattern>
+      <pattern id="m3grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#221E4C" stroke-width=".6"/></pattern>
+      <radialGradient id="m3pond" cx=".4" cy=".35"><stop offset="0" stop-color="#2D5FB8"/><stop offset="1" stop-color="#16306E"/></radialGradient>
+      <linearGradient id="m3route" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8B6BFF"/><stop offset=".5" stop-color="#C77DFF"/><stop offset="1" stop-color="#FF8BD8"/></linearGradient>
+      <radialGradient id="m3zone"><stop offset="0" stop-color="#FF4D6D" stop-opacity=".6"/><stop offset=".55" stop-color="#FF4D6D" stop-opacity=".2"/><stop offset="1" stop-color="#FF4D6D" stop-opacity="0"/></radialGradient>
+      <filter id="m3glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter>
+      <filter id="m3soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    </defs>
+    <rect x="-60" y="-60" width="520" height="420" fill="#0D0A24"/>
+    <rect x="-60" y="-60" width="520" height="420" fill="url(#m3grid)"/>
+    <path d="M0 0H150L130 60 40 80 0 70Z" fill="url(#m3rows)"/><path d="M300 100H400V210L330 200 310 150Z" fill="url(#m3rows2)"/>
+    <path d="M0 190 60 175 80 230 0 245Z" fill="url(#m3rows2)"/><path d="M290 230 400 220V300H280Z" fill="url(#m3rows)"/>
+    <path d="M150 0H260L240 40 170 50Z" fill="url(#m3rows2)"/>
+    <g class="m3-ponds">
+      <path d="M22 92c8-22 52-26 70-10s4 36-26 38S14 112 22 92Z" fill="url(#m3pond)"/>
+      <path d="M296 238c10-18 70-22 86-4s-6 38-44 38-52-16-42-34Z" fill="url(#m3pond)"/>
+      <path d="M344 112c6-10 32-12 40 0s-6 22-22 22-24-12-18-22Z" fill="url(#m3pond)"/>
+      <path d="M68 276c6-10 34-12 42-2s-8 20-24 20-24-8-18-18Z" fill="url(#m3pond)"/>
+      <path class="m3-shine" d="M34 92q20-8 40-2M310 240q30-8 60-2M352 114q12-4 22 0M78 278q12-4 22 0" stroke="#8FB6FF" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    </g>
+    ${trees(4, 130, 70, 50, 26, 7)}${trees(150, 230, 70, 60, 22, 3)}${trees(320, 0, 80, 40, 20, 11)}${trees(96, 70, 40, 30, 10, 5)}
+    <g fill="none" stroke-linecap="round">
+      <path d="M40 0C60 80 120 120 200 128S330 120 400 100" stroke="#28245A" stroke-width="7"/>
+      <path d="M120 300C150 240 200 220 232 150" stroke="#28245A" stroke-width="5"/>
+      <path d="M300 0C300 60 340 90 400 96" stroke="#28245A" stroke-width="5"/>
+      <path d="M200 150 300 210M226 140 214 230M190 200 300 170" stroke="#231F50" stroke-width="3.2"/>
+      <path class="m3-traffic" d="M40 0C60 80 120 120 200 128S330 120 400 100" stroke="#FFE6A0" stroke-width="1.6" stroke-dasharray="5 70"/>
+      <path class="m3-traffic t2" d="M400 96C340 90 300 60 300 0" stroke="#FF6B86" stroke-width="1.6" stroke-dasharray="4 60"/>
+      <path class="m3-traffic t3" d="M120 300C150 240 200 220 232 150" stroke="#FFE6A0" stroke-width="1.4" stroke-dasharray="4 50"/>
+    </g>
+    <path d="${ROUTE}" fill="none" stroke="#2E2868" stroke-width="22" stroke-linecap="round"/>
+    <path d="${ROUTE}" fill="none" stroke="#3D3683" stroke-width="17" stroke-linecap="round"/>
+    <path d="${ROUTE}" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1" stroke-dasharray="6 7"/>
+    <path d="${ROUTE}" fill="none" stroke="#FFE3A3" stroke-width="2.6" stroke-dasharray="0 15" stroke-linecap="round" filter="url(#m3soft)" opacity=".75" transform="translate(0 -9)"/>
+    <path d="${ROUTE}" fill="none" stroke="url(#m3route)" stroke-width="7" stroke-linecap="round" filter="url(#m3glow)" opacity=".85"/>
+    <path class="m3-trace" d="${ROUTE}" fill="none" stroke="url(#m3route)" stroke-width="4" stroke-linecap="round" pathLength="100"/>
+    <path class="m3-ref" d="${ROUTE}" fill="none" stroke="none"/>
+    <g class="m3-zone-g">
+      <ellipse class="m3-zone" rx="62" ry="46" fill="url(#m3zone)"/>
+      <ellipse rx="62" ry="46" fill="none" stroke="#FF5C7A" stroke-width="1.1" stroke-dasharray="4 4" opacity=".85"/>
+      <circle class="m3-pulse" r="12" fill="none" stroke="#FF5C7A" stroke-width="2"/><circle class="m3-pulse p2" r="12" fill="none" stroke="#FF5C7A" stroke-width="2"/>
+    </g>
+    <g transform="translate(64 246) rotate(-14)"><rect x="-17" y="-9" width="34" height="18" rx="4" fill="#FFD43B" stroke="#1B1340" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#1B1340">D1083</text></g>
+    <text x="214" y="236" class="m3-lbl">VILLARS-LES-DOMBES</text>
+    <text x="22" y="128" class="m3-lbl sm">Étang</text><text x="322" y="282" class="m3-lbl sm">Étang</text>
+  </svg>`;
+  const blds = BLD.map(b => `<div class="m3-b" style="left:${b[0] / 4}%;top:${b[1] / 3}%;width:${b[2] / 4}%;height:${b[3] / 3}%;--h:${b[4] * 1.3}px"><i class="f n"></i><i class="f s"></i><i class="f e"></i><i class="f w"></i><i class="rf"></i></div>`).join('');
+  const car = `<div class="m3-car"><i class="m3-shadow"></i><i class="m3-beam"></i>
+    <svg viewBox="-14 -8 28 16"><defs><linearGradient id="m3body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#E9E2FF"/><stop offset="1" stop-color="#B9A6FF"/></linearGradient></defs>
+      <rect x="-13" y="-7" width="26" height="14" rx="5" fill="url(#m3body)" stroke="#5B33E8" stroke-width=".9"/>
+      <path d="M2-5.2h5.2c1 0 1.6 1 1.6 2v6.4c0 1-.6 2-1.6 2H2Z" fill="#1F1652"/><path d="M-9.6-5h3.4v10h-3.4c-.8 0-1.2-.8-1.2-1.6v-6.8c0-.8.4-1.6 1.2-1.6Z" fill="#1F1652"/>
+      <rect x="-5.6" y="-5.6" width="7" height="11.2" rx="1.6" fill="#D6CBFF" opacity=".6"/>
+      <rect x="10.6" y="-6" width="2" height="3" rx="1" fill="#FFF6C8"/><rect x="10.6" y="3" width="2" height="3" rx="1" fill="#FFF6C8"/>
+      <rect x="-13.4" y="-6" width="1.6" height="3" rx=".6" fill="#FF3B5C"/><rect x="-13.4" y="3" width="1.6" height="3" rx=".6" fill="#FF3B5C"/>
+      <rect x="1" y="-8.2" width="2.4" height="1.6" rx=".6" fill="#B9A6FF"/><rect x="1" y="6.6" width="2.4" height="1.6" rx=".6" fill="#B9A6FF"/>
+    </svg></div>`;
+  const radar = `<div class="m3-bb m3-radar"><span class="m3-tag">Zone du contrôle</span><span class="m3-cab">${I('scan-line', 13, '#fff', 2.4)}<em></em></span><span class="m3-pole"></span></div>`;
+  return `<div class="m3 ${big ? 'big' : ''}" ${big ? '' : 'aria-hidden="true"'}>
+    <div class="m3-stage"><div class="m3-plane">${g}${blds}${radar}${car}</div></div>
+    <div class="m3-fog"></div><div class="m3-flashfx"></div>
+    <div class="m3-hud"><span class="m3-spd"><b data-spd>${r.retenue}</b><small>km/h</small></span><span class="m3-lim">${r.limite}</span></div>
+    <div class="m3-ftag">${I('zap', 13, '#fff', 2.4)}Flashé · ${r.mesuree} km/h mesurés</div>
+    <div class="m3-compass"><span>N</span></div>
+    ${big ? `<div class="m3-views" role="group" aria-label="Vue de la carte">
+        <button data-mview="over" class="on">Vue d'ensemble</button><button data-mview="follow">Vue conducteur</button><button data-mview="flat">2D</button></div>
+      <p class="m3-hint">${I('hand', 13, '#C4B2FF', 2)}Glisse sur la carte pour la tourner</p>`
+      : `<div class="m3-dir">${I('navigation', 12, '#fff', 2.4)}${r.sens}</div>`}
+  </div>`;
+}
+
+let mapStops = [];
+function mapInit(root) {
+  const big = root.classList.contains('big'), path = root.querySelector('.m3-ref'), plane = root.querySelector('.m3-plane'), stage = root.querySelector('.m3-stage');
+  const car = root.querySelector('.m3-car'), spdEl = root.querySelector('[data-spd]'), hud = root.querySelector('.m3-hud'), cmp = root.querySelector('.m3-compass span');
+  const L = path.getTotalLength(), N = 400, P = [];
+  for (let i = 0; i <= N; i++) { const p = path.getPointAtLength(L * i / N); P.push([p.x, p.y]); }
+  let ir = 0, best = 1e9; P.forEach((p, i) => { const d = (p[0] - 190) ** 2 + (p[1] - 158) ** 2; if (d < best) { best = d; ir = i; } });
+  const ur = ir / N, [rx, ry] = P[ir], u0 = .07, u1 = .93;
+  root.querySelector('.m3-zone-g').setAttribute('transform', `translate(${rx} ${ry})`);
+  const rd = root.querySelector('.m3-radar'); rd.style.left = rx / 4 + '%'; rd.style.top = (ry - 4) / 3 + '%';
+  const K = [[0, 80], [ur - .22, 85], [ur - .06, 91], [ur, 92], [ur + .07, 84], [ur + .22, 77], [1, 79]];
+  const speedAt = u => { for (let i = 1; i < K.length; i++) if (u <= K[i][0]) { const [a, va] = K[i - 1], [b, vb] = K[i], t = (u - a) / (b - a), e = (1 - Math.cos(Math.PI * t)) / 2; return va + (vb - va) * e; } return K[K.length - 1][1]; };
+  const at = u => { const f = Math.max(0, Math.min(N - 1, u * N)), i = Math.floor(f), t = f - i, a = P[i], b = P[i + 1]; const j0 = Math.max(0, i - 3), j1 = Math.min(N, i + 4); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(P[j1][1] - P[j0][1], P[j1][0] - P[j0][0]) * 180 / Math.PI]; };
+  const m = { u: big ? u0 : ur - .2, playing: true, mode: 'over', rz: big ? -12 : -10, tilt: big ? 54 : 58 };
+  const cam = { cx: rx, cy: ry, rz: m.rz, tilt: 8, zoom: 1.5, sy: 0 };
+  root._m = m;
+  const spark = root.querySelector('.m3-spark'), thumb = root.querySelector('.m3-thumb'), scrub = root.querySelector('[data-mscrub]'), playB = root.querySelector('[data-mplay]');
+  if (spark) {
+    const W = 300, H = 40, lo = 70, hi = 96, y = v => (H - (v - lo) / (hi - lo) * H).toFixed(1);
+    const pts = Array.from({ length: 61 }, (_, i) => { const u = u0 + (u1 - u0) * i / 60; return `${(W * i / 60).toFixed(1)},${y(speedAt(u))}`; }).join(' ');
+    const xr = ((ur - u0) / (u1 - u0) * W).toFixed(1);
+    spark.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="spk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5C7A" stop-opacity=".45"/><stop offset="1" stop-color="#FF5C7A" stop-opacity="0"/></linearGradient><clipPath id="spkc"><rect width="${W}" height="${y(80)}"/></clipPath></defs>
+      <polygon points="0,${H} ${pts} ${W},${H}" fill="url(#spk)" clip-path="url(#spkc)"/><polyline points="${pts}" fill="none" stroke="#C4B2FF" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      <line x1="0" x2="${W}" y1="${y(80)}" y2="${y(80)}" stroke="#FF5C7A" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+      <line x1="${xr}" x2="${xr}" y1="0" y2="${H}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/></svg>
+      <span class="sp-l">${I('zap', 11, '#FF8DA1', 2.4)}radar</span><span class="sp-80">80</span>`;
+    spark.querySelector('.sp-l').style.left = (ur - u0) / (u1 - u0) * 100 + '%';
+    spark.querySelector('.sp-80').style.top = y(80) / H * 100 + '%';
+  }
+  const flash = () => { root.classList.remove('fl'); void root.offsetWidth; root.classList.add('fl'); };
+  const setPlay = p => { m.playing = p; if (playB) { playB.innerHTML = I(p ? 'pause' : 'play', 18, '#fff', 2.4); playB.setAttribute('aria-label', p ? 'Pause' : 'Lecture'); } };
+  m.setPlay = setPlay;
+  if (scrub) scrub.addEventListener('input', () => { const nu = u0 + (u1 - u0) * scrub.value / 1000; if ((m.u < ur) !== (nu < ur)) flash(); m.u = nu; setPlay(false); });
+  if (big) {
+    let d = null;
+    stage.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, rz: m.rz, tilt: m.tilt }; stage.setPointerCapture(e.pointerId); if (m.mode !== 'over') { m.mode = 'over'; root.querySelectorAll('[data-mview]').forEach(b => b.classList.toggle('on', b.dataset.mview === 'over')); } root.classList.add('touched'); });
+    stage.addEventListener('pointermove', e => { if (!d) return; m.rz = d.rz + (e.clientX - d.x) * .45; m.tilt = Math.max(0, Math.min(66, d.tilt - (e.clientY - d.y) * .3)); });
+    const up = () => d = null; stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  }
+  let last = performance.now(), raf, hold = 0;
+  const lerpA = (a, b, k) => { let df = ((b - a + 540) % 360) - 180; return a + df * k; };
+  const frame = t => {
+    const dt = Math.min(50, t - last); last = t;
+    const prev = m.u;
+    if (m.playing) {
+      if (hold > 0) hold -= dt; else { m.u += dt / 7600 * (u1 - u0) * speedAt(m.u) / 84; if (m.u >= u1) { m.u = u0; hold = 500; } }
+      if (prev < ur && m.u >= ur) flash();
+    }
+    const [x, y, h] = at(m.u), v = speedAt(m.u);
+    car.style.left = x / 4 + '%'; car.style.top = y / 3 + '%'; car.style.transform = `translate(-50%,-50%) rotate(${h}deg) translateZ(2px)`;
+    const rv = Math.round(v); if (rv !== m.lastV) { m.lastV = rv; spdEl.textContent = rv; const ov = v > 80.5; if (ov !== m.lastO) { m.lastO = ov; hud.classList.toggle('over', ov); } }
+    if (thumb) { const p = (m.u - u0) / (u1 - u0); thumb.style.left = p * 100 + '%'; if (document.activeElement !== scrub) scrub.value = Math.round(p * 1000); }
+    let T;
+    if (m.mode === 'follow') { const hr = h * Math.PI / 180; T = { cx: x + Math.cos(hr) * 26, cy: y + Math.sin(hr) * 26, rz: -90 - h, tilt: 62, zoom: 2.3, sy: 0 }; }
+    else if (m.mode === 'flat') T = { cx: 200, cy: 150, rz: 0, tilt: 0, zoom: big ? 1.05 : 1.2, sy: 0 };
+    else T = { cx: rx + 8, cy: ry - 4, rz: m.rz, tilt: m.tilt, zoom: big ? 1.35 : 1.42, sy: big ? 10 : 6 };
+    const k = Math.min(1, dt * (m.mode === 'follow' ? .006 : .0045));
+    cam.cx += (T.cx - cam.cx) * k; cam.cy += (T.cy - cam.cy) * k; cam.rz = lerpA(cam.rz, T.rz, k); cam.tilt += (T.tilt - cam.tilt) * k; cam.zoom += (T.zoom - cam.zoom) * k; cam.sy += (T.sy - cam.sy) * k;
+    plane.style.transform = `translate(-50%,-50%) translateY(${cam.sy}%) rotateX(${cam.tilt}deg) rotateZ(${cam.rz}deg) scale(${cam.zoom}) translate(${(200 - cam.cx) / 4}%,${(150 - cam.cy) / 3}%)`;
+    plane.style.setProperty('--rz', cam.rz + 'deg'); plane.style.setProperty('--tilt', cam.tilt + 'deg');
+    if (cmp) cmp.style.transform = `rotate(${cam.rz}deg)`;
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+  requestAnimationFrame(() => root.classList.add('go'));
+  mapStops.push(() => cancelAnimationFrame(raf));
+}
+
+function mapCard(r) {
+  const q = encodeURIComponent(r.query);
+  return `<div class="tool-card map-card">
+    <div class="mc-map" data-go="radar" role="button" aria-label="Revoir la scène en 3D">${map3d(r, false)}</div>
+    <span class="mc-txt"><b>Où j'ai été flashé</b><small>${r.route} · ${r.commune}</small><span class="approx">${I('info', 13, '#9A5B00', 2.2)}Position approximative · plan stylisé</span></span>
+    <div class="mc-btns">
+      <button class="btn ghost" data-go="radar">${I('maximize-2', 17, 'currentColor', 2.2)}Voir en 3D</button>
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${I('map-pin', 17, '#fff', 2.2)}Ouvrir Maps</a>
+    </div>
+  </div>`;
+}
+function pointsCard() {
+  const back = new Date(2027, 5, 5), n = Math.round((back - TODAY) / 86400000);
+  return `<div class="tool-card points">
+    <div class="permis"><div class="pm-h"><b>PERMIS</b><span>Solde estimé</span></div>
+      <div class="pm-dots">${Array.from({ length: 12 }, (_, i) => `<i class="${i === 11 ? 'lost' : ''}"></i>`).join('')}</div>
+      <div class="pm-n"><b>11</b>/12 points</div>
+    </div>
+    <div class="pt-txt"><span class="pill red sm">−1 point</span><b>Il revient le ${fmtD(back)}</b><small>Si tu paies aujourd'hui et ne commets aucune autre infraction pendant 6 mois.</small>
+      <div class="pt-bar"><i style="--p:0%"></i></div><small class="pt-left">${n} jours à tenir</small>${law('l2236')}</div>
+  </div>`;
+}
+V.radar = () => {
+  const r = DOCS.amende.radar;
+  const q = encodeURIComponent(r.query);
+  return `
+<section class="screen dark radar-screen">
+  <div class="radar-map">${map3d(r, true)}
+    <header class="topbar on-dark floating">
+      <button class="iconbtn glass" data-act="back" aria-label="Retour">${I('chevron-left', 22, '#fff', 2.2)}</button>
+      <h2>Où j'ai été flashé</h2><span></span>
+    </header>
+  </div>
+  <div class="radar-sheet">
+    <div class="approx-banner">${I('info', 16, '#9A5B00', 2.2)}<span><b>Reconstitution.</b> Position approximative, plan stylisé. Seules ${r.mesuree} km/h (mesurée) et ${r.retenue} km/h (retenue) viennent de ton avis.</span></div>
+    <div class="rs-grid">
+      <div><small>Lieu</small><b>${r.route}, ${r.commune}</b></div>
+      <div><small>Sens</small><b>${r.sens}</b></div>
+      <div><small>Date et heure</small><b>${r.quand}</b></div>
+      <div><small>Vitesse retenue</small><b>${r.retenue} km/h <em>(limite ${r.limite})</em></b></div>
+    </div>
+    <div class="rs-btns">
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${I('external-link', 18, '#fff', 2.2)}Voir le lieu dans Google Maps</a>
+    </div>
+    <p class="affil">Exemple fictif de démonstration.</p>
+  </div>
+</section>`;
+};
+
+V.pdf = () => {
+  return `
+<section class="screen light">
+  ${hdr('Lettre à imprimer')}
+  <div class="scroll pad">
+    <div class="printer"><div class="slot"></div>
+      <div class="a4"><div class="a4-in">${letterHTML('pdf')}</div></div>
+    </div>
+    ${attNote('post')}
+    <p class="note">${I('info', 15, '#6B6585')}Format A4, prêt pour un envoi en lettre recommandée avec accusé de réception.</p>
+  </div>
+  <div class="dock two">
+    <button class="btn" data-act="toast" data-msg="Démo : dans l'app, le PDF se télécharge ici">${I('file-up', 18, '#fff')}Télécharger le PDF</button>
+    <button class="btn ghost" data-act="sent">J'ai envoyé ma lettre</button>
+  </div>
+</section>`;
+};
+function attNote(ch) {
+  const N = needs(); if (!N.length) return '';
+  const files = N.flatMap(n => attOf(n.k)), miss = attMissing(), pl = files.length > 1 ? 's' : '';
+  const how = { mail: 'Dans ton appli mail, ajoute-les avec le trombone avant d\'envoyer.', caf: 'Dans le formulaire de caf.fr, ajoute-les avec le bouton pour joindre un document.', post: 'Imprime-les et glisse-les dans l\'enveloppe avec ta lettre.' }[ch];
+  return `<div class="att-note ${miss.length ? 'warn' : ''}">${I('paperclip', 17, miss.length ? '#9A5B00' : '#047857', 2.2)}<div><b>${miss.length ? `Il manque : ${miss.map(n => n.t.toLowerCase()).join(', ')}` : `${files.length} pièce${pl} jointe${pl} prête${pl}`}</b><small>${miss.length ? 'Ajoute-la sur l\'écran de ta lettre. ' : ''}${how}</small></div></div>`;
+}
+const copyRows = () => `<div class="cp">
+  <div class="cp-row"><div class="cp-v"><small>Case « Objet »</small><b>${esc(mailSubject())}</b></div><button class="tp-copy" data-act="copyk" data-k="subj" data-what="Objet">${I('copy', 15, 'currentColor', 2.2)}<span>Copier</span></button></div>
+  <div class="cp-row tall"><div class="cp-v"><small>Case « Message »</small><span class="cp-msg">${esc(mailBody()).replace(/\n/g, '<br>')}</span></div><button class="tp-copy" data-act="copyk" data-k="body" data-what="Message">${I('copy', 15, 'currentColor', 2.2)}<span>Copier</span></button></div>
+</div>`;
+function sendSheet() {
+  if (S.doc === 'recouv') {
+    const t = letterText(), su = encodeURIComponent(mailSubject()), bo = encodeURIComponent(mailBody()), to = encodeURIComponent(t.mail);
+    const href = `mailto:${t.mail}?subject=${su}&body=${bo}`;
+    return `<div class="sh-ic">${I('send', 24, '#6A3DFF', 2.2)}</div><h3>Comment l'envoyer ?</h3>
+  <p>Le plus rapide : un e-mail à l'adresse écrite sur le courrier. Pour contester, garde une preuve : ajoute un envoi en recommandé.</p>
+  <div class="send-opts">
+    <a class="send-opt best" href="${href}"><span class="so-i">${I('mail', 20, '#fff', 2)}</span><span class="rt"><b>Ouvrir mon appli e-mail</b><small>Destinataire, objet et message déjà remplis. Tu relis et tu envoies.</small></span>${I('external-link', 16, '#A79FC4')}</a>
+    ${attNote('mail')}
+    ${needs().some(n => attOf(n.k).length) ? `<button class="send-opt" data-act="share"><span class="so-i v">${I('paperclip', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Partager avec les pièces jointes</b><small>Choisis ton appli mail : lettre et documents partent ensemble</small></span>${I('chevron-right', 16, '#A79FC4')}</button>` : ''}
+    <p class="cp-or">Si l'appli ne s'ouvre pas, copie les deux cases :</p>
+    ${copyRows()}
+    <button class="send-opt" data-go="pdf" data-close="1"><span class="so-i v">${I('file-text', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Recommandé avec accusé de réception</b><small>Lettre PDF à imprimer : ta preuve en cas de litige</small></span>${I('chevron-right', 16, '#A79FC4')}</button>
+  </div>
+  <p class="small">Démo : l'adresse ${t.mail} est fictive.</p>
+  <button class="btn ghost" data-act="sent" data-close="1">J'ai envoyé ma lettre</button>`;
+  }
+  return `<div class="sh-ic">${I('send', 24, '#6A3DFF', 2.2)}</div><h3>Comment l'envoyer ?</h3>
+  <p>La CAF ne répond pas aux e-mails. Écris-lui depuis ton espace sur caf.fr : le formulaire a une case « Objet » et une case « Message », comme un e-mail.</p>
+  <div class="send-opts">
+    ${stepsPath('caf')}
+    ${copyRows()}
+    ${attNote('caf')}
+    ${offBtn('caf')}
+    <button class="send-opt" data-go="pdf" data-close="1"><span class="so-i v">${I('file-text', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Imprimer et envoyer par la poste</b><small>Lettre PDF au format administratif</small></span>${I('chevron-right', 16, '#A79FC4')}</button>
+  </div>
+  <button class="btn ghost" data-act="sent" data-close="1">J'ai envoyé ma lettre</button>`;
+}
+
+/* ---------- Moteur de navigation ---------- */
+const app = document.getElementById('app');
+const ORDER = ['bienvenue', 'scan', 'analyse', 'resultat', 'solutions', 'reponse', 'regle'];
+function render(dir = 0) {
+  const old = app.querySelector('.screen');
+  app.insertAdjacentHTML('beforeend', V[S.screen]());
+  const nu = app.lastElementChild;
+  nu.classList.toggle('big', S.big);
+  if (old && dir !== null) {
+    nu.classList.add(dir < 0 ? 'in-back' : dir > 0 ? 'in-fwd' : 'in-fade');
+    old.classList.add(dir < 0 ? 'out-back' : dir > 0 ? 'out-fwd' : 'out-fade');
+    setTimeout(() => old.remove(), 380);
+  } else if (old) old.remove();
+  after();
+}
+function go(screen, dir = 1) {
+  if (screen === S.screen) return;
+  S.stack.push(S.screen); S.screen = screen; render(dir);
+}
+function back() {
+  const p = S.stack.pop(); if (!p) return;
+  if (p === 'analyse') return back();
+  S.screen = p; render(-1);
+}
+function rerender() { // même écran, sans transition
+  const old = app.querySelector('.screen:last-child'), y = old && old.querySelector('.scroll') ? old.querySelector('.scroll').scrollTop : 0;
+  old.outerHTML = V[S.screen]();
+  const nu = app.lastElementChild; nu.classList.toggle('big', S.big);
+  const sc = nu.querySelector('.scroll'); if (sc) sc.scrollTop = y;
+  after(true);
+}
+function toast(msg, ok = true) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.setAttribute('role', 'status');
+  t.innerHTML = `${ok ? I('circle-check', 18, '#34D399', 2.2) : I('info', 18, '#C4B2FF', 2.2)}<span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(() => t.classList.add('bye'), 2200); setTimeout(() => t.remove(), 2600);
+}
+function sheet(html) {
+  const s = document.getElementById('sheet');
+  s.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet-card" role="dialog" aria-modal="true">${html}</div>`;
+  s.classList.add('open');
+}
+function closeSheet() { const s = document.getElementById('sheet'); s.classList.remove('open'); setTimeout(() => s.innerHTML = '', 300); }
+
+let timers = [];
+function after(quiet) {
+  timers.forEach(clearTimeout); timers = [];
+  mapStops.forEach(f => f()); mapStops = [];
+  app.querySelectorAll('.screen:last-child .m3').forEach(mapInit);
+  if (S.screen === 'scan') {
+    const fr = app.querySelector('.screen:last-child .pa-fit');
+    if (fr) { const k = Math.min(fr.clientWidth / 230, fr.clientHeight / 296); fr.querySelector('.pa-box').style.setProperty('--fk', (k / 3).toFixed(4)); fr.style.setProperty('--fw', (230 * k).toFixed(1) + 'px'); }
+  }
+  if (S.screen === 'analyse') {
+    const sc = app.querySelector('.screen:last-child'), hx = sc.querySelector('.hx'), st = sc.querySelector('.an-status'), d = SCANS[S.doc] || SCANS.caf;
+    const bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct'), beams = sc.querySelector('.hx-beams');
+    const at = (ms, f) => timers.push(setTimeout(f, ms));
+    const GL = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789€#%';
+    const scramble = el => { const fin = el.dataset.final, t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 700); el.textContent = p >= 1 ? fin : fin.split('').map((c, i) => c === ' ' || i < fin.length * p ? c : GL[Math.floor(Math.random() * GL.length)]).join(''); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+    let pv = 0; const prog = (to, dur) => { const from = pv, t0 = performance.now(); const f = t => { if (S.screen !== 'analyse') return; const p = Math.min(1, (t - t0) / dur); pv = from + (to - from) * p; bar.style.width = pv + '%'; pct.textContent = Math.round(pv) + ' %'; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+    const step = k => sc.querySelectorAll('.as').forEach((e, i) => { e.classList.toggle('on', i === k); e.classList.toggle('ok', i < k); });
+    const beam = k => {
+      const tg = sc.querySelector(`.hx-paper [data-t="${k}"]`), ch = sc.querySelector(`[data-c="${k}"]`); if (!tg || !ch) return;
+      const R = sc.getBoundingClientRect(), a = tg.getBoundingClientRect(), c = ch.getBoundingClientRect();
+      const x1 = a.left + a.width / 2 - R.left, y1 = a.top + a.height / 2 - R.top, x2 = c.left + c.width / 2 - R.left, y2 = c.top + 4 - R.top;
+      const col = ch.classList.contains('r') ? '#FF5C7A' : ch.classList.contains('y') ? '#FFD23F' : '#C4B2FF';
+      const dpath = `M${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${(y1 + 60).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - 70).toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'bm');
+      g.innerHTML = `<path d="${dpath}" stroke="${col}" stroke-width="5" fill="none" opacity=".35" filter="blur(3px)" pathLength="100" class="bm-p"/><path d="${dpath}" stroke="${col}" stroke-width="1.8" fill="none" pathLength="100" class="bm-p"/><circle r="4" fill="#fff" style="filter:drop-shadow(0 0 6px ${col})"><animateMotion dur=".55s" fill="freeze" path="${dpath}"/></circle><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="5" fill="none" stroke="${col}" stroke-width="2" class="bm-o"/>`;
+      beams.appendChild(g); setTimeout(() => g.remove(), 1500);
+    };
+    const T0 = 300, OCR = 900, ID = 3200, EX = 4300, HIT = 780, VER = EX + 4 * HIT + 200, THINK = VER + 3 * 620 + 500, DONE = THINK + 1000;
+    at(T0, () => { hx.classList.add('lock'); step(0); st.textContent = S.fileName ? 'Je redresse la page…' : 'Je redresse la photo…'; prog(8, 600); });
+    const fit = () => { const k = Math.max(.6, Math.min(1.3, (hx.clientHeight - 36) / 296, (hx.clientWidth - 70) / 230)); sc.querySelector('.hx-sc').style.setProperty('--k', k.toFixed(3)); };
+    fit();
+    const paper = sc.querySelector('.pa'), ph = paper.offsetHeight;
+    paper.querySelectorAll('.ob').forEach(e => e.style.setProperty('--od', ((e.offsetTop + e.offsetHeight * .5) / ph * (ID - OCR - 250)).toFixed(0) + 'ms'));
+    at(OCR, () => { hx.classList.add('scan', 'ocr'); const t0 = performance.now(), dur = ID - OCR - 200; const f = t => { if (S.screen !== 'analyse') return; const p = Math.min(1, (t - t0) / dur); st.textContent = `Je lis ton courrier… ${Math.round(d.words * p)} mots`; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); prog(32, dur); });
+    at(ID, () => { hx.classList.remove('scan'); hx.classList.add('read', 'idd'); st.textContent = 'Document reconnu'; prog(40, 900); });
+    at(EX, () => { hx.classList.remove('idd'); step(1); prog(64, 4 * HIT); });
+    const msgs = ["Je repère l'expéditeur…", 'Je lis les montants…', 'Je cherche la date limite…', "Je repère ce qui peut t'arriver…"];
+    [0, 1, 2, 3].forEach(k => at(EX + 150 + k * HIT, () => {
+      hx.classList.add('hit' + k); st.textContent = msgs[k]; beam(k);
+      const chip = sc.querySelector(`[data-c="${k}"]`); setTimeout(() => { if (chip) { chip.classList.add('in'); scramble(chip.querySelector('b')); } }, 420);
+    }));
+    at(VER, () => { hx.classList.add('verify'); step(2); st.textContent = 'Je vérifie avec les règles officielles…'; prog(88, 3 * 620 + 300); });
+    [0, 1, 2].forEach(k => { at(VER + 150 + k * 620, () => sc.querySelector(`[data-v="${k}"]`).classList.add('in')); at(VER + 150 + k * 620 + 480, () => sc.querySelector(`[data-v="${k}"]`).classList.add('ok')); });
+    at(THINK, () => { hx.classList.remove('verify'); hx.classList.add('think'); step(3); st.textContent = 'Je prépare tes solutions…'; prog(100, 900); });
+    at(DONE, () => { hx.classList.remove('think'); hx.classList.add('done'); step(4); st.textContent = `Décodé en 11 s · ${d.found}`; });
+    at(DONE + 1200, () => { S.stack = ['accueil']; S.screen = 'resultat'; S.highlight = false; render(1); });
+  }
+  if (!quiet) {
+    const sc = app.querySelector('.screen:last-child');
+    requestAnimationFrame(() => requestAnimationFrame(() => sc.querySelectorAll('.dash,.points').forEach(e => e.classList.add('go'))));
+    sc.querySelectorAll('[data-countint]').forEach(el => { const to = +el.dataset.countint, t0 = performance.now(); const st = t => { const p = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(to * e); if (p < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); });
+  }
+  if (!quiet) app.querySelectorAll('.screen:last-child [data-roll]').forEach(el => {
+    const fr = +el.dataset.roll, to = +el.dataset.to, t0 = performance.now() + 500, dur = 1400;
+    el.textContent = fmtE(fr);
+    const step = t => { const p = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - p, 4); el.textContent = fmtE(Math.round((fr + (to - fr) * e) * 100) / 100); if (p < 1) requestAnimationFrame(step); else el.closest('.find')?.classList.add('landed'); };
+    requestAnimationFrame(step);
+  });
+  if (!quiet) app.querySelectorAll('.screen:last-child [data-countmin]').forEach(el => {
+    const to = +el.dataset.countmin, t0 = performance.now() + 250, dur = 1300;
+    const step = t => { const p = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - p, 3); el.textContent = fmtMin(Math.round(to * e)); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  if (!quiet) app.querySelectorAll('.screen:last-child [data-count]').forEach(el => {
+    const to = +el.dataset.count, t0 = performance.now(), dur = 700;
+    const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmtE(Math.round(to * e * 100) / 100); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+
+app.addEventListener('click', e => {
+  const lw = e.target.closest('[data-law]');
+  if (lw) { e.stopPropagation(); return sheet(lawSheet(lw.dataset.law)); }
+  const wh = e.target.closest('[data-who]');
+  if (wh) return sheet(whoSheet(+wh.dataset.who));
+  const mv = e.target.closest('[data-mview],[data-mplay]');
+  if (mv) { const root = mv.closest('.m3'), m = root && root._m; if (!m) return;
+    if (mv.dataset.mview) { m.mode = mv.dataset.mview; if (m.mode === 'over' && m.tilt < 20) m.tilt = 54; root.querySelectorAll('[data-mview]').forEach(x => x.classList.toggle('on', x === mv)); if (!m.playing) m.setPlay(true); }
+    else m.setPlay(!m.playing);
+    return; }
+  const b = e.target.closest('[data-go],[data-act],[data-tab],[data-sol],[data-scan],[data-open],[data-day],[data-cal],[data-months]');
+  if (!b) return;
+  const ds = b.dataset;
+  if (ds.go && (ds.go === 'solutions' || ds.go === 'reponse') && S.screen === 'resultat' && !unlocked()) { S.after = ds.go; return sheet(paywall()); }
+  if (ds.go) { if (ds.close) closeSheet(); if (ds.go === 'scan') S.fileName = null; if (ds.reset) S.stack = []; return go(ds.go, ds.go === 'accueil' && ds.reset ? 0 : 1); }
+  if (ds.tab) { S.stack = []; const from = S.screen; S.screen = ds.tab; S.selDay = null; return render(0); }
+  if (ds.sol !== undefined) { S.sol = +ds.sol; return rerender(); }
+  if (ds.scan) { S.scanDoc = ds.scan; return rerender(); }
+  if (ds.open) { S.doc = ds.open; if (ds.open === 'impots') return sheet(`<div class="sh-ic green">${I('arrow-down-left', 26, '#047857', 2.2)}</div><h3>L'État te doit 214 €</h3><p>Ton avis d'impôt 2026 annonce un remboursement. En général, il arrive directement sur ton compte bancaire : tu n'as rien à faire.</p><p class="small">Donnée fictive de démonstration.</p>${stepsPath('impots')}${offBtn('impots')}<button class="btn ghost" data-act="close">J'ai compris</button>`); if (S.sent[ds.open]) return toast('Ce courrier est déjà réglé'); return go('resultat'); }
+  if (ds.day !== undefined) { S.selDay = +ds.day === S.selDay ? null : (+ds.day || null); return rerender(); }
+  if (ds.cal) { S.calM += +ds.cal; if (S.calM < 0) { S.calM = 11; S.calY--; } if (S.calM > 11) { S.calM = 0; S.calY++; } S.selDay = null; return rerender(); }
+  if (ds.months) { S.months = Math.max(2, Math.min(12, S.months + +ds.months)); return rerender(); }
+  switch (ds.act) {
+    case 'back': return back();
+    case 'toast': return toast(ds.msg, false);
+    case 'quote': S.highlight = !S.highlight; return rerender();
+    case 'shoot': {
+      S.doc = S.scanDoc; S.fileName = null;
+      const sc = app.querySelector('.screen:last-child'); sc.classList.add('shot');
+      return setTimeout(() => go('analyse', 0), 420);
+    }
+    case 'copy': {
+      (navigator.clipboard ? navigator.clipboard.writeText(letterPlain()) : Promise.reject()).then(() => toast('Lettre complète copiée')).catch(() => toast('Lettre prête à copier (démo)'));
+      return;
+    }
+    case 'sent': closeSheet(); S.sent[S.doc] = 'Envoyée'; return go('regle', 0);
+    case 'send': return sheet(sendSheet());
+    case 'copyopen': { try { navigator.clipboard && navigator.clipboard.writeText(letterPlain()); } catch (e) {} toast('Lettre complète copiée : colle-la dans ta messagerie CAF'); return; }
+    case 'payopen': { try { navigator.clipboard && navigator.clipboard.writeText(TELEPAY.num); } catch (e) {} setTimeout(() => sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Tu as payé ?</h3><p>Le numéro est déjà copié : colle-le dans la 1<sup>re</sup> case. Pour la 2<sup>e</sup> case, reviens copier la clé ou tape-la, c'est juste 2 chiffres.</p>${telepayBox(true)}<button class="btn" data-act="paid">Oui, j'ai payé 45 €</button><button class="btn ghost" data-act="close">Pas encore</button>`), 400); return; }
+    case 'attpick': {
+      const n = needs().find(x => x.k === ds.k); if (!n) return;
+      return sheet(`<div class="sh-ic">${I('paperclip', 24, '#6A3DFF', 2.2)}</div><h3>Ajouter : ${n.t.toLowerCase()}</h3><p>${n.h}</p>
+        <div class="send-opts">
+          <label class="send-opt"><span class="so-i v">${I('camera', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Prendre en photo</b><small>Un document papier</small></span><input type="file" accept="image/*" capture="environment" data-att="${n.k}" hidden></label>
+          <label class="send-opt"><span class="so-i v">${I('file-up', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir un fichier</b><small>PDF ou photo déjà sur ton téléphone</small></span><input type="file" accept="image/*,application/pdf" multiple data-att="${n.k}" hidden></label>
+          <button class="send-opt demo" data-act="attdemo" data-k="${n.k}"><span class="so-i">${I('sparkles', 20, '#fff', 2)}</span><span class="rt"><b>Démo : ajouter un exemple</b><small>Si le sélecteur ne s'ouvre pas dans l'aperçu</small></span></button>
+        </div>
+        <p class="small">Dans l'aperçu de Claude sur Android, le sélecteur de fichiers peut ne pas s'ouvrir. Dans la vraie app, il fonctionnera.</p>`);
+    }
+    case 'attdemo': {
+      const names = { rev: 'bulletins_salaire_juil-sept_2026.pdf', res: 'bulletin_salaire_nov_2026.pdf', chg: 'quittance_loyer_nov_2026.pdf', resil: 'confirmation_resiliation_lumio.pdf' };
+      const key = S.doc + S.sol + ds.k; S.att[key] = (S.att[key] || []).concat([new File(['Document de démonstration'], names[ds.k] || 'document.pdf', { type: 'application/pdf' })]);
+      closeSheet(); toast(`${names[ds.k] || 'Document'} ajouté`); return rerender();
+    }
+    case 'importpick': {
+      const lab = { caf: 'la lettre Caf', amende: 'l\'avis de contravention', recouv: 'la mise en demeure' }[S.scanDoc];
+      return sheet(`<div class="sh-ic">${I('file-up', 24, '#6A3DFF', 2.2)}</div><h3>Importer un courrier</h3><p>Une photo de ta galerie ou un PDF reçu par e-mail.</p>
+        <div class="send-opts">
+          <label class="send-opt"><span class="so-i v">${I('image', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir une photo</b><small>Dans ta galerie</small></span><input type="file" accept="image/*" data-file hidden></label>
+          <label class="send-opt"><span class="so-i v">${I('file-text', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir un PDF</b><small>Dans tes fichiers ou téléchargements</small></span><input type="file" accept="application/pdf" data-file hidden></label>
+          <button class="send-opt demo" data-act="importdemo"><span class="so-i">${I('sparkles', 20, '#fff', 2)}</span><span class="rt"><b>Démo : importer ${lab}</b><small>Si le sélecteur ne s'ouvre pas dans l'aperçu</small></span></button>
+        </div>
+        <p class="small">Dans l'aperçu de Claude sur Android, le sélecteur de fichiers peut ne pas s'ouvrir. Dans la vraie app, il fonctionnera.</p>`);
+    }
+    case 'importdemo': {
+      closeSheet(); S.doc = S.scanDoc; S.fileName = { caf: 'courrier_caf.pdf', amende: 'avis_contravention.pdf', recouv: 'mise_en_demeure.pdf' }[S.scanDoc];
+      return setTimeout(() => go('analyse', 1), 250);
+    }
+    case 'paywall': S.after = S.doc === 'amende' ? null : 'solutions'; return sheet(paywall());
+    case 'plan': S.plan = ds.p; return sheet(paywall());
+    case 'subscribe': { const m = (S.plan || 'm') === 'm'; if (m) S.premium = true; else S.freeUsed = S.doc; closeSheet(); toast(m ? 'Premium activé (démo)' : 'Courrier débloqué (démo)'); if (S.doc === 'amende') { S.reminders = true; return; } return setTimeout(() => go(S.after || 'solutions'), 350); }
+    case 'usefree': S.freeUsed = S.doc; closeSheet(); toast('Ton courrier offert est utilisé'); if (S.doc === 'amende') return; return setTimeout(() => go(S.after || 'solutions'), 350);
+    case 'attdel': { const key = S.doc + S.sol + ds.k; (S.att[key] || []).splice(+ds.i, 1); return rerender(); }
+    case 'share': {
+      const files = needs().flatMap(n => attOf(n.k));
+      if (navigator.canShare && navigator.canShare({ files })) navigator.share({ title: mailSubject(), text: mailBody(), files }).catch(() => {});
+      else toast('Ton téléphone ne permet pas le partage ici : utilise ton appli mail et le trombone');
+      return;
+    }
+    case 'copyk': {
+      const v = ds.k === 'subj' ? mailSubject() : mailBody();
+      try { navigator.clipboard && navigator.clipboard.writeText(v); } catch (e) {}
+      const box = b.closest('.cp'); box && box.querySelectorAll('.tp-copy.done').forEach(x => { x.classList.remove('done'); x.innerHTML = I('copy', 15, 'currentColor', 2.2) + '<span>Copier</span>'; });
+      b.classList.add('done'); b.innerHTML = I('check', 15, 'currentColor', 2.8) + '<span>Copié</span>';
+      return toast(`${ds.what} copié : colle-le dans la case « ${ds.what} »`);
+    }
+    case 'copyv': {
+      try { navigator.clipboard && navigator.clipboard.writeText(ds.v); } catch (e) {}
+      const box = b.closest('.tp'); box && box.querySelectorAll('.tp-copy.done').forEach(x => { x.classList.remove('done'); x.innerHTML = I('copy', 15, 'currentColor', 2.2) + '<span>Copier</span>'; });
+      b.classList.add('done'); b.innerHTML = I('check', 15, 'currentColor', 2.8) + '<span>Copié</span>';
+      return toast(`${ds.what} copié${ds.what === 'Clé' ? 'e' : ''} : ${ds.v}`);
+    }
+    case 'paid': closeSheet(); S.sent.amende = 'Payée'; S.doc = 'amende'; return go('regle', 0);
+    case 'contest': return sheet(`<div class="sh-ic amber">${I('scale', 24, '#9A5B00', 2.2)}</div><h3>Pourquoi tu n'es pas d'accord ?</h3><p>Chaque cas a sa démarche. Choisis le tien.</p><div class="who-list">${WHO.slice(1).map((w, j) => `<button class="who-row" data-who="${j + 1}"><span class="si" style="background:${w.bg}">${I(w.i, 20, w.fg, 2.2)}</span><span class="rt"><b>${w.t}</b><small>${w.s}</small></span>${I('chevron-right', 18, '#A79FC4')}</button>`).join('')}</div><button class="btn ghost" data-act="close">Plus tard</button>`);
+    case 'close': return closeSheet();
+    case 'remind': S.reminders = !S.reminders; toast(S.reminders ? 'Rappels activés : 7 jours avant et la veille' : 'Rappels désactivés', S.reminders); return rerender();
+    case 'big': S.big = !S.big; return rerender();
+    case 'restart': Object.assign(S, { stack: [], sent: {}, premium: false, freeUsed: null, plan: 'm', sol: 0, months: 6, doc: 'caf', scanDoc: 'caf', selDay: null, calY: 2026, calM: 11 }); S.screen = 'bienvenue'; return render(0);
+  }
+});
+document.getElementById('sheet').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'close') closeSheet();
+
+});
+app.addEventListener('input', e => {
+  if (e.target.matches('[data-edit]')) {
+    const k = e.target.dataset.edit, v = e.target.value;
+    if (k === 'nom' || k === 'adr') S.prof[k] = v; else S.ov[S.doc + k] = v;
+    const lt = app.querySelector('.screen:last-child .lt.screen'); if (lt) lt.outerHTML = letterHTML('screen');
+    return;
+  }
+  if (!e.target.matches('[data-ref]')) return;
+  S.refs.ref = e.target.value;
+  const ok = refsOk(), sc = app.querySelector('.screen:last-child');
+  sc.querySelectorAll('[data-needref]').forEach(b => b.disabled = !ok);
+  const nh = sc.querySelector('[data-needhint]'); if (nh) nh.hidden = ok;
+  const out = sc.querySelector('[data-refout]'); if (out) out.innerHTML = ok ? esc(S.refs.ref.trim()) : '<mark>à compléter</mark>';
+  const p = sc.querySelector('[data-refpill]'); if (p) { p.textContent = ok ? '5/5 vérifiées' : '4/5 vérifiées'; p.className = 'pill ' + (ok ? 'green' : 'amber'); }
+  e.target.closest('.ref-row').classList.toggle('filled', ok);
+});
+app.addEventListener('change', e => {
+  if (e.target.matches('[data-att]')) {
+    const key = S.doc + S.sol + e.target.dataset.att, fs = [...(e.target.files || [])];
+    if (!fs.length) return;
+    S.att[key] = (S.att[key] || []).concat(fs); closeSheet(); toast(fs.length > 1 ? `${fs.length} documents ajoutés` : `${fs[0].name} ajouté`); return rerender();
+  }
+  if (!e.target.matches('[data-file]')) return;
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  S.fileName = f.name; S.doc = S.scanDoc; closeSheet();
+  toast(`${f.name} importé`);
+  go('analyse', 1);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+render(null);

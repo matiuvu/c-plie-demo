@@ -1,0 +1,87 @@
+# Historique : ce qui a été fait, aimé, rejeté
+
+Ce prototype a été construit avec Claude (claude.ai) les 5 et 6 décembre 2026, en environ 14 versions publiées.
+
+- Dernière version publiée : v14, « retour à l'accueil d'origine ».
+- Elle est visible dans l'appli Claude de l'utilisateur, à ce lien privé : https://claude.ai/artifact/La7PF5jZyT68ZhGoLPruG4
+
+## Ce que l'utilisateur a demandé et validé
+
+**Scanner « rayons X »**
+- Une vraie animation, quitte à ce qu'elle dure plus longtemps.
+- On y voit un courrier réaliste : vraie présentation d'amende, de lettre de Caf ou de mise en demeure, mais sans logo officiel. On écrit « Caf » tout court, pas « Caf du Rhône ».
+- Après la démo, le scanner n'affiche plus de choix « CAF / amende / dette ». On scanne, puis l'appli reconnaît le document (étape « Document reconnu »).
+
+**Lettres**
+- Une lettre complète avec objet, destinataire, « Madame, Monsieur », références, et la loi citée quand elle s'applique.
+- Le nom et l'adresse se modifient en touchant le champ.
+
+**Solutions**
+- Plusieurs vraies solutions par courrier : 5 pour la Caf, 4 pour une dette.
+- L'amende ne doit pas se limiter à « payer ou contester » : il y a des outils pour qui conduisait, la vérification de l'avis et le télépaiement.
+
+**Lois**
+- Des puces « article de loi » cliquables, généralisées à tous les courriers.
+
+**Amende**
+- Carte 3D animée du lieu du radar et compteur de vitesse en haut, avec un bouton « Ouvrir Maps ».
+- Permis et points perdus tout en bas.
+- Numéro de télépaiement et clé dans 2 cases séparées, chacune avec un bouton « Copier ».
+
+**Pièces jointes**
+- Les preuves doivent pouvoir être vraiment importées (photo ou PDF).
+
+**Contact humain**
+- « Parler à un humain » seulement si on peut vraiment relier l'utilisateur à un service : 3230 pour la Caf, 3039 point-justice.
+
+**E-mail**
+- Un seul bouton qui ouvre l'appli e-mail avec tout pré-rempli (`mailto:`).
+- Il ne marche pas dans la visionneuse claude.ai, d'où le besoin d'un vrai site.
+
+**Paiement**
+- Le paiement arrive juste après l'analyse. On montre d'abord le danger (argent perdu), puis la solution verrouillée, qui pousse vers Premium.
+
+**Économies**
+- Montrées de façon « waouh », mais réalistes. Il a rejeté « 1 h 30 gagnée », jugé trop élevé.
+
+## Ce qu'il a rejeté
+
+- **Toute la mise en avant CAF ou amendes** : l'appli est pour toute la paperasse.
+- **Les pages d'accueil v11 (sombre), v12 (« La paperasse ») et v13 (claire, inspirée d'une maquette ChatGPT)** : « trop d'informations », « dégueulasse ».
+  - Il a demandé de revenir à la page d'accueil du début (celle avec l'illustration `heroIllu`), c'est la v14 actuelle.
+  - Leçon : une page d'accueil **simple, propre, premium**, avec une promesse claire et un seul bouton principal.
+- **Le logo actuel** (`brandIcon()` dans `app.js` : tuile violette, document à coin plié, coche verte). Il ne l'aime pas.
+- **Les premières propositions de logo plates et simples** : « on dirait des images de 2008 ».
+
+## Logo : où on en est
+
+Quatre pistes détaillées sont dans `brand/planches/` (style icônes 2026 : relief, verre, lumière) :
+
+1. **Le Pli** : coche en papier plié sur un courrier translucide. C'est la recommandation de Claude : elle dit le nom en une image et reste lisible en petit.
+2. **Verre liquide** : un C en verre traversé par une coche menthe lumineuse. C'est la plus « waouh », mais elle devient floue en tout petit.
+3. **Le Sceau** : un tampon « C'est plié · dossier réglé » sur fond guilloché, façon billet de banque.
+4. **L'Envol** : un avion en papier dont la traînée dessine un C. C'est la plus faible en petit.
+
+**L'utilisateur n'a pas encore choisi.** Montre-lui les 4 planches et demande son choix (il peut aussi vouloir un mélange).
+
+Pour l'intégration :
+- Remplacer `brandIcon()` et `logo()` dans `app.js`.
+- Ajouter le favicon, `apple-touch-icon` et le manifest PWA.
+- Mot-symbole : « C-Plié » en Bricolage Grotesque 700, tiret en dégradé violet → menthe, pastille « IA » violette.
+- L'appli utilise aujourd'hui Plus Jakarta Sans, chargée depuis Google Fonts.
+
+## Couleurs actuelles de l'appli
+
+- Violet principal : #5122EE et #6A3DFF.
+- Fond sombre : #170C42 et #1B1340.
+- Menthe ou vert pour le succès : #34D399 et #047857.
+- Urgent : #C21740 sur fond #FFE4EA.
+- Ambre : #9A5B00 sur fond #FFF1D6.
+
+## Limites connues de la visionneuse claude.ai (pas du vrai web)
+
+- Elle bloque `mailto:` ainsi que les liens Gmail et Outlook web.
+- Le sélecteur de fichiers ne marche pas sur Android.
+- Elle bloque les images distantes et le réseau.
+
+Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.

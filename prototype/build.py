@@ -1,0 +1,33 @@
+"""Assemble le prototype en UN seul fichier : index.html à la racine du dépôt.
+
+Usage : python3 prototype/build.py
+
+- src/app.js   : toute la logique (écrans, données de démo, lettres)
+- src/style.css: tous les styles
+- src/paper.css: les "vrais" courriers du scanner, écrits à l'échelle 1x.
+  Ils sont multipliés par 3 ici puis réduits par transform: scale(1/3),
+  parce que la WebView Android impose une taille de police minimum (~8px)
+  qui faisait se chevaucher le texte des courriers miniatures.
+- src/icons.json: chemins SVG des icônes Lucide, injectés à la place de __ICONS__
+- src/shell.html: la page autour du téléphone
+"""
+import json
+import re
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parent / 'src'
+ROOT = Path(__file__).resolve().parent.parent
+
+icons = json.loads((SRC / 'icons.json').read_text())
+js = (SRC / 'app.js').read_text().replace('__ICONS__', json.dumps(icons))
+
+css = (SRC / 'style.css').read_text()
+pc = (SRC / 'paper.css').read_text()
+pc = re.sub(r'(-?\d*\.?\d+)px', lambda m: ('%g' % round(float(m.group(1)) * 3, 2)) + 'px', pc)
+css += ('\n' + pc + '\n.hx-paper>.pa{transform:scale(.33333);transform-origin:0 0}\n'
+        '.pa-box{width:690px!important;height:888px!important}\n')
+
+shell = (SRC / 'shell.html').read_text()
+out = ROOT / 'index.html'
+out.write_text(shell.replace('/*CSS*/', css).replace('/*JS*/', js))
+print(f'OK -> {out} ({out.stat().st_size // 1024} Ko)')

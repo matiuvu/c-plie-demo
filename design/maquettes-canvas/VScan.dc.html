@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Plié — Scan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6A3DFF}a:hover{color:#5326F0}
+.btn{height:56px;border:none;border-radius:18px;background:linear-gradient(135deg,#9273FF 0%,#6A3DFF 50%,#5122EE 100%);color:#fff;font:700 16px 'Plus Jakarta Sans',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 16px 32px -12px rgba(106,61,255,.8),inset 0 1px 0 rgba(255,255,255,.35);text-decoration:none;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.btn:active{transform:scale(.97)}
+.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.card{background:#fff;border-radius:22px;box-shadow:0 1px 0 rgba(91,46,255,.05),0 18px 40px -24px rgba(76,38,200,.5)}
+.gt{background:linear-gradient(100deg,#C4B2FF 0%,#E58BFF 60%,#FF9BD2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes float{50%{transform:translateY(-7px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes scanbg{from{background-position:0 0}to{background-position:0 100%}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #FFFFFF; background: #1E120C">
+<div style="position: absolute; inset: 0; background: radial-gradient(70% 45% at 50% 42%, #6B4430 0%, #3A2418 60%, #1E120C 100%)"></div>
+<div style="position: absolute; inset: 0; background: repeating-linear-gradient(97deg, rgba(0,0,0,0.12) 0 2px, rgba(255,255,255,0.02) 2px 9px); opacity: 0.6"></div>
+<div style="position: absolute; left: 56px; top: 168px; width: 280px; height: 372px; transform: perspective(900px) rotateX(9deg) rotateZ(-3deg); background: #F7F6FB; border-radius: 3px; padding: 26px 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 40px 60px -20px rgba(0,0,0,0.8)"><div style="font-size: 9px; font-weight: 800; color: #2747D9; letter-spacing: 0.04em">CAISSE D'ALLOCATIONS FAMILIALES</div>
+<div style="font-size: 7px; color: #6B6585">Dossier 1234567 X · Lyon, le 2 décembre 2026</div>
+<div style="font-size: 12px; font-weight: 800; color: #1B1340; margin-top: 10px">Notification de dette</div>
+<div style="font-size: 7.5px; line-height: 1.55; color: #4A4466">À la suite du réexamen de vos droits du 1er juillet au 30 septembre 2026, vous avez perçu à tort la somme de 487,32 € au titre de l'aide personnalisée au logement.</div>
+<div style="font-size: 7.5px; line-height: 1.55; color: #4A4466">Recours possible devant la commission de recours amiable avant le 2 février 2027.</div>
+<div style="height: 4px; width: 90%; border-radius: 3px; background: #DAD5E8"></div><div style="height: 4px; width: 82%; border-radius: 3px; background: #DAD5E8"></div><div style="height: 4px; width: 94%; border-radius: 3px; background: #DAD5E8"></div><div style="height: 4px; width: 70%; border-radius: 3px; background: #DAD5E8"></div></div>
+<div style="position: absolute; left: 44px; top: 150px; width: 304px; height: 404px; border: 2px solid #9273FF; border-radius: 6px; transform: perspective(900px) rotateX(9deg) rotateZ(-3deg); box-shadow: 0 0 0 9999px rgba(12,7,38,0.45), 0 0 30px rgba(146,115,255,0.7); background: linear-gradient(180deg, rgba(146,115,255,0) 0%, rgba(146,115,255,0.22) 48%, rgba(146,115,255,0) 50%) 0 0/100% 200%; animation: scanbg 2.4s ease-in-out infinite alternate"></div>
+<div style="position: absolute; left: 0; right: 0; top: 0; padding: 52px 18px 0; display: flex; justify-content: space-between; align-items: center">
+  <a href="VBienvenue.dc.html" aria-label="Fermer" class="glass" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></a>
+  <div style="font-size: 16px; font-weight: 700">Nouveau courrier</div>
+  <button aria-label="Flash" class="glass" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFE36B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"></path></svg></button>
+</div>
+<div class="glass" style="position: absolute; left: 50%; top: 592px; transform: translateX(-50%); white-space: nowrap; height: 38px; padding: 0 16px; border-radius: 19px; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; background: rgba(23,12,66,0.55)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Courrier détecté — ne bouge plus</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 190px; background: linear-gradient(180deg, rgba(12,7,38,0) 0%, rgba(12,7,38,0.92) 40%); display: flex; align-items: center; justify-content: space-between; padding: 40px 40px 0; box-sizing: border-box">
+  <button aria-label="Choisir dans la galerie" class="glass" style="width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg></button>
+  <a href="VAnalyse.dc.html" aria-label="Prendre la photo" style="width: 82px; height: 82px; border-radius: 50%; border: 4px solid #FFFFFF; box-sizing: border-box; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 30px rgba(146,115,255,0.6)"><span style="width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg,#FFFFFF,#E4DCFF)"></span></a>
+  <button aria-label="Importer un PDF" class="glass" style="width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M12 12v6"></path><path d="m15 15-3-3-3 3"></path></svg></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

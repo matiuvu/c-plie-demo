@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Plié — Vitrine</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6A3DFF}a:hover{color:#5326F0}
+.btn{height:56px;border:none;border-radius:18px;background:linear-gradient(135deg,#9273FF 0%,#6A3DFF 50%,#5122EE 100%);color:#fff;font:700 16px 'Plus Jakarta Sans',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 16px 32px -12px rgba(106,61,255,.8),inset 0 1px 0 rgba(255,255,255,.35);text-decoration:none;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.btn:active{transform:scale(.97)}
+.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.card{background:#fff;border-radius:22px;box-shadow:0 1px 0 rgba(91,46,255,.05),0 18px 40px -24px rgba(76,38,200,.5)}
+.gt{background:linear-gradient(100deg,#C4B2FF 0%,#E58BFF 60%,#FF9BD2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes float{50%{transform:translateY(-7px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes scanbg{from{background-position:0 0}to{background-position:0 100%}}
+@keyframes drop{0%{transform:translateY(-30px) rotate(0)}100%{transform:translateY(120px) rotate(240deg);opacity:0}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+</style>
+</helmet>
+<div style="width: 1600px; height: 1460px; box-sizing: border-box; position: relative; overflow: hidden; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1B1340; background: radial-gradient(60% 50% at 15% 10%, rgba(167,139,250,0.55) 0%, rgba(167,139,250,0) 70%), radial-gradient(60% 50% at 90% 90%, rgba(232,121,249,0.35) 0%, rgba(232,121,249,0) 70%), linear-gradient(160deg, #EFE9FF 0%, #E4DBFF 100%)">
+<div style="position: absolute; left: 178px; top: 56px; display: flex; align-items: baseline; gap: 18px"><div style="display: flex; align-items: center; gap: 8px">
+  <svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40"><defs><linearGradient id="lg34" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B69CFF"></stop><stop offset="1" stop-color="#6A3DFF"></stop></linearGradient></defs><path d="M4 18.5 35 5.5 27.5 35 19 24z" fill="url(#lg34)"></path><path d="M19 24 35 5.5 15.5 21.5z" fill="#FFFFFF" opacity=".55"></path><path d="M15.5 21.5 19 24l-2.8 8z" fill="#4A1FD8"></path></svg>
+  <span style="font-size: 34px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: #1B1340">plié</span>
+</div><span style="font-size: 16px; font-weight: 600; color: #5B5480">Tes courriers administratifs, enfin compris.</span></div>
+<div style="position: absolute; left: 178px; top: 150px; width: 280px; height: 607px; border-radius: 32px; overflow: hidden; box-shadow: 0 40px 70px -30px rgba(40,14,120,0.55), 0 0 0 1px rgba(255,255,255,0.6)"><div style="width: 390px; height: 844px; transform: scale(0.72); transform-origin: 0 0"><dc-import name="VBienvenue" hint-size="390px,844px"></dc-import></div></div><div style="position: absolute; left: 498px; top: 150px; width: 280px; height: 607px; border-radius: 32px; overflow: hidden; box-shadow: 0 40px 70px -30px rgba(40,14,120,0.55), 0 0 0 1px rgba(255,255,255,0.6)"><div style="width: 390px; height: 844px; transform: scale(0.72); transform-origin: 0 0"><dc-import name="VScan" hint-size="390px,844px"></dc-import></div></div><div style="position: absolute; left: 818px; top: 150px; width: 280px; height: 607px; border-radius: 32px; overflow: hidden; box-shadow: 0 40px 70px -30px rgba(40,14,120,0.55), 0 0 0 1px rgba(255,255,255,0.6)"><div style="width: 390px; height: 844px; transform: scale(0.72); transform-origin: 0 0"><dc-import name="VAnalyse" hint-size="390px,844px"></dc-import></div></div><div style="position: absolute; left: 1138px; top: 150px; width: 280px; height: 607px; border-radius: 32px; overflow: hidden; box-shadow: 0 40px 70px -30px rgba(40,14,120,0.55), 0 0 0 1px rgba(255,255,255,0.6)"><div style="width: 390px; height: 844px; transform: scale(0.72); transform-origin: 0 0"><dc-import name="VResultat" hint-size="390px,844px"></dc-import></div></div><div style="position: absolute; left: 178px; top: 805px; width: 280px; height: 607px; border-radius: 32px; overflow: hidden; box-shadow: 0 40px 70px -30px rgba(40,14,120,0.55), 0 0 0 1px rgba(255,255,255,0.6)"><div style="width: 390px; height: 844px; transform: scale(0.72); transform-origin: 0 0"><dc-import name="VSolutions" hint-size="390px,844px"></dc-import></div></div><div style="position: absolute; left: 498px; top: 805px; width: 280px; height: 607px; border-radius: 32px; overflow: hidden; box-shadow: 0 40px 70px -30px rgba(40,14,120,0.55), 0 0 0 1px rgba(255,255,255,0.6)"><div style="width: 390px; height: 844px; transform: scale(0.72); transform-origin: 0 0"><dc-import name="VCalendrier" hint-size="390px,844px"></dc-import></div></div><div style="position: absolute; left: 818px; top: 805px; width: 280px; height: 607px; border-radius: 32px; overflow: hidden; box-shadow: 0 40px 70px -30px rgba(40,14,120,0.55), 0 0 0 1px rgba(255,255,255,0.6)"><div style="width: 390px; height: 844px; transform: scale(0.72); transform-origin: 0 0"><dc-import name="VRegle" hint-size="390px,844px"></dc-import></div></div><div style="position: absolute; left: 1138px; top: 805px; width: 280px; height: 607px; border-radius: 32px; overflow: hidden; box-shadow: 0 40px 70px -30px rgba(40,14,120,0.55), 0 0 0 1px rgba(255,255,255,0.6)"><div style="width: 390px; height: 844px; transform: scale(0.72); transform-origin: 0 0"><dc-import name="VAccueil" hint-size="390px,844px"></dc-import></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1460}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

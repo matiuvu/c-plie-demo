@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Plié — direction papier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B83E14}a:hover{color:#8F2E0D}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FBF6EE; font-family: Inter, system-ui, sans-serif; color: #1C1A17; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -1px">plié</div>
+    <div style="font-size: 13px; color: #6B6459">Exemple · CAF</div>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1.5px solid #1C1A17; border-radius: 6px; padding: 16px; box-shadow: 5px 5px 0 #1C1A17; display: flex; flex-direction: column; gap: 8px; transform: rotate(-1.5deg)">
+    <div style="font-size: 11px; font-weight: 600; color: #6B6459; text-transform: uppercase; letter-spacing: 1px">Ce qu'ils écrivent</div>
+    <div style="font-size: 13px; line-height: 1.45; color: #6B6459; font-style: italic">« Il sera procédé au recouvrement de l'indu avec effet rétroactif… »</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="font-size: 11px; font-weight: 600; color: {{accent}}; text-transform: uppercase; letter-spacing: 1px">Ce que ça veut dire</div>
+    <div style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: -0.6px">Tu as reçu [MONTANT] € de trop. Tu dois les rendre, mais tu as des options.</div>
+  </div>
+
+  <div style="display: flex; gap: 10px; align-items: center; background: {{accent}}; color: #FFFFFF; border-radius: 12px; padding: 12px 14px">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+    <div style="font-size: 15px; font-weight: 600">Réponds avant le [DATE LIMITE] · J-12</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column">
+    <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #E4DCCD"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; color: {{accent}}">01</div><div style="font-size: 15px; font-weight: 600">Rembourser d'un coup</div></div>
+    <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #E4DCCD"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; color: {{accent}}">02</div><div style="font-size: 15px; font-weight: 600">Demander à payer en plusieurs fois</div></div>
+    <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #E4DCCD"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; color: {{accent}}">03</div><div style="font-size: 15px; font-weight: 600">Contester si c'est une erreur</div></div>
+  </div>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+    <button style="height: 56px; border: 1.5px solid #1C1A17; border-radius: 12px; background: #1C1A17; color: #FBF6EE; font-family: 'Bricolage Grotesque', sans-serif; font-size: 17px; font-weight: 700">Préparer ma réponse</button>
+    <div style="font-size: 12px; color: #6B6459; text-align: center">Vérifie toujours dates et montants sur ton courrier.</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#C2461A","options":["#C2461A","#2F5DDB","#1F7A4D"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#C2461A' };
+}
+}
+</script>
+</body>
+</html>
