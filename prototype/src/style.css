@@ -281,7 +281,7 @@ button:focus-visible,label:focus-within,a:focus-visible{outline:3px solid #9273F
   .cal-head{padding-top:40px}
 }
 @media (max-height:690px){
-  .illu-in{transform:scale(.74)}.hero-illu{min-height:220px}
+  .illu-in{transform:scale(.62)}.hero-illu{min-height:205px}.hero-dots{bottom:-6px}
   .welcome{padding-top:44px;gap:9px}.welcome h1{font-size:25px}.lead{font-size:14px}
   .an-head{padding-top:44px}.an-head h1{font-size:24px}.orb{transform:scale(.66);margin:-30px auto -46px}.steps li{font-size:14px}
   .done-wrap{padding-top:44px}.medal{transform:scale(.7);margin:-20px 0 -24px}
@@ -1172,3 +1172,16 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 .w3-imp{border:none;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--v2);display:flex;align-items:center;gap:6px;padding:6px}
 @media (max-height:700px){.w3-top{padding-top:46px}.w3-hero h1{font-size:30px}.w3-env{width:190px;height:190px}}
 .wl-imp{border:none;background:none;font:inherit;font-weight:600;font-size:15px}
+
+/* Accueil : les courriers défilent */
+.letter{transition:transform .42s var(--ease),opacity .42s var(--ease)}
+.letter.out{opacity:0;transform:rotate(14deg) translate(70px,-14px) scale(.94)}
+.letter.in{animation:heroIn .6s var(--ease) both}
+@keyframes heroIn{from{opacity:0;transform:rotate(-6deg) translate(-40px,26px) scale(.96)}to{opacity:1;transform:rotate(4deg)}}
+.translate{transition:opacity .3s,transform .3s var(--ease)}
+.translate.out{opacity:0;transform:translateY(10px) scale(.96)}
+.translate.in{animation:pop .55s var(--spring) both}
+.hero-dots{position:absolute;left:0;right:0;bottom:-16px;display:flex;justify-content:center;gap:6px}
+.hero-dots i{width:6px;height:6px;border-radius:3px;background:rgba(196,178,255,.35);transition:width .35s var(--ease),background .35s}
+.hero-dots i.on{width:18px;background:#C4B2FF}
+.l-head b{max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

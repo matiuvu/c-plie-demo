@@ -296,7 +296,7 @@ button:focus-visible,label:focus-within,a:focus-visible{outline:3px solid #9273F
   .cal-head{padding-top:40px}
 }
 @media (max-height:690px){
-  .illu-in{transform:scale(.74)}.hero-illu{min-height:220px}
+  .illu-in{transform:scale(.62)}.hero-illu{min-height:205px}.hero-dots{bottom:-6px}
   .welcome{padding-top:44px;gap:9px}.welcome h1{font-size:25px}.lead{font-size:14px}
   .an-head{padding-top:44px}.an-head h1{font-size:24px}.orb{transform:scale(.66);margin:-30px auto -46px}.steps li{font-size:14px}
   .done-wrap{padding-top:44px}.medal{transform:scale(.7);margin:-20px 0 -24px}
@@ -1188,6 +1188,19 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 @media (max-height:700px){.w3-top{padding-top:46px}.w3-hero h1{font-size:30px}.w3-env{width:190px;height:190px}}
 .wl-imp{border:none;background:none;font:inherit;font-weight:600;font-size:15px}
 
+/* Accueil : les courriers défilent */
+.letter{transition:transform .42s var(--ease),opacity .42s var(--ease)}
+.letter.out{opacity:0;transform:rotate(14deg) translate(70px,-14px) scale(.94)}
+.letter.in{animation:heroIn .6s var(--ease) both}
+@keyframes heroIn{from{opacity:0;transform:rotate(-6deg) translate(-40px,26px) scale(.96)}to{opacity:1;transform:rotate(4deg)}}
+.translate{transition:opacity .3s,transform .3s var(--ease)}
+.translate.out{opacity:0;transform:translateY(10px) scale(.96)}
+.translate.in{animation:pop .55s var(--spring) both}
+.hero-dots{position:absolute;left:0;right:0;bottom:-16px;display:flex;justify-content:center;gap:6px}
+.hero-dots i{width:6px;height:6px;border-radius:3px;background:rgba(196,178,255,.35);transition:width .35s var(--ease),background .35s}
+.hero-dots i.on{width:18px;background:#C4B2FF}
+.l-head b{max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* Courriers du scanner : écrits à l'échelle 1 (230×296), convertis ×3 au build puis réduits par transform. */
 .pa{position:relative;width:690px;height:888px;padding:33px 36px;font-size:12px;line-height:1.38;color:#222;overflow:hidden;font-family:'Plus Jakarta Sans',Arial,sans-serif;
   background:linear-gradient(180deg,transparent 32.9%,rgba(30,20,80,.06) 33.3%,rgba(255,255,255,.9) 33.6%,transparent 34.4%),linear-gradient(180deg,transparent 65.9%,rgba(30,20,80,.06) 66.3%,rgba(255,255,255,.9) 66.6%,transparent 67.4%),linear-gradient(170deg,#FFFFFF,#F5F4F0)}
@@ -1399,10 +1412,10 @@ const fv = (k, d) => k === 'nom' ? S.prof.nom : k === 'adr' ? S.prof.adr : (S.ov
 const adrLines = () => { const p = S.prof.adr.split(','); return [p[0].trim(), p.slice(1).join(',').trim()]; };
 
 /* Badges d'organisme : nom en toutes lettres + couleur de l'organisme. Pas de logo officiel (C-Plié n'est pas affilié). */
-const ORGS = { caf: ['#1F6FD1', '#0B4FA3', 'CAF'], amende: ['#2B3A67', '#141D3B', 'ANTAI'], impots: ['#3F5BD8', '#23379E', 'impots<br>.gouv'], ameli: ['#2C8BD6', '#0F5FA8', 'ameli'], recouv: ['#C2273E', '#7A1027', 'ARVEL'] };
+const ORGS = { caf: ['#1F6FD1', '#0B4FA3', 'CAF'], amende: ['#2B3A67', '#141D3B', 'ANTAI'], impots: ['#3F5BD8', '#23379E', 'impots<br>.gouv'], ameli: ['#2C8BD6', '#0F5FA8', 'ameli'], recouv: ['#C2273E', '#7A1027', 'ARVEL'], loyer: ['#0E9F6E', '#046C4E', 'Loyer'], energie: ['#F59E0B', '#B45309', 'Énergie'] };
 function sender(kind, size = 46) {
   const g = ORGS[kind], long = kind === 'impots';
-  const fs = Math.round(size * (long ? .19 : kind === 'amende' || kind === 'recouv' ? .21 : .27));
+  const fs = Math.round(size * (long ? .19 : ['amende', 'recouv', 'loyer', 'energie'].includes(kind) ? .21 : .27));
   return `<span class="sender org" role="img" aria-label="${g[2].replace('<br>', '')}" style="width:${size}px;height:${size}px;border-radius:${Math.round(size * .3)}px;background:linear-gradient(145deg,${g[0]},${g[1]});font-size:${fs}px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 16px -8px ${g[1]}">${g[2]}</span>`;
 }
 const hdr = (title, back = true, right = '') => `
@@ -1418,28 +1431,55 @@ const tabbar = active => `
   </nav>`;
 
 /* ---------- Illustration de la page d'accueil ---------- */
+/* 4 courriers fictifs qui défilent : l'appli sert pour toute la paperasse. */
+const HERO = [
+  { k: 'caf', from: 'Caf', ref: 'Dossier 1234567 X', obj: 'Objet : notification de dette', p: 'Vous avez perçu à tort la somme de <mark>487,32 €</mark> au titre de l\'aide au logement (juillet à septembre 2026).', p2: 'Recours possible avant le <mark>2 février 2027</mark>.', t: [['Période', '07 – 09/2026'], ['Montant', '487,32 €']],
+    clear: 'La Caf te réclame <b>487,32 €</b>', a: ['calendar-days', 'Avant le 2 févr.'], ok: '5 solutions' },
+  { k: 'loyer', from: 'Ton bailleur', ref: 'Bail n° 2024-118', obj: 'Objet : révision annuelle du loyer', p: 'Votre loyer hors charges passe de 640,00 € à <mark>658,00 €</mark> à compter du 1<sup>er</sup> janvier 2027.', p2: 'Indice de référence : 3<sup>e</sup> trimestre 2026.', t: [['Ancien loyer', '640,00 €'], ['Nouveau loyer', '658,00 €']],
+    clear: 'Ton loyer augmente de <b>18 €/mois</b>', a: ['file-search', 'Calcul à vérifier'], ok: 'Lettre prête' },
+  { k: 'energie', from: 'Ton fournisseur d\'énergie', ref: 'Contrat 88 412 093', obj: 'Objet : facture de régularisation', p: 'Suite au relevé de votre compteur, vous restez redevable de <mark>126,40 €</mark>.', p2: 'Échéance de paiement : <mark>15 janvier 2027</mark>.', t: [['Consommation', '1 842 kWh'], ['Reste à payer', '126,40 €']],
+    clear: 'Régularisation : <b>126,40 €</b>', a: ['calendar-days', 'Avant le 15 janv.'], ok: '3 solutions' },
+  { k: 'impots', from: 'Impôts', ref: 'Avis 2026', obj: 'Objet : avis d\'impôt sur les revenus 2025', p: 'Montant de votre restitution : <mark>214 €</mark>.', p2: 'Le remboursement est fait sur votre compte bancaire.', t: [['Impôt dû', '0 €'], ['Restitution', '214 €']],
+    clear: 'L\'État te rembourse <b>214 €</b>', a: ['check', 'Rien à faire'], ok: 'Vérifié' }
+];
+const heroLetter = d => `
+    <div class="crease c1"></div><div class="crease c2"></div>
+    <div class="l-head">${sender(d.k, 22)}<div><b>${d.from}</b><span>${d.ref}</span></div></div>
+    <div class="l-addr">Mme Inès MOREAU<br>12 rue des Tanneurs<br>69001 LYON</div>
+    <div class="l-obj">${d.obj}</div>
+    <p>${d.p}</p><p>${d.p2}</p>
+    <div class="l-table">${d.t.map(r => `<span>${r[0]}</span><b>${r[1]}</b>`).join('')}</div>
+    <div class="l-lines"><i></i><i></i><i style="width:62%"></i></div>
+    <div class="beam"></div>`;
+const heroClear = d => `
+    <div class="t-top"><span class="spark">${I('sparkles', 14, '#fff', 2.2)}</span>En clair</div>
+    <div class="t-main">${d.clear}</div>
+    <div class="t-row"><span>${I(d.a[0], 14, '#C4B2FF', 2)}${d.a[1]}</span><span class="ok">${I('check', 13, '#34D399', 3)}${d.ok}</span></div>`;
 const heroIllu = () => `
 <div class="hero-illu" aria-hidden="true"><div class="illu-in">
   <div class="halo"></div>
-  <div class="envelope"><div class="env-flap"></div><div class="env-stamp">${I('landmark', 14, '#5122EE', 2)}</div></div>
-  <div class="letter">
-    <div class="crease c1"></div><div class="crease c2"></div>
-    <div class="l-head">${sender('caf', 22)}<div><b>Caisse d'allocations familiales</b><span>Dossier 1234567 X</span></div></div>
-    <div class="l-addr">Mme Inès MOREAU<br>12 rue des Tanneurs<br>69001 LYON</div>
-    <div class="l-obj">Objet : notification de dette</div>
-    <p>Vous avez perçu à tort la somme de <mark>487,32 €</mark> au titre de l'aide personnalisée au logement pour la période du 1er juillet au 30 septembre 2026.</p>
-    <p>Recours possible avant le <mark>2 février 2027</mark>.</p>
-    <div class="l-table"><span>Période</span><span>07/2026 – 09/2026</span><span>Montant de l'indu</span><b>487,32 €</b></div>
-    <div class="l-lines"><i></i><i></i><i style="width:62%"></i></div>
-    <div class="l-sign">Le directeur</div>
-    <div class="beam"></div>
-  </div>
-  <div class="translate glass">
-    <div class="t-top"><span class="spark">${I('sparkles', 14, '#fff', 2.2)}</span>En clair</div>
-    <div class="t-main">La CAF te réclame <b>487,32 €</b></div>
-    <div class="t-row"><span>${I('calendar-days', 14, '#C4B2FF', 2)}Avant le 2 févr.</span><span class="ok">${I('check', 13, '#34D399', 3)}${SOLS.caf.length} solutions</span></div>
-  </div>
+  <div class="envelope"><div class="env-flap"></div><div class="env-stamp">${I('mail', 14, '#5122EE', 2)}</div></div>
+  <div class="letter">${heroLetter(HERO[0])}</div>
+  <div class="translate glass">${heroClear(HERO[0])}</div>
+  <div class="hero-dots">${HERO.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
 </div></div>`;
+function heroCycle() {
+  const sc = app.querySelector('.screen:last-child'), L = sc && sc.querySelector('.hero-illu .letter'); if (!L) return;
+  const T = sc.querySelector('.hero-illu .translate'), dots = sc.querySelectorAll('.hero-dots i'); let i = 0;
+  const step = () => {
+    if (!L.isConnected) return;
+    i = (i + 1) % HERO.length;
+    L.classList.add('out'); T.classList.add('out');
+    timers.push(setTimeout(() => {
+      L.innerHTML = heroLetter(HERO[i]); T.innerHTML = heroClear(HERO[i]);
+      dots.forEach((d, j) => d.classList.toggle('on', j === i));
+      L.classList.remove('out'); T.classList.remove('out'); L.classList.add('in'); T.classList.add('in');
+      timers.push(setTimeout(() => { L.classList.remove('in'); T.classList.remove('in'); }, 700));
+      timers.push(setTimeout(step, 3600));
+    }, 420));
+  };
+  timers.push(setTimeout(step, 3800));
+}
 
 /* ---------- Écrans ---------- */
 const V = {};
@@ -1448,8 +1488,7 @@ V.bienvenue = () => `
   <div class="welcome">
     <div class="logo">${logo(32)}</div>
     <h1>Tes courriers administratifs, <em class="gt">enfin compris.</em></h1>
-    <p class="lead">Prends-les en photo. C-Plié te dit ce qu'ils veulent, avant quand, et t'aide à répondre.</p>
-    <ul class="orgs" aria-label="Courriers pris en charge">${['CAF', 'Impôts', 'Ameli', 'Amendes'].map(o => `<li class="glass">${o}</li>`).join('')}</ul>
+    <p class="lead">Une photo suffit. Je t'explique, je vérifie, et je prépare ta réponse.</p>
   </div>
   ${heroIllu()}
   <div class="bottom-cta">
@@ -2536,6 +2575,7 @@ function after(quiet) {
   timers.forEach(clearTimeout); timers = [];
   mapStops.forEach(f => f()); mapStops = [];
   app.querySelectorAll('.screen:last-child .m3').forEach(mapInit);
+  if (S.screen === 'bienvenue') heroCycle();
   if (S.screen === 'scan') {
     const fr = app.querySelector('.screen:last-child .pa-fit');
     if (fr) { const k = Math.min(fr.clientWidth / 230, fr.clientHeight / 296); fr.querySelector('.pa-box').style.setProperty('--fk', (k / 3).toFixed(4)); fr.style.setProperty('--fw', (230 * k).toFixed(1) + 'px'); }
