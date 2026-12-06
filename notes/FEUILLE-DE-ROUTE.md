@@ -2,7 +2,9 @@
 
 Avance une étape à la fois. Montre chaque résultat à l'utilisateur en capture mobile avant de passer à la suite.
 
-## Étape 0 — Mettre la démo en ligne (tout de suite)
+## Étape 0 — Mettre la démo en ligne : FAIT le 6 déc. 2026
+
+Le dépôt est public et le site est en ligne sur https://matiuvu.github.io/c-plie-demo/. Chaque push sur `main` le met à jour en 1 à 2 minutes. Reste à recueillir les retours de l'utilisateur sur les tests ci-dessous.
 
 1. Lance `python3 prototype/build.py`, puis commit et push sur `main`.
 2. Active GitHub Pages : Settings → Pages → branche `main`, dossier `/ (root)`.
