@@ -32,7 +32,26 @@ Le dépôt est public et le site est en ligne sur https://matiuvu.github.io/c-pl
 - **Plus d'exemples de courriers** : impôts (reste à payer), France Travail, ameli, loyer ou bailleur, énergie. Ils montrent que l'appli sert pour toute la paperasse.
 - **Vérifier tout le parcours** en 360 px de large.
 
-## Étape 3 — La vraie appli (MVP)
+## Étape 3 — La vraie appli (MVP) : DÉMARRÉE le 6 déc. 2026
+
+Point fait avec l'utilisateur : la démo ne lit aucun courrier (tout est préparé à la main). Il a validé de passer au « moteur ».
+
+### Exigence ajoutée : toutes les langues (demande de l'utilisateur)
+
+Beaucoup d'étrangers utiliseront l'appli.
+- **Comprendre** : l'utilisateur peut écrire ses questions dans sa langue ou en français approximatif. Le modèle d'IA le gère nativement : ne jamais corriger ni juger son français.
+- **Expliquer** : le résumé, les risques et les solutions sont donnés dans la langue choisie par l'utilisateur (simple paramètre envoyé à l'IA).
+- **Répondre à l'administration** : la lettre reste **en français** (c'est la langue de l'administration), avec une traduction affichée à côté pour que l'utilisateur comprenne ce qu'il envoie.
+- **Interface** : traduire les textes de l'appli. Langues prioritaires (à confirmer avec des chiffres INSEE avant de figer) : français, arabe, anglais, espagnol, portugais, turc, roumain, ukrainien/russe, chinois, dari/pachto. L'arabe et le dari s'écrivent de droite à gauche (mise en page RTL).
+- Choix de la langue au 1er lancement (détectée automatiquement depuis le téléphone, modifiable).
+
+### Plan technique du moteur
+
+- Hébergement gratuit : **Cloudflare Workers** (fonction serveur), déployée depuis GitHub par une GitHub Action. La clé d'API est un **secret GitHub**, jamais dans le code.
+- IA : API Claude d'Anthropic, lecture de la photo ou du PDF, réponse en JSON (organisme, type, montant, date limite, risque, résumé, langue).
+- 1er test : photo → vraie explication, affichée dans la démo.
+
+## Ancien plan de l'étape 3 (toujours valable)
 
 Choix conseillé pour un débutant sans budget : une **PWA**.
 - C'est un site installable depuis le navigateur, sans store au début.
