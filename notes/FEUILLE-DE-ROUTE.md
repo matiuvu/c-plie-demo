@@ -15,7 +15,7 @@ Le dépôt est public et le site est en ligne sur https://matiuvu.github.io/c-pl
    - toucher le bouton « Ouvrir Maps » ;
    - copier le numéro de télépaiement.
 
-## Étape 1 — Le logo
+## Étape 1 — Le logo : « Le Ruban » intégré le 6 déc. 2026 (en attente de validation)
 
 1. Montre-lui les 4 planches de `brand/planches/` et fais-le choisir. Recommandation : 01 Le Pli.
 2. Intègre le logo choisi :

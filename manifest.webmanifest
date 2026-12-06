@@ -1,0 +1,16 @@
+{
+  "name": "C-Plié IA",
+  "short_name": "C-Plié",
+  "description": "Photographie un courrier administratif : C-Plié l'explique et prépare ta réponse.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B0820",
+  "theme_color": "#170C42",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -101,3 +101,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Il n'aime vraiment aucune des 4 pistes du tour 1 (Pli, Verre, Sceau, Envol).
 - Tour 2 : 6 directions très différentes dans `brand/round2/` (`board2.py` génère `C-Plie-logos-tour2.png`) : A La Page, B Le Trait, C Plio (mascotte), D L'Enveloppe, E Aurore IA, F Le Badge.
 - Envoi avec pièces jointes : validé (passe par le menu « Partager » d'Android, étape inévitable sur un site).
+- Il n'aime aucun logo du tour 2 non plus, et n'a pas de référence : il veut « classe, pro, qui attire ».
+- Décision de Claude : **« Le Ruban »** (`brand/ruban/`). Un C en bande de papier pliée en deux (le « plié »), avec un point menthe (« c'est réglé, point final »), sur une tuile nuit violette. Il est intégré au site : `brandIcon()`, mot-symbole en Bricolage Grotesque, favicon, `apple-touch-icon`, manifest PWA (`assets/`, `manifest.webmanifest`). `ruban.py` génère les SVG, `png.js` les PNG, `planche.py` la planche. En attente de son avis.

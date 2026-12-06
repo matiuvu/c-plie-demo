@@ -794,13 +794,18 @@ V.profil = () => `
   ${tabbar('profil')}
 </section>`;
 
+/* Logo « Le Ruban » (généré par brand/ruban/ruban.py) : un C en papier plié + un point menthe. */
+const BRAND_SVG = `<defs>
+<linearGradient id="@@top" x1="0.15" y1="0" x2="0.85" y2="0.75"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D8CCFF"/></linearGradient>
+<linearGradient id="@@bot" x1="0" y1="0.4" x2="0.9" y2="1"><stop offset="0" stop-color="#5B2EF0"/><stop offset="1" stop-color="#9C7BFF"/></linearGradient>
+<linearGradient id="@@sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#140A45" stop-opacity=".55"/><stop offset=".45" stop-color="#140A45" stop-opacity="0"/></linearGradient>
+<radialGradient id="@@bg" cx="30%" cy="18%" r="95%"><stop offset="0" stop-color="#2E1F7A"/><stop offset=".55" stop-color="#130C3A"/><stop offset="1" stop-color="#07051A"/></radialGradient>
+<radialGradient id="@@glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7B5CFF" stop-opacity=".55"/><stop offset="1" stop-color="#7B5CFF" stop-opacity="0"/></radialGradient>
+<linearGradient id="@@rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="@@ds" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#05021A" flood-opacity=".6"/></filter></defs><rect width="100" height="100" rx="23" fill="url(#@@bg)"/><circle cx="50" cy="50" r="40" fill="url(#@@glow)"/><rect width="100" height="100" rx="23" fill="url(#@@rim)"/><rect x=".5" y=".5" width="99" height="99" rx="22.5" fill="none" stroke="#fff" stroke-opacity=".09"/><g transform="translate(2.5 0)"><g filter="url(#@@ds)"><path d="M70.15 70.86 A29 29 0 0 1 23.11 60.86 L34.84 46.78 A15.5 15.5 0 0 0 61.52 60.37 Z" fill="url(#@@bot)"/><path d="M70.15 70.86 A29 29 0 0 1 23.11 60.86 L34.84 46.78 A15.5 15.5 0 0 0 61.52 60.37 Z" fill="url(#@@sh)"/><path d="M23.11 60.86 A29 29 0 0 1 71.55 30.60 L60.77 38.85 A15.5 15.5 0 0 0 34.84 46.78 Z" fill="url(#@@top)"/><path d="M23.11 60.86 L34.84 46.78" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".9"/></g><circle cx="77.5" cy="74" r="4.4" fill="#3EF0B0"/><circle cx="76.4" cy="72.8" r="1.5" fill="#fff" opacity=".55"/></g>`;
 function brandIcon(px) {
-  const id = 'bt' + px + Math.round(Math.random() * 1e4);
-  return `<svg aria-hidden="true" width="${px}" height="${px}" viewBox="0 0 48 48"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFF"/><stop offset=".55" stop-color="#6A3DFF"/><stop offset="1" stop-color="#4318D1"/></linearGradient></defs>
-    <rect width="48" height="48" rx="14" fill="url(#${id})"/><rect x=".75" y=".75" width="46.5" height="46.5" rx="13.3" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
-    <path d="M15.5 10.5h12.2l7.3 7.3v18.7a2 2 0 0 1-2 2H15.5a2 2 0 0 1-2-2V12.5a2 2 0 0 1 2-2z" fill="#fff"/><path d="M27.7 10.5v5.3a2 2 0 0 0 2 2H35z" fill="#D9CCFF"/>
-    <path d="M18 22h10M18 26.5h12M18 31h7" stroke="#C4B2FF" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="34" cy="34.5" r="7.6" fill="#22C38E" stroke="url(#${id})" stroke-width="2.4"/><path d="M30.6 34.6l2.3 2.3 4.2-4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const id = 'r' + Math.random().toString(36).slice(2, 7);
+  return `<svg class="brand-ic" aria-hidden="true" width="${px}" height="${px}" viewBox="0 0 100 100">${BRAND_SVG.replace(/@@/g, id)}</svg>`;
 }
 function logo(size = 40, color = '#fff') {
   return `<span class="logo-l" style="gap:${Math.round(size * .28)}px">${brandIcon(Math.round(size * 1.12))}<b class="wm" style="font-size:${size}px;color:${color}">C<i class="wm-d"></i>Plié<sup>IA</sup></b></span>`;

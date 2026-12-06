@@ -275,14 +275,14 @@ button:focus-visible,label:focus-within,a:focus-visible{outline:3px solid #9273F
 /* écrans courts (téléphone dans une app, petits téléphones) */
 @media (max-height:780px){
   .illu-in{transform:scale(.86)}
-  .welcome{padding-top:40px;gap:11px}.welcome h1{font-size:28px}
+  .welcome{padding-top:48px;gap:11px}.welcome h1{font-size:28px}
   .an-head{padding-top:50px}.orb{transform:scale(.8);margin:-8px auto -30px}.steps{margin-top:16px;gap:12px}
   .done-wrap{padding-top:58px;gap:16px}.medal{transform:scale(.82)}.done-wrap h1{font-size:30px}
   .cal-head{padding-top:40px}
 }
 @media (max-height:690px){
   .illu-in{transform:scale(.74)}.hero-illu{min-height:220px}
-  .welcome{padding-top:34px;gap:9px}.welcome h1{font-size:25px}.lead{font-size:14px}
+  .welcome{padding-top:44px;gap:9px}.welcome h1{font-size:25px}.lead{font-size:14px}
   .an-head{padding-top:44px}.an-head h1{font-size:24px}.orb{transform:scale(.66);margin:-30px auto -46px}.steps li{font-size:14px}
   .done-wrap{padding-top:44px}.medal{transform:scale(.7);margin:-20px 0 -24px}
   .topbar{padding-top:40px}.homebar{padding-top:42px}
@@ -939,10 +939,10 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 .wow-mini em{display:block;font-style:normal;font-size:11.5px;color:rgba(236,232,255,.65);margin-top:2px}
 
 /* ===== v11 : marque + nouvel accueil ===== */
-.wm{display:inline-flex;align-items:center;font-weight:800;letter-spacing:-.045em;line-height:1}
-.wm-d{display:inline-block;width:.32em;height:.13em;border-radius:.1em;background:linear-gradient(90deg,#A78BFF,#F0ABFC);margin:0 .06em;transform:translateY(.05em)}
-.wm sup{font-size:.36em;font-weight:800;letter-spacing:.08em;margin-left:.2em;align-self:flex-start;margin-top:.02em;background:linear-gradient(135deg,#C4B2FF,#F0ABFC);-webkit-background-clip:text;background-clip:text;color:transparent}
-.homebar .wm sup{background:linear-gradient(135deg,#6A3DFF,#C026D3);-webkit-background-clip:text;background-clip:text}
+.wm{display:inline-flex;align-items:center;font-family:Bric,'Plus Jakarta Sans',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.wm-d{display:inline-block;width:.3em;height:.12em;border-radius:.1em;background:linear-gradient(90deg,#8F6BFF,#3EF0B0);margin:0 .07em;transform:translateY(.06em)}
+.wm sup{font-family:'Plus Jakarta Sans',sans-serif;font-size:.3em;font-weight:800;letter-spacing:.06em;margin-left:.28em;align-self:flex-start;margin-top:.04em;padding:.22em .4em .18em;border-radius:.45em;background:linear-gradient(135deg,#8F6BFF,#5122EE);color:#fff;line-height:1}
+.brand-ic{flex:none;filter:drop-shadow(0 6px 14px rgba(40,16,140,.35))}
 .onb{display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(130% 80% at 50% 0%,#2B1484 0%,#170B4A 55%,#0E0730 100%)}
 .aur{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .aur i{position:absolute;border-radius:50%;filter:blur(46px)}
