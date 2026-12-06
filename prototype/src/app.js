@@ -1208,6 +1208,122 @@ function sendSheet() {
   <button class="btn ghost" data-act="sent" data-close="1">J'ai envoyé ma lettre</button>`;
 }
 
+/* ---------- Vraie analyse par l'IA (dans l'appli Claude, avec le compte de la personne) ---------- */
+// Hors de l'appli Claude (GitHub Pages), SAMPLE reste null : la démo marche comme avant.
+let SAMPLE = null, SAMPLE_IMG = false;
+if (window.claude && claude.use) claude.use('sample').then(async s => {
+  if (!s) return; SAMPLE = s;
+  const l = await s.limits().catch(() => null); SAMPLE_IMG = !!(l && l.images);
+}).catch(() => {});
+const LANGS = [['fr', 'Français', 'français'], ['ar', 'العربية', 'arabe', 1], ['en', 'English', 'anglais'], ['es', 'Español', 'espagnol'], ['pt', 'Português', 'portugais'], ['tr', 'Türkçe', 'turc'], ['ro', 'Română', 'roumain'], ['uk', 'Українська', 'ukrainien'], ['ru', 'Русский', 'russe'], ['zh', '中文', 'chinois simplifié'], ['fa', 'دری', 'dari', 1], ['ps', 'پښتو', 'pachto', 1]];
+const langOf = c => LANGS.find(l => l[0] === c) || LANGS[0];
+const phoneLang = () => { const c = (navigator.language || 'fr').slice(0, 2); return LANGS.some(l => l[0] === c) ? c : 'fr'; };
+const UI = { // petits textes de l'écran résultat, traduits ; le reste vient de l'IA dans la langue choisie
+  fr: ['En clair', 'Si tu ne fais rien', 'Ce que tu peux faire', 'À vérifier', 'Références', 'Tu dois payer', 'Tu vas recevoir', 'Montant', 'Date limite', 'Scanner un autre courrier'],
+  en: ['In plain words', 'If you do nothing', 'What you can do', 'To check', 'References', 'You must pay', 'You will receive', 'Amount', 'Deadline', 'Scan another letter'],
+  ar: ['بكلمات بسيطة', 'إذا لم تفعل شيئًا', 'ما يمكنك فعله', 'للتحقق', 'المراجع', 'عليك أن تدفع', 'ستتلقى', 'المبلغ', 'آخر أجل', 'مسح رسالة أخرى'],
+  es: ['En claro', 'Si no haces nada', 'Lo que puedes hacer', 'A verificar', 'Referencias', 'Debes pagar', 'Vas a recibir', 'Importe', 'Fecha límite', 'Escanear otra carta']
+};
+const ui = (i) => (UI[S.real && S.real.lang] || UI.fr)[i];
+const realPrompt = lang => `Tu es l'assistant de l'appli C-Plié. L'image jointe est la photo d'un courrier (administratif, facture, banque, assurance, employeur…).
+La personne n'aime pas la paperasse, ne connaît pas le vocabulaire administratif et peut parler un français approximatif.
+Date du jour : ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.
+
+Réponds UNIQUEMENT avec un objet JSON, sans texte autour. Tous les textes sont en ${lang}, avec des mots simples et des phrases courtes (tutoiement si la langue le permet). Les montants, dates et références restent écrits comme sur le courrier.
+{
+ "courrier": true,                     // false si l'image n'est pas un courrier : alors remplis seulement "en_clair" pour le dire
+ "organisme": "qui écrit",
+ "type": "type de courrier, 2 à 5 mots",
+ "titre": "le message principal en moins de 8 mots, ex. : La Caf te réclame 487 €",
+ "en_clair": "ce qu'on te demande ou t'annonce, 2 ou 3 phrases",
+ "sens": "payer" | "recevoir" | "info",
+ "montant": "le montant principal tel qu'écrit, ou null",
+ "date_limite": "la date limite telle qu'écrite, ou null",
+ "urgence": "haute" | "moyenne" | "basse",
+ "risque": "ce qui arrive si on ne fait rien, seulement si le courrier le dit ou si c'est une règle générale certaine, sinon null",
+ "options": [{"titre": "action courte", "quand": "quand c'est adapté, 1 phrase"}],   // 2 à 4 options réalistes
+ "a_verifier": ["point anormal ou douteux : erreur de calcul, frais suspects, mention manquante…"],   // [] si rien
+ "references": [{"nom": "N° de dossier", "valeur": "…"}],
+ "confiance": "haute" | "moyenne" | "basse",
+ "confiance_note": "si la photo est floue, coupée, ou si une info est incertaine ; sinon null"
+}
+Règles : n'invente jamais un chiffre, une date ou un article de loi. Si tu mentionnes une loi, précise qu'il faut la vérifier sur service-public.fr. C'est de l'information générale, pas un conseil juridique. Pour un cas grave (huissier, tribunal, expulsion), propose de contacter un point-justice (3039, gratuit).`;
+
+async function shrink(file) { // photo réduite (1600 px) : plus rapide à envoyer
+  try {
+    const bm = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+    c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', .86));
+  } catch (e) { return file; }
+}
+async function startReal(file) {
+  const blob = await shrink(file);
+  if (S.real && S.real.url) URL.revokeObjectURL(S.real.url);
+  S.real = { blob, url: URL.createObjectURL(blob), lang: (S.real && S.real.lang) || phoneLang(), data: null };
+  closeSheet(); go('lecture', 1); runReal();
+}
+async function runReal() {
+  const R = S.real; if (!R) return;
+  R.ctl && R.ctl.abort(); R.ctl = new AbortController(); R.data = null; R.err = null;
+  try {
+    const d = await SAMPLE.json(realPrompt(langOf(R.lang)[2]), { images: [R.blob], modelTier: 'complex', signal: R.ctl.signal });
+    if (S.real !== R) return;
+    R.data = d && typeof d === 'object' ? d : { courrier: false, en_clair: String(d) };
+    if (S.screen === 'lecture') { S.stack = S.stack.filter(x => x !== 'lecture'); S.screen = 'reel'; render(1); } else if (S.screen === 'reel') rerender();
+  } catch (e) {
+    if (S.real !== R || (e && e.code) === 'cancelled') return;
+    const msg = { not_granted: 'Tu as refusé l\'accès à Claude : l\'analyse réelle est désactivée.', rate_limited: 'Limite d\'utilisation atteinte : réessaie un peu plus tard.', image_rejected: 'Cette image n\'est pas lisible. Essaie une autre photo (JPEG ou PNG).', refused: 'L\'IA n\'a pas pu analyser cette image.', invalid_json: 'La réponse était incomplète. Réessaie.' }[e && e.code] || 'L\'analyse n\'a pas pu se faire. Réessaie.';
+    if (S.screen === 'lecture') back(); toast(msg);
+  }
+}
+const LECT = ['Je redresse la photo…', 'Je lis chaque ligne…', 'Je repère les montants et les dates…', 'Je vérifie ce qui cloche…', 'Je prépare tes options…', 'Encore un instant, je relis tout…'];
+V.lecture = () => `
+<section class="screen dark rl-lect">
+  <header class="topbar on-dark"><button class="iconbtn glass" data-act="realstop" aria-label="Annuler">${I('x', 20, '#fff', 2.2)}</button><h2>Analyse réelle</h2><span></span></header>
+  <div class="rl-photo"><img src="${S.real ? S.real.url : ''}" alt="Ton courrier"><span class="scanline"></span><i class="rl-grid"></i></div>
+  <div class="rl-status"><span class="rl-ai">${I('sparkles', 14, '#FFE36B', 2.4)}Lu par l'IA · ${esc(langOf(S.real ? S.real.lang : 'fr')[1])}</span>
+    <p data-lst aria-live="polite">${LECT[0]}</p><div class="an-prog"><i data-lpr></i></div>
+    <small>Ta photo est envoyée à Claude avec ton compte, seulement pour cette analyse.</small></div>
+</section>`;
+const ORGC = ['#1F6FD1', '#0E9F6E', '#C2273E', '#6A3DFF', '#D97706', '#0891B2', '#BE185D'];
+V.reel = () => {
+  const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [];
+  const org = String(d.organisme || '?'), col = ORGC[[...org].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
+  const urg = { haute: ['red', 'circle-alert'], moyenne: ['amber', 'clock-3'], basse: ['green', 'check'] }[d.urgence];
+  const sens = d.sens === 'payer' ? ui(5) : d.sens === 'recevoir' ? ui(6) : ui(7);
+  const langs = `<div class="rl-langs" role="radiogroup" aria-label="Langue">${LANGS.map(l => `<button role="radio" aria-checked="${l[0] === R.lang}" class="${l[0] === R.lang ? 'on' : ''}" data-act="reallang" data-l="${l[0]}">${l[1]}</button>`).join('')}</div>`;
+  const body = d.courrier === false ? `<div class="rl-card"><p>${esc(String(d.en_clair || ''))}</p></div>` : `
+    <div class="rl-from"><span class="rl-av" style="background:${col}">${esc(org.trim().charAt(0).toUpperCase())}</span><div><b>${esc(org)}</b><span>${esc(String(d.type || ''))}</span></div>${urg ? `<span class="pill ${urg[0]}">${I(urg[1], 14, 'currentColor', 2.4)}</span>` : ''}</div>
+    <h1 class="rl-title">${esc(String(d.titre || ''))}</h1>
+    ${d.montant || d.date_limite ? `<div class="rl-figs">${d.montant ? `<div class="rl-fig ${d.sens === 'recevoir' ? 'in' : d.sens === 'payer' ? 'out' : ''}"><small>${sens}</small><b>${esc(String(d.montant))}</b></div>` : ''}${d.date_limite ? `<div class="rl-fig"><small>${ui(8)}</small><b>${esc(String(d.date_limite))}</b></div>` : ''}</div>` : ''}
+    <div class="rl-card"><div class="kicker">${I('sparkles', 16, '#6A3DFF')}${ui(0)}</div><p>${esc(String(d.en_clair || ''))}</p></div>
+    ${d.risque ? `<div class="rl-card warn"><div class="kicker">${I('triangle-alert', 16, '#C21740')}${ui(1)}</div><p>${esc(String(d.risque))}</p></div>` : ''}
+    ${A(d.options).length ? `<h3 class="rl-h">${ui(2)}</h3><div class="rl-opts">${A(d.options).map((o, i) => `<div class="rl-opt"><span>${i + 1}</span><div><b>${esc(String(o.titre || ''))}</b><small>${esc(String(o.quand || ''))}</small></div></div>`).join('')}</div>` : ''}
+    ${A(d.a_verifier).length ? `<div class="rl-card amber"><div class="kicker">${I('file-search', 16, '#9A5B00')}${ui(3)}</div><ul>${A(d.a_verifier).map(x => `<li>${esc(String(x))}</li>`).join('')}</ul></div>` : ''}
+    ${A(d.references).length ? `<h3 class="rl-h">${ui(4)}</h3><div class="rl-refs">${A(d.references).map(r => `<div><span>${esc(String(r.nom || ''))}</span><b>${esc(String(r.valeur || ''))}</b></div>`).join('')}</div>` : ''}
+    ${d.confiance_note ? `<p class="rl-conf">${I('info', 14, 'currentColor', 2.2)}${esc(String(d.confiance_note))}</p>` : ''}`;
+  return `
+<section class="screen light">
+  ${hdr('Analyse réelle', true)}
+  <div class="scroll pad">
+    <div class="rl-badge">${I('badge-check', 15, '#047857', 2.4)}Vraie analyse par l'IA, sur ta photo</div>
+    ${langs}
+    <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${body}</div>
+    <p class="rl-legal">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. Ta photo n'est pas gardée par C-Plié.</p>
+  </div>
+  <div class="dock"><button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button></div>
+</section>`;
+};
+function lectureAnim() {
+  const sc = app.querySelector('.screen:last-child'), st = sc.querySelector('[data-lst]'), pr = sc.querySelector('[data-lpr]'); if (!st) return;
+  let i = 0, t0 = performance.now();
+  const tick = () => { if (S.screen !== 'lecture' || !st.isConnected) return; i = Math.min(i + 1, LECT.length - 1); st.textContent = LECT[i]; timers.push(setTimeout(tick, 3200)); };
+  timers.push(setTimeout(tick, 2600));
+  const grow = () => { if (!pr.isConnected) return; const s = (performance.now() - t0) / 1000; pr.style.width = (92 * (1 - Math.exp(-s / 14))).toFixed(1) + '%'; requestAnimationFrame(grow); };
+  requestAnimationFrame(grow);
+}
+
 /* ---------- Moteur de navigation ---------- */
 const app = document.getElementById('app');
 const ORDER = ['bienvenue', 'scan', 'analyse', 'resultat', 'solutions', 'reponse', 'regle'];
@@ -1259,6 +1375,7 @@ function after(quiet) {
   mapStops.forEach(f => f()); mapStops = [];
   app.querySelectorAll('.screen:last-child .m3').forEach(mapInit);
   if (S.screen === 'bienvenue') heroCycle();
+  if (S.screen === 'lecture') lectureAnim();
   if (S.screen === 'scan') {
     const fr = app.querySelector('.screen:last-child .pa-fit');
     if (fr) { const k = Math.min(fr.clientWidth / 230, fr.clientHeight / 296); fr.querySelector('.pa-box').style.setProperty('--fk', (k / 3).toFixed(4)); fr.style.setProperty('--fw', (230 * k).toFixed(1) + 'px'); }
@@ -1362,6 +1479,8 @@ app.addEventListener('click', e => {
     case 'sent': closeSheet(); S.sent[S.doc] = 'Envoyée'; return go('regle', 0);
     case 'send': return sheet(sendSheet());
     case 'copyopen': { try { navigator.clipboard && navigator.clipboard.writeText(letterPlain()); } catch (e) {} toast('Lettre complète copiée : colle-la dans ta messagerie CAF'); return; }
+    case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
+    case 'reallang': { if (!S.real || ds.l === S.real.lang) return; S.real.lang = ds.l; S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'lecture'; render(0); return runReal(); }
     case 'paysheet': return sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Payer 45 € en 2 minutes</h3><p>Copie le numéro, ouvre le site officiel et colle-le. Reviens ici pour copier la clé.</p>${telepayBox(true)}${offBtn('payAmende', 'payopen')}<p class="small">Payer, c'est reconnaître l'infraction : tu ne pourras plus contester ensuite.</p><button class="btn ghost" data-act="close">Plus tard</button>`);
     case 'payopen': { try { navigator.clipboard && navigator.clipboard.writeText(TELEPAY.num); } catch (e) {} setTimeout(() => sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Tu as payé ?</h3><p>Le numéro est déjà copié : colle-le dans la 1<sup>re</sup> case. Pour la 2<sup>e</sup> case, reviens copier la clé ou tape-la, c'est juste 2 chiffres.</p>${telepayBox(true)}<button class="btn" data-act="paid">Oui, j'ai payé 45 €</button><button class="btn ghost" data-act="close">Pas encore</button>`), 400); return; }
     case 'attpick': {
@@ -1381,7 +1500,7 @@ app.addEventListener('click', e => {
     }
     case 'importpick': {
       const lab = { caf: 'la lettre Caf', amende: 'l\'avis de contravention', recouv: 'la mise en demeure' }[S.scanDoc];
-      return sheet(`<div class="sh-ic">${I('file-up', 24, '#6A3DFF', 2.2)}</div><h3>Ajouter un courrier</h3><p>Prends-le en photo, ou choisis une photo ou un PDF.</p>
+      return sheet(`<div class="sh-ic">${I('file-up', 24, '#6A3DFF', 2.2)}</div><h3>Ajouter un courrier</h3><p>Prends-le en photo, ou choisis une photo ou un PDF.</p>${SAMPLE_IMG ? `<div class="rl-badge">${I('badge-check', 15, '#047857', 2.4)}Vraie analyse par l'IA avec une photo</div>` : ''}
         <div class="send-opts">
           <label class="send-opt"><span class="so-i v">${I('camera', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Prendre une photo</b><small>Avec l'appareil photo</small></span><input type="file" accept="image/*" capture="environment" data-file="cam" hidden></label>
           <label class="send-opt"><span class="so-i v">${I('image', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir une photo</b><small>Dans ta galerie</small></span><input type="file" accept="image/*" data-file hidden></label>
@@ -1456,6 +1575,8 @@ app.addEventListener('change', e => {
   }
   if (!e.target.matches('[data-file]')) return;
   const f = e.target.files && e.target.files[0]; if (!f) return;
+  if (SAMPLE_IMG && /^image\//.test(f.type)) return startReal(f);
+  if (SAMPLE_IMG && f.type === 'application/pdf') { closeSheet(); return toast('Pour la vraie analyse, envoie une photo ou une capture d\'écran du courrier'); }
   if (e.target.dataset.file === 'cam') { S.doc = S.scanDoc; S.fileName = null; closeSheet(); toast('Photo prise'); return go('analyse', 1); }
   S.fileName = f.name; S.doc = S.scanDoc; closeSheet();
   toast(`${f.name} importé`);

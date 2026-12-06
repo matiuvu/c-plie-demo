@@ -113,3 +113,11 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Texte raccourci : « Une photo suffit. Je t'explique, je vérifie, et je prépare ta réponse. »
 - L'illustration fait défiler 4 courriers fictifs (Caf, loyer, énergie, impôts) avec la carte « En clair » qui change, et des points indicateurs (`HERO`, `heroCycle()` dans `app.js`). Nouveaux badges `loyer` et `energie` dans `ORGS`.
 - En attente de son avis.
+
+## Moteur : vraie analyse dans l'appli Claude (6 déc. 2026)
+
+- Pas de compte API pour l'instant (vérification d'identité Anthropic à faire plus tard). Il voulait un test « réaliste », dans l'appli, pas un prompt dans un chat.
+- Solution : la page est publiée comme artefact claude.ai (« C-Plié IA — test réel », https://claude.ai/artifact/DDFPPXBCreQ6msZaGdJeU7, slug `62e37471-12a1-4415-bcc0-761641c527e0`) avec la capacité `sample` (images). Elle appelle Claude **avec le compte de l'utilisateur** : usage personnel de test, pas pour le public.
+- Code : `SAMPLE`/`SAMPLE_IMG`, `startReal()`, `runReal()`, `realPrompt()`, écrans `V.lecture` et `V.reel`, 12 langues (`LANGS`, RTL pour arabe, dari, pachto). Sur GitHub Pages, `SAMPLE` est null : la démo reste inchangée.
+- Limite : photos seulement (pas de PDF) pour la vraie analyse. Le sélecteur de fichiers de l'appli Claude Android ne marchait pas avant : à vérifier.
+- Pour republier : `python3 prototype/build.py`, puis publish_files (index.html + assets/syne-800.woff2 + assets/favicon.svg) sur ce slug.
