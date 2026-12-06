@@ -92,6 +92,6 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - « Ouvrir Maps » : marche.
 - Import de PDF : marche.
 - Payer l'amende ouvrait le site direct, sans montrer le n° et la clé. Corrigé : un panneau avec n° + clé + « Copier » s'ouvre d'abord.
-- Le déclencheur du scanner n'ouvrait pas l'appareil photo. Corrigé : il ouvre la vraie caméra (`capture="environment"`).
+- Le déclencheur du scanner : le rendre « vraie caméra » l a cassé sur son téléphone (rien ne se passait). Il relance donc la démo comme avant. La vraie caméra passe par le bouton de gauche (icône appareil photo), puis « Prendre une photo ».
 - Les pièces jointes ne partaient pas avec `mailto:` (impossible par nature). Corrigé : bouton principal « Envoyer avec les pièces » (partage Android, `navigator.share` avec fichiers), l'adresse est copiée. À re-tester.
 - Il a vu « café » pendant l'animation Caf : sans doute l'effet de lettres au hasard sur « Caf ». Corrigé : cet effet ne touche plus que les chiffres.

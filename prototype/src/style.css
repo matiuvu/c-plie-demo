@@ -891,8 +891,8 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 .ma-i.g{background:#fff;color:#EA4335;box-shadow:inset 0 0 0 1.5px #F1D1CD}.ma-i.o{background:linear-gradient(135deg,#1490DF,#0A5FAD)}
 .camside{border:none;color:#fff}
 .send-opt{cursor:pointer}
-.send-opt.demo{border-style:dashed;border-color:#D9CFFF;background:#FAF8FF}
-.send-opt.demo .so-i{background:linear-gradient(135deg,#9273FF,#6A3DFF)}
+.send-opt.sodemo{border-style:dashed;border-color:#D9CFFF;background:#FAF8FF}
+.send-opt.sodemo .so-i{background:linear-gradient(135deg,#9273FF,#6A3DFF)}
 .demo-pick{border:1.5px dashed rgba(255,227,107,.55)}
 .dp-l{display:flex;align-items:center;gap:4px;color:#FFE36B;font-weight:800;font-size:12px;letter-spacing:.02em}
 /* document reconnu */

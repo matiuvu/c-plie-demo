@@ -900,8 +900,8 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 .ma-i.g{background:#fff;color:#EA4335;box-shadow:inset 0 0 0 1.5px #F1D1CD}.ma-i.o{background:linear-gradient(135deg,#1490DF,#0A5FAD)}
 .camside{border:none;color:#fff}
 .send-opt{cursor:pointer}
-.send-opt.demo{border-style:dashed;border-color:#D9CFFF;background:#FAF8FF}
-.send-opt.demo .so-i{background:linear-gradient(135deg,#9273FF,#6A3DFF)}
+.send-opt.sodemo{border-style:dashed;border-color:#D9CFFF;background:#FAF8FF}
+.send-opt.sodemo .so-i{background:linear-gradient(135deg,#9273FF,#6A3DFF)}
 .demo-pick{border:1.5px dashed rgba(255,227,107,.55)}
 .dp-l{display:flex;align-items:center;gap:4px;color:#FFE36B;font-weight:800;font-size:12px;letter-spacing:.02em}
 /* document reconnu */
@@ -1472,8 +1472,8 @@ V.scan = () => `
   <span class="scanline"></span></div></div>
   <div class="detected glass">${I('check', 16, '#34D399', 2.6)}Courrier détecté, ne bouge plus</div>
   <div class="cam-bar">
-    <button class="camside glass" data-act="importpick" aria-label="Choisir une photo">${I('image', 22, '#fff', 1.8)}</button>
-    <label class="shutter" aria-label="Prendre la photo"><span></span><input type="file" accept="image/*" capture="environment" data-file="cam" hidden></label>
+    <button class="camside glass" data-act="importpick" aria-label="Prendre ou choisir une photo">${I('camera', 22, '#fff', 1.8)}</button>
+    <button class="shutter" data-act="shoot" aria-label="Prendre la photo"><span></span></button>
     <button class="camside glass" data-act="importpick" aria-label="Importer un PDF">${I('file-up', 22, '#fff', 1.8)}</button>
   </div>
   <div class="flash"></div>
@@ -2624,9 +2624,9 @@ app.addEventListener('click', e => {
         <div class="send-opts">
           <label class="send-opt"><span class="so-i v">${I('camera', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Prendre en photo</b><small>Un document papier</small></span><input type="file" accept="image/*" capture="environment" data-att="${n.k}" hidden></label>
           <label class="send-opt"><span class="so-i v">${I('file-up', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir un fichier</b><small>PDF ou photo déjà sur ton téléphone</small></span><input type="file" accept="image/*,application/pdf" multiple data-att="${n.k}" hidden></label>
-          <button class="send-opt demo" data-act="attdemo" data-k="${n.k}"><span class="so-i">${I('sparkles', 20, '#fff', 2)}</span><span class="rt"><b>Démo : ajouter un exemple</b><small>Si le sélecteur ne s'ouvre pas dans l'aperçu</small></span></button>
+          <button class="send-opt sodemo" data-act="attdemo" data-k="${n.k}"><span class="so-i">${I('sparkles', 20, '#fff', 2)}</span><span class="rt"><b>Démo : ajouter un exemple</b><small>Pour tester sans vrai fichier</small></span></button>
         </div>
-        <p class="small">Dans l'aperçu de Claude sur Android, le sélecteur de fichiers peut ne pas s'ouvrir. Dans la vraie app, il fonctionnera.</p>`);
+        `);
     }
     case 'attdemo': {
       const names = { rev: 'bulletins_salaire_juil-sept_2026.pdf', res: 'bulletin_salaire_nov_2026.pdf', chg: 'quittance_loyer_nov_2026.pdf', resil: 'confirmation_resiliation_lumio.pdf' };
@@ -2635,13 +2635,14 @@ app.addEventListener('click', e => {
     }
     case 'importpick': {
       const lab = { caf: 'la lettre Caf', amende: 'l\'avis de contravention', recouv: 'la mise en demeure' }[S.scanDoc];
-      return sheet(`<div class="sh-ic">${I('file-up', 24, '#6A3DFF', 2.2)}</div><h3>Importer un courrier</h3><p>Une photo de ta galerie ou un PDF reçu par e-mail.</p>
+      return sheet(`<div class="sh-ic">${I('file-up', 24, '#6A3DFF', 2.2)}</div><h3>Ajouter un courrier</h3><p>Prends-le en photo, ou choisis une photo ou un PDF.</p>
         <div class="send-opts">
+          <label class="send-opt"><span class="so-i v">${I('camera', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Prendre une photo</b><small>Avec l'appareil photo</small></span><input type="file" accept="image/*" capture="environment" data-file="cam" hidden></label>
           <label class="send-opt"><span class="so-i v">${I('image', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir une photo</b><small>Dans ta galerie</small></span><input type="file" accept="image/*" data-file hidden></label>
           <label class="send-opt"><span class="so-i v">${I('file-text', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir un PDF</b><small>Dans tes fichiers ou téléchargements</small></span><input type="file" accept="application/pdf" data-file hidden></label>
-          <button class="send-opt demo" data-act="importdemo"><span class="so-i">${I('sparkles', 20, '#fff', 2)}</span><span class="rt"><b>Démo : importer ${lab}</b><small>Si le sélecteur ne s'ouvre pas dans l'aperçu</small></span></button>
+          <button class="send-opt sodemo" data-act="importdemo"><span class="so-i">${I('sparkles', 20, '#fff', 2)}</span><span class="rt"><b>Démo : importer ${lab}</b><small>Pour tester sans vrai fichier</small></span></button>
         </div>
-        <p class="small">Dans l'aperçu de Claude sur Android, le sélecteur de fichiers peut ne pas s'ouvrir. Dans la vraie app, il fonctionnera.</p>`);
+        `);
     }
     case 'importdemo': {
       closeSheet(); S.doc = S.scanDoc; S.fileName = { caf: 'courrier_caf.pdf', amende: 'avis_contravention.pdf', recouv: 'mise_en_demeure.pdf' }[S.scanDoc];
@@ -2709,7 +2710,7 @@ app.addEventListener('change', e => {
   }
   if (!e.target.matches('[data-file]')) return;
   const f = e.target.files && e.target.files[0]; if (!f) return;
-  if (e.target.dataset.file === 'cam') { S.doc = S.scanDoc; S.fileName = null; const sc = app.querySelector('.screen:last-child'); sc.classList.add('shot'); return setTimeout(() => go('analyse', 0), 420); }
+  if (e.target.dataset.file === 'cam') { S.doc = S.scanDoc; S.fileName = null; closeSheet(); toast('Photo prise'); return go('analyse', 1); }
   S.fileName = f.name; S.doc = S.scanDoc; closeSheet();
   toast(`${f.name} importé`);
   go('analyse', 1);
