@@ -95,3 +95,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Le déclencheur du scanner : le rendre « vraie caméra » l a cassé sur son téléphone (rien ne se passait). Il relance donc la démo comme avant. La vraie caméra passe par le bouton de gauche (icône appareil photo), puis « Prendre une photo ».
 - Les pièces jointes ne partaient pas avec `mailto:` (impossible par nature). Corrigé : bouton principal « Envoyer avec les pièces » (partage Android, `navigator.share` avec fichiers), l'adresse est copiée. À re-tester.
 - Il a vu « café » pendant l'animation Caf : sans doute l'effet de lettres au hasard sur « Caf ». Corrigé : cet effet ne touche plus que les chiffres.
+
+## Logo : tour 2 (6 déc. 2026)
+
+- Il n'aime vraiment aucune des 4 pistes du tour 1 (Pli, Verre, Sceau, Envol).
+- Tour 2 : 6 directions très différentes dans `brand/round2/` (`board2.py` génère `C-Plie-logos-tour2.png`) : A La Page, B Le Trait, C Plio (mascotte), D L'Enveloppe, E Aurore IA, F Le Badge.
+- Envoi avec pièces jointes : validé (passe par le menu « Partager » d'Android, étape inévitable sur un site).
