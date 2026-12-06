@@ -103,3 +103,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Envoi avec pièces jointes : validé (passe par le menu « Partager » d'Android, étape inévitable sur un site).
 - Il n'aime aucun logo du tour 2 non plus, et n'a pas de référence : il veut « classe, pro, qui attire ».
 - Décision de Claude : **« Le Ruban »** (`brand/ruban/`). Un C en bande de papier pliée en deux (le « plié »), avec un point menthe (« c'est réglé, point final »), sur une tuile nuit violette. Il est intégré au site : `brandIcon()`, mot-symbole en Bricolage Grotesque, favicon, `apple-touch-icon`, manifest PWA (`assets/`, `manifest.webmanifest`). `ruban.py` génère les SVG, `png.js` les PNG, `planche.py` la planche. En attente de son avis.
+- « Le Ruban » : « déjà mieux que les autres », mais il veut qu'on essaie mieux, et un nom « C-Plié » écrit de façon plus stylée.
+- Tour 3 (`brand/tour3/tour3.py`) : icônes 1 Ruban lumière, 2 C. Éditorial (serif), 3 Origami ; écritures A minuscules « c-plié. », B duo de polices (« C- » + « Plié » en Instrument Serif italique), C large et espacé (Unbounded), D dégradé (Syne). Il doit répondre « chiffre + lettre ».
