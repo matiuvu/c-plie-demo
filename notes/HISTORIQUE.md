@@ -85,3 +85,13 @@ Pour l'intégration :
 - Elle bloque les images distantes et le réseau.
 
 Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
+
+## Retours de test sur le vrai site (6 déc. 2026, Android)
+
+- Bloqué par l'abonnement : la mention « démo » était cachée en bas. Corrigé : bandeau vert « Démo gratuite » en haut du paywall.
+- « Ouvrir Maps » : marche.
+- Import de PDF : marche.
+- Payer l'amende ouvrait le site direct, sans montrer le n° et la clé. Corrigé : un panneau avec n° + clé + « Copier » s'ouvre d'abord.
+- Le déclencheur du scanner n'ouvrait pas l'appareil photo. Corrigé : il ouvre la vraie caméra (`capture="environment"`).
+- Les pièces jointes ne partaient pas avec `mailto:` (impossible par nature). Corrigé : bouton principal « Envoyer avec les pièces » (partage Android, `navigator.share` avec fichiers), l'adresse est copiée. À re-tester.
+- Il a vu « café » pendant l'animation Caf : sans doute l'effet de lettres au hasard sur « Caf ». Corrigé : cet effet ne touche plus que les chiffres.

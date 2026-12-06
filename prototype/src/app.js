@@ -175,7 +175,7 @@ V.scan = () => `
   <div class="detected glass">${I('check', 16, '#34D399', 2.6)}Courrier détecté, ne bouge plus</div>
   <div class="cam-bar">
     <button class="camside glass" data-act="importpick" aria-label="Choisir une photo">${I('image', 22, '#fff', 1.8)}</button>
-    <button class="shutter" data-act="shoot" aria-label="Prendre la photo"><span></span></button>
+    <label class="shutter" aria-label="Prendre la photo"><span></span><input type="file" accept="image/*" capture="environment" data-file="cam" hidden></label>
     <button class="camside glass" data-act="importpick" aria-label="Importer un PDF">${I('file-up', 22, '#fff', 1.8)}</button>
   </div>
   <div class="flash"></div>
@@ -434,7 +434,7 @@ function resultAmende() {
     <p class="affil">Organisme reconnu : ANTAI. C-Plié n'est pas affilié à l'ANTAI. Données d'exemple fictives.</p>
   </div>
   <div class="dock two">
-    ${offBtn('payAmende', 'payopen')}
+    <button class="btn off" data-act="paysheet">${I('euro', 18, '#fff', 2.2)}<span class="ob-t">Payer 45 €<small>${I('shield-check', 12, '#BFF5DB', 2.4)}Sur amendes.gouv.fr, site officiel</small></span></button>
     <button class="btn ghost" data-act="contest">Je ne suis pas d'accord</button>
   </div>
 </section>`;
@@ -1129,7 +1129,7 @@ V.pdf = () => {
 function attNote(ch) {
   const N = needs(); if (!N.length) return '';
   const files = N.flatMap(n => attOf(n.k)), miss = attMissing(), pl = files.length > 1 ? 's' : '';
-  const how = { mail: 'Dans ton appli mail, ajoute-les avec le trombone avant d\'envoyer.', caf: 'Dans le formulaire de caf.fr, ajoute-les avec le bouton pour joindre un document.', post: 'Imprime-les et glisse-les dans l\'enveloppe avec ta lettre.' }[ch];
+  const how = { mail: 'Le bouton « Envoyer avec les pièces » les joint à ta lettre.', caf: 'Dans le formulaire de caf.fr, ajoute-les avec le bouton pour joindre un document.', post: 'Imprime-les et glisse-les dans l\'enveloppe avec ta lettre.' }[ch];
   return `<div class="att-note ${miss.length ? 'warn' : ''}">${I('paperclip', 17, miss.length ? '#9A5B00' : '#047857', 2.2)}<div><b>${miss.length ? `Il manque : ${miss.map(n => n.t.toLowerCase()).join(', ')}` : `${files.length} pièce${pl} jointe${pl} prête${pl}`}</b><small>${miss.length ? 'Ajoute-la sur l\'écran de ta lettre. ' : ''}${how}</small></div></div>`;
 }
 const copyRows = () => `<div class="cp">
@@ -1139,13 +1139,13 @@ const copyRows = () => `<div class="cp">
 function sendSheet() {
   if (S.doc === 'recouv') {
     const t = letterText(), su = encodeURIComponent(mailSubject()), bo = encodeURIComponent(mailBody()), to = encodeURIComponent(t.mail);
-    const href = `mailto:${t.mail}?subject=${su}&body=${bo}`;
+    const href = `mailto:${t.mail}?subject=${su}&body=${bo}`, hasAtt = needs().some(n => attOf(n.k).length);
     return `<div class="sh-ic">${I('send', 24, '#6A3DFF', 2.2)}</div><h3>Comment l'envoyer ?</h3>
   <p>Le plus rapide : un e-mail à l'adresse écrite sur le courrier. Pour contester, garde une preuve : ajoute un envoi en recommandé.</p>
   <div class="send-opts">
-    <a class="send-opt best" href="${href}"><span class="so-i">${I('mail', 20, '#fff', 2)}</span><span class="rt"><b>Ouvrir mon appli e-mail</b><small>Destinataire, objet et message déjà remplis. Tu relis et tu envoies.</small></span>${I('external-link', 16, '#A79FC4')}</a>
+    ${hasAtt ? `<button class="send-opt best" data-act="share"><span class="so-i">${I('paperclip', 20, '#fff', 2)}</span><span class="rt"><b>Envoyer avec les pièces</b><small>Choisis Gmail : lettre et documents partent ensemble. L'adresse est copiée, colle-la dans « À ».</small></span>${I('chevron-right', 16, '#A79FC4')}</button>` : ''}
+    <a class="send-opt ${hasAtt ? '' : 'best'}" href="${href}"><span class="so-i ${hasAtt ? 'v' : ''}">${I('mail', 20, hasAtt ? '#6A3DFF' : '#fff', 2)}</span><span class="rt"><b>${hasAtt ? 'E-mail sans les pièces' : 'Ouvrir mon appli e-mail'}</b><small>${hasAtt ? 'Tout est rempli, mais ajoute les pièces toi-même avec le trombone.' : 'Destinataire, objet et message déjà remplis. Tu relis et tu envoies.'}</small></span>${I('external-link', 16, '#A79FC4')}</a>
     ${attNote('mail')}
-    ${needs().some(n => attOf(n.k).length) ? `<button class="send-opt" data-act="share"><span class="so-i v">${I('paperclip', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Partager avec les pièces jointes</b><small>Choisis ton appli mail : lettre et documents partent ensemble</small></span>${I('chevron-right', 16, '#A79FC4')}</button>` : ''}
     <p class="cp-or">Si l'appli ne s'ouvre pas, copie les deux cases :</p>
     ${copyRows()}
     <button class="send-opt" data-go="pdf" data-close="1"><span class="so-i v">${I('file-text', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Recommandé avec accusé de réception</b><small>Lettre PDF à imprimer : ta preuve en cas de litige</small></span>${I('chevron-right', 16, '#A79FC4')}</button>
@@ -1224,7 +1224,7 @@ function after(quiet) {
     const bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct'), beams = sc.querySelector('.hx-beams');
     const at = (ms, f) => timers.push(setTimeout(f, ms));
     const GL = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789€#%';
-    const scramble = el => { const fin = el.dataset.final, t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 700); el.textContent = p >= 1 ? fin : fin.split('').map((c, i) => c === ' ' || i < fin.length * p ? c : GL[Math.floor(Math.random() * GL.length)]).join(''); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+    const scramble = el => { const fin = el.dataset.final; if (!/\d/.test(fin)) return; const t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 700); el.textContent = p >= 1 ? fin : fin.split('').map((c, i) => c === ' ' || i < fin.length * p ? c : GL[Math.floor(Math.random() * GL.length)]).join(''); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
     let pv = 0; const prog = (to, dur) => { const from = pv, t0 = performance.now(); const f = t => { if (S.screen !== 'analyse') return; const p = Math.min(1, (t - t0) / dur); pv = from + (to - from) * p; bar.style.width = pv + '%'; pct.textContent = Math.round(pv) + ' %'; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
     const step = k => sc.querySelectorAll('.as').forEach((e, i) => { e.classList.toggle('on', i === k); e.classList.toggle('ok', i < k); });
     const beam = k => {
@@ -1318,6 +1318,7 @@ app.addEventListener('click', e => {
     case 'sent': closeSheet(); S.sent[S.doc] = 'Envoyée'; return go('regle', 0);
     case 'send': return sheet(sendSheet());
     case 'copyopen': { try { navigator.clipboard && navigator.clipboard.writeText(letterPlain()); } catch (e) {} toast('Lettre complète copiée : colle-la dans ta messagerie CAF'); return; }
+    case 'paysheet': return sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Payer 45 € en 2 minutes</h3><p>Copie le numéro, ouvre le site officiel et colle-le. Reviens ici pour copier la clé.</p>${telepayBox(true)}${offBtn('payAmende', 'payopen')}<p class="small">Payer, c'est reconnaître l'infraction : tu ne pourras plus contester ensuite.</p><button class="btn ghost" data-act="close">Plus tard</button>`);
     case 'payopen': { try { navigator.clipboard && navigator.clipboard.writeText(TELEPAY.num); } catch (e) {} setTimeout(() => sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Tu as payé ?</h3><p>Le numéro est déjà copié : colle-le dans la 1<sup>re</sup> case. Pour la 2<sup>e</sup> case, reviens copier la clé ou tape-la, c'est juste 2 chiffres.</p>${telepayBox(true)}<button class="btn" data-act="paid">Oui, j'ai payé 45 €</button><button class="btn ghost" data-act="close">Pas encore</button>`), 400); return; }
     case 'attpick': {
       const n = needs().find(x => x.k === ds.k); if (!n) return;
@@ -1355,6 +1356,7 @@ app.addEventListener('click', e => {
     case 'attdel': { const key = S.doc + S.sol + ds.k; (S.att[key] || []).splice(+ds.i, 1); return rerender(); }
     case 'share': {
       const files = needs().flatMap(n => attOf(n.k));
+      try { navigator.clipboard && navigator.clipboard.writeText(letterText().mail); } catch (e) {}
       if (navigator.canShare && navigator.canShare({ files })) navigator.share({ title: mailSubject(), text: mailBody(), files }).catch(() => {});
       else toast('Ton téléphone ne permet pas le partage ici : utilise ton appli mail et le trombone');
       return;
@@ -1409,6 +1411,7 @@ app.addEventListener('change', e => {
   }
   if (!e.target.matches('[data-file]')) return;
   const f = e.target.files && e.target.files[0]; if (!f) return;
+  if (e.target.dataset.file === 'cam') { S.doc = S.scanDoc; S.fileName = null; const sc = app.querySelector('.screen:last-child'); sc.classList.add('shot'); return setTimeout(() => go('analyse', 0), 420); }
   S.fileName = f.name; S.doc = S.scanDoc; closeSheet();
   toast(`${f.name} importé`);
   go('analyse', 1);
