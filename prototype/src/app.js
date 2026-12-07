@@ -49,7 +49,7 @@ const urg = n => n <= 14 ? { t: 'Urgent', bg: '#FFE4EA', fg: '#C21740' } : n <= 
 const S = {
   screen: 'bienvenue', stack: [], doc: 'caf', scanDoc: 'caf', sol: 1, months: 6, reminders: true,
   calY: 2026, calM: 11, selDay: null, big: false, sent: {}, highlight: false, fileName: null,
-  refs: { ref: '' }, prof: { nom: 'Inès Moreau', adr: '12 rue des Tanneurs, 69001 Lyon' }, ov: {}, att: {}
+  refs: { ref: '' }, prof: { nom: 'Inès Moreau', adr: '12 rue des Tanneurs, 69001 Lyon' }, ov: {}, att: {}, pages: []
 };
 /* Profil + infos lues sur le courrier (démo). src : 'courrier' | 'profil' | null (illisible) */
 const REFS = [
@@ -182,30 +182,118 @@ V.bienvenue = () => `
 </section>`;
 
 V.scan = () => `
-<section class="screen cam">
-  <div class="desk"></div>
+<section class="screen cam rs ${S.pages.length ? 'has' : ''}">
   <header class="topbar on-dark">
     <button class="iconbtn glass" data-act="back" aria-label="Fermer">${I('x', 20, '#fff', 2.2)}</button>
-    <h2>Nouveau courrier</h2>
-    <button class="iconbtn glass" data-act="toast" data-msg="Flash activé" aria-label="Flash">${I('zap', 19, '#FFE36B')}</button>
+    <h2>Nouveau courrier<small data-pgc>${pgCount()}</small></h2>
+    <button class="iconbtn glass" data-act="torch" aria-label="Flash">${I('zap', 19, '#FFE36B')}</button>
   </header>
-  <div class="demo-pick glass" role="radiogroup" aria-label="Courrier d'exemple pour la démo">
-    <span class="dp-l">${I('sparkles', 13, '#FFE36B', 2.4)}Démo</span>
-    <button role="radio" aria-checked="${S.scanDoc === 'caf'}" data-scan="caf" class="${S.scanDoc === 'caf' ? 'on' : ''}">CAF</button>
-    <button role="radio" aria-checked="${S.scanDoc === 'amende'}" data-scan="amende" class="${S.scanDoc === 'amende' ? 'on' : ''}">Amende</button>
-    <button role="radio" aria-checked="${S.scanDoc === 'recouv'}" data-scan="recouv" class="${S.scanDoc === 'recouv' ? 'on' : ''}">Dette</button>
+  <div class="rs-stage">
+    <video class="rs-video" playsinline muted autoplay></video>
+    <img class="rs-last" alt="Dernière page ajoutée" ${S.pages.length ? `src="${S.pages[S.pages.length - 1].url}"` : ''}>
+    <button class="rs-nocam" data-act="snap">${I('camera', 30, '#C4B2FF', 1.8)}<b>Prends ton courrier en photo</b><span>Une photo par page, à plat et bien éclairée. Tu peux aussi importer des photos ou un PDF.</span></button>
+    <div class="rs-guide"><i></i><i></i><i></i><i></i><span class="scanline"></span></div>
+    <div class="rs-tip">Cadre toute la page</div>
   </div>
-  <div class="stage"><div class="frame">
-  <div class="pa-fit"><div class="pa-box">${PAPER[S.scanDoc]()}</div></div>
-  <span class="scanline"></span></div></div>
-  <div class="detected glass">${I('check', 16, '#34D399', 2.6)}Courrier détecté, ne bouge plus</div>
-  <div class="cam-bar">
-    <button class="camside glass" data-act="importpick" aria-label="Prendre ou choisir une photo">${I('camera', 22, '#fff', 1.8)}</button>
-    <button class="shutter" data-act="shoot" aria-label="Prendre la photo"><span></span></button>
-    <button class="camside glass" data-act="importpick" aria-label="Importer un PDF">${I('file-up', 22, '#fff', 1.8)}</button>
+  <div class="rs-strip" data-strip>${stripHTML()}</div>
+  <div class="cam-bar rs-bar">
+    <button class="camside glass" data-act="importpick" aria-label="Importer des photos ou un PDF">${I('images', 22, '#fff', 1.8)}</button>
+    <button class="shutter" data-act="snap" aria-label="Prendre la page en photo"><span></span></button>
+    ${doneHTML()}
   </div>
+  <input type="file" accept="image/*" ${window.claude ? 'multiple' : 'capture="environment"'} data-file="cam" hidden>
   <div class="flash"></div>
 </section>`;
+const pgCount = () => S.pages.length ? `${S.pages.length} page${S.pages.length > 1 ? 's' : ''}` : 'Page 1';
+const stripHTML = () => S.pages.length ? S.pages.map((p, i) => `<div class="rs-th"><img src="${p.url}" alt="Page ${i + 1}"><span>${i + 1}</span><button data-act="pgdel" data-i="${i}" aria-label="Retirer la page ${i + 1}">${I('x', 12, '#fff', 3)}</button></div>`).join('') : '<p class="rs-empty">Courrier de plusieurs pages ? Prends-les une par une.</p>';
+const doneHTML = () => `<button class="rs-done ${S.pages.length ? 'on' : ''}" data-act="scandone">Analyser${S.pages.length ? `<b>${S.pages.length}</b>` : ''}</button>`;
+function updStrip() {
+  const sc = app.querySelector('.screen:last-child'); if (!sc || S.screen !== 'scan') return;
+  const st = sc.querySelector('[data-strip]'); st.innerHTML = stripHTML(); st.scrollLeft = st.scrollWidth;
+  sc.querySelector('[data-pgc]').textContent = pgCount();
+  sc.querySelector('.rs-done').outerHTML = doneHTML();
+  const n = S.pages.length; sc.classList.toggle('has', !!n); if (n) sc.querySelector('.rs-last').src = S.pages[n - 1].url;
+}
+const PG_MAX = () => Math.min(20, SAMPLE_MAX || 20);
+function addPages(blobs) {
+  const room = PG_MAX() - S.pages.length;
+  if (blobs.length > room) toast(`${PG_MAX()} pages maximum par courrier`, false);
+  blobs.slice(0, Math.max(0, room)).forEach(blob => S.pages.push({ blob, url: URL.createObjectURL(blob) }));
+  updStrip();
+}
+function resetPages() { S.pages.forEach(p => { if (!S.real || !S.real.pages.includes(p)) URL.revokeObjectURL(p.url); }); S.pages = []; }
+
+/* Appareil photo en direct (sur un vrai site). Dans l'appli Claude il est bloqué : on passe par le sélecteur du téléphone. */
+let CAM = null, CAM_NO = false;
+async function camStart() {
+  const on = () => { const sc = app.querySelector('.screen:last-child'); return S.screen === 'scan' && sc && sc.classList.contains('rs') ? sc : null; };
+  if (!on()) return;
+  if (!CAM) {
+    if (CAM_NO || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return on().classList.add('nocam');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+      if (!on() || CAM) { stream.getTracks().forEach(t => t.stop()); if (!on()) return; }
+      else CAM = { stream, track: stream.getVideoTracks()[0], torch: false };
+    } catch (e) { CAM_NO = true; const sc = on(); if (sc) sc.classList.add('nocam'); return; }
+  }
+  const sc = on(); if (!sc) return;
+  const v = sc.querySelector('.rs-video'); v.srcObject = CAM.stream; v.play().catch(() => {}); sc.classList.add('live');
+}
+function camStop() { if (CAM) { CAM.stream.getTracks().forEach(t => t.stop()); CAM = null; } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) camStop(); else if (S.screen === 'scan') camStart(); });
+function snap() {
+  const sc = app.querySelector('.screen:last-child'), v = sc.querySelector('.rs-video');
+  if (!CAM || !v || !v.videoWidth) return sc.querySelector('[data-file="cam"]').click();
+  if (S.pages.length >= PG_MAX()) return toast(`${PG_MAX()} pages maximum par courrier`, false);
+  const k = Math.min(1, 1800 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+  c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  sc.classList.remove('shot'); void sc.offsetWidth; sc.classList.add('shot');
+  c.toBlob(b => b && addPages([b]), 'image/jpeg', .88);
+}
+function busy(msg) { // petite bulle qui reste affichée pendant un travail long
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
+  t.innerHTML = `<span class="spin"></span><span>${msg}</span>`; document.getElementById('toasts').appendChild(t);
+  return { set: m => t.lastChild.textContent = m, done: () => { t.classList.add('bye'); setTimeout(() => t.remove(), 400); } };
+}
+/* PDF : chaque page devient une image (pdf.js, chargé seulement quand on en a besoin) */
+let PDFJS = null;
+const pdfLib = () => PDFJS || (PDFJS = new Promise((ok, ko) => {
+  const sc = document.createElement('script'); sc.src = 'assets/pdf.min.js';
+  sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.min.js'; ok(window.pdfjsLib); };
+  sc.onerror = () => { PDFJS = null; ko(new Error('pdfjs')); }; document.head.appendChild(sc);
+}));
+async function pdfPages(f) {
+  const bz = busy('J\'ouvre ton PDF…'), out = [];
+  try {
+    const lib = await pdfLib(), doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+    const n = Math.min(doc.numPages, Math.max(0, PG_MAX() - S.pages.length));
+    for (let i = 1; i <= n; i++) {
+      bz.set(`Je prépare la page ${i} sur ${n}…`);
+      const pg = await doc.getPage(i), w = pg.getViewport({ scale: 1 }).width, vp = pg.getViewport({ scale: Math.min(3, 1400 / w) });
+      const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      await pg.render({ canvasContext: x, viewport: vp }).promise;
+      out.push(await new Promise(r => c.toBlob(r, 'image/jpeg', .88)));
+    }
+    if (doc.numPages > n) toast(`Ton PDF a ${doc.numPages} pages : je garde les ${n} premières`, false);
+    doc.destroy();
+  } catch (e) { toast(e && e.name === 'PasswordException' ? 'Ce PDF est protégé par un mot de passe' : 'Je n\'ai pas pu ouvrir ce PDF', false); }
+  bz.done(); return out.filter(Boolean);
+}
+async function addFiles(files) {
+  closeSheet(); const out = [];
+  for (const f of files) {
+    if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) out.push(...await pdfPages(f));
+    else if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name)) out.push(await shrink(f));
+    else toast(`${esc(f.name)} : je ne lis que les photos et les PDF`, false);
+  }
+  if (!out.length) return;
+  if (S.screen !== 'scan') { S.stack = S.stack.filter(x => x !== 'scan'); go('scan', 1); }
+  addPages(out);
+  if (out.length > 1) toast(`${out.length} pages ajoutées`);
+}
+const noEngine = () => `<div class="sh-ic">${I('sparkles', 24, '#6A3DFF', 2.2)}</div><h3>L'IA n'est pas encore branchée ici</h3><p>Sur ce site, le moteur d'analyse n'est pas encore installé. La vraie analyse de tes pages marche dans le lien Claude de C-Plié.</p><p class="small">Tu peux voir à quoi ressemble une analyse avec un courrier d'exemple (fictif).</p><button class="btn" data-act="importdemo">Voir un exemple d'analyse</button><button class="btn ghost" data-act="close">OK</button>`;
 
 function flashcode(n = 21) {
   const r = rnd(42); let o = '';
@@ -1210,10 +1298,10 @@ function sendSheet() {
 
 /* ---------- Vraie analyse par l'IA (dans l'appli Claude, avec le compte de la personne) ---------- */
 // Hors de l'appli Claude (GitHub Pages), SAMPLE reste null : la démo marche comme avant.
-let SAMPLE = null, SAMPLE_IMG = false;
+let SAMPLE = null, SAMPLE_IMG = false, SAMPLE_MAX = 0;
 if (window.claude && claude.use) claude.use('sample').then(async s => {
   if (!s) return; SAMPLE = s;
-  const l = await s.limits().catch(() => null); SAMPLE_IMG = !!(l && l.images);
+  const l = await s.limits().catch(() => null); SAMPLE_IMG = !!(l && l.images); SAMPLE_MAX = (l && l.images && l.images.maxCount) || 0;
 }).catch(() => {});
 const LANGS = [['fr', 'Français', 'français'], ['ar', 'العربية', 'arabe', 1], ['en', 'English', 'anglais'], ['es', 'Español', 'espagnol'], ['pt', 'Português', 'portugais'], ['tr', 'Türkçe', 'turc'], ['ro', 'Română', 'roumain'], ['uk', 'Українська', 'ukrainien'], ['ru', 'Русский', 'russe'], ['zh', '中文', 'chinois simplifié'], ['fa', 'دری', 'dari', 1], ['ps', 'پښتو', 'pachto', 1]];
 const langOf = c => LANGS.find(l => l[0] === c) || LANGS[0];
@@ -1225,13 +1313,13 @@ const UI = { // petits textes de l'écran résultat, traduits ; le reste vient d
   es: ['En claro', 'Si no haces nada', 'Lo que puedes hacer', 'A verificar', 'Referencias', 'Debes pagar', 'Vas a recibir', 'Importe', 'Fecha límite', 'Escanear otra carta']
 };
 const ui = (i) => (UI[S.real && S.real.lang] || UI.fr)[i];
-const realPrompt = lang => `Tu es l'assistant de l'appli C-Plié. L'image jointe est la photo d'un courrier (administratif, facture, banque, assurance, employeur…).
+const realPrompt = (lang, n) => `Tu es l'assistant de l'appli C-Plié. ${n > 1 ? `Les ${n} images jointes sont les pages d'un même courrier (administratif, facture, banque, assurance, employeur…), dans l'ordre : page 1 = première image. Lis-les toutes avant de répondre.` : 'L\'image jointe est la photo d\'un courrier (administratif, facture, banque, assurance, employeur…).'}
 La personne n'aime pas la paperasse, ne connaît pas le vocabulaire administratif et peut parler un français approximatif.
 Date du jour : ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.
 
 Réponds UNIQUEMENT avec un objet JSON, sans texte autour. Tous les textes sont en ${lang}, avec des mots simples et des phrases courtes (tutoiement si la langue le permet). Les montants, dates et références restent écrits comme sur le courrier.
 {
- "courrier": true,                     // false si l'image n'est pas un courrier : alors remplis seulement "en_clair" pour le dire
+ "courrier": true,                     // false si les images ne sont pas un courrier : alors remplis seulement "en_clair" pour le dire
  "organisme": "qui écrit",
  "type": "type de courrier, 2 à 5 mots",
  "titre": "le message principal en moins de 8 mots, ex. : La Caf te réclame 487 €",
@@ -1245,7 +1333,7 @@ Réponds UNIQUEMENT avec un objet JSON, sans texte autour. Tous les textes sont 
  "a_verifier": ["point anormal ou douteux : erreur de calcul, frais suspects, mention manquante…"],   // [] si rien
  "references": [{"nom": "N° de dossier", "valeur": "…"}],
  "confiance": "haute" | "moyenne" | "basse",
- "confiance_note": "si la photo est floue, coupée, ou si une info est incertaine ; sinon null"
+ "confiance_note": "si une photo est floue, coupée, s'il semble manquer une page, ou si une info est incertaine ; sinon null"
 }
 Règles : n'invente jamais un chiffre, une date ou un article de loi. Si tu mentionnes une loi, précise qu'il faut la vérifier sur service-public.fr. C'est de l'information générale, pas un conseil juridique. Pour un cas grave (huissier, tribunal, expulsion), propose de contacter un point-justice (3039, gratuit).`;
 
@@ -1257,23 +1345,21 @@ async function shrink(file) { // photo réduite (1600 px) : plus rapide à envoy
     return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', .86));
   } catch (e) { return file; }
 }
-async function startReal(file) {
-  const blob = await shrink(file);
-  if (S.real && S.real.url) URL.revokeObjectURL(S.real.url);
-  S.real = { blob, url: URL.createObjectURL(blob), lang: (S.real && S.real.lang) || phoneLang(), data: null };
-  closeSheet(); go('lecture', 1); runReal();
+function startReal() {
+  S.real = { pages: S.pages.slice(), lang: (S.real && S.real.lang) || phoneLang(), data: null };
+  camStop(); go('lecture', 1); runReal();
 }
 async function runReal() {
   const R = S.real; if (!R) return;
   R.ctl && R.ctl.abort(); R.ctl = new AbortController(); R.data = null; R.err = null;
   try {
-    const d = await SAMPLE.json(realPrompt(langOf(R.lang)[2]), { images: [R.blob], modelTier: 'complex', signal: R.ctl.signal });
+    const d = await SAMPLE.json(realPrompt(langOf(R.lang)[2], R.pages.length), { images: R.pages.map(p => p.blob), modelTier: 'complex', signal: R.ctl.signal });
     if (S.real !== R) return;
     R.data = d && typeof d === 'object' ? d : { courrier: false, en_clair: String(d) };
-    if (S.screen === 'lecture') { S.stack = S.stack.filter(x => x !== 'lecture'); S.screen = 'reel'; render(1); } else if (S.screen === 'reel') rerender();
+    if (S.screen === 'lecture') lectureDone(R); else if (S.screen === 'reel') rerender();
   } catch (e) {
     if (S.real !== R || (e && e.code) === 'cancelled') return;
-    const msg = { not_granted: 'Tu as refusé l\'accès à Claude : l\'analyse réelle est désactivée.', rate_limited: 'Limite d\'utilisation atteinte : réessaie un peu plus tard.', image_rejected: 'Cette image n\'est pas lisible. Essaie une autre photo (JPEG ou PNG).', refused: 'L\'IA n\'a pas pu analyser cette image.', invalid_json: 'La réponse était incomplète. Réessaie.' }[e && e.code] || 'L\'analyse n\'a pas pu se faire. Réessaie.';
+    const msg = { not_granted: 'Tu as refusé l\'accès à Claude : l\'analyse réelle est désactivée.', rate_limited: 'Limite d\'utilisation atteinte : réessaie un peu plus tard.', image_rejected: 'Une des pages n\'est pas lisible. Retire-la ou reprends-la en photo.', refused: 'L\'IA n\'a pas pu analyser cette image.', invalid_json: 'La réponse était incomplète. Réessaie.' }[e && e.code] || 'L\'analyse n\'a pas pu se faire. Réessaie.';
     if (S.screen === 'lecture') back(); toast(msg);
   }
 }
@@ -1281,10 +1367,10 @@ const LECT = ['Je redresse la photo…', 'Je lis chaque ligne…', 'Je repère l
 V.lecture = () => `
 <section class="screen dark rl-lect">
   <header class="topbar on-dark"><button class="iconbtn glass" data-act="realstop" aria-label="Annuler">${I('x', 20, '#fff', 2.2)}</button><h2>Analyse réelle</h2><span></span></header>
-  <div class="rl-photo"><img src="${S.real ? S.real.url : ''}" alt="Ton courrier"><span class="scanline"></span><i class="rl-grid"></i></div>
+  <div class="rl-photo">${(S.real ? S.real.pages : []).map((p, i) => `<img src="${p.url}" alt="Page ${i + 1} de ton courrier" class="${i ? '' : 'on'}">`).join('')}<span class="scanline"></span><i class="rl-grid"></i>${S.real && S.real.pages.length > 1 ? `<span class="rl-pg" data-lpg>Page 1 / ${S.real.pages.length}</span>` : ''}<div class="rl-found" data-found></div></div>
   <div class="rl-status"><span class="rl-ai">${I('sparkles', 14, '#FFE36B', 2.4)}Lu par l'IA · ${esc(langOf(S.real ? S.real.lang : 'fr')[1])}</span>
     <p data-lst aria-live="polite">${LECT[0]}</p><div class="an-prog"><i data-lpr></i></div>
-    <small>Ta photo est envoyée à Claude avec ton compte, seulement pour cette analyse.</small></div>
+    <small>${S.real && S.real.pages.length > 1 ? 'Tes pages sont envoyées' : 'Ta photo est envoyée'} à Claude avec ton compte, seulement pour cette analyse.</small></div>
 </section>`;
 const ORGC = ['#1F6FD1', '#0E9F6E', '#C2273E', '#6A3DFF', '#D97706', '#0891B2', '#BE185D'];
 V.reel = () => {
@@ -1307,7 +1393,7 @@ V.reel = () => {
 <section class="screen light">
   ${hdr('Analyse réelle', true)}
   <div class="scroll pad">
-    <div class="rl-badge">${I('badge-check', 15, '#047857', 2.4)}Vraie analyse par l'IA, sur ta photo</div>
+    <div class="rl-badge">${I('badge-check', 15, '#047857', 2.4)}Vraie analyse par l'IA, sur ${S.real && S.real.pages.length > 1 ? `tes ${S.real.pages.length} pages` : 'ta photo'}</div>
     ${langs}
     <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${body}</div>
     <p class="rl-legal">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. Ta photo n'est pas gardée par C-Plié.</p>
@@ -1318,10 +1404,23 @@ V.reel = () => {
 function lectureAnim() {
   const sc = app.querySelector('.screen:last-child'), st = sc.querySelector('[data-lst]'), pr = sc.querySelector('[data-lpr]'); if (!st) return;
   let i = 0, t0 = performance.now();
-  const tick = () => { if (S.screen !== 'lecture' || !st.isConnected) return; i = Math.min(i + 1, LECT.length - 1); st.textContent = LECT[i]; timers.push(setTimeout(tick, 3200)); };
+  const tick = () => { if (S.screen !== 'lecture' || !st.isConnected || sc.classList.contains('done')) return; i = Math.min(i + 1, LECT.length - 1); st.textContent = LECT[i]; timers.push(setTimeout(tick, 3200)); };
   timers.push(setTimeout(tick, 2600));
-  const grow = () => { if (!pr.isConnected) return; const s = (performance.now() - t0) / 1000; pr.style.width = (92 * (1 - Math.exp(-s / 14))).toFixed(1) + '%'; requestAnimationFrame(grow); };
+  const ims = sc.querySelectorAll('.rl-photo img'), lp = sc.querySelector('[data-lpg]');
+  if (ims.length > 1) { let k = 0; const flip = () => { if (!lp.isConnected || sc.classList.contains('done')) return; ims[k].classList.remove('on'); k = (k + 1) % ims.length; ims[k].classList.add('on'); lp.textContent = `Page ${k + 1} / ${ims.length}`; timers.push(setTimeout(flip, 2400)); }; timers.push(setTimeout(flip, 2400)); }
+  const grow = () => { if (!pr.isConnected || sc.classList.contains('done')) return; const s = (performance.now() - t0) / 1000; pr.style.width = (92 * (1 - Math.exp(-s / 14))).toFixed(1) + '%'; requestAnimationFrame(grow); };
   requestAnimationFrame(grow);
+}
+
+function lectureDone(R) { // on montre ce qui a été trouvé, puis le résultat
+  const sc = app.querySelector('.screen:last-child'), d = R.data || {};
+  const go2 = () => { if (S.real !== R || S.screen !== 'lecture') return; S.stack = S.stack.filter(x => x !== 'lecture'); S.screen = 'reel'; render(1); };
+  if (!sc || !sc.classList.contains('rl-lect')) return go2();
+  sc.classList.add('done'); sc.querySelector('[data-lpr]').style.width = '100%';
+  sc.querySelector('[data-lst]').textContent = d.courrier === false ? 'C\'est lu.' : 'C\'est lu ! Voici l\'essentiel.';
+  const chips = d.courrier === false ? [] : [d.organisme, d.montant, d.date_limite].filter(Boolean);
+  sc.querySelector('[data-found]').innerHTML = chips.map((c, i) => `<span style="animation-delay:${i * 180}ms">${esc(String(c))}</span>`).join('');
+  setTimeout(go2, chips.length ? 1900 : 700);
 }
 
 /* ---------- Moteur de navigation ---------- */
@@ -1376,10 +1475,8 @@ function after(quiet) {
   app.querySelectorAll('.screen:last-child .m3').forEach(mapInit);
   if (S.screen === 'bienvenue') heroCycle();
   if (S.screen === 'lecture') lectureAnim();
-  if (S.screen === 'scan') {
-    const fr = app.querySelector('.screen:last-child .pa-fit');
-    if (fr) { const k = Math.min(fr.clientWidth / 230, fr.clientHeight / 296); fr.querySelector('.pa-box').style.setProperty('--fk', (k / 3).toFixed(4)); fr.style.setProperty('--fw', (230 * k).toFixed(1) + 'px'); }
-  }
+  if (S.screen === 'scan') camStart(); else camStop();
+  app.classList.toggle('real', ['scan', 'lecture', 'reel'].includes(S.screen));
   if (S.screen === 'analyse') {
     const sc = app.querySelector('.screen:last-child'), hx = sc.querySelector('.hx'), st = sc.querySelector('.an-status'), d = SCANS[S.doc] || SCANS.caf;
     const bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct'), beams = sc.querySelector('.hx-beams');
@@ -1455,7 +1552,7 @@ app.addEventListener('click', e => {
   if (!b) return;
   const ds = b.dataset;
   if (ds.go && (ds.go === 'solutions' || ds.go === 'reponse') && S.screen === 'resultat' && !unlocked()) { S.after = ds.go; return sheet(paywall()); }
-  if (ds.go) { if (ds.close) closeSheet(); if (ds.go === 'scan') S.fileName = null; if (ds.reset) S.stack = []; return go(ds.go, ds.go === 'accueil' && ds.reset ? 0 : 1); }
+  if (ds.go) { if (ds.close) closeSheet(); if (ds.go === 'scan') { S.fileName = null; if (S.screen !== 'scan') resetPages(); } if (ds.reset) S.stack = []; return go(ds.go, ds.go === 'accueil' && ds.reset ? 0 : 1); }
   if (ds.tab) { S.stack = []; const from = S.screen; S.screen = ds.tab; S.selDay = null; return render(0); }
   if (ds.sol !== undefined) { S.sol = +ds.sol; return rerender(); }
   if (ds.scan) { S.scanDoc = ds.scan; return rerender(); }
@@ -1479,6 +1576,19 @@ app.addEventListener('click', e => {
     case 'sent': closeSheet(); S.sent[S.doc] = 'Envoyée'; return go('regle', 0);
     case 'send': return sheet(sendSheet());
     case 'copyopen': { try { navigator.clipboard && navigator.clipboard.writeText(letterPlain()); } catch (e) {} toast('Lettre complète copiée : colle-la dans ta messagerie CAF'); return; }
+    case 'snap': return snap();
+    case 'pgdel': { const p = S.pages.splice(+ds.i, 1)[0]; if (p) URL.revokeObjectURL(p.url); return updStrip(); }
+    case 'scandone': {
+      if (!S.pages.length) return toast('Prends d\'abord ton courrier en photo', false);
+      if (!SAMPLE_IMG) return sheet(noEngine());
+      return startReal();
+    }
+    case 'torch': {
+      const c = CAM && CAM.track.getCapabilities ? CAM.track.getCapabilities() : {};
+      if (!c.torch) return toast('Pas de flash disponible ici', false);
+      CAM.torch = !CAM.torch; CAM.track.applyConstraints({ advanced: [{ torch: CAM.torch }] }).catch(() => {});
+      b.classList.toggle('on', CAM.torch); return;
+    }
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
     case 'reallang': { if (!S.real || ds.l === S.real.lang) return; S.real.lang = ds.l; S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'lecture'; render(0); return runReal(); }
     case 'paysheet': return sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Payer 45 € en 2 minutes</h3><p>Copie le numéro, ouvre le site officiel et colle-le. Reviens ici pour copier la clé.</p>${telepayBox(true)}${offBtn('payAmende', 'payopen')}<p class="small">Payer, c'est reconnaître l'infraction : tu ne pourras plus contester ensuite.</p><button class="btn ghost" data-act="close">Plus tard</button>`);
@@ -1499,18 +1609,16 @@ app.addEventListener('click', e => {
       closeSheet(); toast(`${names[ds.k] || 'Document'} ajouté`); return rerender();
     }
     case 'importpick': {
-      const lab = { caf: 'la lettre Caf', amende: 'l\'avis de contravention', recouv: 'la mise en demeure' }[S.scanDoc];
-      return sheet(`<div class="sh-ic">${I('file-up', 24, '#6A3DFF', 2.2)}</div><h3>Ajouter un courrier</h3><p>Prends-le en photo, ou choisis une photo ou un PDF.</p>${SAMPLE_IMG ? `<div class="rl-badge">${I('badge-check', 15, '#047857', 2.4)}Vraie analyse par l'IA avec une photo</div>` : ''}
+      const cam = S.screen === 'scan' ? 'data-act="close"' : 'data-go="scan" data-close="1"';
+      return sheet(`<div class="sh-ic">${I('file-up', 24, '#6A3DFF', 2.2)}</div><h3>Ajouter un courrier</h3><p>Plusieurs pages ? Choisis toutes les photos d'un coup, ou un PDF : toutes ses pages sont prises.</p>
         <div class="send-opts">
-          <label class="send-opt"><span class="so-i v">${I('camera', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Prendre une photo</b><small>Avec l'appareil photo</small></span><input type="file" accept="image/*" capture="environment" data-file="cam" hidden></label>
-          <label class="send-opt"><span class="so-i v">${I('image', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir une photo</b><small>Dans ta galerie</small></span><input type="file" accept="image/*" data-file hidden></label>
-          <label class="send-opt"><span class="so-i v">${I('file-text', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir un PDF</b><small>Dans tes fichiers ou téléchargements</small></span><input type="file" accept="application/pdf" data-file hidden></label>
-          <button class="send-opt sodemo" data-act="importdemo"><span class="so-i">${I('sparkles', 20, '#fff', 2)}</span><span class="rt"><b>Démo : importer ${lab}</b><small>Pour tester sans vrai fichier</small></span></button>
-        </div>
-        `);
+          <button class="send-opt" ${cam}><span class="so-i v">${I('camera', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Prendre en photo</b><small>Page par page</small></span>${I('chevron-right', 16, '#A79FC4')}</button>
+          <label class="send-opt"><span class="so-i v">${I('images', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir des photos</b><small>Une ou plusieurs, dans ta galerie</small></span><input type="file" accept="image/*" multiple data-file hidden></label>
+          <label class="send-opt"><span class="so-i v">${I('file-text', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir un PDF</b><small>Dans tes fichiers ou téléchargements</small></span><input type="file" accept="application/pdf,.pdf" multiple data-file hidden></label>
+        </div>`);
     }
     case 'importdemo': {
-      closeSheet(); S.doc = S.scanDoc; S.fileName = { caf: 'courrier_caf.pdf', amende: 'avis_contravention.pdf', recouv: 'mise_en_demeure.pdf' }[S.scanDoc];
+      closeSheet(); S.doc = S.scanDoc = 'caf'; S.fileName = { caf: 'courrier_caf.pdf', amende: 'avis_contravention.pdf', recouv: 'mise_en_demeure.pdf' }[S.scanDoc];
       return setTimeout(() => go('analyse', 1), 250);
     }
     case 'paywall': S.after = S.doc === 'amende' ? null : 'solutions'; return sheet(paywall());
@@ -1574,13 +1682,8 @@ app.addEventListener('change', e => {
     S.att[key] = (S.att[key] || []).concat(fs); closeSheet(); toast(fs.length > 1 ? `${fs.length} documents ajoutés` : `${fs[0].name} ajouté`); return rerender();
   }
   if (!e.target.matches('[data-file]')) return;
-  const f = e.target.files && e.target.files[0]; if (!f) return;
-  if (SAMPLE_IMG && /^image\//.test(f.type)) return startReal(f);
-  if (SAMPLE_IMG && f.type === 'application/pdf') { closeSheet(); return toast('Pour la vraie analyse, envoie une photo ou une capture d\'écran du courrier'); }
-  if (e.target.dataset.file === 'cam') { S.doc = S.scanDoc; S.fileName = null; closeSheet(); toast('Photo prise'); return go('analyse', 1); }
-  S.fileName = f.name; S.doc = S.scanDoc; closeSheet();
-  toast(`${f.name} importé`);
-  go('analyse', 1);
+  const fs = [...(e.target.files || [])]; e.target.value = '';
+  if (fs.length) addFiles(fs);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 render(null);
