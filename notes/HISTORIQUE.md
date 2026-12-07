@@ -121,3 +121,16 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Code : `SAMPLE`/`SAMPLE_IMG`, `startReal()`, `runReal()`, `realPrompt()`, écrans `V.lecture` et `V.reel`, 12 langues (`LANGS`, RTL pour arabe, dari, pachto). Sur GitHub Pages, `SAMPLE` est null : la démo reste inchangée.
 - Limite : photos seulement (pas de PDF) pour la vraie analyse. Le sélecteur de fichiers de l'appli Claude Android ne marchait pas avant : à vérifier.
 - Pour republier : `python3 prototype/build.py`, puis publish_files (index.html + assets/syne-800.woff2 + assets/favicon.svg) sur ce slug.
+
+## Vrai scanner multi-pages (7 déc. 2026)
+- Demande : « enlève les pages démo, fais vraiment marcher l'appareil photo, l'import de photos et de PDF, et plusieurs pages d'un coup ».
+- Fait :
+  - l'écran Scanner est réel : appareil photo en direct quand le navigateur le permet (GitHub Pages) ; sinon, le bouton rond ouvre le sélecteur du téléphone (appli Claude) ;
+  - une photo par page, avec des vignettes numérotées qu'on peut retirer, puis « Analyser N » ;
+  - l'import accepte plusieurs photos d'un coup et les PDF ; chaque page du PDF devient une image grâce à pdf.js 3.11.174 (`assets/pdf.min.js`, licence Apache dans `assets/LICENSE-pdfjs.txt`) ;
+  - au maximum 20 pages, ou la limite donnée par `sample.limits().images.maxCount` ;
+  - toutes les pages sont envoyées en une seule analyse ;
+  - l'écran de lecture fait défiler les pages, puis fait apparaître l'organisme, le montant et la date trouvés ;
+  - le badge « DÉMO » est masqué sur scan, lecture et réel.
+- Sur GitHub Pages, il n'y a pas encore de moteur IA : « Analyser » l'explique et propose un exemple fictif.
+- Artifact republié : version 1796616558-91ec.
