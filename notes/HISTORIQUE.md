@@ -134,3 +134,15 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
   - le badge « DÉMO » est masqué sur scan, lecture et réel.
 - Sur GitHub Pages, il n'y a pas encore de moteur IA : « Analyser » l'explique et propose un exemple fictif.
 - Artifact republié : version 1796616558-91ec.
+
+## Premier vrai test et moteur public (7 déc. 2026)
+- Test sur un vrai courrier Caf (demande d'acte de naissance) : l'analyse est **juste sur tous les points**. Le courrier, qui contient des données personnelles, n'est pas dans le dépôt.
+- Retours de l'utilisateur :
+  - il n'y a pas de solution ni de lettre après une vraie analyse ;
+  - il préfère une petite bulle avec un drapeau pour la langue (c'est fait) ;
+  - pour l'arabe, pas de drapeau de pays : un rond « ع », plus neutre ;
+  - les 100 tests ne doivent pas donner les réponses à l'IA. Elle analyse et prépare les lettres, puis on compare avec ses réponses.
+- Moteur public prêt (`moteur/worker.js` et le guide `moteur/INSTALLER.md`). Il faut que l'utilisateur crée la clé Anthropic et le Worker Cloudflare, puis donne l'adresse du moteur pour `ENGINE_URL`.
+- Prochaines étapes :
+  1. bouton « Préparer ma réponse » après une vraie analyse (lettre, e-mail, liste des pièces, derrière le paywall) ;
+  2. banc d'essai pour les 100 PDF, avec export des résultats ; Claude compare ensuite avec les réponses de l'utilisateur.
