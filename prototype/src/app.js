@@ -1299,12 +1299,25 @@ function sendSheet() {
 /* ---------- Vraie analyse par l'IA (dans l'appli Claude, avec le compte de la personne) ---------- */
 // Hors de l'appli Claude (GitHub Pages), SAMPLE reste null : la démo marche comme avant.
 let SAMPLE = null, SAMPLE_IMG = false, SAMPLE_MAX = 0;
+// Moteur du site public : l'adresse du Worker Cloudflare (moteur/worker.js). Vide = pas encore installé.
+const ENGINE_URL = '';
+const canAnalyse = () => SAMPLE_IMG || !!ENGINE_URL;
+const b64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(blob); });
+async function engineJSON(lang, pages, signal) { // même réponse que SAMPLE.json, mais via le Worker
+  const images = await Promise.all(pages.map(async p => ({ type: p.blob.type || 'image/jpeg', data: await b64(p.blob) })));
+  let r;
+  try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, images }), signal }); }
+  catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.data) throw { code: j.code || 'api' };
+  return j.data;
+}
 if (window.claude && claude.use) claude.use('sample').then(async s => {
   if (!s) return; SAMPLE = s;
   const l = await s.limits().catch(() => null); SAMPLE_IMG = !!(l && l.images); SAMPLE_MAX = (l && l.images && l.images.maxCount) || 0;
 }).catch(() => {});
 const LANGS = [['fr', 'Français', 'français'], ['ar', 'العربية', 'arabe', 1], ['en', 'English', 'anglais'], ['es', 'Español', 'espagnol'], ['pt', 'Português', 'portugais'], ['tr', 'Türkçe', 'turc'], ['ro', 'Română', 'roumain'], ['uk', 'Українська', 'ukrainien'], ['ru', 'Русский', 'russe'], ['zh', '中文', 'chinois simplifié'], ['fa', 'دری', 'dari', 1], ['ps', 'پښتو', 'pachto', 1]];
-const FLAG = { fr: '🇫🇷', ar: '🇲🇦', en: '🇬🇧', es: '🇪🇸', pt: '🇵🇹', tr: '🇹🇷', ro: '🇷🇴', uk: '🇺🇦', ru: '🇷🇺', zh: '🇨🇳', fa: '🇦🇫', ps: '🇦🇫' };
+const FLAG = { fr: '🇫🇷', ar: '<b class="fl-ar">ع</b>', en: '🇬🇧', es: '🇪🇸', pt: '🇵🇹', tr: '🇹🇷', ro: '🇷🇴', uk: '🇺🇦', ru: '🇷🇺', zh: '🇨🇳', fa: '🇦🇫', ps: '🇦🇫' };
 const langOf = c => LANGS.find(l => l[0] === c) || LANGS[0];
 const phoneLang = () => { const c = (navigator.language || 'fr').slice(0, 2); return LANGS.some(l => l[0] === c) ? c : 'fr'; };
 const UI = { // petits textes de l'écran résultat, traduits ; le reste vient de l'IA dans la langue choisie
@@ -1354,13 +1367,13 @@ async function runReal() {
   const R = S.real; if (!R) return;
   R.ctl && R.ctl.abort(); R.ctl = new AbortController(); R.data = null; R.err = null;
   try {
-    const d = await SAMPLE.json(realPrompt(langOf(R.lang)[2], R.pages.length), { images: R.pages.map(p => p.blob), modelTier: 'complex', signal: R.ctl.signal });
+    const d = SAMPLE_IMG ? await SAMPLE.json(realPrompt(langOf(R.lang)[2], R.pages.length), { images: R.pages.map(p => p.blob), modelTier: 'complex', signal: R.ctl.signal }) : await engineJSON(R.lang, R.pages, R.ctl.signal);
     if (S.real !== R) return;
     R.data = d && typeof d === 'object' ? d : { courrier: false, en_clair: String(d) };
     if (S.screen === 'lecture') lectureDone(R); else if (S.screen === 'reel') rerender();
   } catch (e) {
     if (S.real !== R || (e && e.code) === 'cancelled') return;
-    const msg = { not_granted: 'Tu as refusé l\'accès à Claude : l\'analyse réelle est désactivée.', rate_limited: 'Limite d\'utilisation atteinte : réessaie un peu plus tard.', image_rejected: 'Une des pages n\'est pas lisible. Retire-la ou reprends-la en photo.', refused: 'L\'IA n\'a pas pu analyser cette image.', invalid_json: 'La réponse était incomplète. Réessaie.' }[e && e.code] || 'L\'analyse n\'a pas pu se faire. Réessaie.';
+    const msg = { not_granted: 'Tu as refusé l\'accès à Claude : l\'analyse réelle est désactivée.', rate_limited: 'Limite d\'utilisation atteinte : réessaie un peu plus tard.', image_rejected: 'Une des pages n\'est pas lisible. Retire-la ou reprends-la en photo.', refused: 'L\'IA n\'a pas pu analyser cette image.', invalid_json: 'La réponse était incomplète. Réessaie.', network: 'Pas de connexion internet. Réessaie.', too_big: 'Les pages sont trop lourdes. Retires-en quelques-unes.' }[e && e.code] || 'L\'analyse n\'a pas pu se faire. Réessaie.';
     if (S.screen === 'lecture') back(); toast(msg);
   }
 }
@@ -1371,7 +1384,7 @@ V.lecture = () => `
   <div class="rl-photo">${(S.real ? S.real.pages : []).map((p, i) => `<img src="${p.url}" alt="Page ${i + 1} de ton courrier" class="${i ? '' : 'on'}">`).join('')}<span class="scanline"></span><i class="rl-grid"></i>${S.real && S.real.pages.length > 1 ? `<span class="rl-pg" data-lpg>Page 1 / ${S.real.pages.length}</span>` : ''}<div class="rl-found" data-found></div></div>
   <div class="rl-status"><span class="rl-ai">${I('sparkles', 14, '#FFE36B', 2.4)}Lu par l'IA · ${esc(langOf(S.real ? S.real.lang : 'fr')[1])}</span>
     <p data-lst aria-live="polite">${LECT[0]}</p><div class="an-prog"><i data-lpr></i></div>
-    <small>${S.real && S.real.pages.length > 1 ? 'Tes pages sont envoyées' : 'Ta photo est envoyée'} à Claude avec ton compte, seulement pour cette analyse.</small></div>
+    <small>${S.real && S.real.pages.length > 1 ? 'Tes pages sont envoyées' : 'Ta photo est envoyée'} ${SAMPLE_IMG ? 'à Claude avec ton compte' : 'à l\'IA de C-Plié'}, seulement pour cette analyse. Rien n'est gardé.</small></div>
 </section>`;
 const ORGC = ['#1F6FD1', '#0E9F6E', '#C2273E', '#6A3DFF', '#D97706', '#0891B2', '#BE185D'];
 V.reel = () => {
@@ -1580,7 +1593,7 @@ app.addEventListener('click', e => {
     case 'pgdel': { const p = S.pages.splice(+ds.i, 1)[0]; if (p) URL.revokeObjectURL(p.url); return updStrip(); }
     case 'scandone': {
       if (!S.pages.length) return toast('Prends d\'abord ton courrier en photo', false);
-      if (!SAMPLE_IMG) return sheet(noEngine());
+      if (!canAnalyse()) return sheet(noEngine());
       return startReal();
     }
     case 'torch': {

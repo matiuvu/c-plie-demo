@@ -1284,3 +1284,4 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 .lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .lang-grid button{display:flex;align-items:center;gap:9px;height:48px;padding:0 10px;border-radius:14px;border:1.5px solid #EEE9FA;background:#fff;font:inherit;font-weight:700;font-size:14.5px;color:#1B1340;text-align:start}
 .lang-grid button.on{border-color:#6A3DFF;background:#F4F0FF}
+.fl-ar{font:800 15px/1 system-ui,sans-serif;color:#0E7A4F;transform:translateY(-1px)}
