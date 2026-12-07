@@ -263,11 +263,11 @@ const pdfLib = () => PDFJS || (PDFJS = new Promise((ok, ko) => {
   sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.min.js'; ok(window.pdfjsLib); };
   sc.onerror = () => { PDFJS = null; ko(new Error('pdfjs')); }; document.head.appendChild(sc);
 }));
-async function pdfPages(f) {
+async function pdfPages(f, room = PG_MAX() - S.pages.length) {
   const bz = busy('J\'ouvre ton PDF…'), out = [];
   try {
     const lib = await pdfLib(), doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
-    const n = Math.min(doc.numPages, Math.max(0, PG_MAX() - S.pages.length));
+    const n = Math.min(doc.numPages, Math.max(0, room));
     for (let i = 1; i <= n; i++) {
       bz.set(`Je prépare la page ${i} sur ${n}…`);
       const pg = await doc.getPage(i), w = pg.getViewport({ scale: 1 }).width, vp = pg.getViewport({ scale: Math.min(3, 1400 / w) });
@@ -1405,7 +1405,7 @@ V.reel = () => {
     ${d.confiance_note ? `<p class="rl-conf">${I('info', 14, 'currentColor', 2.2)}${esc(String(d.confiance_note))}</p>` : ''}`;
   return `
 <section class="screen light">
-  ${hdr('Analyse réelle', true)}
+  ${hdr(R.bench ? esc(R.bench) : 'Analyse réelle', true)}
   <div class="scroll pad">
     <div class="rl-top"><div class="rl-badge">${I('badge-check', 15, '#047857', 2.4)}Vraie analyse${S.real && S.real.pages.length > 1 ? ` · ${S.real.pages.length} pages` : ''}</div>${langs}</div>
     <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${body}</div>
@@ -1434,6 +1434,67 @@ function lectureDone(R) { // on montre ce qui a été trouvé, puis le résultat
   const chips = d.courrier === false ? [] : [d.organisme, d.montant, d.date_limite].filter(Boolean);
   sc.querySelector('[data-found]').innerHTML = chips.map((c, i) => `<span style="animation-delay:${i * 180}ms">${esc(String(c))}</span>`).join('');
   setTimeout(go2, chips.length ? 1900 : 700);
+}
+
+/* ---------- Banc d'essai : l'appli passe elle-même les courriers de test, et enregistre ses réponses ---------- */
+// Les résultats vont dans la base de l'artifact (tests/<id>-<pdf|photo>), lisible par Claude pour comparer au corrigé.
+let DB = null;
+if (window.claude && claude.use) claude.use('db').then(d => { DB = d; }).catch(() => {});
+S.banc = [];
+const bancKey = f => { const n = f.name.replace(/\.[a-z0-9]+$/i, ''), m = n.match(/^(.*?)[-_ ]?(?:photo)?[-_ ]?p(?:age)?[-_ ]?(\d+)$/i); return m && m[1] ? [m[1], +m[2]] : [n, 0]; };
+function bancAdd(files) {
+  for (const f of files) {
+    const [id, pg] = bancKey(f), pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name), src = pdf ? 'pdf' : 'photo';
+    let it = S.banc.find(x => x.id === id && x.src === src);
+    if (!it) S.banc.push(it = { id, src, files: [], st: 'wait' });
+    it.files.push([pg, f]); it.files.sort((a, b) => a[0] - b[0]); it.st = 'wait'; it.data = null; it.err = null;
+  }
+  S.banc.sort((a, b) => a.id.localeCompare(b.id) || a.src.localeCompare(b.src));
+  closeSheet(); rerender();
+}
+const BST = { wait: ['grey', 'En attente'], run: ['amber', 'Analyse…'], ok: ['green', 'Fait'], err: ['red', 'Erreur'] };
+V.banc = () => {
+  const n = S.banc.length, done = S.banc.filter(x => x.st === 'ok').length;
+  return `
+<section class="screen light">
+  ${hdr('Banc d\'essai', true)}
+  <div class="scroll pad">
+    <div class="rl-badge">${I('flask-conical', 15, '#047857', 2.4)}L'appli analyse elle-même chaque courrier, comme pour un vrai utilisateur</div>
+    <p class="bench-p">Ajoute tes PDF ou photos de test (fictifs). Les réponses sont gardées pour que Claude les compare à ton corrigé.</p>
+    <label class="btn ghost bench-add">${I('file-up', 19, 'currentColor')}Ajouter des courriers<input type="file" accept="image/*,application/pdf,.pdf" multiple data-banc hidden></label>
+    ${n ? `<div class="bench-list">${S.banc.map((x, i) => `<button class="bench-row" data-act="bancopen" data-i="${i}" ${x.st === 'ok' ? '' : 'disabled'}><span class="bench-id"><b>${esc(x.id)}</b><small>${x.src === 'pdf' ? 'PDF' : 'Photos'} · ${x.files.length} fichier${x.files.length > 1 ? 's' : ''}${x.ms ? ' · ' + Math.round(x.ms / 1000) + ' s' : ''}</small>${x.data ? `<small class="bench-t">${esc(String(x.data.titre || x.data.en_clair || ''))}</small>` : ''}${x.err ? `<small class="bench-e">${esc(x.err)}</small>` : ''}</span><span class="pill ${BST[x.st][0]}">${BST[x.st][1]}</span></button>`).join('')}</div>` : ''}
+    ${S.bancMsg ? `<p class="bench-p"><b>${esc(S.bancMsg)}</b></p>` : ''}
+  </div>
+  <div class="dock">${n ? `<button class="btn" data-act="bancrun" ${S.bancOn ? 'disabled' : ''}>${I('play', 19, '#fff')}${S.bancOn ? `Analyse en cours… ${done}/${n}` : done === n ? 'Relancer tous les tests' : `Lancer les tests (${n - done})`}</button>` : ''}</div>
+</section>`;
+};
+async function bancRun() {
+  if (S.bancOn) return; S.bancOn = true; S.bancMsg = '';
+  const all = S.banc.every(x => x.st === 'ok'), run = Date.now();
+  for (const it of S.banc) {
+    if (!all && it.st === 'ok') continue;
+    it.st = 'run'; it.err = null; if (S.screen === 'banc') rerender();
+    const t0 = performance.now();
+    try {
+      const blobs = [];
+      for (const [, f] of it.files) {
+        if (it.src === 'pdf') blobs.push(...await pdfPages(f, PG_MAX() - blobs.length));
+        else blobs.push(await shrink(f));
+      }
+      if (!blobs.length) throw { code: 'image_rejected' };
+      it.pages = blobs.map(blob => ({ blob, url: URL.createObjectURL(blob) }));
+      it.data = await SAMPLE.json(realPrompt(langOf('fr')[2], blobs.length), { images: blobs, modelTier: 'complex' }); // exactement l'appel de l'appli
+      it.ms = performance.now() - t0; it.st = 'ok';
+    } catch (e) {
+      it.ms = performance.now() - t0; it.st = 'err'; it.err = (e && e.code) || (e && e.message) || 'erreur';
+      if (it.err === 'rate_limited') { S.bancMsg = 'Limite d\'utilisation de ton compte atteinte : réessaie plus tard, les tests faits sont gardés.'; }
+    }
+    if (DB) { try { await DB.doc(`tests/${it.id}-${it.src}`).set({ id: it.id, source: it.src, pages: it.pages ? it.pages.length : 0, run, at: new Date().toISOString(), ms: Math.round(it.ms), langue: 'fr', resultat: it.data ? JSON.stringify(it.data) : null, erreur: it.err }); } catch (e) { S.bancMsg = 'Résultat non enregistré (' + ((e && e.code) || 'base indisponible') + ').'; } }
+    else S.bancMsg = 'Base de résultats indisponible : les réponses ne sont visibles qu\'ici.';
+    if (S.screen === 'banc') rerender();
+    if (it.err === 'rate_limited') break;
+  }
+  S.bancOn = false; if (S.screen === 'banc') rerender();
 }
 
 /* ---------- Moteur de navigation ---------- */
@@ -1489,7 +1550,7 @@ function after(quiet) {
   if (S.screen === 'bienvenue') heroCycle();
   if (S.screen === 'lecture') lectureAnim();
   if (S.screen === 'scan') camStart(); else camStop();
-  app.classList.toggle('real', ['scan', 'lecture', 'reel'].includes(S.screen));
+  app.classList.toggle('real', ['scan', 'lecture', 'reel', 'banc'].includes(S.screen));
   if (S.screen === 'analyse') {
     const sc = app.querySelector('.screen:last-child'), hx = sc.querySelector('.hx'), st = sc.querySelector('.an-status'), d = SCANS[S.doc] || SCANS.caf;
     const bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct'), beams = sc.querySelector('.hx-beams');
@@ -1602,9 +1663,11 @@ app.addEventListener('click', e => {
       CAM.torch = !CAM.torch; CAM.track.applyConstraints({ advanced: [{ torch: CAM.torch }] }).catch(() => {});
       b.classList.toggle('on', CAM.torch); return;
     }
+    case 'bancrun': return bancRun();
+    case 'bancopen': { const it = S.banc[+ds.i]; if (!it || !it.data) return; S.real = { pages: it.pages, lang: 'fr', data: it.data, bench: it.id }; return go('reel', 1); }
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
     case 'langpick': return sheet(`<h3>Dans quelle langue ?</h3><p>Je t'explique ton courrier dans ta langue. La lettre à l'administration reste en français.</p><div class="lang-grid">${LANGS.map(l => `<button class="${S.real && l[0] === S.real.lang ? 'on' : ''}" data-act="reallang" data-l="${l[0]}"><span class="fl">${FLAG[l[0]]}</span>${l[1]}</button>`).join('')}</div>`);
-    case 'reallang': { closeSheet(); if (!S.real || ds.l === S.real.lang) return; S.real.lang = ds.l; S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'lecture'; render(0); return runReal(); }
+    case 'reallang': { closeSheet(); if (!S.real || ds.l === S.real.lang) return; S.real.bench = null; S.real.lang = ds.l; S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'lecture'; render(0); return runReal(); }
     case 'paysheet': return sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Payer 45 € en 2 minutes</h3><p>Copie le numéro, ouvre le site officiel et colle-le. Reviens ici pour copier la clé.</p>${telepayBox(true)}${offBtn('payAmende', 'payopen')}<p class="small">Payer, c'est reconnaître l'infraction : tu ne pourras plus contester ensuite.</p><button class="btn ghost" data-act="close">Plus tard</button>`);
     case 'payopen': { try { navigator.clipboard && navigator.clipboard.writeText(TELEPAY.num); } catch (e) {} setTimeout(() => sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Tu as payé ?</h3><p>Le numéro est déjà copié : colle-le dans la 1<sup>re</sup> case. Pour la 2<sup>e</sup> case, reviens copier la clé ou tape-la, c'est juste 2 chiffres.</p>${telepayBox(true)}<button class="btn" data-act="paid">Oui, j'ai payé 45 €</button><button class="btn ghost" data-act="close">Pas encore</button>`), 400); return; }
     case 'attpick': {
@@ -1629,6 +1692,7 @@ app.addEventListener('click', e => {
           <button class="send-opt" ${cam}><span class="so-i v">${I('camera', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Prendre en photo</b><small>Page par page</small></span>${I('chevron-right', 16, '#A79FC4')}</button>
           <label class="send-opt"><span class="so-i v">${I('images', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir des photos</b><small>Une ou plusieurs, dans ta galerie</small></span><input type="file" accept="image/*" multiple data-file hidden></label>
           <label class="send-opt"><span class="so-i v">${I('file-text', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir un PDF</b><small>Dans tes fichiers ou téléchargements</small></span><input type="file" accept="application/pdf,.pdf" multiple data-file hidden></label>
+          ${SAMPLE_IMG ? `<button class="send-opt" data-go="banc" data-close="1"><span class="so-i v">${I('flask-conical', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Banc d'essai</b><small>Tester plusieurs courriers fictifs d'un coup</small></span>${I('chevron-right', 16, '#A79FC4')}</button>` : ''}
         </div>`);
     }
     case 'importdemo': {
@@ -1695,6 +1759,7 @@ app.addEventListener('change', e => {
     if (!fs.length) return;
     S.att[key] = (S.att[key] || []).concat(fs); closeSheet(); toast(fs.length > 1 ? `${fs.length} documents ajoutés` : `${fs[0].name} ajouté`); return rerender();
   }
+  if (e.target.matches('[data-banc]')) { const fs = [...(e.target.files || [])]; e.target.value = ''; return fs.length && bancAdd(fs); }
   if (!e.target.matches('[data-file]')) return;
   const fs = [...(e.target.files || [])]; e.target.value = '';
   if (fs.length) addFiles(fs);

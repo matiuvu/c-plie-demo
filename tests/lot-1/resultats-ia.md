@@ -1,5 +1,7 @@
 # Lot 1 — résultats de l'IA, à l'aveugle (7 décembre 2026)
 
+> ⚠️ Ces résultats ont été produits par Claude dans la session de code, **pas par l'appli**. L'utilisateur veut des tests faits par l'appli elle-même : utiliser le banc d'essai (lien Claude → Importer → Banc d'essai). Ses résultats sont enregistrés dans la base de l'artifact (collection `tests`).
+
 **Méthode**
 - 10 PDF fictifs fournis par l'utilisateur (PLIE-001 à PLIE-010).
 - Chaque page a été transformée en image, comme le fait l'appli, puis lue par Claude avec la consigne de C-Plié.

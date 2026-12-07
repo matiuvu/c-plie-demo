@@ -146,3 +146,12 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Prochaines étapes :
   1. bouton « Préparer ma réponse » après une vraie analyse (lettre, e-mail, liste des pièces, derrière le paywall) ;
   2. banc d'essai pour les 100 PDF, avec export des résultats ; Claude compare ensuite avec les réponses de l'utilisateur.
+
+## Banc d'essai dans l'appli (7 déc. 2026)
+- L'utilisateur refuse les tests faits par Claude hors de l'appli : « je veux les tests par notre application ».
+- Ajout d'un écran `banc`, accessible depuis Importer → Banc d'essai (seulement dans le lien Claude) :
+  - on charge plusieurs PDF ou photos ; les photos sont regroupées par nom (`…-p1`, `…-p2`) ;
+  - l'appli fait exactement le même calcul que pour un vrai utilisateur (pdf.js ou `shrink`, puis `realPrompt`, puis `sample.json`) ;
+  - chaque résultat est enregistré dans la base de l'artifact : `tests/<id>-<pdf|photo>`, avec `resultat` en JSON texte, `erreur`, `ms` et `pages`.
+- Capacités déclarées : `sample` (images), `db` (règle `tests` : lecture admin, écriture owner), `user`.
+- Claude lit ces résultats avec `db_list` (collection `tests`), puis les compare au corrigé `tests/corrige-complet.xlsx`.
