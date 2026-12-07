@@ -176,3 +176,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
   - l'IA choisissait trop le recommandé → ordre de préférence e-mail > espace en ligne > recommandé (seulement si exigé ou délai légal à gros enjeu) ;
   - « Madame, » jugé faux → « Madame, Monsieur, » par défaut, sauf lettre adressée nommément ;
   - 028 pension alimentaire : la lettre disait « ne vaut pas reconnaissance » → règle : dette fixée par un juge, jamais cette phrase ; ne jamais conseiller d'arrêter de payer (art. 227-3 code pénal) ; demander la révision au JAF.
+- L'utilisateur veut toujours laisser le choix : chaque lettre existe en **E-mail** et en **Recommandé** (onglets), avec la mention « Conseillé » et la raison (`canal_conseille`, `canal_pourquoi`). L'IA donne le corps une seule fois ; l'appli ajoute les en-têtes (expéditeur, destinataire, « À ville, le date », « Lettre recommandée avec AR », objet) pour la version papier (`paperText`).
+- Formule d'appel : si une personne est nommée sur le courrier, on l'écrit avec son nom (« Madame Garnier, »), pour savoir à qui on s'adresse. Sinon « Madame, Monsieur, ».

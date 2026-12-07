@@ -1458,7 +1458,7 @@ async function nextStep() {
     if (S.real !== R || R.dossier !== D) return;
     const q = d && d.etape === 'question' ? okQ(d) : null;
     if (q) D.cur = q;
-    else if (d && d.etape === 'solution' && d.verdict) { D.sol = d; if (d.message && d.message.corps) d.message.corps = fillDate(d.message.corps); }
+    else if (d && d.etape === 'solution' && d.verdict) { D.sol = d; if (d.message && d.message.corps) normMsg(d.message); }
     else throw { code: 'invalid_json' };
   } catch (e) {
     if (S.real !== R || R.dossier !== D || (e && e.code) === 'cancelled') return;
@@ -1476,18 +1476,35 @@ function answer(a) {
   const D = S.real && S.real.dossier; if (!D || !D.cur || !String(a).trim()) return;
   D.qa.push({ q: D.cur.question, a: String(a).trim().slice(0, 400), prev: D.cur }); nextStep();
 }
-const isMail = m => m.canal === 'email' && /@/.test(m.adresse || '');
-const isPaper = m => m.canal === 'recommande' || m.canal === 'courrier';
-function dActs(m) { // les boutons suivent la façon d'envoyer
+const EMAIL_RE = /[^\s<>"'(),;]+@[^\s<>"'(),;]+\.[a-z]{2,}/i;
+function normMsg(m) { // e-mail ET recommandé toujours possibles ; l'IA dit lequel est conseillé
+  if (!m || m._n) return m; m._n = 1;
+  const old = String(m.adresse || ''), em = old.match(EMAIL_RE);
+  m.email = (String(m.email || '').match(EMAIL_RE) || [])[0] || (em && em[0]) || '';
+  m.postale = String(m.adresse_postale || (!em && old) || '').trim();
+  m.conseil = m.canal_conseille || (m.canal === 'courrier' ? 'recommande' : m.canal) || (m.email ? 'email' : 'recommande');
+  m.mode = m.conseil === 'recommande' ? 'paper' : 'mail';
+  m.corps = fillDate(m.corps);
+  return m;
+}
+const isPaper = m => m.mode === 'paper', isMail = m => m.mode === 'mail' && !!m.email;
+function paperText(m) { // version papier : en-têtes ajoutés par l'appli autour du même texte
+  if (m.paper != null) return m.paper;
+  const c = fillDate(m.corps);
+  if (/^\s*objet\s*:/im.test(c)) return m.paper = c; // ancienne réponse, déjà complète
+  return m.paper = [String(m.expediteur || '[Ton prénom et nom]\n[Ton adresse]').trim(), [m.destinataire, m.postale || '[Adresse postale]'].filter(Boolean).join('\n'),
+    `À ${m.ville || '[ta ville]'}, le ${DATE_FR()}`, m.conseil === 'recommande' || m.mode === 'paper' ? 'Lettre recommandée avec avis de réception' : '', m.objet ? 'Objet : ' + m.objet : '', c].filter(Boolean).join('\n\n');
+}
+const curText = m => isPaper(m) ? paperText(m) : fillDate(m.corps);
+function dActs(m) { // les boutons suivent la façon d'envoyer choisie
   if (isPaper(m)) return [['dpdf', 'file-down', 'PDF'], ['dprint', 'printer', 'Imprimer'], ['dpdfshare', 'share', dui(13)], ['dcopy', 'copy', dui(11)]];
-  if (isMail(m)) return [['dmail', 'mail', dui(12)], ['dcopy', 'copy', dui(11)], ['dshare', 'share', dui(13)]];
-  return [['dcopy', 'copy', dui(11)], ['dshare', 'share', dui(13)]];
+  return [...(m.email ? [['dmail', 'mail', dui(12)]] : []), ['dcopy', 'copy', dui(11)], ['dshare', 'share', dui(13)]];
 }
 const dMain = m => isPaper(m) ? ['dpdf', 'file-down', 'Télécharger ma lettre en PDF'] : isMail(m) ? ['dmail', 'mail', 'Envoyer mon e-mail'] : ['dcopy', 'copy', 'Copier mon message'];
 const STEPI = { envoyer: 'send', payer: 'euro', appeler: 'phone', en_ligne: 'external-link', documents: 'paperclip', attendre: 'hourglass', verifier: 'search' };
 const CANAL = { email: ['mail', 'Par e-mail'], recommande: ['file-check', 'En recommandé avec avis de réception'], courrier: ['send', 'Par courrier'], en_ligne: ['external-link', 'Sur l\'espace en ligne'] };
 const safeUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '';
-function msgText(m) { return [m.objet ? 'Objet : ' + m.objet : '', fillDate(m.corps)].filter(Boolean).join('\n\n'); }
+function msgText(m) { return isPaper(m) ? paperText(m) : [m.objet ? 'Objet : ' + m.objet : '', fillDate(m.corps)].filter(Boolean).join('\n\n'); }
 /* Lettre en PDF (A4, sans bibliothèque) : pour un envoi en recommandé ou par courrier */
 const DATE_FR = () => new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 const fillDate = t => String(t || '').replace(/\[\s*(?:la\s+)?date(?:\s+du\s+jour)?\s*\]/gi, DATE_FR());
@@ -1529,9 +1546,9 @@ function letterPDF(text) {
   out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
   return new Blob([out], { type: 'application/pdf' });
 }
-const letterFull = m => { const t = fillDate(m.corps); return /^\s*objet\s*:/im.test(t) || !m.objet ? t : t.replace(/^(\s*(?:madame|monsieur))/im, `Objet : ${m.objet}\n\n$1`); };
+const letterFull = m => paperText(m);
 const pdfName = m => 'lettre-' + String(m.objet || 'c-plie').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.pdf';
-function dMail() { const m = S.real.dossier.sol.message, a = String(m.adresse || '').match(/[^\s<>"]+@[^\s<>"]+\.[a-z]{2,}/i); location.href = `mailto:${a ? a[0] : ''}?subject=${encodeURIComponent(m.objet || '')}&body=${encodeURIComponent(fillDate(m.corps))}`; }
+function dMail() { const m = S.real.dossier.sol.message; location.href = `mailto:${m.email}?subject=${encodeURIComponent(m.objet || '')}&body=${encodeURIComponent(fillDate(m.corps))}`; }
 let DL = null; // téléchargement dans le lien Claude (sur le vrai site : lien direct)
 if (window.claude && claude.use) claude.use('downloads').then(d => { DL = d; }).catch(() => {});
 async function dPdf(mode) {
@@ -1547,7 +1564,7 @@ function dPrint() {
   z.textContent = letterFull(m); window.print();
 }
 function checkHoles(go) { // avant d'envoyer : il reste des [cases] à remplir ?
-  const m = S.real.dossier.sol.message, h = holes(fillDate(m.corps));
+  const m = S.real.dossier.sol.message, h = holes(curText(m));
   if (!h.length) return go();
   S.afterHoles = go;
   sheet(`<div class="sh-ic">${I('pencil', 24, '#6A3DFF', 2.2)}</div><h3>Il reste ${h.length} case${h.length > 1 ? 's' : ''} à remplir</h3><p>${[...new Set(h)].slice(0, 5).map(x => `<mark class="ds-m">${esc(x)}</mark>`).join(' ')}</p><button class="btn" data-act="dfill">${I('pencil', 18, '#fff')}Je complète</button><button class="btn ghost" data-act="dholesgo">Continuer quand même</button>`);
@@ -1570,7 +1587,7 @@ V.dossier = () => {
       <div class="ds-alt"><button data-act="dans" data-v="?">${dui(1)}</button><button data-act="dfree">${I('pencil', 14, 'currentColor', 2.4)}${dui(2)}</button></div>
     </div>${trail}`;
   else if (s) {
-    const m = s.message && typeof s.message === 'object' && s.message.corps ? s.message : null, ch = m && (CANAL[m.canal] || CANAL.courrier);
+    const m = s.message && typeof s.message === 'object' && s.message.corps ? normMsg(s.message) : null;
     const showTr = m && D.tr && m.traduction;
     main = `
     <div class="ds-hero">
@@ -1584,13 +1601,14 @@ V.dossier = () => {
     ${A(s.documents).length ? `<h3 class="rl-h">${dui(7)}</h3><div class="ds-docs">${A(s.documents).map((x, i) => `<button class="ds-doc ${D.done[i] ? 'on' : ''}" data-act="ddoc" data-i="${i}"><span class="ds-box">${I('check', 14, '#fff', 3)}</span><span><b>${esc(String(x.nom || ''))}${x.obligatoire === false ? ' <small>(si tu l\'as)</small>' : ''}</b><small>${esc(String(x.detail || ''))}</small></span></button>`).join('')}</div>` : ''}
     ${m ? `<h3 class="rl-h">${dui(8)}</h3>
     <div class="ds-letter">
-      <div class="ds-lh">${I(ch[0], 16, '#6A3DFF', 2.4)}<span>${esc(ch[1])}</span></div>
-      ${m.destinataire || m.adresse ? `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b>${m.adresse ? `<span>${esc(String(m.adresse))}</span>` : ''}</div>` : ''}
-      ${m.objet && !showTr ? `<div class="ds-obj"><small>Objet</small><b>${esc(String(m.objet))}</b></div>` : ''}
-      <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : esc(String(m.corps)).replace(/\[[^\]\n]{1,90}\]/g, x => `<mark class="ds-m">${x}</mark>`)}</div>
+      <div class="ds-seg" role="tablist">${[['mail', m.conseil === 'en_ligne' ? 'mail' : 'mail', m.conseil === 'en_ligne' ? 'Message en ligne' : 'E-mail', m.conseil !== 'recommande'], ['paper', 'file-check', 'Recommandé', m.conseil === 'recommande']].map(([k, ic, t, rec]) => `<button role="tab" aria-selected="${m.mode === k}" class="${m.mode === k ? 'on' : ''}" data-act="dmode" data-v="${k}">${I(ic, 16, 'currentColor', 2.4)}<span>${t}</span>${rec ? '<em>Conseillé</em>' : ''}</button>`).join('')}</div>
+      ${m.canal_pourquoi ? `<p class="ds-why2">${I('lightbulb', 14, '#9A5B00', 2.2)}<span>${esc(String(m.canal_pourquoi))}</span></p>` : ''}
+      ${isPaper(m) ? `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.postale || 'Adresse postale non indiquée : regarde sur le courrier ou leur site')}</span></div>`
+      : `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.email || (m.conseil === 'en_ligne' ? 'Dans la messagerie de ton espace en ligne : copie ce message' : 'Pas d\'e-mail sur le courrier : cherche le formulaire de contact sur leur site, ou choisis le recommandé'))}</span></div>${m.objet && !showTr ? `<div class="ds-obj"><small>Objet</small><b>${esc(String(m.objet))}</b></div>` : ''}`}
+      <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : esc(curText(m)).replace(/\[[^\]\n]{1,90}\]/g, x => `<mark class="ds-m">${x}</mark>`)}</div>
       ${showTr ? '' : `<p class="ds-hint">${I('pencil', 13, 'currentColor', 2.4)}Touche le texte pour le modifier. Remplace ce qui est [entre crochets].</p>`}
       <div class="ds-acts">${dActs(m).map(([a, ic, t]) => `<button data-act="${a}">${I(ic, 18, 'currentColor', 2.2)}${t}</button>`).join('')}</div>
-      ${m.canal === 'recommande' ? `<p class="ds-hint">${I('info', 13, 'currentColor', 2.4)}Pas d'imprimante ? La Poste peut imprimer et envoyer ta lettre recommandée pour toi : sur laposte.fr, cherche « lettre recommandée en ligne », et colle le texte.</p>` : ''}
+      ${isPaper(m) ? `<p class="ds-hint">${I('info', 13, 'currentColor', 2.4)}Pas d'imprimante ? La Poste peut imprimer et envoyer ta lettre recommandée pour toi : sur laposte.fr, cherche « lettre recommandée en ligne », et colle le texte.</p>` : ''}
       ${m.traduction && R.lang !== 'fr' ? `<button class="ds-tr" data-act="dtr">${I('languages', 15, 'currentColor', 2.4)}${showTr ? dui(15) : dui(14)}</button>` : ''}
     </div>` : ''}
     ${s.apres ? `<div class="rl-card"><div class="kicker">${I('clock-3', 16, '#6A3DFF')}${dui(9)}</div><p>${esc(String(s.apres))}</p></div>` : ''}
@@ -1869,6 +1887,7 @@ app.addEventListener('click', e => {
     case 'dfill': { closeSheet(); const mk = app.querySelector('.screen:last-child .ds-body .ds-m'); if (mk) { mk.scrollIntoView({ block: 'center', behavior: 'smooth' }); const r = document.createRange(); r.selectNodeContents(mk); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); mk.closest('.ds-body').focus(); } return; }
     case 'dholesgo': { closeSheet(); const f = S.afterHoles; S.afterHoles = null; return f && f(); }
     case 'dmail': return checkHoles(dMail);
+    case 'dmode': { const m = S.real.dossier.sol.message; if (m.mode === ds.v) return; m.mode = ds.v; return rerender(); }
     case 'dshare': return dShare();
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
     case 'langpick': return sheet(`<h3>Dans quelle langue ?</h3><p>Je t'explique ton courrier dans ta langue. La lettre à l'administration reste en français.</p><div class="lang-grid">${LANGS.map(l => `<button class="${S.real && l[0] === S.real.lang ? 'on' : ''}" data-act="reallang" data-l="${l[0]}"><span class="fl">${FLAG[l[0]]}</span>${l[1]}</button>`).join('')}</div>`);
@@ -1946,7 +1965,7 @@ app.addEventListener('input', e => {
   if (e.target.matches('[data-mens]')) { const m = S.real.dossier.cur.mens, k = +e.target.value, [each, last] = mensTxt(m, k), sc = e.target.closest('.ds-q'); m.v = k;
     sc.querySelector('[data-mk]').textContent = k; sc.querySelector('[data-me]').textContent = eur(each); sc.querySelector('[data-ml]').textContent = last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`;
     e.target.style.setProperty('--p', ((k - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1) + '%'); return; }
-  if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) m.corps = e.target.innerText; return; }
+  if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) { if (isPaper(m)) m.paper = e.target.innerText; else m.corps = e.target.innerText; } return; }
   if (e.target.matches('[data-edit]')) {
     const k = e.target.dataset.edit, v = e.target.value;
     if (k === 'nom' || k === 'adr') S.prof[k] = v; else S.ov[S.doc + k] = v;
