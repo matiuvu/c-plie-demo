@@ -74,3 +74,9 @@ Dans le code, les résumés sont dans `LAWS` (`prototype/src/app.js`).
   - fraude.
 - **Art. L122-1 et R122-1 du code de l'énergie** : le médiateur peut être saisi 2 mois après une réclamation écrite restée sans solution.
 - **Art. 23 de la loi n° 89-462 et décret n° 87-713 du 26 août 1987** : la liste des charges récupérables est **limitative**. Les honoraires de syndic et l'assurance de l'immeuble n'y figurent pas. Prescription de 3 ans (art. 7-1).
+
+## Paiement en plusieurs fois (ajouté le 7 déc. 2026 — à reconfirmer sur Légifrance avant lancement)
+- Art. 1343-5 code civil : le juge peut reporter ou échelonner le paiement des sommes dues dans la limite de deux années.
+- Art. L732-3 code de la consommation : plan de surendettement de 7 ans au maximum.
+- À l'amiable (fournisseur, Caf, impôts, recouvrement) : pas de durée maximale fixée par la loi ; le créancier peut accepter ou refuser.
+- Amende forfaitaire : paiement en une fois ; délais demandés au comptable public seulement pour l'amende majorée (à vérifier sur service-public.fr).

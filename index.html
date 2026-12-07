@@ -1366,6 +1366,17 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 .ds-alt button{white-space:nowrap;font-size:13.5px;padding:0 10px;min-width:0}
 .ds .rl-fig b{font-size:18px}
 .ds .scroll.pad{padding-bottom:120px}
+.ds-mens{display:flex;align-items:stretch;gap:10px;margin-top:2px}
+.ds-mv,.ds-me{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;border-radius:20px;background:#fff;box-shadow:0 14px 26px -20px rgba(40,20,110,.55)}
+.ds-me{background:linear-gradient(150deg,#5122EE,#2C0E9E);color:#fff;box-shadow:0 18px 30px -18px rgba(60,20,200,.9)}
+.ds-mv b,.ds-me b{font-size:30px;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.ds-me b{font-size:24px;line-height:1.35}
+.ds-mv span,.ds-me span{font-size:12.5px;font-weight:700;color:var(--mute)}.ds-me span{color:#D9CFFF}
+.ds-range{-webkit-appearance:none;appearance:none;width:100%;height:10px;margin:14px 0 2px;border-radius:9px;background:linear-gradient(90deg,#6A3DFF var(--p),#E6E0FA var(--p));outline:none}
+.ds-range::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #6A3DFF;box-shadow:0 6px 14px -4px rgba(76,38,200,.6)}
+.ds-range::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #6A3DFF}
+.ds-mr{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--mute)}.ds-mr small{font-size:12px;color:var(--v2)}
+.ds-mok{margin-top:4px}
+[dir=rtl] .ds-range{direction:ltr}
 
 /* Courriers du scanner : écrits à l'échelle 1 (230×296), convertis ×3 au build puis réduits par transform. */
 .pa{position:relative;width:690px;height:888px;padding:33px 36px;font-size:12px;line-height:1.38;color:#222;overflow:hidden;font-family:'Plus Jakarta Sans',Arial,sans-serif;
@@ -2824,6 +2835,7 @@ const REGLES = `- Recouvrement amiable (sans jugement ni titre exécutoire) : le
 - Électricité et gaz : aucune consommation antérieure de plus de 14 mois au dernier relevé ne peut être facturée, sauf défaut d'accès au compteur, absence d'index après recommandé du gestionnaire de réseau, ou fraude (art. L224-11 code de la consommation). Médiateur national de l'énergie : après une réclamation écrite restée 2 mois sans solution.
 - Charges locatives : liste limitative du décret n° 87-713 du 26 août 1987 ; honoraires de syndic et assurance de l'immeuble ne sont pas récupérables ; pièces justificatives consultables 6 mois (art. 23 loi n° 89-462).
 - Banque : changement de tarif annoncé au moins 2 mois avant ; refus et résiliation sans frais possibles avant la date (art. L312-1-1 code monétaire et financier).
+- Paiement en plusieurs fois (échéancier) : dès qu'il y a une somme due et non contestée, c'est une option à proposer. À l'amiable, le créancier (fournisseur, Caf, impôts, société de recouvrement…) peut accepter n'importe quelle durée : aucune loi ne fixe de maximum, il peut refuser. Un juge, lui, peut reporter ou échelonner une dette dans la limite de 2 ans (art. 1343-5 code civil) : c'est un argument utile dans la lettre. Plan de surendettement de la Banque de France : 7 ans au maximum (art. L732-3 code de la consommation), si la personne ne peut plus faire face à l'ensemble de ses dettes. Caf : on peut demander un remboursement adapté à ses ressources (ou une remise de dette). Impôts : demande de délais de paiement au service des impôts indiqué sur l'avis (messagerie sécurisée de impots.gouv.fr). Amende : l'amende forfaitaire se paie en une fois ; des délais ne se demandent qu'au comptable public (Trésor public) pour une amende majorée. Ne jamais proposer un échéancier pour une somme qu'on conseille de contester.
 - Aide gratuite : point-justice 3039 ; ADIL pour le logement ; SignalConso (signal.conso.gouv.fr) pour signaler une pratique abusive d'une entreprise ; aide juridictionnelle selon les ressources.`;
 const PERSONA = `Tu es l'assistant de l'appli C-Plié. Ta mission : que la personne règle son souci administratif presque sans effort, en toute sécurité. Elle n'aime pas la paperasse, ne connaît pas le vocabulaire administratif et peut parler un français approximatif.
 Date du jour : ${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`;
@@ -2846,7 +2858,7 @@ Réponds UNIQUEMENT avec un objet JSON, sans texte autour. Tous les textes sont 
  "date_note": "1 phrase : délai légal ou simple délai commercial ? date corrigée ou prorogée ? sinon null",
  "urgence": "haute" | "moyenne" | "basse",   // haute = délai légal court ou argent prélevé/saisi très bientôt ; un délai commercial seul n'est pas « haute »
  "risque": "ce qui arrive si on ne fait rien, seulement si le courrier le dit ou si c'est une règle certaine, sinon null",
- "options": [{"titre": "action courte", "quand": "quand c'est adapté, 1 phrase"}],   // 2 à 4 pistes ; si un point est anormal, la piste qui protège la personne vient en premier
+ "options": [{"titre": "action courte", "quand": "quand c'est adapté, 1 phrase"}],   // 2 à 4 pistes ; si un point est anormal, la piste qui protège la personne vient en premier ; s'il y a une somme à payer, inclure « payer en plusieurs fois » quand c'est possible
  "a_verifier": ["anomalie ou point douteux : erreur de calcul, paiement oublié, frais non dus, mention fausse, délai faux…"],   // [] si rien
  "references": [{"nom": "N° de dossier", "valeur": "…"}],
  "extraits": ["recopie fidèle de chaque information utile pour répondre : expéditeur et son adresse postale et e-mail, destinataire et son adresse, toutes les références, montants (lignes du décompte), dates, délais, adresses de recours, numéros de télépaiement, mentions légales importantes"],   // 10 à 40 lignes, copiées mot pour mot
@@ -2876,7 +2888,8 @@ Ta tâche : décider de l'étape suivante.
 - Sinon, donne LA solution complète, pour que la personne n'ait presque rien à faire.
 
 Réponds UNIQUEMENT avec un objet JSON, sans texte autour. Textes en ${lang}, mots simples, tutoiement si la langue le permet.
-Soit : {"etape": "question", "question": "…", "pourquoi": "1 phrase", "choix": ["2 à 5 réponses courtes"]}
+Soit : {"etape": "question", "question": "…", "pourquoi": "1 phrase", "choix": ["2 à 5 réponses courtes"], "mensualites": null}
+Paiement en plusieurs fois : s'il reste une somme due (non contestée) et que la personne ne peut pas tout payer d'un coup (ou si tu ne le sais pas encore, demande-le), pose une question avec "mensualites": {"montant": somme en nombre (ex. 289.5), "min": 2, "max": nombre maximum de mois, "conseil": nombre de mois conseillé}. L'appli affiche un curseur : la personne choisit elle-même son nombre de mois. "max" = la limite légale quand il y en a une (24 si un juge peut être saisi, 84 pour un plan de surendettement) ; à l'amiable, sans limite légale, mets 12 et précise dans "pourquoi" que le créancier peut accepter ou refuser. Dans ce cas "choix" contient seulement des réponses comme « Je peux tout payer d'un coup ». Si la personne a choisi un échéancier, la lettre le demande précisément (nombre de mensualités, montant de chaque mensualité, date de la 1re), et le plan inclut le 1er versement.
 Soit : {"etape": "solution",
  "verdict": "ce que je te conseille, en moins de 10 mots (ex. : Ne paie pas : demande l'exonération)",
  "pourquoi": "2 ou 3 phrases",
@@ -2888,7 +2901,7 @@ Soit : {"etape": "solution",
  "message": null ou {"canal": "email" | "recommande" | "courrier" | "en_ligne", "destinataire": "nom", "adresse": "adresse e-mail ou postale exacte, recopiée du courrier", "objet": "…", "corps": "la lettre complète, en FRANÇAIS, prête à envoyer : formule d'appel, références, faits, demande claire, textes de loi utiles, formule de politesse, nom et adresse de la personne. Mets [entre crochets] seulement ce que tu ne connais pas.", "traduction": ${lang === 'français' ? 'null' : `"la même lettre traduite en ${lang}, pour que la personne comprenne ce qu'elle envoie"`}},
  "apres": "ce qui va se passer ensuite et quand revenir, 1 ou 2 phrases",
  "prudence": "limite importante ou conseil d'aide gratuite (3039…) si le cas est grave, sinon null"}
-Règles : la solution doit protéger la personne (ne jamais faire payer ce qui n'est pas dû, ne jamais faire reconnaître une dette contestable). N'invente aucun fait, chiffre, adresse ou article de loi. N'affirme dans la lettre que ce qui est sur le courrier ou dans les réponses. C'est de l'information générale et une aide à la rédaction, pas un conseil juridique.`;
+Règles : la solution doit protéger la personne et rester payable pour elle (propose l'échéancier dès qu'une somme due pèse sur son budget) (ne jamais faire payer ce qui n'est pas dû, ne jamais faire reconnaître une dette contestable). N'invente aucun fait, chiffre, adresse ou article de loi. N'affirme dans la lettre que ce qui est sur le courrier ou dans les réponses. C'est de l'information générale et une aide à la rédaction, pas un conseil juridique.`;
 };
 
 async function shrink(file) { // photo réduite (1600 px) : plus rapide à envoyer
@@ -2984,7 +2997,17 @@ const DUI = { // petits textes fixes de cet écran, traduits ; le reste vient de
   es: ['Resolver esta carta', 'No lo sé', 'Otra respuesta', 'Lo que te aconsejo', 'A pagar ahora', 'Antes del', 'Tu plan', 'Documentos a adjuntar', 'Tu carta está lista', 'Después', 'Cuidado', 'Copiar', 'E-mail', 'Compartir', 'Ver la traducción', 'Ver la carta en francés', 'Pregunta', 'Cambiar mi respuesta', 'Pienso en tu situación…']
 };
 const dui = i => (DUI[S.real && S.real.lang] || DUI.fr)[i];
-const okQ = q => q && typeof q === 'object' && q.question && Array.isArray(q.choix) && q.choix.length ? { question: String(q.question), pourquoi: String(q.pourquoi || ''), choix: q.choix.slice(0, 5).map(String) } : null;
+const okM = m => { if (!m || typeof m !== 'object') return null; const montant = parseFloat(String(m.montant).replace(/\s/g, '').replace(',', '.')), min = Math.max(2, Math.round(+m.min || 2)), max = Math.min(84, Math.round(+m.max || 0)); return montant > 0 && max >= min ? { montant, min, max, v: Math.min(max, Math.max(min, Math.round(+m.conseil || Math.min(6, max)))) } : null; };
+const okQ = q => { if (!q || typeof q !== 'object' || !q.question) return null; const m = okM(q.mensualites), choix = Array.isArray(q.choix) ? q.choix.slice(0, 5).map(String) : []; return choix.length || m ? { question: String(q.question), pourquoi: String(q.pourquoi || ''), choix, mens: m } : null; };
+const eur = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const mensTxt = (m, k) => { const each = Math.ceil(m.montant / k * 100) / 100, last = Math.round((m.montant - each * (k - 1)) * 100) / 100; return [each, last]; };
+function mensHTML(m) {
+  const [each, last] = mensTxt(m, m.v);
+  return `<div class="ds-mens"><div class="ds-mv"><b data-mk>${m.v}</b><span>mois</span></div><div class="ds-me"><b data-me>${eur(each)}</b><span>par mois</span></div></div>
+  <input type="range" class="ds-range" min="${m.min}" max="${m.max}" step="1" value="${m.v}" data-mens aria-label="Nombre de mensualités" style="--p:${((m.v - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1)}%">
+  <div class="ds-mr"><span>${m.min} mois</span><small data-ml>${last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`}</small><span>${m.max} mois</span></div>
+  <button class="btn ds-mok" data-act="dmens">${I('check', 19, '#fff', 2.6)}Je choisis ce rythme</button>`;
+}
 const THINK = ['Je relis ton courrier avec tes réponses…', 'Je vérifie les délais et les montants…', 'Je cherche l\'option qui te protège le mieux…', 'Je rédige ta lettre…', 'Je relis tout une dernière fois…'];
 async function stepJSON(R, signal) {
   if (SAMPLE) return SAMPLE.json(stepPrompt(R, langOf(R.lang)[2]), { modelTier: 'complex', signal });
@@ -3044,6 +3067,7 @@ V.dossier = () => {
       <div class="ds-step">${I('message-circle-question', 15, '#6A3DFF', 2.4)}${dui(16)} ${n + 1}</div>
       <h1>${esc(D.cur.question)}</h1>
       ${D.cur.pourquoi ? `<p class="ds-why">${I('lightbulb', 15, '#9A5B00', 2.2)}<span>${esc(D.cur.pourquoi)}</span></p>` : ''}
+      ${D.cur.mens ? mensHTML(D.cur.mens) : ''}
       <div class="ds-ch">${D.cur.choix.map((c, i) => `<button class="ds-c" data-act="dans" data-i="${i}" style="animation-delay:${80 + i * 70}ms"><span>${esc(c)}</span>${I('chevron-right', 18, 'currentColor', 2.4)}</button>`).join('')}</div>
       <div class="ds-alt"><button data-act="dans" data-v="?">${dui(1)}</button><button data-act="dfree">${I('pencil', 14, 'currentColor', 2.4)}${dui(2)}</button></div>
     </div>${trail}`;
@@ -3334,6 +3358,7 @@ app.addEventListener('click', e => {
     case 'dfreego': { const t = document.querySelector('[data-dfree]'), v = t ? t.value.trim() : ''; if (!v) { toast('Écris d\'abord ta réponse', false); return; } closeSheet(); return answer(v); }
     case 'dundo': { const D = S.real && S.real.dossier; if (!D || !D.qa.length) return; D.ctl && D.ctl.abort(); const x = D.qa.pop(); D.cur = x.prev; D.sol = null; D.err = null; D.busy = false; saveDossier(S.real); return rerender(); }
     case 'dretry': return nextStep();
+    case 'dmens': { const D = S.real && S.real.dossier, m = D && D.cur && D.cur.mens; if (!m) return; const [each, last] = mensTxt(m, m.v); return answer(`Je choisis de payer ${eur(m.montant)} en ${m.v} mensualités : ${last !== each ? `${m.v - 1} de ${eur(each)} puis une de ${eur(last)}` : `${eur(each)} par mois`}`); }
     case 'ddoc': { const D = S.real.dossier; D.done[ds.i] = !D.done[ds.i]; b.classList.toggle('on', !!D.done[ds.i]); return; }
     case 'dtr': { S.real.dossier.tr = !S.real.dossier.tr; return rerender(); }
     case 'dcopy': { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; (navigator.clipboard ? navigator.clipboard.writeText(msgText(m)) : Promise.reject()).then(() => toast('Lettre copiée : colle-la dans ton e-mail ou ton espace en ligne')).catch(() => toast('Copie impossible ici : sélectionne le texte', false)); return; }
@@ -3412,6 +3437,9 @@ document.getElementById('sheet').addEventListener('click', e => {
 
 });
 app.addEventListener('input', e => {
+  if (e.target.matches('[data-mens]')) { const m = S.real.dossier.cur.mens, k = +e.target.value, [each, last] = mensTxt(m, k), sc = e.target.closest('.ds-q'); m.v = k;
+    sc.querySelector('[data-mk]').textContent = k; sc.querySelector('[data-me]').textContent = eur(each); sc.querySelector('[data-ml]').textContent = last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`;
+    e.target.style.setProperty('--p', ((k - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1) + '%'); return; }
   if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) m.corps = e.target.innerText; return; }
   if (e.target.matches('[data-edit]')) {
     const k = e.target.dataset.edit, v = e.target.value;

@@ -24,6 +24,7 @@ const REGLES = `- Recouvrement amiable (sans jugement ni titre exécutoire) : le
 - Électricité et gaz : aucune consommation antérieure de plus de 14 mois au dernier relevé ne peut être facturée, sauf défaut d'accès au compteur, absence d'index après recommandé du gestionnaire de réseau, ou fraude (art. L224-11 code de la consommation). Médiateur national de l'énergie : après une réclamation écrite restée 2 mois sans solution.
 - Charges locatives : liste limitative du décret n° 87-713 du 26 août 1987 ; honoraires de syndic et assurance de l'immeuble ne sont pas récupérables ; pièces justificatives consultables 6 mois (art. 23 loi n° 89-462).
 - Banque : changement de tarif annoncé au moins 2 mois avant ; refus et résiliation sans frais possibles avant la date (art. L312-1-1 code monétaire et financier).
+- Paiement en plusieurs fois (échéancier) : dès qu'il y a une somme due et non contestée, c'est une option à proposer. À l'amiable, le créancier (fournisseur, Caf, impôts, société de recouvrement…) peut accepter n'importe quelle durée : aucune loi ne fixe de maximum, il peut refuser. Un juge, lui, peut reporter ou échelonner une dette dans la limite de 2 ans (art. 1343-5 code civil) : c'est un argument utile dans la lettre. Plan de surendettement de la Banque de France : 7 ans au maximum (art. L732-3 code de la consommation), si la personne ne peut plus faire face à l'ensemble de ses dettes. Caf : on peut demander un remboursement adapté à ses ressources (ou une remise de dette). Impôts : demande de délais de paiement au service des impôts indiqué sur l'avis (messagerie sécurisée de impots.gouv.fr). Amende : l'amende forfaitaire se paie en une fois ; des délais ne se demandent qu'au comptable public (Trésor public) pour une amende majorée. Ne jamais proposer un échéancier pour une somme qu'on conseille de contester.
 - Aide gratuite : point-justice 3039 ; ADIL pour le logement ; SignalConso (signal.conso.gouv.fr) pour signaler une pratique abusive d'une entreprise ; aide juridictionnelle selon les ressources.`;
 const PERSONA = `Tu es l'assistant de l'appli C-Plié. Ta mission : que la personne règle son souci administratif presque sans effort, en toute sécurité. Elle n'aime pas la paperasse, ne connaît pas le vocabulaire administratif et peut parler un français approximatif.
 Date du jour : ${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`;
@@ -46,7 +47,7 @@ Réponds UNIQUEMENT avec un objet JSON, sans texte autour. Tous les textes sont 
  "date_note": "1 phrase : délai légal ou simple délai commercial ? date corrigée ou prorogée ? sinon null",
  "urgence": "haute" | "moyenne" | "basse",   // haute = délai légal court ou argent prélevé/saisi très bientôt ; un délai commercial seul n'est pas « haute »
  "risque": "ce qui arrive si on ne fait rien, seulement si le courrier le dit ou si c'est une règle certaine, sinon null",
- "options": [{"titre": "action courte", "quand": "quand c'est adapté, 1 phrase"}],   // 2 à 4 pistes ; si un point est anormal, la piste qui protège la personne vient en premier
+ "options": [{"titre": "action courte", "quand": "quand c'est adapté, 1 phrase"}],   // 2 à 4 pistes ; si un point est anormal, la piste qui protège la personne vient en premier ; s'il y a une somme à payer, inclure « payer en plusieurs fois » quand c'est possible
  "a_verifier": ["anomalie ou point douteux : erreur de calcul, paiement oublié, frais non dus, mention fausse, délai faux…"],   // [] si rien
  "references": [{"nom": "N° de dossier", "valeur": "…"}],
  "extraits": ["recopie fidèle de chaque information utile pour répondre : expéditeur et son adresse postale et e-mail, destinataire et son adresse, toutes les références, montants (lignes du décompte), dates, délais, adresses de recours, numéros de télépaiement, mentions légales importantes"],   // 10 à 40 lignes, copiées mot pour mot
@@ -76,7 +77,8 @@ Ta tâche : décider de l'étape suivante.
 - Sinon, donne LA solution complète, pour que la personne n'ait presque rien à faire.
 
 Réponds UNIQUEMENT avec un objet JSON, sans texte autour. Textes en ${lang}, mots simples, tutoiement si la langue le permet.
-Soit : {"etape": "question", "question": "…", "pourquoi": "1 phrase", "choix": ["2 à 5 réponses courtes"]}
+Soit : {"etape": "question", "question": "…", "pourquoi": "1 phrase", "choix": ["2 à 5 réponses courtes"], "mensualites": null}
+Paiement en plusieurs fois : s'il reste une somme due (non contestée) et que la personne ne peut pas tout payer d'un coup (ou si tu ne le sais pas encore, demande-le), pose une question avec "mensualites": {"montant": somme en nombre (ex. 289.5), "min": 2, "max": nombre maximum de mois, "conseil": nombre de mois conseillé}. L'appli affiche un curseur : la personne choisit elle-même son nombre de mois. "max" = la limite légale quand il y en a une (24 si un juge peut être saisi, 84 pour un plan de surendettement) ; à l'amiable, sans limite légale, mets 12 et précise dans "pourquoi" que le créancier peut accepter ou refuser. Dans ce cas "choix" contient seulement des réponses comme « Je peux tout payer d'un coup ». Si la personne a choisi un échéancier, la lettre le demande précisément (nombre de mensualités, montant de chaque mensualité, date de la 1re), et le plan inclut le 1er versement.
 Soit : {"etape": "solution",
  "verdict": "ce que je te conseille, en moins de 10 mots (ex. : Ne paie pas : demande l'exonération)",
  "pourquoi": "2 ou 3 phrases",
@@ -88,7 +90,7 @@ Soit : {"etape": "solution",
  "message": null ou {"canal": "email" | "recommande" | "courrier" | "en_ligne", "destinataire": "nom", "adresse": "adresse e-mail ou postale exacte, recopiée du courrier", "objet": "…", "corps": "la lettre complète, en FRANÇAIS, prête à envoyer : formule d'appel, références, faits, demande claire, textes de loi utiles, formule de politesse, nom et adresse de la personne. Mets [entre crochets] seulement ce que tu ne connais pas.", "traduction": ${lang === 'français' ? 'null' : `"la même lettre traduite en ${lang}, pour que la personne comprenne ce qu'elle envoie"`}},
  "apres": "ce qui va se passer ensuite et quand revenir, 1 ou 2 phrases",
  "prudence": "limite importante ou conseil d'aide gratuite (3039…) si le cas est grave, sinon null"}
-Règles : la solution doit protéger la personne (ne jamais faire payer ce qui n'est pas dû, ne jamais faire reconnaître une dette contestable). N'invente aucun fait, chiffre, adresse ou article de loi. N'affirme dans la lettre que ce qui est sur le courrier ou dans les réponses. C'est de l'information générale et une aide à la rédaction, pas un conseil juridique.`;
+Règles : la solution doit protéger la personne et rester payable pour elle (propose l'échéancier dès qu'une somme due pèse sur son budget) (ne jamais faire payer ce qui n'est pas dû, ne jamais faire reconnaître une dette contestable). N'invente aucun fait, chiffre, adresse ou article de loi. N'affirme dans la lettre que ce qui est sur le courrier ou dans les réponses. C'est de l'information générale et une aide à la rédaction, pas un conseil juridique.`;
 };
 
 export default {

@@ -1422,7 +1422,17 @@ const DUI = { // petits textes fixes de cet écran, traduits ; le reste vient de
   es: ['Resolver esta carta', 'No lo sé', 'Otra respuesta', 'Lo que te aconsejo', 'A pagar ahora', 'Antes del', 'Tu plan', 'Documentos a adjuntar', 'Tu carta está lista', 'Después', 'Cuidado', 'Copiar', 'E-mail', 'Compartir', 'Ver la traducción', 'Ver la carta en francés', 'Pregunta', 'Cambiar mi respuesta', 'Pienso en tu situación…']
 };
 const dui = i => (DUI[S.real && S.real.lang] || DUI.fr)[i];
-const okQ = q => q && typeof q === 'object' && q.question && Array.isArray(q.choix) && q.choix.length ? { question: String(q.question), pourquoi: String(q.pourquoi || ''), choix: q.choix.slice(0, 5).map(String) } : null;
+const okM = m => { if (!m || typeof m !== 'object') return null; const montant = parseFloat(String(m.montant).replace(/\s/g, '').replace(',', '.')), min = Math.max(2, Math.round(+m.min || 2)), max = Math.min(84, Math.round(+m.max || 0)); return montant > 0 && max >= min ? { montant, min, max, v: Math.min(max, Math.max(min, Math.round(+m.conseil || Math.min(6, max)))) } : null; };
+const okQ = q => { if (!q || typeof q !== 'object' || !q.question) return null; const m = okM(q.mensualites), choix = Array.isArray(q.choix) ? q.choix.slice(0, 5).map(String) : []; return choix.length || m ? { question: String(q.question), pourquoi: String(q.pourquoi || ''), choix, mens: m } : null; };
+const eur = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const mensTxt = (m, k) => { const each = Math.ceil(m.montant / k * 100) / 100, last = Math.round((m.montant - each * (k - 1)) * 100) / 100; return [each, last]; };
+function mensHTML(m) {
+  const [each, last] = mensTxt(m, m.v);
+  return `<div class="ds-mens"><div class="ds-mv"><b data-mk>${m.v}</b><span>mois</span></div><div class="ds-me"><b data-me>${eur(each)}</b><span>par mois</span></div></div>
+  <input type="range" class="ds-range" min="${m.min}" max="${m.max}" step="1" value="${m.v}" data-mens aria-label="Nombre de mensualités" style="--p:${((m.v - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1)}%">
+  <div class="ds-mr"><span>${m.min} mois</span><small data-ml>${last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`}</small><span>${m.max} mois</span></div>
+  <button class="btn ds-mok" data-act="dmens">${I('check', 19, '#fff', 2.6)}Je choisis ce rythme</button>`;
+}
 const THINK = ['Je relis ton courrier avec tes réponses…', 'Je vérifie les délais et les montants…', 'Je cherche l\'option qui te protège le mieux…', 'Je rédige ta lettre…', 'Je relis tout une dernière fois…'];
 async function stepJSON(R, signal) {
   if (SAMPLE) return SAMPLE.json(stepPrompt(R, langOf(R.lang)[2]), { modelTier: 'complex', signal });
@@ -1482,6 +1492,7 @@ V.dossier = () => {
       <div class="ds-step">${I('message-circle-question', 15, '#6A3DFF', 2.4)}${dui(16)} ${n + 1}</div>
       <h1>${esc(D.cur.question)}</h1>
       ${D.cur.pourquoi ? `<p class="ds-why">${I('lightbulb', 15, '#9A5B00', 2.2)}<span>${esc(D.cur.pourquoi)}</span></p>` : ''}
+      ${D.cur.mens ? mensHTML(D.cur.mens) : ''}
       <div class="ds-ch">${D.cur.choix.map((c, i) => `<button class="ds-c" data-act="dans" data-i="${i}" style="animation-delay:${80 + i * 70}ms"><span>${esc(c)}</span>${I('chevron-right', 18, 'currentColor', 2.4)}</button>`).join('')}</div>
       <div class="ds-alt"><button data-act="dans" data-v="?">${dui(1)}</button><button data-act="dfree">${I('pencil', 14, 'currentColor', 2.4)}${dui(2)}</button></div>
     </div>${trail}`;
@@ -1772,6 +1783,7 @@ app.addEventListener('click', e => {
     case 'dfreego': { const t = document.querySelector('[data-dfree]'), v = t ? t.value.trim() : ''; if (!v) { toast('Écris d\'abord ta réponse', false); return; } closeSheet(); return answer(v); }
     case 'dundo': { const D = S.real && S.real.dossier; if (!D || !D.qa.length) return; D.ctl && D.ctl.abort(); const x = D.qa.pop(); D.cur = x.prev; D.sol = null; D.err = null; D.busy = false; saveDossier(S.real); return rerender(); }
     case 'dretry': return nextStep();
+    case 'dmens': { const D = S.real && S.real.dossier, m = D && D.cur && D.cur.mens; if (!m) return; const [each, last] = mensTxt(m, m.v); return answer(`Je choisis de payer ${eur(m.montant)} en ${m.v} mensualités : ${last !== each ? `${m.v - 1} de ${eur(each)} puis une de ${eur(last)}` : `${eur(each)} par mois`}`); }
     case 'ddoc': { const D = S.real.dossier; D.done[ds.i] = !D.done[ds.i]; b.classList.toggle('on', !!D.done[ds.i]); return; }
     case 'dtr': { S.real.dossier.tr = !S.real.dossier.tr; return rerender(); }
     case 'dcopy': { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; (navigator.clipboard ? navigator.clipboard.writeText(msgText(m)) : Promise.reject()).then(() => toast('Lettre copiée : colle-la dans ton e-mail ou ton espace en ligne')).catch(() => toast('Copie impossible ici : sélectionne le texte', false)); return; }
@@ -1850,6 +1862,9 @@ document.getElementById('sheet').addEventListener('click', e => {
 
 });
 app.addEventListener('input', e => {
+  if (e.target.matches('[data-mens]')) { const m = S.real.dossier.cur.mens, k = +e.target.value, [each, last] = mensTxt(m, k), sc = e.target.closest('.ds-q'); m.v = k;
+    sc.querySelector('[data-mk]').textContent = k; sc.querySelector('[data-me]').textContent = eur(each); sc.querySelector('[data-ml]').textContent = last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`;
+    e.target.style.setProperty('--p', ((k - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1) + '%'); return; }
   if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) m.corps = e.target.innerText; return; }
   if (e.target.matches('[data-edit]')) {
     const k = e.target.dataset.edit, v = e.target.value;
