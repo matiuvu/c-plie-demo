@@ -1557,7 +1557,9 @@ function bancAdd(files) {
     const [id, pg] = bancKey(f), pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name), src = pdf ? 'pdf' : 'photo';
     let it = S.banc.find(x => x.id === id && x.src === src);
     if (!it) S.banc.push(it = { id, src, files: [], st: 'wait' });
-    it.files.push([pg, f]); it.files.sort((a, b) => a[0] - b[0]); it.st = 'wait'; it.data = null; it.err = null;
+    const same = it.files.findIndex(([q, g]) => (g.name === f.name && g.size === f.size) || (pg && q === pg));
+    if (same >= 0) it.files[same] = [pg, f]; else it.files.push([pg, f]); // pas deux fois la même page
+    it.files.sort((a, b) => a[0] - b[0]); it.st = 'wait'; it.data = null; it.err = null;
   }
   S.banc.sort((a, b) => a.id.localeCompare(b.id) || a.src.localeCompare(b.src));
   closeSheet(); rerender();
