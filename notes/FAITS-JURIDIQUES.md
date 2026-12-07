@@ -49,3 +49,28 @@ Dans le code, les résumés sont dans `LAWS` (`prototype/src/app.js`).
   - Photos aériennes IGN (BD ORTHO 20 cm) : Licence Ouverte.
   - Google Photorealistic 3D Tiles : 1 000 requêtes gratuites, puis environ 6 $ les 1 000.
 - Usage prévu : la vraie carte 3D du radar.
+
+## Ajouts tirés du corrigé de l'utilisateur (indiqué vérifié le 6 décembre 2026, à reconfirmer sur Légifrance)
+- **Art. R124-4 CPCE** : les mentions obligatoires concernent les sociétés de recouvrement, **pas** les commissaires de justice agissant dans leur statut (fiche INC).
+- **Art. R124-7 CPCE** : un manquement est puni d'une contravention de 5e classe.
+- **Art. L441-10 et D441-5 du code de commerce** : l'indemnité de 40 € s'applique seulement entre professionnels.
+- **Art. R312-35 du code de la consommation** : crédit à la consommation, action en paiement dans les 2 ans du premier incident non régularisé, sinon forclusion. Un rééchelonnement fait courir un nouveau délai.
+- **Art. L111-2 et L111-3 CPCE** : pas de saisie sans titre exécutoire.
+- **Art. 1415 CPC** : l'opposition se fait au greffe de la juridiction qui a rendu l'ordonnance (déclaration ou recommandé avec AR).
+- **Art. 1411 CPC** : l'ordonnance est non avenue si elle n'est pas signifiée dans les 3 mois.
+- **Art. 642 CPC** : un délai qui expire un samedi, un dimanche ou un jour férié est prorogé au premier jour ouvrable.
+- **Art. R211-3 et R211-11 CPCE** : saisie-attribution.
+  - La dénonciation se fait dans les 8 jours.
+  - La contestation se fait dans le mois de la dénonciation, par assignation devant le juge de l'exécution (art. R121-11).
+- **Solde bancaire insaisissable** : 651,69 € depuis le 1er avril 2026 (montant du RSA pour une personne seule).
+- **Art. L312-1-1 du code monétaire et financier** : changement de tarif bancaire.
+  - Préavis de 2 mois.
+  - Acceptation tacite si on ne dit rien.
+  - Résiliation sans frais possible avant la date d'application.
+- **Art. 529-10 CPP** : en cas de cession du véhicule, la requête est accompagnée de la déclaration de cession et de son accusé d'enregistrement, sans consignation.
+- **Art. L224-11 du code de la consommation** : pas de facturation d'électricité ou de gaz remontant à plus de 14 mois avant le dernier relevé. Exceptions :
+  - pas d'accès au compteur ;
+  - pas d'index transmis après un recommandé du gestionnaire de réseau ;
+  - fraude.
+- **Art. L122-1 et R122-1 du code de l'énergie** : le médiateur peut être saisi 2 mois après une réclamation écrite restée sans solution.
+- **Art. 23 de la loi n° 89-462 et décret n° 87-713 du 26 août 1987** : la liste des charges récupérables est **limitative**. Les honoraires de syndic et l'assurance de l'immeuble n'y figurent pas. Prescription de 3 ans (art. 7-1).
