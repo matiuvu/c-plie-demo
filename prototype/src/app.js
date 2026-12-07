@@ -1532,9 +1532,12 @@ function letterPDF(text) {
 const letterFull = m => { const t = fillDate(m.corps); return /^\s*objet\s*:/im.test(t) || !m.objet ? t : t.replace(/^(\s*(?:madame|monsieur))/im, `Objet : ${m.objet}\n\n$1`); };
 const pdfName = m => 'lettre-' + String(m.objet || 'c-plie').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.pdf';
 function dMail() { const m = S.real.dossier.sol.message, a = String(m.adresse || '').match(/[^\s<>"]+@[^\s<>"]+\.[a-z]{2,}/i); location.href = `mailto:${a ? a[0] : ''}?subject=${encodeURIComponent(m.objet || '')}&body=${encodeURIComponent(fillDate(m.corps))}`; }
+let DL = null; // téléchargement dans le lien Claude (sur le vrai site : lien direct)
+if (window.claude && claude.use) claude.use('downloads').then(d => { DL = d; }).catch(() => {});
 async function dPdf(mode) {
   const m = S.real.dossier.sol.message, blob = letterPDF(letterFull(m)), name = pdfName(m);
   if (mode === 'share') { const f = new File([blob], name, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: m.objet || 'Ma lettre' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } }
+  if (DL) { try { const r = await DL.save({ filename: name, data: blob }); if (r && r.status === 'saved') toast('PDF enregistré'); } catch (e) { const c = e && e.code; if (c === 'host_unavailable') toast('Ouvre le lien dans ton navigateur pour enregistrer le PDF', false); else if (c !== 'declined') toast('Enregistrement impossible ici : utilise Partager', false); } return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('PDF prêt : regarde dans tes téléchargements');
 }
