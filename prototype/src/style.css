@@ -1297,3 +1297,57 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 .bench-t{color:var(--ink)!important;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bench-e{color:#C21740!important;font-weight:700}
 .bench-row .pill{flex:none}
+
+/* Régler ce courrier : questions, puis solution clé en main */
+.ds .rl-body{display:flex;flex-direction:column;gap:14px}
+.ds-prog{display:flex;gap:5px;padding:0 20px 6px}.ds-prog i{flex:1;height:4px;border-radius:9px;background:#E6E0FA;transition:background .4s}.ds-prog i.on{background:#6A3DFF}.ds-prog i.cur{background:linear-gradient(90deg,#6A3DFF 40%,#E6E0FA 40%);background-size:250% 100%;animation:dsCur 1.6s ease-in-out infinite alternate}
+@keyframes dsCur{from{background-position:100% 0}to{background-position:30% 0}}
+.ds-ctx{display:flex;flex-direction:column;gap:1px;margin:0 2px 14px;font-size:12.5px;color:var(--mute);min-width:0}.ds-ctx b{color:var(--ink);font-size:13px}.ds-ctx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-q{display:flex;flex-direction:column;gap:12px;animation:dsIn .5s var(--ease) both}
+@keyframes dsIn{from{opacity:0;transform:translateY(14px)}}
+.ds-step{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#EFEAFF;color:var(--v2);font-size:12.5px;font-weight:800}
+.ds-q h1{margin:0;font-size:23px;line-height:1.22;letter-spacing:-.03em}
+.ds-why{display:flex;gap:7px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:14px;background:#FFF6E3;font-size:13.5px;line-height:1.45;color:#6B4A0A}.ds-why svg{flex:none;margin-top:2px}
+.ds-ch{display:flex;flex-direction:column;gap:9px;margin-top:2px}
+.ds-c{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:12px 14px 12px 16px;border:1.5px solid #E6E0FA;border-radius:18px;background:#fff;text-align:start;font-size:15.5px;font-weight:700;line-height:1.3;box-shadow:0 12px 24px -20px rgba(40,20,110,.55);animation:dsIn .5s var(--ease) both;transition:transform .15s var(--ease),border-color .2s,background .2s}
+.ds-c svg{flex:none;color:#B3A6E8}.ds-c:active{transform:scale(.98);border-color:#6A3DFF;background:#F5F1FF}
+[dir=rtl] .ds-c svg{transform:scaleX(-1)}
+.ds-alt{display:flex;gap:8px;flex-wrap:wrap}.ds-alt button{flex:1;min-height:46px;min-width:130px;border:none;border-radius:14px;background:#EFEAFF;color:var(--v2);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.ds-trail{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding-top:12px;border-top:1px dashed #DCD4F5}
+.ds-qa{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--mute)}.ds-qa b{color:var(--ink);font-size:13.5px}
+.ds-undo{align-self:flex-start;display:flex;align-items:center;gap:6px;margin-top:4px;padding:8px 2px;border:none;background:none;color:var(--v2);font-weight:700;font-size:13.5px}
+.ds-think{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 10px 18px;text-align:center}
+.ds-orb{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,#B39CFF,#6A3DFF 55%,#3A12C9);box-shadow:0 0 0 10px rgba(106,61,255,.1),0 20px 40px -14px rgba(106,61,255,.8);animation:dsOrb 1.8s ease-in-out infinite}
+@keyframes dsOrb{50%{transform:scale(1.07);box-shadow:0 0 0 18px rgba(106,61,255,.05),0 24px 44px -14px rgba(106,61,255,.9)}}
+.ds-think b{font-size:16px;min-height:22px}.ds-think b.sw{animation:dsIn .45s var(--ease) both}
+.ds-sk{width:100%;display:flex;flex-direction:column;gap:9px;margin-top:6px}.ds-sk i{height:50px;border-radius:16px;background:linear-gradient(90deg,#EEE9FC 20%,#F8F6FF 40%,#EEE9FC 60%);background-size:300% 100%;animation:dsSk 1.4s linear infinite}.ds-sk i:nth-child(2){width:86%}.ds-sk i:nth-child(3){width:70%}
+@keyframes dsSk{from{background-position:100% 0}to{background-position:-50% 0}}
+.ds-retry{min-height:48px}
+.ds-hero{position:relative;overflow:hidden;padding:18px 17px 17px;border-radius:24px;color:#fff;background:radial-gradient(120% 90% at 100% 0,#8F6BFF 0,transparent 60%),linear-gradient(150deg,#5122EE,#2C0E9E);box-shadow:0 22px 40px -22px rgba(60,20,200,.9);animation:dsIn .6s var(--ease) both}
+.ds-hero .kicker{color:#FFE36B}.ds-hero h1{margin:8px 0 0;font-size:24px;line-height:1.18;letter-spacing:-.03em}.ds-hero p{margin:8px 0 0;font-size:14.5px;line-height:1.5;color:#E3DBFF}
+.ds-gain{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:8px 12px;border-radius:12px;background:#D1FAE5;color:#065F46;font-weight:800;font-size:14px;line-height:1.3}.ds-gain svg{flex:none}
+.ds-plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ds-plan li{position:relative;display:flex;gap:12px;padding-bottom:16px}.ds-plan li:not(:last-child)::before{content:'';position:absolute;inset-inline-start:15px;top:32px;bottom:2px;width:2px;background:#E2DAFB}
+.ds-dot{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#9273FF,#5122EE);box-shadow:0 8px 16px -8px rgba(106,61,255,.9)}
+.ds-plan li>div{min-width:0;flex:1;padding-top:5px}.ds-plan b{display:block;font-size:15px;line-height:1.3}.ds-plan em{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:8px;background:#EFEAFF;color:var(--v2);font-style:normal;font-size:12px;font-weight:800}
+.ds-plan p{margin:5px 0 0;font-size:14px;line-height:1.5;color:#3C3560;overflow-wrap:anywhere}
+.ds-plan a{display:inline-flex;align-items:center;gap:5px;margin-top:7px;color:var(--v2);font-weight:700;font-size:13.5px;text-decoration:none}
+.ds-docs{display:flex;flex-direction:column;gap:8px}
+.ds-doc{display:flex;gap:11px;align-items:flex-start;padding:12px 13px;border:none;border-radius:16px;background:#fff;text-align:start;box-shadow:0 12px 24px -22px rgba(40,20,110,.55)}
+.ds-box{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid #CFC5F2;display:grid;place-items:center;transition:all .25s var(--spring)}.ds-box svg{opacity:0;transform:scale(.4);transition:all .25s var(--spring)}
+.ds-doc.on .ds-box{background:#10B981;border-color:#10B981}.ds-doc.on .ds-box svg{opacity:1;transform:none}.ds-doc.on b{text-decoration:line-through;color:var(--mute)}
+.ds-doc b{display:block;font-size:14.5px}.ds-doc b small{font-weight:600;color:var(--mute)}.ds-doc>span>small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--mute)}
+.ds-letter{border-radius:22px;background:#fff;padding:15px 15px 12px;box-shadow:0 22px 40px -26px rgba(40,20,110,.6),0 0 0 1px #EEE9FB inset}
+.ds-lh{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:var(--v2)}
+.ds-to,.ds-obj{display:flex;flex-direction:column;gap:1px;margin-top:10px;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}.ds-to small,.ds-obj small{font-size:11.5px;font-weight:800;letter-spacing:.05em;color:var(--mute);text-transform:uppercase}.ds-to span{color:#3C3560;white-space:pre-line}
+.ds-body{margin-top:12px;padding:14px;border-radius:14px;background:#FBFAFF;border:1px solid #EEE9FB;font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:1.6;color:#221B45;white-space:pre-wrap;overflow-wrap:anywhere;max-height:380px;overflow:auto;outline:none}
+.ds-body[contenteditable]:focus{border-color:#9273FF;box-shadow:0 0 0 3px rgba(146,115,255,.2)}
+.ds-hint{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:12px;color:var(--mute)}.ds-hint svg{flex:none}
+.ds-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;margin-top:12px}
+.ds-acts button{min-height:50px;border:none;border-radius:14px;background:#EFEAFF;color:var(--v2);font-weight:800;font-size:13.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.ds-tr{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:10px;border:none;background:none;color:var(--v2);font-weight:700;font-size:13.5px}
+.ds-go{justify-content:center}.ds-go svg:last-child{margin-inline-start:2px}
+.ds-free{width:100%;margin:4px 0 12px;padding:12px;border:1.5px solid #DCD4F5;border-radius:14px;font:inherit;font-size:15px;resize:vertical;outline:none}.ds-free:focus{border-color:#6A3DFF}
+.ds-alt button{white-space:nowrap;font-size:13.5px;padding:0 10px;min-width:0}
+.ds .rl-fig b{font-size:18px}
+.ds .scroll.pad{padding-bottom:120px}

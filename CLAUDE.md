@@ -43,6 +43,7 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 - `index.html` (racine) : le prototype complet, en **un seul fichier**, généré. **Ne pas l'éditer à la main.**
 - `prototype/src/` : les sources du prototype.
   - `app.js` : écrans, données de démo, lettres, paywall.
+  - `prompts.js` : les consignes de l'IA (analyse, questions, solution). Copiées aussi dans `moteur/worker.js` par `build.py` (éditer `moteur/worker.src.js`, jamais `worker.js`).
   - `style.css`
   - `paper.css` : les courriers réalistes du scanner, écrits à l'échelle 1×.
   - `icons.json` : les icônes Lucide.

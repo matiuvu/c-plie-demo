@@ -155,3 +155,16 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
   - chaque résultat est enregistré dans la base de l'artifact : `tests/<id>-<pdf|photo>`, avec `resultat` en JSON texte, `erreur`, `ms` et `pages`.
 - Capacités déclarées : `sample` (images), `db` (règle `tests` : lecture admin, écriture owner), `user`.
 - Claude lit ces résultats avec `db_list` (collection `tests`), puis les compare au corrigé `tests/corrige-complet.xlsx`.
+
+## « Régler ce courrier » : questions puis solution clé en main (7 déc. 2026)
+- Analyse de l'utilisateur sur le 1er banc : « l'IA expose seulement les faits, elle ne propose aucune solution ». Il veut :
+  - autant de questions que nécessaire (pas « 1 ou 2 ») pour comprendre la situation ;
+  - puis la solution la plus efficace, pour que la personne n'ait presque rien à faire ;
+  - du pro, pas du générique, en gardant l'effet « waouh ».
+- Fait :
+  - consignes de l'IA dans `prototype/src/prompts.js` (base de règles juridiques `REGLES`, `realPrompt`, `stepPrompt`). `build.py` les copie dans `index.html` ET dans `moteur/worker.js` (généré depuis `moteur/worker.src.js` : ne plus éditer `worker.js`) ;
+  - l'analyse renvoie aussi `extraits` (lignes recopiées du courrier) et `premiere_question` (la 1re question arrive sans attente) ;
+  - écran `dossier` : une question à la fois (boutons, « Je ne sais pas », « Répondre autrement », « Changer ma réponse »), puis « Ce que je te conseille » (verdict, gain, à payer, date), « Ton plan » (étapes avec liens officiels), pièces à cocher, « Ta lettre est prête » (modifiable au toucher, Copier / E-mail / Partager, traduction si autre langue), « Ensuite », « Attention » ;
+  - banc d'essai : les questions, réponses et la solution sont enregistrées dans `tests/<id>-<src>` (champ `dossier`) ;
+  - moteur public : accepte `{lang, step:{data, qa}}` pour les étapes (texte seul). Limite passée à 80 appels/heure/IP.
+- Idées validées pour plus tard : scan de plusieurs courriers d'un coup ; détecteur d'arnaques partout ; « Partager → C-Plié » depuis Gmail AVEC une explication dans l'appli (beaucoup ne connaissent pas l'astuce) ; connexion de la boîte mail (brouillon prêt, l'utilisateur envoie lui-même).

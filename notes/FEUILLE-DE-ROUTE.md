@@ -45,6 +45,12 @@ Beaucoup d'étrangers utiliseront l'appli.
 - **Interface** : traduire les textes de l'appli. Langues prioritaires (à confirmer avec des chiffres INSEE avant de figer) : français, arabe, anglais, espagnol, portugais, turc, roumain, ukrainien/russe, chinois, dari/pachto. L'arabe et le dari s'écrivent de droite à gauche (mise en page RTL).
 - Choix de la langue au 1er lancement (détectée automatiquement depuis le téléphone, modifiable).
 
+### Où on en est (7 déc. 2026)
+1. FAIT : scanner réel (caméra, photos, PDF, plusieurs pages), langues, banc d'essai.
+2. FAIT : « Régler ce courrier » (questions → solution → lettre prête). À VALIDER : relancer le banc sur PLIE-001 à 010, répondre aux questions selon « Situation réelle » du corrigé, comparer.
+3. À FAIRE (ordre) : détecteur d'arnaques → scan de plusieurs courriers d'un coup → « Partager → C-Plié » (PWA share target + écran d'explication) → connexion boîte mail (plus tard : audit Google, RGPD).
+4. Bloqué par l'utilisateur : clé Anthropic + Worker Cloudflare (`moteur/INSTALLER.md`), puis mettre l'adresse dans `ENGINE_URL`.
+
 ### Plan technique du moteur
 
 - Hébergement gratuit : **Cloudflare Workers** (fonction serveur), déployée depuis GitHub par une GitHub Action. La clé d'API est un **secret GitHub**, jamais dans le code.

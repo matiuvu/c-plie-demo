@@ -8,6 +8,7 @@ Usage : python3 prototype/build.py
   Ils sont multipliés par 3 ici puis réduits par transform: scale(1/3),
   parce que la WebView Android impose une taille de police minimum (~8px)
   qui faisait se chevaucher le texte des courriers miniatures.
+- src/prompts.js: les consignes de l'IA (aussi copiées dans moteur/worker.js)
 - src/icons.json: chemins SVG des icônes Lucide, injectés à la place de __ICONS__
 - src/shell.html: la page autour du téléphone
 """
@@ -19,7 +20,8 @@ SRC = Path(__file__).resolve().parent / 'src'
 ROOT = Path(__file__).resolve().parent.parent
 
 icons = json.loads((SRC / 'icons.json').read_text())
-js = (SRC / 'app.js').read_text().replace('__ICONS__', json.dumps(icons))
+prompts = (SRC / 'prompts.js').read_text()
+js = (SRC / 'app.js').read_text().replace('__ICONS__', json.dumps(icons)).replace('/*PROMPTS*/', prompts)
 
 css = (SRC / 'style.css').read_text()
 pc = (SRC / 'paper.css').read_text()
@@ -31,3 +33,8 @@ shell = (SRC / 'shell.html').read_text()
 out = ROOT / 'index.html'
 out.write_text(shell.replace('/*CSS*/', css).replace('/*JS*/', js))
 print(f'OK -> {out} ({out.stat().st_size // 1024} Ko)')
+
+# Le moteur du site public reçoit exactement les mêmes consignes que l'appli.
+w = ROOT / 'moteur' / 'worker.js'
+w.write_text((ROOT / 'moteur' / 'worker.src.js').read_text().replace('/*PROMPTS*/', prompts))
+print(f'OK -> {w}')

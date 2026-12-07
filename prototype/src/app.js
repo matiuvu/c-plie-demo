@@ -1327,30 +1327,8 @@ const UI = { // petits textes de l'écran résultat, traduits ; le reste vient d
   es: ['En claro', 'Si no haces nada', 'Lo que puedes hacer', 'A verificar', 'Referencias', 'Debes pagar', 'Vas a recibir', 'Importe', 'Fecha límite', 'Escanear otra carta']
 };
 const ui = (i) => (UI[S.real && S.real.lang] || UI.fr)[i];
-const realPrompt = (lang, n) => `Tu es l'assistant de l'appli C-Plié. ${n > 1 ? `Les ${n} images jointes sont les pages d'un même courrier (administratif, facture, banque, assurance, employeur…), dans l'ordre : page 1 = première image. Lis-les toutes avant de répondre.` : 'L\'image jointe est la photo d\'un courrier (administratif, facture, banque, assurance, employeur…).'}
-La personne n'aime pas la paperasse, ne connaît pas le vocabulaire administratif et peut parler un français approximatif.
-Date du jour : ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.
-
-Réponds UNIQUEMENT avec un objet JSON, sans texte autour. Tous les textes sont en ${lang}, avec des mots simples et des phrases courtes (tutoiement si la langue le permet). Les montants, dates et références restent écrits comme sur le courrier.
-{
- "courrier": true,                     // false si les images ne sont pas un courrier : alors remplis seulement "en_clair" pour le dire
- "organisme": "qui écrit",
- "type": "type de courrier, 2 à 5 mots",
- "titre": "le message principal en moins de 8 mots, ex. : La Caf te réclame 487 €",
- "en_clair": "ce qu'on te demande ou t'annonce, 2 ou 3 phrases",
- "sens": "payer" | "recevoir" | "info",
- "montant": "le montant principal tel qu'écrit, ou null",
- "date_limite": "la date limite telle qu'écrite, ou null",
- "urgence": "haute" | "moyenne" | "basse",
- "risque": "ce qui arrive si on ne fait rien, seulement si le courrier le dit ou si c'est une règle générale certaine, sinon null",
- "options": [{"titre": "action courte", "quand": "quand c'est adapté, 1 phrase"}],   // 2 à 4 options réalistes
- "a_verifier": ["point anormal ou douteux : erreur de calcul, frais suspects, mention manquante…"],   // [] si rien
- "references": [{"nom": "N° de dossier", "valeur": "…"}],
- "confiance": "haute" | "moyenne" | "basse",
- "confiance_note": "si une photo est floue, coupée, s'il semble manquer une page, ou si une info est incertaine ; sinon null"
-}
-Règles : n'invente jamais un chiffre, une date ou un article de loi. Si tu mentionnes une loi, précise qu'il faut la vérifier sur service-public.fr. C'est de l'information générale, pas un conseil juridique. Pour un cas grave (huissier, tribunal, expulsion), propose de contacter un point-justice (3039, gratuit).`;
-
+// Règles juridiques que l'IA doit connaître (voir notes/FAITS-JURIDIQUES.md, à revérifier avant lancement).
+/*PROMPTS*/
 async function shrink(file) { // photo réduite (1600 px) : plus rapide à envoyer
   try {
     const bm = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
@@ -1365,7 +1343,7 @@ function startReal() {
 }
 async function runReal() {
   const R = S.real; if (!R) return;
-  R.ctl && R.ctl.abort(); R.ctl = new AbortController(); R.data = null; R.err = null;
+  R.ctl && R.ctl.abort(); R.ctl = new AbortController(); R.data = null; R.err = null; if (R.dossier && R.dossier.ctl) R.dossier.ctl.abort(); R.dossier = null;
   try {
     const d = SAMPLE_IMG ? await SAMPLE.json(realPrompt(langOf(R.lang)[2], R.pages.length), { images: R.pages.map(p => p.blob), modelTier: 'complex', signal: R.ctl.signal }) : await engineJSON(R.lang, R.pages, R.ctl.signal);
     if (S.real !== R) return;
@@ -1411,7 +1389,7 @@ V.reel = () => {
     <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${body}</div>
     <p class="rl-legal">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. Ta photo n'est pas gardée par C-Plié.</p>
   </div>
-  <div class="dock"><button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button></div>
+  <div class="dock">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${R.dossier && R.dossier.sol ? dui(8) : dui(0)}${I('arrow-right', 18, '#fff', 2.4)}</button>`}</div>
 </section>`;
 };
 function lectureAnim() {
@@ -1434,6 +1412,127 @@ function lectureDone(R) { // on montre ce qui a été trouvé, puis le résultat
   const chips = d.courrier === false ? [] : [d.organisme, d.montant, d.date_limite].filter(Boolean);
   sc.querySelector('[data-found]').innerHTML = chips.map((c, i) => `<span style="animation-delay:${i * 180}ms">${esc(String(c))}</span>`).join('');
   setTimeout(go2, chips.length ? 1900 : 700);
+}
+
+/* ---------- Régler ce courrier : questions sur la situation, puis la solution clé en main ---------- */
+const DUI = { // petits textes fixes de cet écran, traduits ; le reste vient de l'IA
+  fr: ['Régler ce courrier', 'Je ne sais pas', 'Répondre autrement', 'Ce que je te conseille', 'À payer maintenant', 'À faire avant le', 'Ton plan', 'Pièces à joindre', 'Ta lettre est prête', 'Ensuite', 'Attention', 'Copier', 'E-mail', 'Partager', 'Voir la traduction', 'Voir la lettre en français', 'Question', 'Changer ma réponse', 'Je réfléchis à ta situation…'],
+  en: ['Sort out this letter', 'I don\'t know', 'Other answer', 'My advice', 'To pay now', 'Act before', 'Your plan', 'Documents to attach', 'Your letter is ready', 'Next', 'Be careful', 'Copy', 'E-mail', 'Share', 'See the translation', 'See the French letter', 'Question', 'Change my answer', 'Thinking about your situation…'],
+  ar: ['حلّ هذه الرسالة', 'لا أعرف', 'إجابة أخرى', 'نصيحتي لك', 'للدفع الآن', 'قبل تاريخ', 'خطتك', 'الوثائق المرفقة', 'رسالتك جاهزة', 'بعد ذلك', 'انتبه', 'نسخ', 'بريد', 'مشاركة', 'عرض الترجمة', 'عرض الرسالة بالفرنسية', 'سؤال', 'تغيير إجابتي', 'أفكر في وضعك…'],
+  es: ['Resolver esta carta', 'No lo sé', 'Otra respuesta', 'Lo que te aconsejo', 'A pagar ahora', 'Antes del', 'Tu plan', 'Documentos a adjuntar', 'Tu carta está lista', 'Después', 'Cuidado', 'Copiar', 'E-mail', 'Compartir', 'Ver la traducción', 'Ver la carta en francés', 'Pregunta', 'Cambiar mi respuesta', 'Pienso en tu situación…']
+};
+const dui = i => (DUI[S.real && S.real.lang] || DUI.fr)[i];
+const okQ = q => q && typeof q === 'object' && q.question && Array.isArray(q.choix) && q.choix.length ? { question: String(q.question), pourquoi: String(q.pourquoi || ''), choix: q.choix.slice(0, 5).map(String) } : null;
+const THINK = ['Je relis ton courrier avec tes réponses…', 'Je vérifie les délais et les montants…', 'Je cherche l\'option qui te protège le mieux…', 'Je rédige ta lettre…', 'Je relis tout une dernière fois…'];
+async function stepJSON(R, signal) {
+  if (SAMPLE) return SAMPLE.json(stepPrompt(R, langOf(R.lang)[2]), { modelTier: 'complex', signal });
+  const base = { ...R.data }; delete base.premiere_question;
+  let r;
+  try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: R.lang, step: { data: base, qa: R.dossier.qa.map(x => ({ q: x.q, a: x.a })) } }), signal }); }
+  catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.data) throw { code: j.code || 'api' };
+  return j.data;
+}
+function openDossier() {
+  const R = S.real; if (!R || !R.data) return;
+  if (!R.dossier) { const q = okQ(R.data.premiere_question); R.dossier = { qa: [], cur: q, sol: null, err: null, busy: false, done: {}, tr: false }; if (!q) nextStep(); }
+  go('dossier', 1);
+}
+async function nextStep() {
+  const R = S.real, D = R && R.dossier; if (!D) return;
+  D.ctl && D.ctl.abort(); D.ctl = new AbortController(); D.busy = true; D.err = null; D.cur = null; D.sol = null;
+  if (S.screen === 'dossier') rerender();
+  try {
+    const d = await stepJSON(R, D.ctl.signal);
+    if (S.real !== R || R.dossier !== D) return;
+    const q = d && d.etape === 'question' ? okQ(d) : null;
+    if (q) D.cur = q;
+    else if (d && d.etape === 'solution' && d.verdict) D.sol = d;
+    else throw { code: 'invalid_json' };
+  } catch (e) {
+    if (S.real !== R || R.dossier !== D || (e && e.code) === 'cancelled') return;
+    D.err = { rate_limited: 'Limite d\'utilisation atteinte : réessaie un peu plus tard.', network: 'Pas de connexion internet.', not_granted: 'Tu as refusé l\'accès à Claude.' }[e && e.code] || 'Je n\'ai pas pu terminer. Réessaie.';
+  }
+  D.busy = false; saveDossier(R);
+  if (S.screen === 'dossier') { rerender(); const sc = app.querySelector('.screen:last-child .scroll'); if (sc) sc.scrollTop = 0; }
+}
+function saveDossier(R) { // banc d'essai : on garde aussi les questions, les réponses et la solution
+  if (!R.rec || !DB) return;
+  const dossier = JSON.stringify({ qa: R.dossier.qa.map(x => ({ q: x.q, a: x.a })), question: R.dossier.cur, solution: R.dossier.sol, erreur: R.dossier.err });
+  DB.doc(R.rec.key).set({ ...R.rec.base, dossier, dossier_at: new Date().toISOString() }).catch(() => {});
+}
+function answer(a) {
+  const D = S.real && S.real.dossier; if (!D || !D.cur || !String(a).trim()) return;
+  D.qa.push({ q: D.cur.question, a: String(a).trim().slice(0, 400), prev: D.cur }); nextStep();
+}
+const STEPI = { envoyer: 'send', payer: 'euro', appeler: 'phone', en_ligne: 'external-link', documents: 'paperclip', attendre: 'hourglass', verifier: 'search' };
+const CANAL = { email: ['mail', 'Par e-mail'], recommande: ['file-check', 'En recommandé avec avis de réception'], courrier: ['send', 'Par courrier'], en_ligne: ['external-link', 'Sur l\'espace en ligne'] };
+const safeUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '';
+function msgText(m) { return [m.objet ? 'Objet : ' + m.objet : '', String(m.corps || '')].filter(Boolean).join('\n\n'); }
+V.dossier = () => {
+  const R = S.real || {}, d = R.data || {}, D = R.dossier || { qa: [] }, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [];
+  const n = D.qa.length, s = D.sol;
+  const trail = n ? `<div class="ds-trail">${D.qa.map((x, i) => `<div class="ds-qa"><span>${esc(x.q)}</span><b>${esc(x.a)}</b></div>`).join('')}<button class="ds-undo" data-act="dundo">${I('undo-2', 15, 'currentColor', 2.4)}${dui(17)}</button></div>` : '';
+  let main;
+  if (D.busy) main = `<div class="ds-think"><div class="ds-orb">${I('sparkles', 26, '#fff', 2.2)}</div><b data-think>${dui(18)}</b><div class="ds-sk"><i></i><i></i><i></i></div></div>${trail}`;
+  else if (D.err) main = `<div class="rl-card warn"><div class="kicker">${I('circle-alert', 16, '#C21740')}Oups</div><p>${esc(D.err)}</p></div><button class="btn ghost ds-retry" data-act="dretry">${I('history', 18, 'currentColor')}Réessayer</button>${trail}`;
+  else if (D.cur) main = `
+    <div class="ds-q">
+      <div class="ds-step">${I('message-circle-question', 15, '#6A3DFF', 2.4)}${dui(16)} ${n + 1}</div>
+      <h1>${esc(D.cur.question)}</h1>
+      ${D.cur.pourquoi ? `<p class="ds-why">${I('lightbulb', 15, '#9A5B00', 2.2)}<span>${esc(D.cur.pourquoi)}</span></p>` : ''}
+      <div class="ds-ch">${D.cur.choix.map((c, i) => `<button class="ds-c" data-act="dans" data-i="${i}" style="animation-delay:${80 + i * 70}ms"><span>${esc(c)}</span>${I('chevron-right', 18, 'currentColor', 2.4)}</button>`).join('')}</div>
+      <div class="ds-alt"><button data-act="dans" data-v="?">${dui(1)}</button><button data-act="dfree">${I('pencil', 14, 'currentColor', 2.4)}${dui(2)}</button></div>
+    </div>${trail}`;
+  else if (s) {
+    const m = s.message && typeof s.message === 'object' && s.message.corps ? s.message : null, ch = m && (CANAL[m.canal] || CANAL.courrier);
+    const showTr = m && D.tr && m.traduction;
+    main = `
+    <div class="ds-hero">
+      <div class="kicker">${I('sparkles', 15, '#FFE36B', 2.4)}${dui(3)}</div>
+      <h1>${esc(String(s.verdict))}</h1>
+      ${s.pourquoi ? `<p>${esc(String(s.pourquoi))}</p>` : ''}
+      ${s.gain ? `<div class="ds-gain">${I('trending-down', 16, '#065F46', 2.4)}${esc(String(s.gain))}</div>` : ''}
+    </div>
+    ${s.a_payer || s.date_limite ? `<div class="rl-figs">${s.a_payer ? `<div class="rl-fig out"><small>${dui(4)}</small><b>${esc(String(s.a_payer))}</b></div>` : ''}${s.date_limite ? `<div class="rl-fig"><small>${dui(5)}</small><b>${esc(String(s.date_limite))}</b></div>` : ''}</div>` : ''}
+    ${A(s.etapes).length ? `<h3 class="rl-h">${dui(6)}</h3><ol class="ds-plan">${A(s.etapes).map((e, i) => { const u = safeUrl(e.lien); return `<li><span class="ds-dot">${I(STEPI[e.type] || 'check', 16, '#fff', 2.4)}</span><div><b>${esc(String(e.titre || ''))}</b>${e.quand ? `<em>${esc(String(e.quand))}</em>` : ''}<p>${esc(String(e.detail || ''))}</p>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${I('external-link', 14, 'currentColor', 2.4)}${esc(u.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a>` : ''}</div></li>`; }).join('')}</ol>` : ''}
+    ${A(s.documents).length ? `<h3 class="rl-h">${dui(7)}</h3><div class="ds-docs">${A(s.documents).map((x, i) => `<button class="ds-doc ${D.done[i] ? 'on' : ''}" data-act="ddoc" data-i="${i}"><span class="ds-box">${I('check', 14, '#fff', 3)}</span><span><b>${esc(String(x.nom || ''))}${x.obligatoire === false ? ' <small>(si tu l\'as)</small>' : ''}</b><small>${esc(String(x.detail || ''))}</small></span></button>`).join('')}</div>` : ''}
+    ${m ? `<h3 class="rl-h">${dui(8)}</h3>
+    <div class="ds-letter">
+      <div class="ds-lh">${I(ch[0], 16, '#6A3DFF', 2.4)}<span>${esc(ch[1])}</span></div>
+      ${m.destinataire || m.adresse ? `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b>${m.adresse ? `<span>${esc(String(m.adresse))}</span>` : ''}</div>` : ''}
+      ${m.objet && !showTr ? `<div class="ds-obj"><small>Objet</small><b>${esc(String(m.objet))}</b></div>` : ''}
+      <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${esc(String(showTr ? m.traduction : m.corps))}</div>
+      ${showTr ? '' : `<p class="ds-hint">${I('pencil', 13, 'currentColor', 2.4)}Touche le texte pour le modifier. Remplace ce qui est [entre crochets].</p>`}
+      <div class="ds-acts"><button data-act="dcopy">${I('copy', 18, 'currentColor', 2.2)}${dui(11)}</button>${m.canal === 'email' && /@/.test(m.adresse || '') ? `<button data-act="dmail">${I('mail', 18, 'currentColor', 2.2)}${dui(12)}</button>` : ''}<button data-act="dshare">${I('share', 18, 'currentColor', 2.2)}${dui(13)}</button></div>
+      ${m.traduction && R.lang !== 'fr' ? `<button class="ds-tr" data-act="dtr">${I('languages', 15, 'currentColor', 2.4)}${showTr ? dui(15) : dui(14)}</button>` : ''}
+    </div>` : ''}
+    ${s.apres ? `<div class="rl-card"><div class="kicker">${I('clock-3', 16, '#6A3DFF')}${dui(9)}</div><p>${esc(String(s.apres))}</p></div>` : ''}
+    ${s.prudence ? `<div class="rl-card amber"><div class="kicker">${I('shield-alert', 16, '#9A5B00')}${dui(10)}</div><p>${esc(String(s.prudence))}</p></div>` : ''}
+    ${trail}`;
+  } else main = '';
+  return `
+<section class="screen light ds">
+  ${hdr(R.bench ? esc(R.bench) : dui(0), true)}
+  ${!s && !D.err ? `<div class="ds-prog">${Array.from({ length: Math.max(3, n + 2) }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'cur' : ''}"></i>`).join('')}</div>` : ''}
+  <div class="scroll pad">
+    <div class="ds-ctx"><b>${esc(String(d.organisme || ''))}</b><span>${esc(String(d.titre || ''))}</span></div>
+    <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${main}</div>
+    ${s ? '<p class="rl-legal">Information générale et aide à la rédaction produites par une IA, pas un conseil juridique. Relis la lettre avant de l\'envoyer : c\'est toi qui décides.</p>' : ''}
+  </div>
+  ${s ? `<div class="dock">${s.message && s.message.corps ? `<button class="btn" data-act="dcopy">${I('copy', 20, '#fff')}Copier ma lettre</button>` : `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>`}</div>` : ''}
+</section>`;
+};
+function dossierAnim() {
+  const el = app.querySelector('.screen:last-child [data-think]'); if (!el) return;
+  let i = 0; const t = () => { if (!el.isConnected) return; el.classList.remove('sw'); void el.offsetWidth; el.textContent = THINK[i++ % THINK.length]; el.classList.add('sw'); timers.push(setTimeout(t, 3000)); };
+  timers.push(setTimeout(t, 2200));
+}
+async function dShare() {
+  const m = S.real.dossier.sol.message, txt = msgText(m);
+  if (navigator.share) { try { await navigator.share({ title: m.objet || 'Ma lettre', text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(txt); toast('Lettre copiée : colle-la où tu veux'); } catch (e) { toast('Copie impossible ici : sélectionne le texte', false); }
 }
 
 /* ---------- Banc d'essai : l'appli passe elle-même les courriers de test, et enregistre ses réponses ---------- */
@@ -1489,7 +1588,8 @@ async function bancRun() {
       it.ms = performance.now() - t0; it.st = 'err'; it.err = (e && e.code) || (e && e.message) || 'erreur';
       if (it.err === 'rate_limited') { S.bancMsg = 'Limite d\'utilisation de ton compte atteinte : réessaie plus tard, les tests faits sont gardés.'; }
     }
-    if (DB) { try { await DB.doc(`tests/${it.id}-${it.src}`).set({ id: it.id, source: it.src, pages: it.pages ? it.pages.length : 0, run, at: new Date().toISOString(), ms: Math.round(it.ms), langue: 'fr', resultat: it.data ? JSON.stringify(it.data) : null, erreur: it.err }); } catch (e) { S.bancMsg = 'Résultat non enregistré (' + ((e && e.code) || 'base indisponible') + ').'; } }
+    it.rec = { key: `tests/${it.id}-${it.src}`, base: { id: it.id, source: it.src, pages: it.pages ? it.pages.length : 0, run, at: new Date().toISOString(), ms: Math.round(it.ms), langue: 'fr', resultat: it.data ? JSON.stringify(it.data) : null, erreur: it.err } };
+    if (DB) { try { await DB.doc(it.rec.key).set(it.rec.base); } catch (e) { S.bancMsg = 'Résultat non enregistré (' + ((e && e.code) || 'base indisponible') + ').'; } }
     else S.bancMsg = 'Base de résultats indisponible : les réponses ne sont visibles qu\'ici.';
     if (S.screen === 'banc') rerender();
     if (it.err === 'rate_limited') break;
@@ -1549,8 +1649,9 @@ function after(quiet) {
   app.querySelectorAll('.screen:last-child .m3').forEach(mapInit);
   if (S.screen === 'bienvenue') heroCycle();
   if (S.screen === 'lecture') lectureAnim();
+  if (S.screen === 'dossier') dossierAnim();
   if (S.screen === 'scan') camStart(); else camStop();
-  app.classList.toggle('real', ['scan', 'lecture', 'reel', 'banc'].includes(S.screen));
+  app.classList.toggle('real', ['scan', 'lecture', 'reel', 'banc', 'dossier'].includes(S.screen));
   if (S.screen === 'analyse') {
     const sc = app.querySelector('.screen:last-child'), hx = sc.querySelector('.hx'), st = sc.querySelector('.an-status'), d = SCANS[S.doc] || SCANS.caf;
     const bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct'), beams = sc.querySelector('.hx-beams');
@@ -1664,7 +1765,18 @@ app.addEventListener('click', e => {
       b.classList.toggle('on', CAM.torch); return;
     }
     case 'bancrun': return bancRun();
-    case 'bancopen': { const it = S.banc[+ds.i]; if (!it || !it.data) return; S.real = { pages: it.pages, lang: 'fr', data: it.data, bench: it.id }; return go('reel', 1); }
+    case 'bancopen': { const it = S.banc[+ds.i]; if (!it || !it.data) return; S.real = { pages: it.pages, lang: 'fr', data: it.data, bench: it.id, rec: it.rec }; return go('reel', 1); }
+    case 'regler': return openDossier();
+    case 'dans': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; return answer(ds.v === '?' ? dui(1) : D.cur.choix[+ds.i]); }
+    case 'dfree': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; sheet(`<h3>${esc(D.cur.question)}</h3><p>Écris ta réponse avec tes mots.</p><textarea class="ds-free" data-dfree rows="4" maxlength="400" placeholder="Ex. : j'ai déjà payé le 3 mars, par virement"></textarea><button class="btn" data-act="dfreego">${I('send', 18, '#fff')}Envoyer ma réponse</button>`); setTimeout(() => { const t = document.querySelector('[data-dfree]'); t && t.focus(); }, 350); return; }
+    case 'dfreego': { const t = document.querySelector('[data-dfree]'), v = t ? t.value.trim() : ''; if (!v) { toast('Écris d\'abord ta réponse', false); return; } closeSheet(); return answer(v); }
+    case 'dundo': { const D = S.real && S.real.dossier; if (!D || !D.qa.length) return; D.ctl && D.ctl.abort(); const x = D.qa.pop(); D.cur = x.prev; D.sol = null; D.err = null; D.busy = false; saveDossier(S.real); return rerender(); }
+    case 'dretry': return nextStep();
+    case 'ddoc': { const D = S.real.dossier; D.done[ds.i] = !D.done[ds.i]; b.classList.toggle('on', !!D.done[ds.i]); return; }
+    case 'dtr': { S.real.dossier.tr = !S.real.dossier.tr; return rerender(); }
+    case 'dcopy': { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; (navigator.clipboard ? navigator.clipboard.writeText(msgText(m)) : Promise.reject()).then(() => toast('Lettre copiée : colle-la dans ton e-mail ou ton espace en ligne')).catch(() => toast('Copie impossible ici : sélectionne le texte', false)); return; }
+    case 'dmail': { const m = S.real.dossier.sol.message; const a = String(m.adresse || '').match(/[^\s<>"]+@[^\s<>"]+\.[a-z]{2,}/i); location.href = `mailto:${a ? a[0] : ''}?subject=${encodeURIComponent(m.objet || '')}&body=${encodeURIComponent(String(m.corps || ''))}`; return; }
+    case 'dshare': return dShare();
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
     case 'langpick': return sheet(`<h3>Dans quelle langue ?</h3><p>Je t'explique ton courrier dans ta langue. La lettre à l'administration reste en français.</p><div class="lang-grid">${LANGS.map(l => `<button class="${S.real && l[0] === S.real.lang ? 'on' : ''}" data-act="reallang" data-l="${l[0]}"><span class="fl">${FLAG[l[0]]}</span>${l[1]}</button>`).join('')}</div>`);
     case 'reallang': { closeSheet(); if (!S.real || ds.l === S.real.lang) return; S.real.bench = null; S.real.lang = ds.l; S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'lecture'; render(0); return runReal(); }
@@ -1738,6 +1850,7 @@ document.getElementById('sheet').addEventListener('click', e => {
 
 });
 app.addEventListener('input', e => {
+  if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) m.corps = e.target.innerText; return; }
   if (e.target.matches('[data-edit]')) {
     const k = e.target.dataset.edit, v = e.target.value;
     if (k === 'nom' || k === 'adr') S.prof[k] = v; else S.ov[S.doc + k] = v;
