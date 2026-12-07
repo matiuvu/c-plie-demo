@@ -80,3 +80,5 @@ Dans le code, les résumés sont dans `LAWS` (`prototype/src/app.js`).
 - Art. L732-3 code de la consommation : plan de surendettement de 7 ans au maximum.
 - À l'amiable (fournisseur, Caf, impôts, recouvrement) : pas de durée maximale fixée par la loi ; le créancier peut accepter ou refuser.
 - Amende forfaitaire : paiement en une fois ; délais demandés au comptable public seulement pour l'amende majorée (à vérifier sur service-public.fr).
+- Art. 227-3 code pénal : ne pas payer une pension alimentaire fixée par décision de justice pendant plus de deux mois = abandon de famille (délit). Révision du montant : requête au juge aux affaires familiales, pour l'avenir seulement. (à reconfirmer)
+- Art. L213-4 CPCE (cité par l'IA pour 028) : paiement direct limité aux 6 derniers mois d'arriérés, remboursés sur 12 mois. (à vérifier sur Légifrance)

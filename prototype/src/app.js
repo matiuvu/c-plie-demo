@@ -1458,7 +1458,7 @@ async function nextStep() {
     if (S.real !== R || R.dossier !== D) return;
     const q = d && d.etape === 'question' ? okQ(d) : null;
     if (q) D.cur = q;
-    else if (d && d.etape === 'solution' && d.verdict) D.sol = d;
+    else if (d && d.etape === 'solution' && d.verdict) { D.sol = d; if (d.message && d.message.corps) d.message.corps = fillDate(d.message.corps); }
     else throw { code: 'invalid_json' };
   } catch (e) {
     if (S.real !== R || R.dossier !== D || (e && e.code) === 'cancelled') return;
@@ -1476,10 +1476,80 @@ function answer(a) {
   const D = S.real && S.real.dossier; if (!D || !D.cur || !String(a).trim()) return;
   D.qa.push({ q: D.cur.question, a: String(a).trim().slice(0, 400), prev: D.cur }); nextStep();
 }
+const isMail = m => m.canal === 'email' && /@/.test(m.adresse || '');
+const isPaper = m => m.canal === 'recommande' || m.canal === 'courrier';
+function dActs(m) { // les boutons suivent la façon d'envoyer
+  if (isPaper(m)) return [['dpdf', 'file-down', 'PDF'], ['dprint', 'printer', 'Imprimer'], ['dpdfshare', 'share', dui(13)], ['dcopy', 'copy', dui(11)]];
+  if (isMail(m)) return [['dmail', 'mail', dui(12)], ['dcopy', 'copy', dui(11)], ['dshare', 'share', dui(13)]];
+  return [['dcopy', 'copy', dui(11)], ['dshare', 'share', dui(13)]];
+}
+const dMain = m => isPaper(m) ? ['dpdf', 'file-down', 'Télécharger ma lettre en PDF'] : isMail(m) ? ['dmail', 'mail', 'Envoyer mon e-mail'] : ['dcopy', 'copy', 'Copier mon message'];
 const STEPI = { envoyer: 'send', payer: 'euro', appeler: 'phone', en_ligne: 'external-link', documents: 'paperclip', attendre: 'hourglass', verifier: 'search' };
 const CANAL = { email: ['mail', 'Par e-mail'], recommande: ['file-check', 'En recommandé avec avis de réception'], courrier: ['send', 'Par courrier'], en_ligne: ['external-link', 'Sur l\'espace en ligne'] };
 const safeUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '';
-function msgText(m) { return [m.objet ? 'Objet : ' + m.objet : '', String(m.corps || '')].filter(Boolean).join('\n\n'); }
+function msgText(m) { return [m.objet ? 'Objet : ' + m.objet : '', fillDate(m.corps)].filter(Boolean).join('\n\n'); }
+/* Lettre en PDF (A4, sans bibliothèque) : pour un envoi en recommandé ou par courrier */
+const DATE_FR = () => new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const fillDate = t => String(t || '').replace(/\[\s*(?:la\s+)?date(?:\s+du\s+jour)?\s*\]/gi, DATE_FR());
+const holes = t => (String(t || '').match(/\[[^\]\n]{1,90}\]/g) || []);
+const W1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F, 0x202F: 0xA0, 0x2009: 0xA0, 0x2011: 0x2D, 0x2010: 0x2D };
+const pdfStr = s => { let o = ''; for (const ch of s) { const c = ch.codePointAt(0), b = c < 128 ? c : c >= 0xA0 && c <= 0xFF ? c : W1252[c] || 63; o += b === 40 || b === 41 || b === 92 ? '\\' + String.fromCharCode(b) : b < 32 || b > 126 ? '\\' + b.toString(8).padStart(3, '0') : String.fromCharCode(b); } return o; };
+function letterPDF(text) {
+  const ctx = document.createElement('canvas').getContext('2d'), FS = 11, LH = 15.5, X = 66, TOP = 780, BOT = 70, MAXW = 595 - 2 * X;
+  const lines = [];
+  for (const para of String(text).replace(/\r/g, '').split('\n')) {
+    const bold = /^\s*objet\s*:/i.test(para); ctx.font = `${bold ? 'bold ' : ''}${FS}px Helvetica, Arial, sans-serif`;
+    if (!para.trim()) { lines.push(['', 0]); continue; }
+    let cur = '';
+    for (let w of para.split(/ +/)) {
+      while (ctx.measureText(w).width > MAXW) { let k = w.length; while (k > 1 && ctx.measureText(w.slice(0, k)).width > MAXW) k--; if (cur) { lines.push([cur, bold]); cur = ''; } lines.push([w.slice(0, k), bold]); w = w.slice(k); }
+      const t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > MAXW && cur) { lines.push([cur, bold]); cur = w; } else cur = t;
+    }
+    if (cur) lines.push([cur, bold]);
+  }
+  const per = Math.floor((TOP - BOT) / LH) + 1, pages = [];
+  for (let i = 0; i < lines.length; i += per) pages.push(lines.slice(i, i + per));
+  const objs = [], add = s => objs.push(s) && objs.length;
+  add('<< /Type /Catalog /Pages 2 0 R >>'); add('');
+  add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids = pages.map((pg, pi) => {
+    let st = 'BT\n';
+    pg.forEach(([t, b], i) => { if (t) st += `/F${b ? 2 : 1} ${FS} Tf 1 0 0 1 ${X} ${(TOP - i * LH).toFixed(1)} Tm (${pdfStr(t)}) Tj\n`; });
+    if (pages.length > 1) st += `/F1 9 Tf 1 0 0 1 ${595 - X - 24} 40 Tm (${pi + 1}/${pages.length}) Tj\n`;
+    st += 'ET';
+    const c = add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
+    return add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${c} 0 R >>`);
+  });
+  objs[1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  let out = '%PDF-1.4\n', offs = [];
+  objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const x = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+  return new Blob([out], { type: 'application/pdf' });
+}
+const letterFull = m => { const t = fillDate(m.corps); return /^\s*objet\s*:/im.test(t) || !m.objet ? t : t.replace(/^(\s*(?:madame|monsieur))/im, `Objet : ${m.objet}\n\n$1`); };
+const pdfName = m => 'lettre-' + String(m.objet || 'c-plie').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.pdf';
+function dMail() { const m = S.real.dossier.sol.message, a = String(m.adresse || '').match(/[^\s<>"]+@[^\s<>"]+\.[a-z]{2,}/i); location.href = `mailto:${a ? a[0] : ''}?subject=${encodeURIComponent(m.objet || '')}&body=${encodeURIComponent(fillDate(m.corps))}`; }
+async function dPdf(mode) {
+  const m = S.real.dossier.sol.message, blob = letterPDF(letterFull(m)), name = pdfName(m);
+  if (mode === 'share') { const f = new File([blob], name, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: m.objet || 'Ma lettre' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('PDF prêt : regarde dans tes téléchargements');
+}
+function dPrint() {
+  const m = S.real.dossier.sol.message; let z = document.getElementById('printzone');
+  if (!z) { z = document.createElement('div'); z.id = 'printzone'; document.body.appendChild(z); }
+  z.textContent = letterFull(m); window.print();
+}
+function checkHoles(go) { // avant d'envoyer : il reste des [cases] à remplir ?
+  const m = S.real.dossier.sol.message, h = holes(fillDate(m.corps));
+  if (!h.length) return go();
+  S.afterHoles = go;
+  sheet(`<div class="sh-ic">${I('pencil', 24, '#6A3DFF', 2.2)}</div><h3>Il reste ${h.length} case${h.length > 1 ? 's' : ''} à remplir</h3><p>${[...new Set(h)].slice(0, 5).map(x => `<mark class="ds-m">${esc(x)}</mark>`).join(' ')}</p><button class="btn" data-act="dfill">${I('pencil', 18, '#fff')}Je complète</button><button class="btn ghost" data-act="dholesgo">Continuer quand même</button>`);
+}
+
 V.dossier = () => {
   const R = S.real || {}, d = R.data || {}, D = R.dossier || { qa: [] }, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [];
   const n = D.qa.length, s = D.sol;
@@ -1514,9 +1584,10 @@ V.dossier = () => {
       <div class="ds-lh">${I(ch[0], 16, '#6A3DFF', 2.4)}<span>${esc(ch[1])}</span></div>
       ${m.destinataire || m.adresse ? `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b>${m.adresse ? `<span>${esc(String(m.adresse))}</span>` : ''}</div>` : ''}
       ${m.objet && !showTr ? `<div class="ds-obj"><small>Objet</small><b>${esc(String(m.objet))}</b></div>` : ''}
-      <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${esc(String(showTr ? m.traduction : m.corps))}</div>
+      <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : esc(String(m.corps)).replace(/\[[^\]\n]{1,90}\]/g, x => `<mark class="ds-m">${x}</mark>`)}</div>
       ${showTr ? '' : `<p class="ds-hint">${I('pencil', 13, 'currentColor', 2.4)}Touche le texte pour le modifier. Remplace ce qui est [entre crochets].</p>`}
-      <div class="ds-acts"><button data-act="dcopy">${I('copy', 18, 'currentColor', 2.2)}${dui(11)}</button>${m.canal === 'email' && /@/.test(m.adresse || '') ? `<button data-act="dmail">${I('mail', 18, 'currentColor', 2.2)}${dui(12)}</button>` : ''}<button data-act="dshare">${I('share', 18, 'currentColor', 2.2)}${dui(13)}</button></div>
+      <div class="ds-acts">${dActs(m).map(([a, ic, t]) => `<button data-act="${a}">${I(ic, 18, 'currentColor', 2.2)}${t}</button>`).join('')}</div>
+      ${m.canal === 'recommande' ? `<p class="ds-hint">${I('info', 13, 'currentColor', 2.4)}Pas d'imprimante ? La Poste peut imprimer et envoyer ta lettre recommandée pour toi : sur laposte.fr, cherche « lettre recommandée en ligne », et colle le texte.</p>` : ''}
       ${m.traduction && R.lang !== 'fr' ? `<button class="ds-tr" data-act="dtr">${I('languages', 15, 'currentColor', 2.4)}${showTr ? dui(15) : dui(14)}</button>` : ''}
     </div>` : ''}
     ${s.apres ? `<div class="rl-card"><div class="kicker">${I('clock-3', 16, '#6A3DFF')}${dui(9)}</div><p>${esc(String(s.apres))}</p></div>` : ''}
@@ -1532,7 +1603,7 @@ V.dossier = () => {
     <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${main}</div>
     ${s ? '<p class="rl-legal">Information générale et aide à la rédaction produites par une IA, pas un conseil juridique. Relis la lettre avant de l\'envoyer : c\'est toi qui décides.</p>' : ''}
   </div>
-  ${s ? `<div class="dock">${s.message && s.message.corps ? `<button class="btn" data-act="dcopy">${I('copy', 20, '#fff')}Copier ma lettre</button>` : `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>`}</div>` : ''}
+  ${s ? `<div class="dock">${s.message && s.message.corps ? (([a, ic, t]) => `<button class="btn" data-act="${a}">${I(ic, 20, '#fff')}${t}</button>`)(dMain(s.message)) : `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>`}</div>` : ''}
 </section>`;
 };
 function dossierAnim() {
@@ -1789,7 +1860,12 @@ app.addEventListener('click', e => {
     case 'ddoc': { const D = S.real.dossier; D.done[ds.i] = !D.done[ds.i]; b.classList.toggle('on', !!D.done[ds.i]); return; }
     case 'dtr': { S.real.dossier.tr = !S.real.dossier.tr; return rerender(); }
     case 'dcopy': { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; (navigator.clipboard ? navigator.clipboard.writeText(msgText(m)) : Promise.reject()).then(() => toast('Lettre copiée : colle-la dans ton e-mail ou ton espace en ligne')).catch(() => toast('Copie impossible ici : sélectionne le texte', false)); return; }
-    case 'dmail': { const m = S.real.dossier.sol.message; const a = String(m.adresse || '').match(/[^\s<>"]+@[^\s<>"]+\.[a-z]{2,}/i); location.href = `mailto:${a ? a[0] : ''}?subject=${encodeURIComponent(m.objet || '')}&body=${encodeURIComponent(String(m.corps || ''))}`; return; }
+    case 'dpdf': return checkHoles(() => dPdf());
+    case 'dpdfshare': return checkHoles(() => dPdf('share'));
+    case 'dprint': return checkHoles(dPrint);
+    case 'dfill': { closeSheet(); const mk = app.querySelector('.screen:last-child .ds-body .ds-m'); if (mk) { mk.scrollIntoView({ block: 'center', behavior: 'smooth' }); const r = document.createRange(); r.selectNodeContents(mk); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); mk.closest('.ds-body').focus(); } return; }
+    case 'dholesgo': { closeSheet(); const f = S.afterHoles; S.afterHoles = null; return f && f(); }
+    case 'dmail': return checkHoles(dMail);
     case 'dshare': return dShare();
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
     case 'langpick': return sheet(`<h3>Dans quelle langue ?</h3><p>Je t'explique ton courrier dans ta langue. La lettre à l'administration reste en français.</p><div class="lang-grid">${LANGS.map(l => `<button class="${S.real && l[0] === S.real.lang ? 'on' : ''}" data-act="reallang" data-l="${l[0]}"><span class="fl">${FLAG[l[0]]}</span>${l[1]}</button>`).join('')}</div>`);

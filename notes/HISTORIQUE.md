@@ -170,3 +170,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Idées validées pour plus tard : scan de plusieurs courriers d'un coup ; détecteur d'arnaques partout ; « Partager → C-Plié » depuis Gmail AVEC une explication dans l'appli (beaucoup ne connaissent pas l'astuce) ; connexion de la boîte mail (brouillon prêt, l'utilisateur envoie lui-même).
 - Demande de l'utilisateur : toujours proposer le paiement en plusieurs fois quand c'est possible, et laisser la personne choisir le nombre de mensualités jusqu'à la limite légale. Fait : règle ajoutée à `REGLES`, question avec `mensualites` {montant, min, max, conseil} → curseur dans l'appli (mois + montant par mois en direct). Max : 24 (juge, art. 1343-5 c. civ.), 84 (surendettement), 12 à l'amiable avec la mention « le créancier peut refuser ».
 - Banc v2 (photos, 10 cas) : analyse 6 justes, 1 à moitié, 0 faux (voir `tests/lot-2/comparaison-appli-v2.md`). Une seule solution testée (003, excellente). Correctif : le banc ignore une page ajoutée deux fois.
+- Retours de l'utilisateur sur les lettres (7 déc.) :
+  - recommandé → boutons cohérents : PDF (généré sans bibliothèque, `letterPDF`), Imprimer, Partager le PDF ; astuce « lettre recommandée en ligne » de La Poste. E-mail → bouton E-mail en premier. Le bouton du bas suit le canal ;
+  - les [cases à remplir] sont surlignées, « [date] » est remplie toute seule, et on prévient avant d'envoyer s'il reste des cases ;
+  - l'IA choisissait trop le recommandé → ordre de préférence e-mail > espace en ligne > recommandé (seulement si exigé ou délai légal à gros enjeu) ;
+  - « Madame, » jugé faux → « Madame, Monsieur, » par défaut, sauf lettre adressée nommément ;
+  - 028 pension alimentaire : la lettre disait « ne vaut pas reconnaissance » → règle : dette fixée par un juge, jamais cette phrase ; ne jamais conseiller d'arrêter de payer (art. 227-3 code pénal) ; demander la révision au JAF.
