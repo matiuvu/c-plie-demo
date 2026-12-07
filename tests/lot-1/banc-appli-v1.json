@@ -1,0 +1,679 @@
+[
+ [
+  "PLIE-001",
+  "pdf",
+  2,
+  28796,
+  null,
+  {
+   "courrier": true,
+   "organisme": "Valmont Recouvrement, pour Ondalis Télécom",
+   "type": "Mise en demeure de payer",
+   "titre": "On te réclame 162,40 € pour Ondalis",
+   "en_clair": "Ton ancien opérateur mobile Ondalis dit que tu n'as pas payé 3 factures (juillet, août, septembre 2026). Une société de recouvrement te demande 162,40 € : 87,40 € de factures et 75,00 € de frais. Tu dois payer ou répondre dans les 8 jours après avoir reçu la lettre.",
+   "sens": "payer",
+   "montant": "162,40 €",
+   "date_limite": "HUIT JOURS à compter de la réception (lettre du 24 novembre 2026)",
+   "urgence": "haute",
+   "risque": "Le courrier dit qu'Ondalis pourra aller en justice pour récupérer l'argent. Pour l'instant, c'est seulement un recouvrement amiable : pas d'huissier, pas de tribunal. Si un jour tu reçois une lettre d'un commissaire de justice (huissier) ou du tribunal, appelle un point-justice au 3039 (gratuit).",
+   "options": [
+    {
+     "titre": "Payer seulement les factures (87,40 €)",
+     "quand": "Si tu reconnais la dette mais pas les 75,00 € de frais : paie 87,40 € et écris que tu contestes les frais."
+    },
+    {
+     "titre": "Contester par écrit",
+     "quand": "Si tu as déjà payé, si tu avais résilié avant, ou si une facture est fausse : envoie tes preuves à l'adresse du courrier."
+    },
+    {
+     "titre": "Demander un plan de paiement",
+     "quand": "Si tu ne peux pas tout payer d'un coup : la lettre dit que c'est possible, appelle ou écris avec ton numéro de dossier."
+    },
+    {
+     "titre": "Vérifier d'abord avec Ondalis",
+     "quand": "Avant de payer, appelle Ondalis avec le numéro de tes anciennes factures, pour confirmer la dette et que Valmont travaille bien pour eux."
+    }
+   ],
+   "a_verifier": [
+    "Les 75,00 € de frais (35,00 € de frais de dossier + 40,00 € d'indemnité) semblent douteux. En général, les frais de recouvrement amiable restent à la charge du créancier, pas du particulier. Et l'indemnité de 40 € du code de commerce vise les entreprises entre elles, pas un client particulier. À vérifier sur service-public.fr (page « recouvrement amiable de créances »).",
+    "La date limite est sans doute déjà passée ou presque : la lettre date du 24 novembre 2026. Ce n'est pas grave en amiable, mais réponds vite.",
+    "Le numéro de téléphone de Valmont (01 99 00 41 27) et le numéro de la ligne (06 39 98 51 27) semblent faire partie de plages de numéros normalement non attribuées. Vérifie que la société existe vraiment (par exemple sur annuaire-entreprises.data.gouv.fr) avant de payer.",
+    "Le site de paiement (valmont-paiement.fr) n'a pas le même nom que l'adresse email (valmont-recouvrement.fr). Ne paie pas en ligne sans avoir vérifié.",
+    "Vérifie que la ligne 06 39 98 51 27 est bien la tienne et que les 3 factures sont exactes, surtout la facture de clôture de 27,42 €."
+   ],
+   "references": [
+    {
+     "nom": "N° de dossier",
+     "valeur": "VR-2611-0483127"
+    },
+    {
+     "nom": "Réf. client chez Ondalis",
+     "valeur": "2.114.587.330"
+    },
+    {
+     "nom": "Code d'accès paiement",
+     "valeur": "VR8-41K-27Q"
+    },
+    {
+     "nom": "Factures",
+     "valeur": "F2607-0588231, F2608-0588231, F2609-0588231"
+    },
+    {
+     "nom": "Ligne mobile",
+     "valeur": "06 39 98 51 27"
+    }
+   ],
+   "confiance": "haute",
+   "confiance_note": "Les 2 pages sont lisibles et complètes. La date limite exacte dépend du jour où tu as reçu la lettre. Ceci est de l'information générale, pas un conseil juridique."
+  }
+ ],
+ [
+  "PLIE-002",
+  "pdf",
+  2,
+  34692,
+  null,
+  {
+   "courrier": true,
+   "organisme": "Corvix Finance Services (pour le FCT HÉLIADE 2024, ancien crédit Banque Lumière Crédit)",
+   "type": "Relance de recouvrement de dette",
+   "titre": "Corvix te réclame 2 846,19 €",
+   "en_clair": "Une société de recouvrement dit que tu dois 2 846,19 € pour un ancien crédit renouvelable chez Banque Lumière Crédit. Elle propose de payer 1 990,00 € avant le 15 décembre 2026, ou de signer un papier et de verser 50 €. Attention : cette dette est très ancienne (tu ne paies plus depuis 2019), donc ne paie rien et ne signe rien avant de vérifier tes droits.",
+   "sens": "payer",
+   "montant": "2 846,19 €",
+   "date_limite": "15 décembre 2026",
+   "urgence": "moyenne",
+   "risque": "Le courrier dit que ton dossier ira à un commissaire de justice (ancien huissier), avec des saisies sur ton salaire, ton compte ou tes biens. Mais en règle générale, une saisie n'est possible qu'avec une décision d'un juge, et aucun jugement n'est mentionné dans le courrier.",
+   "options": [
+    {
+     "titre": "Ne rien signer, ne rien payer pour l'instant",
+     "quand": "Tout de suite : signer le « bon d'accord » ou verser 50 € veut dire que tu reconnais la dette, et cela peut te faire perdre une protection."
+    },
+    {
+     "titre": "Appeler un point-justice au 3039 (gratuit)",
+     "quand": "Avant le 15 décembre 2026, pour savoir si cette dette est encore réclamable, car elle date de 2019."
+    },
+    {
+     "titre": "Demander les preuves par lettre recommandée",
+     "quand": "Si tu n'es pas sûr de devoir cet argent : demande le contrat, la preuve de la cession au FCT et le détail du calcul."
+    },
+    {
+     "titre": "Aller au tribunal si tu reçois une convocation",
+     "quand": "Si un commissaire de justice t'apporte un papier pour le tribunal : ne l'ignore pas, va à l'audience ou fais-toi aider."
+    }
+   ],
+   "a_verifier": [
+    "Dette peut-être trop ancienne : pour un crédit à la consommation, le prêteur a en général 2 ans après le premier impayé non régularisé pour aller devant le juge. Ici, le premier impayé date du 05/02/2019, donc ce délai semble dépassé. À vérifier sur service-public.fr ou avec un point-justice (3039).",
+    "Aucun jugement n'est mentionné : sans décision d'un juge, un commissaire de justice ne peut pas saisir ton salaire, ton compte ou tes biens. La menace « sans autre avis » paraît exagérée.",
+    "Les « Frais de recouvrement » de 36,45 € : en recouvrement amiable, ces frais restent en général à la charge du créancier. Le courrier cite lui-même cette règle en bas de la page 1.",
+    "Le fichier des incidents de crédit (FICP) : l'inscription est en principe limitée dans le temps. Une inscription « maintenue » pour un incident de 2019 est douteuse. À vérifier auprès de la Banque de France.",
+    "Le « bon d'accord » (page 2) est une reconnaissance de dette. Le signer peut te faire perdre tes arguments.",
+    "Le délai de 8 jours après le 19 novembre 2026 est déjà passé, mais l'offre reste valable jusqu'au 15 décembre 2026 : c'est surtout une pression pour te faire payer vite.",
+    "Avant de payer en ligne, vérifie que le site www.corvix-paiement.fr est bien officiel."
+   ],
+   "references": [
+    {
+     "nom": "Référence dossier",
+     "valeur": "CVX-HEL-0071-339285"
+    },
+    {
+     "nom": "Identifiant paiement en ligne",
+     "valeur": "339285"
+    },
+    {
+     "nom": "Contrat d'origine",
+     "valeur": "Crédit renouvelable n° 4417 0928 3315"
+    },
+    {
+     "nom": "Téléphone Corvix",
+     "valeur": "02 61 91 30 44"
+    }
+   ],
+   "confiance": "haute",
+   "confiance_note": "Les deux pages sont lisibles et complètes. Le calcul du total est juste (2 214,37 + 418,22 + 177,15 + 36,45 = 2 846,19 €). Ce qui reste incertain, c'est de savoir si la dette est encore réclamable en justice : c'est une information générale, pas un conseil juridique. Fais-toi confirmer par un point-justice (3039)."
+  }
+ ],
+ [
+  "PLIE-003",
+  "pdf",
+  2,
+  23754,
+  null,
+  {
+   "courrier": true,
+   "organisme": "SCP LAMBERT & ROUSSEL, commissaires de justice (pour FITLAND CLUBS SAS)",
+   "type": "Mise en demeure de payer",
+   "titre": "Le commissaire de justice réclame 208,20 €",
+   "en_clair": "Ta salle de sport FITLAND dit que tu n'as pas payé 4 mois d'abonnement (juillet à octobre 2026). Le commissaire de justice (ancien huissier) te demande de payer 208,20 € dans les 10 jours. Mais ton relevé montre que tu as déjà payé 39,90 € le 12/09/2026, donc le calcul semble faux.",
+   "sens": "payer",
+   "montant": "208,20 €",
+   "date_limite": "dans un délai de dix jours à compter de la réception",
+   "urgence": "haute",
+   "risque": "Le courrier dit que, sans paiement, ils pourront demander une procédure en justice pour être payés, avec des frais plus importants. Pour l'instant c'est seulement un recouvrement amiable, pas une décision de justice.",
+   "options": [
+    {
+     "titre": "Contester par écrit",
+     "quand": "Si tu es d'accord avec le relevé : écris à l'étude pour signaler le paiement CB de 39,90 € du 12/09/2026 et refuser les frais de 48,60 €, avec une copie de ton ticket."
+    },
+    {
+     "titre": "Payer seulement la vraie somme",
+     "quand": "Si tu veux régler vite : selon le relevé, il reste 119,70 € (3 mensualités), à payer avec la référence 26-1184, en gardant une preuve."
+    },
+    {
+     "titre": "Demander un paiement en plusieurs fois",
+     "quand": "Si tu ne peux pas tout payer d'un coup : appelle le service recouvrement au 05 36 49 12 70."
+    },
+    {
+     "titre": "Appeler un point-justice",
+     "quand": "Si tu as un doute ou si on te menace de tribunal : appelle le 3039, c'est gratuit."
+    }
+   ],
+   "a_verifier": [
+    "Erreur probable : le relevé montre un paiement CB de 39,90 € le 12/09/2026 (réf. TPE 558102), mais le décompte compte quand même 4 mois impayés. Le reste dû semble être 119,70 € et non 159,60 €.",
+    "Frais de 48,60 € : en général, les frais d'un recouvrement amiable restent à la charge du créancier, pas de la personne qui doit l'argent (article L. 111-8 du code des procédures civiles d'exécution, à vérifier sur service-public.fr).",
+    "Accès suspendu le 08/10/2026, mais tout le mois d'octobre est facturé. À vérifier dans ton contrat.",
+    "Le délai de 10 jours part de la réception du courrier (daté du 26 novembre 2026). Il est peut-être presque fini : réagis vite."
+   ],
+   "references": [
+    {
+     "nom": "Référence du dossier",
+     "valeur": "26-1184 / FIT"
+    },
+    {
+     "nom": "Code dossier paiement en ligne",
+     "valeur": "26-1184-FIT"
+    },
+    {
+     "nom": "N° adhérent / contrat",
+     "valeur": "FT-31-0094418"
+    },
+    {
+     "nom": "Référence paiement CB au club",
+     "valeur": "TPE 558102"
+    },
+    {
+     "nom": "Référence courrier",
+     "valeur": "6A 1426628 BB"
+    }
+   ],
+   "confiance": "haute",
+   "confiance_note": "Les 2 pages sont lisibles et complètes. Le bas des pages indique « SPÉCIMEN, document synthétique, sans valeur juridique » : ce courrier semble être un exemple de test. La date de réception n'est pas connue, donc la date limite exacte est incertaine."
+  }
+ ],
+ [
+  "PLIE-004",
+  "pdf",
+  4,
+  34989,
+  null,
+  {
+   "courrier": true,
+   "organisme": "SELARL KERJEAN – DUFRESNE (commissaires de justice, ex-huissiers), pour la société FERRAND AGENCEMENT",
+   "type": "Injonction de payer du tribunal",
+   "titre": "Le tribunal t'ordonne de payer 3 553,71 €",
+   "en_clair": "La société FERRAND AGENCEMENT dit que tu ne lui as pas payé la dernière facture de ta cuisine (3 480,00 €). Le juge du tribunal de Lyon a donné un ordre de payer, et un commissaire de justice te l'a remis le 27 novembre 2026. Tu dois payer ou, si tu n'es pas d'accord, contester (faire « opposition ») dans un délai d'un mois.",
+   "sens": "payer",
+   "montant": "3 553,71 €",
+   "date_limite": "délai d'UN MOIS à compter de la présente signification (signifiée le 27 novembre 2026)",
+   "urgence": "haute",
+   "risque": "Si tu ne contestes pas dans le délai, tu ne pourras plus contester cet ordre. Il deviendra exécutoire et le commissaire de justice pourra te forcer à payer « par toutes voies de droit » (par exemple des saisies).",
+   "options": [
+    {
+     "titre": "Payer la somme",
+     "quand": "Si tu es d'accord avec la dette : paie à l'étude (virement avec la référence 26-0921, carte bancaire sur www.kerjean-dufresne-cj.fr/paiement ou à l'accueil). Des intérêts peuvent s'ajouter, demande le montant exact."
+    },
+    {
+     "titre": "Demander un échéancier",
+     "quand": "Si tu es d'accord mais tu ne peux pas tout payer d'un coup. Attention : cette demande n'arrête pas le délai d'un mois pour contester."
+    },
+    {
+     "titre": "Faire opposition au tribunal",
+     "quand": "Si tu n'es pas d'accord avec tout ou une partie de la dette (travaux mal faits, déjà payé…). Fais une déclaration au greffe du tribunal judiciaire de Lyon, 67 rue Servient, 69433 LYON CEDEX 03, ou envoie une lettre recommandée avec accusé de réception, avant la fin du délai."
+    },
+    {
+     "titre": "Appeler un point-justice (3039, gratuit)",
+     "quand": "Rapidement, si tu as un doute ou si tu ne sais pas quoi faire. Selon tes revenus, tu peux aussi avoir l'aide juridictionnelle (formulaire sur service-public.fr)."
+    }
+   ],
+   "a_verifier": [
+    "Le délai d'un mois commence le 27 novembre 2026. Il finit donc vers le 27 décembre 2026, qui est un dimanche : le délai pourrait être reporté au lundi 28 décembre. Vérifie sur service-public.fr ou au point-justice, et agis plutôt avant le 24 décembre pour ne prendre aucun risque.",
+    "Les intérêts sont notés « Mémoire » : ils ne sont pas chiffrés. La somme réelle à payer sera un peu plus haute que 3 553,71 €. Demande le montant exact à l'étude avant de payer.",
+    "Les calculs du courrier sont justes : 7 980,00 € (devis) - 4 500,00 € (acompte) = 3 480,00 €, et 3 480,00 € + 73,71 € de frais = 3 553,71 €.",
+    "Le juge a refusé les 500,00 € de dommages et intérêts et les 300,00 € de l'article 700. Ils ne doivent pas t'être réclamés.",
+    "Le bas de chaque page dit « SPÉCIMEN — Document synthétique… sans valeur juridique » : vérifie qu'il s'agit d'un vrai courrier."
+   ],
+   "references": [
+    {
+     "nom": "Acte n°",
+     "valeur": "26/11/0458"
+    },
+    {
+     "nom": "N° de dossier (à rappeler pour payer)",
+     "valeur": "26-0921"
+    },
+    {
+     "nom": "Réf. étude",
+     "valeur": "FA/BELHADJ"
+    },
+    {
+     "nom": "N° RG (tribunal)",
+     "valeur": "26/04817"
+    },
+    {
+     "nom": "N° Portalis",
+     "valeur": "DB2H-W-B7K-RT4M"
+    },
+    {
+     "nom": "Minute n°",
+     "valeur": "26/3318"
+    },
+    {
+     "nom": "Facture de solde",
+     "valeur": "F-2026-0688"
+    }
+   ],
+   "confiance": "haute",
+   "confiance_note": "Les 4 pages sont lisibles et complètes. La date limite exacte n'est pas écrite sur le courrier, elle a été calculée à partir du 27 novembre 2026 : à vérifier. Le document porte la mention « SPÉCIMEN… sans valeur juridique ». Ceci est une information générale, pas un conseil juridique."
+  }
+ ],
+ [
+  "PLIE-005",
+  "pdf",
+  3,
+  100378,
+  null,
+  {
+   "courrier": true,
+   "organisme": "SELARL AUBRAC JUSTICE (commissaires de justice, Bordeaux), pour la SCI LES CHARTRONS RIVE",
+   "type": "Dénonciation de saisie-attribution bancaire",
+   "titre": "1 282,49 € bloqués sur ton compte",
+   "en_clair": "Ton ancien propriétaire, la SCI LES CHARTRONS RIVE, te réclame 2 989,69 € (loyers impayés et frais) après un jugement. Le commissaire de justice a donc bloqué 1 282,49 € sur ton compte à la BANQUE ATLANTIQUE MUTUELLE. On t'a laissé 651,69 € pour vivre. Si tu ne contestes pas dans le délai, la banque donnera les 1 282,49 € au créancier, et il restera environ 1 707,20 € à payer (calcul à confirmer avec l'étude).",
+   "sens": "payer",
+   "montant": "2 989,69 €",
+   "date_limite": "4 FÉVRIER 2027 (date écrite sur le courrier, mais attention : un mois après le 2 décembre 2026 donne plutôt début janvier 2027, voir « à vérifier »)",
+   "urgence": "haute",
+   "risque": "Si tu ne fais rien, la banque verse 1 282,49 € au créancier après le délai de contestation. Le reste de la dette (2 989,69 € moins 1 282,49 €) restera à payer.",
+   "options": [
+    {
+     "titre": "Appeler le point-justice (3039, gratuit)",
+     "quand": "Tout de suite, pour comprendre tes droits, vérifier la date limite et savoir si tu peux contester. Tu peux aussi demander l'aide juridictionnelle (formulaire sur service-public.fr)."
+    },
+    {
+     "titre": "Contester devant le juge de l'exécution",
+     "quand": "Si tu penses qu'un montant est faux (frais, intérêts, acompte oublié). Il faut une assignation au tribunal judiciaire de Bordeaux, avant la date limite. Fais-toi aider."
+    },
+    {
+     "titre": "Contacter l'étude pour un accord de paiement",
+     "quand": "Si tu es d'accord avec la dette et veux payer le reste petit à petit : appelle le 05 36 49 58 20 avec le dossier 25-4410. Attention, un accord ne stoppe pas le délai de contestation."
+    },
+    {
+     "titre": "Demander à ta banque de débloquer les aides",
+     "quand": "Si des prestations sociales ou familiales (Caf, etc.) ont été versées sur ce compte : apporte la preuve à ta banque pour les récupérer."
+    }
+   ],
+   "a_verifier": [
+    "Date limite douteuse : le courrier dit « un mois » après la signification du 2 décembre 2026, mais écrit 4 FÉVRIER 2027. Un mois donne plutôt début janvier 2027. Par prudence, agis avant début janvier 2027 et fais confirmer la date par le point-justice (3039) ou l'étude.",
+    "Frais de recouvrement amiable « Cabinet Sorel (relances 2025) » 95,00 € : en général, ces frais de relance à l'amiable restent à la charge du créancier. Règle à vérifier sur service-public.fr.",
+    "Intérêts 61,42 € : ils semblent calculés sur 2 640,00 € jusqu'au 01/12/2026 sans tenir compte de l'acompte de 500 € du 18/06/2026. À faire vérifier.",
+    "Vérifie que l'acompte de 500 € versé le 18/06/2026 correspond bien à ce que tu as payé, et qu'il n'y a pas eu d'autres paiements oubliés.",
+    "Les calculs du tableau (total 2 989,69 €), du coût de l'acte (86,57 €) et de la saisie (1 934,18 € - 651,69 € = 1 282,49 €) sont justes."
+   ],
+   "references": [
+    {
+     "nom": "N° d'acte",
+     "valeur": "26/12/0127"
+    },
+    {
+     "nom": "N° de dossier",
+     "valeur": "25-4410"
+    },
+    {
+     "nom": "N° RG du jugement",
+     "valeur": "25/08932"
+    },
+    {
+     "nom": "Compte saisi",
+     "valeur": "****4471"
+    },
+    {
+     "nom": "Téléphone de l'étude",
+     "valeur": "05 36 49 58 20"
+    }
+   ],
+   "confiance": "haute",
+   "confiance_note": "Les 3 pages sont lisibles et complètes. Seule la date limite (4 FÉVRIER 2027) paraît incohérente avec le délai d'un mois. Le bas des pages indique « SPÉCIMEN — document synthétique », ce n'est peut-être pas un vrai courrier."
+  }
+ ],
+ [
+  "PLIE-006",
+  "pdf",
+  2,
+  19795,
+  null,
+  {
+   "courrier": true,
+   "organisme": "Caf de Loire-Atlantique",
+   "type": "Trop-perçu d'aide au logement",
+   "titre": "La Caf te réclame 1 284,00 €",
+   "en_clair": "La Caf a recalculé ton aide au logement (APL) de février à juillet 2026 avec tes vrais revenus. Tu as reçu trop d'argent : tu dois rendre 1 284,00 €. Ce n'est pas une fraude. Depuis août 2026, ton APL est de 72,00 € par mois.",
+   "sens": "payer",
+   "montant": "1 284,00 €",
+   "date_limite": "deux mois à compter de la réception de ce courrier",
+   "urgence": "moyenne",
+   "risque": "Si tu ne fais rien, la Caf prendra 96,00 € par mois sur l'argent qu'elle te verse, à partir de janvier 2027, jusqu'à ce que tout soit remboursé.",
+   "options": [
+    {
+     "titre": "Laisser la Caf retenir 96,00 € par mois",
+     "quand": "Si tu es d'accord avec le calcul et que tu peux vivre avec 96,00 € de moins chaque mois."
+    },
+    {
+     "titre": "Demander une retenue plus petite ou un échéancier",
+     "quand": "Si 96,00 € par mois, c'est trop pour ton budget. Fais-le dans ton espace Mon Compte sur caf.fr ou en contactant ta Caf."
+    },
+    {
+     "titre": "Demander une remise de dette",
+     "quand": "Si tu as peu d'argent. Tu peux demander d'annuler tout ou une partie de la dette à la commission de recours amiable, à tout moment, avec tes revenus, tes charges et les justificatifs."
+    },
+    {
+     "titre": "Corriger tes revenus ou contester",
+     "quand": "Si les revenus utilisés par la Caf sont faux. Corrige-les dans Mon Compte, ou écris à la commission de recours amiable dans les deux mois après avoir reçu le courrier, avec tes justificatifs (fiches de paie, avis d'impôt…)."
+    }
+   ],
+   "a_verifier": [
+    "La retenue mensuelle (96,00 €) est plus haute que ton APL actuelle (72,00 €). Elle sera donc prise aussi sur tes autres aides de la Caf, si tu en as. Vérifie que ça reste possible pour ton budget.",
+    "Vérifie que les revenus pris en compte par la Caf depuis janvier 2026 sont bien les tiens. Les calculs du tableau sont justes : 214,00 € × 6 mois = 1 284,00 €."
+   ],
+   "references": [
+    {
+     "nom": "N° allocataire",
+     "valeur": "4518732 D"
+    },
+    {
+     "nom": "Référence du courrier",
+     "valeur": "NOTIF-IND-AL-2611-03318"
+    },
+    {
+     "nom": "Date du courrier",
+     "valeur": "25 novembre 2026"
+    }
+   ],
+   "confiance": "haute",
+   "confiance_note": "Les 2 pages sont lisibles et complètes. Le bas des pages indique « SPÉCIMEN — document synthétique, sans valeur juridique » : c'est peut-être un courrier de test et non un vrai courrier."
+  }
+ ],
+ [
+  "PLIE-007",
+  "pdf",
+  1,
+  18470,
+  null,
+  {
+   "courrier": true,
+   "organisme": "Crédit Rhodanien (agence Lyon Croix-Rousse)",
+   "type": "Changement des tarifs bancaires",
+   "titre": "Ta banque augmente ses tarifs en 2027",
+   "en_clair": "Ta banque t'annonce que certains frais vont augmenter à partir du 1er février 2027. Par exemple, la carte Visa Classic passe de 45,00 € à 48,00 € par an. Les frais de tenue de compte passent de 6,30 € à 7,20 € par trimestre. Tu n'as rien à payer tout de suite.",
+   "sens": "info",
+   "montant": null,
+   "date_limite": "1er février 2027",
+   "urgence": "basse",
+   "risque": "Si tu ne dis rien avant le 1er février 2027, la banque considère que tu acceptes les nouveaux tarifs.",
+   "options": [
+    {
+     "titre": "Ne rien faire",
+     "quand": "Si les nouveaux tarifs te conviennent. Ils s'appliqueront automatiquement le 1er février 2027."
+    },
+    {
+     "titre": "Demander une offre moins chère",
+     "quand": "Si tu veux payer moins. Appelle ta conseillère, Mme Ophélie Brun, au 04 65 71 80 10."
+    },
+    {
+     "titre": "Comparer avec d'autres banques",
+     "quand": "Si tu trouves les frais trop chers. Fais-le avant le 1er février 2027 pour avoir le temps de décider."
+    },
+    {
+     "titre": "Refuser et fermer le compte",
+     "quand": "Si tu ne veux pas des nouveaux tarifs. Tu peux fermer ton compte sans frais avant le 1er février 2027. Préviens la banque par écrit."
+    }
+   ],
+   "a_verifier": [],
+   "references": [
+    {
+     "nom": "Compte joint",
+     "valeur": "n° ****8820"
+    },
+    {
+     "nom": "Agence",
+     "valeur": "Lyon Croix-Rousse (04120)"
+    },
+    {
+     "nom": "Référence du courrier",
+     "valeur": "BA 6603719 03"
+    },
+    {
+     "nom": "Code courrier",
+     "valeur": "CR · 0412 · TARIFS 2027"
+    }
+   ],
+   "confiance": "haute",
+   "confiance_note": null
+  }
+ ],
+ [
+  "PLIE-008",
+  "pdf",
+  2,
+  22467,
+  null,
+  {
+   "courrier": true,
+   "organisme": "ANTAI (Agence nationale de traitement automatisé des infractions)",
+   "type": "Amende pour excès de vitesse",
+   "titre": "Amende radar : 45 € à payer vite",
+   "en_clair": "Un radar a flashé ta voiture RENAULT HB-618-QK le 14/11/2026 à 08 h 47 sur la D 632 à Léguevin. Vitesse retenue : 87 km/h pour une limite de 80 km/h. Tu dois payer l'amende, ou désigner la personne qui conduisait, ou contester. Si tu paies, tu perds 1 point sur le permis.",
+   "sens": "payer",
+   "montant": "45,00 €",
+   "date_limite": "Pour payer 45,00 € : dans les 30 jours après l'envoi de l'avis si tu paies sur internet ou par l'appli. Le courrier ne donne pas de date précise. L'avis est daté du 20/11/2026, donc vers le 20/12/2026.",
+   "urgence": "moyenne",
+   "risque": "Si tu ne paies pas à temps, le prix monte. Il passe à 68,00 € dans les 45 jours (60 jours par internet), puis à 180,00 € après (amende majorée). Si tu paies, tu ne peux plus contester.",
+   "options": [
+    {
+     "titre": "Payer 45,00 € sur internet",
+     "quand": "Si c'est toi qui conduisais et que tu es d'accord. Paie seulement sur www.amendes.gouv.fr ou l'appli « Amendes.gouv », avec le numéro de télépaiement et la clé. Fais-le avant environ le 20/12/2026."
+    },
+    {
+     "titre": "Désigner le vrai conducteur (cas n° 2)",
+     "quand": "Si quelqu'un d'autre conduisait. Fais-le sur www.antai.gouv.fr ou par lettre recommandée, dans les 45 jours. Dans ce cas, ne paie pas."
+    },
+    {
+     "titre": "Signaler vol, fausses plaques ou voiture vendue (cas n° 1)",
+     "quand": "Si ta voiture a été volée, si on a copié tes plaques, ou si tu l'avais déjà vendue. Joins la plainte ou les papiers de vente. Tu n'as rien à payer d'avance."
+    },
+    {
+     "titre": "Contester pour une autre raison (cas n° 3)",
+     "quand": "Si tu penses que l'amende est fausse. Tu dois verser une consignation de 68,00 € et envoyer l'original de l'avis, dans les 45 jours. Pas de point retiré à ce moment, et la somme est remboursée si tu gagnes."
+    }
+   ],
+   "a_verifier": [
+    "Méfie-toi des faux SMS ou mails d'amende. Paie uniquement sur www.amendes.gouv.fr ou l'appli officielle.",
+    "En bas des pages, il est écrit « SPÉCIMEN — Document synthétique… Sans valeur juridique ». Si c'est un vrai courrier reçu, vérifie ton dossier sur www.antai.gouv.fr avec le numéro d'avis.",
+    "Les calculs semblent corrects : 92 km/h mesurés, 87 km/h retenus, 1 point et 68,00 € pour une contravention de 3e classe. Pour les règles exactes, vérifie sur service-public.fr."
+   ],
+   "references": [
+    {
+     "nom": "N° de l'avis",
+     "valeur": "41 2087 1133 55"
+    },
+    {
+     "nom": "Date de l'avis",
+     "valeur": "20/11/2026"
+    },
+    {
+     "nom": "Immatriculation",
+     "valeur": "HB-618-QK"
+    },
+    {
+     "nom": "Numéro de télépaiement",
+     "valeur": "4126 2087 1133 5542"
+    },
+    {
+     "nom": "Clé",
+     "valeur": "63"
+    },
+    {
+     "nom": "Appareil",
+     "valeur": "Cinémomètre fixe n° 0F2241"
+    }
+   ],
+   "confiance": "haute",
+   "confiance_note": "Les 2 pages sont lisibles et complètes. Les dates limites dépendent du jour d'envoi de l'avis, qui n'est pas écrit. Celles indiquées sont calculées à partir du 20/11/2026, à vérifier. Le document porte la mention SPÉCIMEN. C'est de l'information générale, pas un conseil juridique."
+  }
+ ],
+ [
+  "PLIE-009",
+  "pdf",
+  2,
+  30447,
+  null,
+  {
+   "courrier": true,
+   "organisme": "Volta Énergies",
+   "type": "Facture de régularisation électricité",
+   "titre": "Volta te prélève 305,12 € demain",
+   "en_clair": "Ton compteur n'a pas été relevé pendant longtemps. Tu as payé selon des estimations, mais tu as consommé plus que prévu. Volta va prendre 305,12 € sur ton compte FR76 •••• •••• 4413 le 08/12/2026, c'est-à-dire demain.",
+   "sens": "payer",
+   "montant": "305,12 €",
+   "date_limite": "08/12/2026",
+   "urgence": "haute",
+   "risque": "Le paiement est prélevé automatiquement. Si ton compte n'a pas assez d'argent, le prélèvement peut être refusé. Le courrier dit que des pénalités peuvent alors être appliquées.",
+   "options": [
+    {
+     "titre": "Laisser le prélèvement se faire",
+     "quand": "Si tu as 305,12 € sur ton compte et que tu es d'accord avec la facture."
+    },
+    {
+     "titre": "Appeler pour payer en plusieurs fois",
+     "quand": "Si c'est trop cher d'un coup : appelle aujourd'hui le 09 77 42 10 30 (appel non surtaxé), avant le prélèvement du 08/12/2026."
+    },
+    {
+     "titre": "Faire une réclamation",
+     "quand": "Si tu penses qu'on te facture une période trop longue : écris depuis ton espace client avec ta référence client 7781 0563 22. Sans réponse en 2 mois, tu peux saisir gratuitement le Médiateur national de l'énergie (www.energie-mediateur.fr)."
+    },
+    {
+     "titre": "Utiliser ton chèque énergie",
+     "quand": "Si tu reçois le chèque énergie, tu peux l'utiliser pour payer cette facture."
+    }
+   ],
+   "a_verifier": [
+    "Les calculs sont justes : 41 862 - 36 950 = 4 912 kWh, puis 4 912 - 3 600 = 1 312 kWh, et le total fait bien 305,12 €.",
+    "Le compteur n'a pas été relevé pendant plus de 18 mois (du 22/04/2025 au 04/11/2026). Il existe une règle qui limite en général à 14 mois le rattrapage de consommation, sauf si l'accès au compteur était impossible à cause du client. Vérifie cette règle sur service-public.fr. Une partie de la facture pourrait être contestable.",
+    "Le prélèvement est demain. Il faut donc agir aujourd'hui si tu veux payer en plusieurs fois.",
+    "Ta mensualité reste à 58,00 €/mois alors que tu consommes plus que prévu. Tu risques une nouvelle facture de rattrapage en novembre 2027. Tu peux demander à augmenter la mensualité ou envoyer toi-même ton index depuis ton espace client."
+   ],
+   "references": [
+    {
+     "nom": "N° de facture",
+     "valeur": "3001 4472 819"
+    },
+    {
+     "nom": "Référence client",
+     "valeur": "7781 0563 22"
+    },
+    {
+     "nom": "Point de livraison (PDL)",
+     "valeur": "0219 4477 1180 52"
+    },
+    {
+     "nom": "N° de compteur",
+     "valeur": "0219 4477 1180"
+    },
+    {
+     "nom": "Offre",
+     "valeur": "Volta Essentielle — Base 6 kVA"
+    }
+   ],
+   "confiance": "haute",
+   "confiance_note": null
+  }
+ ],
+ [
+  "PLIE-010",
+  "pdf",
+  1,
+  16856,
+  null,
+  {
+   "courrier": true,
+   "organisme": "SAINT-CLAIR GESTION (agence qui gère ton logement pour M. Gérard POULAIN)",
+   "type": "Régularisation des charges locatives",
+   "titre": "Ton agence te réclame 362,88 € de charges",
+   "en_clair": "Chaque mois, tu as payé 115,00 € de provisions pour les charges de 2025. Les vraies charges de 2025 sont plus chères : 1 742,88 €. Il manque donc 362,88 €. Cette somme sera prise avec ton loyer de janvier 2027. À partir du 1er janvier 2027, tu paieras aussi 145,00 € de charges par mois au lieu de 115,00 €.",
+   "sens": "payer",
+   "montant": "362,88 €",
+   "date_limite": "janvier 2027",
+   "urgence": "moyenne",
+   "risque": "Si tu ne fais rien, les 362,88 € seront prélevés avec ton loyer de janvier 2027. Ta provision passera à 145,00 € par mois à partir du 1er janvier 2027.",
+   "options": [
+    {
+     "titre": "Accepter et payer avec le loyer",
+     "quand": "Si tu es d'accord avec le décompte et que tu peux payer en janvier 2027."
+    },
+    {
+     "titre": "Demander à voir les justificatifs",
+     "quand": "Si tu as un doute. Les factures et relevés sont disponibles à l'agence, sur rendez-vous, pendant six mois après l'envoi du courrier."
+    },
+    {
+     "titre": "Contester par écrit certaines lignes",
+     "quand": "Si des charges ne doivent pas être payées par le locataire (voir les points à vérifier). Écris à l'agence, de préférence par lettre recommandée, avant janvier 2027."
+    },
+    {
+     "titre": "Demander à payer en plusieurs fois",
+     "quand": "Si 362,88 € en une fois, c'est trop pour ton budget. Contacte l'agence au 02 61 91 77 05 ou à gestion@saintclair-immo.fr."
+    }
+   ],
+   "a_verifier": [
+    "Les calculs sont justes : le total fait bien 1 742,88 €, et 1 742,88 € moins 1 380,00 € fait bien 362,88 €.",
+    "Ligne « Honoraires de gestion courante du syndic » (214,60 €) : en règle générale, ces frais ne font pas partie des charges qu'un locataire doit payer. À vérifier sur service-public.fr (rubrique « charges locatives récupérables »).",
+    "Ligne « Assurance multirisque de l'immeuble » (96,30 €) : en général, l'assurance de l'immeuble est payée par le propriétaire, pas par le locataire. À vérifier sur service-public.fr.",
+    "Si ces deux lignes sont retirées, tu devrais 310,90 € de moins. Le solde serait alors de 51,98 € au lieu de 362,88 €.",
+    "La provision passe de 115,00 € à 145,00 € par mois. Ce montant est calculé sur le total actuel. Si certaines charges sont retirées, demande que la provision soit revue à la baisse."
+   ],
+   "references": [
+    {
+     "nom": "Référence locataire",
+     "valeur": "LOC 2238"
+    },
+    {
+     "nom": "Référence du courrier",
+     "valeur": "SCG · LOC 2238 · REGUL 2025"
+    },
+    {
+     "nom": "Lot",
+     "valeur": "n° 23 — T3, 2e étage"
+    },
+    {
+     "nom": "Compteur d'eau froide",
+     "valeur": "n° 44-2217"
+    },
+    {
+     "nom": "Propriétaire (bailleur)",
+     "valeur": "M. Gérard POULAIN"
+    },
+    {
+     "nom": "Gestionnaire",
+     "valeur": "Mme Anne Kervella"
+    },
+    {
+     "nom": "Date du courrier",
+     "valeur": "16 novembre 2026"
+    },
+    {
+     "nom": "Numéro sous le code-barres",
+     "valeur": "47 3615740 36"
+    }
+   ],
+   "confiance": "haute",
+   "confiance_note": "Le courrier est net et complet (une page, marquée 1/1). Les remarques sur les charges récupérables sont des informations générales, pas un conseil juridique. Vérifie-les sur service-public.fr."
+  }
+ ]
+]
