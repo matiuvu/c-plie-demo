@@ -1304,6 +1304,7 @@ if (window.claude && claude.use) claude.use('sample').then(async s => {
   const l = await s.limits().catch(() => null); SAMPLE_IMG = !!(l && l.images); SAMPLE_MAX = (l && l.images && l.images.maxCount) || 0;
 }).catch(() => {});
 const LANGS = [['fr', 'Français', 'français'], ['ar', 'العربية', 'arabe', 1], ['en', 'English', 'anglais'], ['es', 'Español', 'espagnol'], ['pt', 'Português', 'portugais'], ['tr', 'Türkçe', 'turc'], ['ro', 'Română', 'roumain'], ['uk', 'Українська', 'ukrainien'], ['ru', 'Русский', 'russe'], ['zh', '中文', 'chinois simplifié'], ['fa', 'دری', 'dari', 1], ['ps', 'پښتو', 'pachto', 1]];
+const FLAG = { fr: '🇫🇷', ar: '🇲🇦', en: '🇬🇧', es: '🇪🇸', pt: '🇵🇹', tr: '🇹🇷', ro: '🇷🇴', uk: '🇺🇦', ru: '🇷🇺', zh: '🇨🇳', fa: '🇦🇫', ps: '🇦🇫' };
 const langOf = c => LANGS.find(l => l[0] === c) || LANGS[0];
 const phoneLang = () => { const c = (navigator.language || 'fr').slice(0, 2); return LANGS.some(l => l[0] === c) ? c : 'fr'; };
 const UI = { // petits textes de l'écran résultat, traduits ; le reste vient de l'IA dans la langue choisie
@@ -1378,7 +1379,7 @@ V.reel = () => {
   const org = String(d.organisme || '?'), col = ORGC[[...org].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
   const urg = { haute: ['red', 'circle-alert'], moyenne: ['amber', 'clock-3'], basse: ['green', 'check'] }[d.urgence];
   const sens = d.sens === 'payer' ? ui(5) : d.sens === 'recevoir' ? ui(6) : ui(7);
-  const langs = `<div class="rl-langs" role="radiogroup" aria-label="Langue">${LANGS.map(l => `<button role="radio" aria-checked="${l[0] === R.lang}" class="${l[0] === R.lang ? 'on' : ''}" data-act="reallang" data-l="${l[0]}">${l[1]}</button>`).join('')}</div>`;
+  const langs = `<button class="rl-lang" data-act="langpick" aria-label="Changer de langue : ${esc(L[1])}"><span class="fl">${FLAG[L[0]]}</span>${L[0].toUpperCase()}${I('chevron-down', 14, 'currentColor', 2.4)}</button>`;
   const body = d.courrier === false ? `<div class="rl-card"><p>${esc(String(d.en_clair || ''))}</p></div>` : `
     <div class="rl-from"><span class="rl-av" style="background:${col}">${esc(org.trim().charAt(0).toUpperCase())}</span><div><b>${esc(org)}</b><span>${esc(String(d.type || ''))}</span></div>${urg ? `<span class="pill ${urg[0]}">${I(urg[1], 14, 'currentColor', 2.4)}</span>` : ''}</div>
     <h1 class="rl-title">${esc(String(d.titre || ''))}</h1>
@@ -1393,8 +1394,7 @@ V.reel = () => {
 <section class="screen light">
   ${hdr('Analyse réelle', true)}
   <div class="scroll pad">
-    <div class="rl-badge">${I('badge-check', 15, '#047857', 2.4)}Vraie analyse par l'IA, sur ${S.real && S.real.pages.length > 1 ? `tes ${S.real.pages.length} pages` : 'ta photo'}</div>
-    ${langs}
+    <div class="rl-top"><div class="rl-badge">${I('badge-check', 15, '#047857', 2.4)}Vraie analyse${S.real && S.real.pages.length > 1 ? ` · ${S.real.pages.length} pages` : ''}</div>${langs}</div>
     <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${body}</div>
     <p class="rl-legal">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. Ta photo n'est pas gardée par C-Plié.</p>
   </div>
@@ -1590,7 +1590,8 @@ app.addEventListener('click', e => {
       b.classList.toggle('on', CAM.torch); return;
     }
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
-    case 'reallang': { if (!S.real || ds.l === S.real.lang) return; S.real.lang = ds.l; S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'lecture'; render(0); return runReal(); }
+    case 'langpick': return sheet(`<h3>Dans quelle langue ?</h3><p>Je t'explique ton courrier dans ta langue. La lettre à l'administration reste en français.</p><div class="lang-grid">${LANGS.map(l => `<button class="${S.real && l[0] === S.real.lang ? 'on' : ''}" data-act="reallang" data-l="${l[0]}"><span class="fl">${FLAG[l[0]]}</span>${l[1]}</button>`).join('')}</div>`);
+    case 'reallang': { closeSheet(); if (!S.real || ds.l === S.real.lang) return; S.real.lang = ds.l; S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'lecture'; render(0); return runReal(); }
     case 'paysheet': return sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Payer 45 € en 2 minutes</h3><p>Copie le numéro, ouvre le site officiel et colle-le. Reviens ici pour copier la clé.</p>${telepayBox(true)}${offBtn('payAmende', 'payopen')}<p class="small">Payer, c'est reconnaître l'infraction : tu ne pourras plus contester ensuite.</p><button class="btn ghost" data-act="close">Plus tard</button>`);
     case 'payopen': { try { navigator.clipboard && navigator.clipboard.writeText(TELEPAY.num); } catch (e) {} setTimeout(() => sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Tu as payé ?</h3><p>Le numéro est déjà copié : colle-le dans la 1<sup>re</sup> case. Pour la 2<sup>e</sup> case, reviens copier la clé ou tape-la, c'est juste 2 chiffres.</p>${telepayBox(true)}<button class="btn" data-act="paid">Oui, j'ai payé 45 €</button><button class="btn ghost" data-act="close">Pas encore</button>`), 400); return; }
     case 'attpick': {
