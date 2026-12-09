@@ -82,3 +82,6 @@ Dans le code, les résumés sont dans `LAWS` (`prototype/src/app.js`).
 - Amende forfaitaire : paiement en une fois ; délais demandés au comptable public seulement pour l'amende majorée (à vérifier sur service-public.fr).
 - Art. 227-3 code pénal : ne pas payer une pension alimentaire fixée par décision de justice pendant plus de deux mois = abandon de famille (délit). Révision du montant : requête au juge aux affaires familiales, pour l'avenir seulement. (à reconfirmer)
 - Art. L213-4 CPCE (cité par l'IA pour 028) : paiement direct limité aux 6 derniers mois d'arriérés, remboursés sur 12 mois. (à vérifier sur Légifrance)
+- Art. L2224-12-4 III bis CGCT (eau, loi Warsmann) : fuite sur canalisation après compteur réparée, attestation de plombier dans le mois suivant l'information du service → facture plafonnée au double de la consommation moyenne (hors appareils ménagers, sanitaires, chauffage). (à reconfirmer)
+- Retraite régime général : recours devant la CRA dans les 2 mois (R142-1 CSS). (à reconfirmer)
+- Corrigé de l'utilisateur, cas 031 : art. 4 i) et p) loi du 6 juillet 1989 (pénalités et frais de relance interdits) ; commandement de payer : 6 semaines. Cas 035 : art. L113-3 code des assurances (suspension 30 jours après mise en demeure, résiliation 10 jours après). (à reconfirmer)
