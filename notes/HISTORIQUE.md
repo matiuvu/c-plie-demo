@@ -178,3 +178,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
   - 028 pension alimentaire : la lettre disait « ne vaut pas reconnaissance » → règle : dette fixée par un juge, jamais cette phrase ; ne jamais conseiller d'arrêter de payer (art. 227-3 code pénal) ; demander la révision au JAF.
 - L'utilisateur veut toujours laisser le choix : chaque lettre existe en **E-mail** et en **Recommandé** (onglets), avec la mention « Conseillé » et la raison (`canal_conseille`, `canal_pourquoi`). L'IA donne le corps une seule fois ; l'appli ajoute les en-têtes (expéditeur, destinataire, « À ville, le date », « Lettre recommandée avec AR », objet) pour la version papier (`paperText`).
 - Formule d'appel : si une personne est nommée sur le courrier, on l'écrit avec son nom (« Madame Garnier, »), pour savoir à qui on s'adresse. Sinon « Madame, Monsieur, ».
+- Banc v3 (13 dossiers complets, voir `tests/lot-3/`) : lettres de très bon niveau. Demandes de l'utilisateur traitées :
+  - **gain animé** en tête de solution (compteur 0 → X €, éclats) ; sans argent : temps de paperasse évité (estimation, marquée comme telle) et difficulté ; champs `gain_euros`, `gain_sens`, `complexite`, `temps_gagne` ;
+  - cartes « À payer » / « Date » : valeurs courtes + précision dessous, elles ne s'étirent plus ;
+  - bouton pour copier seulement l'objet ; onglet « Lettre recommandée » ;
+  - onglet e-mail : toujours « Envoyer mon e-mail » (mailto pré-rempli ; destinataire vide si le courrier n'en donne pas). Pas de recherche d'adresse sur Internet pour l'instant (impossible de la vérifier de façon sûre depuis l'appli) ;
+  - test 011 : l'IA doit trouver l'arnaque même sans la mention « société privée » → règle « arnaques » dans `REGLES`.

@@ -1372,3 +1372,27 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 .ds-seg button.on{background:#fff;color:var(--v2);box-shadow:0 8px 18px -12px rgba(60,20,200,.6)}
 .ds-seg em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:1px 7px;border-radius:99px;background:#D1FAE5;color:#047857}
 .ds-why2{display:flex;gap:6px;align-items:flex-start;margin:10px 2px 0;font-size:12.5px;line-height:1.45;color:#6B4A0A}.ds-why2 svg{flex:none;margin-top:1px}
+/* chiffres de la solution : chaque carte garde sa taille */
+.ds-figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.ds-figs .rl-fig b{font-size:19px}.ds-figs .rl-fig span{display:block;margin-top:4px;font-size:12.5px;line-height:1.4;font-weight:600;color:var(--mute)}.ds-figs .rl-fig.out span{color:#D9CFFF}
+.ds-figs .rl-fig.long{grid-column:1/-1}.ds-figs .rl-fig.long b{font-size:15.5px;line-height:1.35}
+.ds-obj{flex-direction:row!important;align-items:flex-start;gap:8px}.ds-obj>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ds-cp{flex:none;width:38px;height:38px;border:none;border-radius:12px;background:#EFEAFF;color:var(--v2);display:grid;place-items:center}
+.ds-seg button span{text-align:center;line-height:1.2}
+/* gain animé */
+.ds-win{position:relative;overflow:hidden;padding:20px 16px 14px;border-radius:26px;text-align:center;color:#fff;background:radial-gradient(90% 70% at 50% 0,rgba(52,211,153,.35),transparent 70%),linear-gradient(160deg,#0F2A2A,#0B1B33 60%,#160E3A);box-shadow:0 24px 44px -24px rgba(6,95,70,.9)}
+.ds-wn{display:flex;align-items:baseline;justify-content:center;gap:6px;font-weight:800;letter-spacing:-.04em}
+.ds-wn b{font-size:54px;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#ECFDF5,#6EE7B7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ds-wn span{font-size:30px;color:#6EE7B7}.ds-wn.t b{font-size:36px}
+.ds-win>p{margin:6px 0 0;font-size:14.5px;font-weight:700;color:#A7F3D0}
+.ds-win:not(.done) .ds-wn{transform:scale(.6);opacity:0}.ds-win.go .ds-wn{transform:none;opacity:1;transition:transform .7s var(--spring),opacity .4s}
+.ds-win.pop .ds-wn b{animation:wPop .5s var(--spring)}@keyframes wPop{40%{transform:scale(1.12)}}
+.ds-ws{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.ds-ws>div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.ds-ws small{font-size:11px;font-weight:700;color:#94A3B8}.ds-ws b{font-size:14px}.ds-ws em{display:flex;align-items:center;gap:3px;font-style:normal;font-size:11px;color:#6EE7B7}
+.ds-lv{display:flex;gap:3px;height:16px;align-items:center}.ds-lv u{width:12px;height:6px;border-radius:3px;background:rgba(255,255,255,.15);transition:background .3s}
+.ds-win.go .ds-lv u.on,.ds-win.done .ds-lv u.on{background:#6EE7B7}
+.ds-burst{position:absolute;left:50%;top:44px;pointer-events:none}.ds-burst i{position:absolute;width:7px;height:7px;border-radius:50%;background:#6EE7B7;opacity:0}
+.ds-burst i:nth-child(3n){background:#FFE36B}.ds-burst i:nth-child(4n){background:#C4B2FF;width:5px;height:5px}
+.ds-win.pop .ds-burst i{animation:wBurst .9s var(--ease) var(--t) both}
+@keyframes wBurst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.ds-win .ds-wn{transform:none!important;opacity:1!important}.ds-burst{display:none}}

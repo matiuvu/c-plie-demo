@@ -1487,7 +1487,7 @@ function normMsg(m) { // e-mail ET recommandé toujours possibles ; l'IA dit leq
   m.corps = fillDate(m.corps);
   return m;
 }
-const isPaper = m => m.mode === 'paper', isMail = m => m.mode === 'mail' && !!m.email;
+const isPaper = m => m.mode === 'paper';
 function paperText(m) { // version papier : en-têtes ajoutés par l'appli autour du même texte
   if (m.paper != null) return m.paper;
   const c = fillDate(m.corps);
@@ -1498,9 +1498,9 @@ function paperText(m) { // version papier : en-têtes ajoutés par l'appli autou
 const curText = m => isPaper(m) ? paperText(m) : fillDate(m.corps);
 function dActs(m) { // les boutons suivent la façon d'envoyer choisie
   if (isPaper(m)) return [['dpdf', 'file-down', 'PDF'], ['dprint', 'printer', 'Imprimer'], ['dpdfshare', 'share', dui(13)], ['dcopy', 'copy', dui(11)]];
-  return [...(m.email ? [['dmail', 'mail', dui(12)]] : []), ['dcopy', 'copy', dui(11)], ['dshare', 'share', dui(13)]];
+  return [['dmail', 'mail', dui(12)], ['dcopy', 'copy', dui(11)], ['dshare', 'share', dui(13)]];
 }
-const dMain = m => isPaper(m) ? ['dpdf', 'file-down', 'Télécharger ma lettre en PDF'] : isMail(m) ? ['dmail', 'mail', 'Envoyer mon e-mail'] : ['dcopy', 'copy', 'Copier mon message'];
+const dMain = m => isPaper(m) ? ['dpdf', 'file-down', 'Télécharger ma lettre en PDF'] : m.conseil === 'en_ligne' && !m.email ? ['dcopy', 'copy', 'Copier mon message'] : ['dmail', 'mail', 'Envoyer mon e-mail'];
 const STEPI = { envoyer: 'send', payer: 'euro', appeler: 'phone', en_ligne: 'external-link', documents: 'paperclip', attendre: 'hourglass', verifier: 'search' };
 const CANAL = { email: ['mail', 'Par e-mail'], recommande: ['file-check', 'En recommandé avec avis de réception'], courrier: ['send', 'Par courrier'], en_ligne: ['external-link', 'Sur l\'espace en ligne'] };
 const safeUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '';
@@ -1589,22 +1589,22 @@ V.dossier = () => {
   else if (s) {
     const m = s.message && typeof s.message === 'object' && s.message.corps ? normMsg(s.message) : null;
     const showTr = m && D.tr && m.traduction;
-    main = `
+    main = `${winHTML(s, D)}
     <div class="ds-hero">
       <div class="kicker">${I('sparkles', 15, '#FFE36B', 2.4)}${dui(3)}</div>
       <h1>${esc(String(s.verdict))}</h1>
       ${s.pourquoi ? `<p>${esc(String(s.pourquoi))}</p>` : ''}
       ${s.gain ? `<div class="ds-gain">${I('trending-down', 16, '#065F46', 2.4)}${esc(String(s.gain))}</div>` : ''}
     </div>
-    ${s.a_payer || s.date_limite ? `<div class="rl-figs">${s.a_payer ? `<div class="rl-fig out"><small>${dui(4)}</small><b>${esc(String(s.a_payer))}</b></div>` : ''}${s.date_limite ? `<div class="rl-fig"><small>${dui(5)}</small><b>${esc(String(s.date_limite))}</b></div>` : ''}</div>` : ''}
+    ${s.a_payer || s.date_limite ? `<div class="ds-figs">${s.a_payer ? `<div class="rl-fig out ${String(s.a_payer).length > 22 ? 'long' : ''}"><small>${dui(4)}</small><b>${esc(String(s.a_payer))}</b>${s.a_payer_quand ? `<span>${esc(String(s.a_payer_quand))}</span>` : ''}</div>` : ''}${s.date_limite ? `<div class="rl-fig ${String(s.date_limite).length > 22 ? 'long' : ''}"><small>${dui(5)}</small><b>${esc(String(s.date_limite))}</b>${s.date_conseil ? `<span>${esc(String(s.date_conseil))}</span>` : ''}</div>` : ''}</div>` : ''}
     ${A(s.etapes).length ? `<h3 class="rl-h">${dui(6)}</h3><ol class="ds-plan">${A(s.etapes).map((e, i) => { const u = safeUrl(e.lien); return `<li><span class="ds-dot">${I(STEPI[e.type] || 'check', 16, '#fff', 2.4)}</span><div><b>${esc(String(e.titre || ''))}</b>${e.quand ? `<em>${esc(String(e.quand))}</em>` : ''}<p>${esc(String(e.detail || ''))}</p>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${I('external-link', 14, 'currentColor', 2.4)}${esc(u.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a>` : ''}</div></li>`; }).join('')}</ol>` : ''}
     ${A(s.documents).length ? `<h3 class="rl-h">${dui(7)}</h3><div class="ds-docs">${A(s.documents).map((x, i) => `<button class="ds-doc ${D.done[i] ? 'on' : ''}" data-act="ddoc" data-i="${i}"><span class="ds-box">${I('check', 14, '#fff', 3)}</span><span><b>${esc(String(x.nom || ''))}${x.obligatoire === false ? ' <small>(si tu l\'as)</small>' : ''}</b><small>${esc(String(x.detail || ''))}</small></span></button>`).join('')}</div>` : ''}
     ${m ? `<h3 class="rl-h">${dui(8)}</h3>
     <div class="ds-letter">
-      <div class="ds-seg" role="tablist">${[['mail', m.conseil === 'en_ligne' ? 'mail' : 'mail', m.conseil === 'en_ligne' ? 'Message en ligne' : 'E-mail', m.conseil !== 'recommande'], ['paper', 'file-check', 'Recommandé', m.conseil === 'recommande']].map(([k, ic, t, rec]) => `<button role="tab" aria-selected="${m.mode === k}" class="${m.mode === k ? 'on' : ''}" data-act="dmode" data-v="${k}">${I(ic, 16, 'currentColor', 2.4)}<span>${t}</span>${rec ? '<em>Conseillé</em>' : ''}</button>`).join('')}</div>
+      <div class="ds-seg" role="tablist">${[['mail', m.conseil === 'en_ligne' ? 'mail' : 'mail', m.conseil === 'en_ligne' ? 'Message en ligne' : 'E-mail', m.conseil !== 'recommande'], ['paper', 'file-check', 'Lettre recommandée', m.conseil === 'recommande']].map(([k, ic, t, rec]) => `<button role="tab" aria-selected="${m.mode === k}" class="${m.mode === k ? 'on' : ''}" data-act="dmode" data-v="${k}">${I(ic, 16, 'currentColor', 2.4)}<span>${t}</span>${rec ? '<em>Conseillé</em>' : ''}</button>`).join('')}</div>
       ${m.canal_pourquoi ? `<p class="ds-why2">${I('lightbulb', 14, '#9A5B00', 2.2)}<span>${esc(String(m.canal_pourquoi))}</span></p>` : ''}
       ${isPaper(m) ? `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.postale || 'Adresse postale non indiquée : regarde sur le courrier ou leur site')}</span></div>`
-      : `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.email || (m.conseil === 'en_ligne' ? 'Dans la messagerie de ton espace en ligne : copie ce message' : 'Pas d\'e-mail sur le courrier : cherche le formulaire de contact sur leur site, ou choisis le recommandé'))}</span></div>${m.objet && !showTr ? `<div class="ds-obj"><small>Objet</small><b>${esc(String(m.objet))}</b></div>` : ''}`}
+      : `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.email || (m.conseil === 'en_ligne' ? 'Dans la messagerie de ton espace en ligne : copie ce message' : 'Pas d\'adresse e-mail sur le courrier : ton e-mail s\'ouvre déjà rempli, il te reste à ajouter l\'adresse (prends-la sur leur site officiel)'))}</span></div>${m.objet && !showTr ? `<div class="ds-obj"><div><small>Objet</small><b>${esc(String(m.objet))}</b></div><button class="ds-cp" data-act="dcopyobj" aria-label="Copier l'objet">${I('copy', 16, 'currentColor', 2.2)}</button></div>` : ''}`}
       <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : esc(curText(m)).replace(/\[[^\]\n]{1,90}\]/g, x => `<mark class="ds-m">${x}</mark>`)}</div>
       ${showTr ? '' : `<p class="ds-hint">${I('pencil', 13, 'currentColor', 2.4)}Touche le texte pour le modifier. Remplace ce qui est [entre crochets].</p>`}
       <div class="ds-acts">${dActs(m).map(([a, ic, t]) => `<button data-act="${a}">${I(ic, 18, 'currentColor', 2.2)}${t}</button>`).join('')}</div>
@@ -1627,7 +1627,32 @@ V.dossier = () => {
   ${s ? `<div class="dock">${s.message && s.message.corps ? (([a, ic, t]) => `<button class="btn" data-act="${a}">${I(ic, 20, '#fff')}${t}</button>`)(dMain(s.message)) : `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>`}</div>` : ''}
 </section>`;
 };
+/* Le gain du courrier : l'argent économisé (compteur animé), sinon le temps et la complexité évités */
+const CPLX = ['', 'Simple', 'Facile', 'Technique', 'Complexe', 'Très complexe'];
+const dur = n => { n = Math.round(+n || 0); return n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ' ' + String(n % 60).padStart(2, '0') : ''}`; };
+function winHTML(s, D) {
+  const g = +s.gain_euros > 0 ? Math.round(+s.gain_euros * 100) / 100 : 0, c = Math.max(1, Math.min(5, Math.round(+s.complexite || 0))), t = +s.temps_gagne > 0 ? Math.min(+s.temps_gagne, 600) : 0;
+  if (!g && !s.complexite && !t) return '';
+  const lab = { evite: 'que tu ne paieras pas à tort', recupere: 'à récupérer', economise: 'économisés' }[s.gain_sens] || 'économisés';
+  const done = D.won; D.won = true;
+  const fmt = v => v.toLocaleString('fr-FR', { minimumFractionDigits: g % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  return `<div class="ds-win ${done ? 'done' : ''}" data-win>
+    ${g ? `<div class="ds-wn"><b data-count="${g}" data-dec="${g % 1 ? 2 : 0}">${done ? fmt(g) : '0'}</b><span>€</span></div><p>${lab}</p>`
+    : `<div class="ds-wn t"><b>${t ? '≈ ' + dur(t) : CPLX[c]}</b></div><p>${t ? 'de paperasse évitée' : 'démarche préparée pour toi'}</p>`}
+    <div class="ds-ws"><div><small>Difficulté</small><i class="ds-lv">${[1, 2, 3, 4, 5].map(k => `<u class="${k <= c ? 'on' : ''}" style="transition-delay:${400 + k * 90}ms"></u>`).join('')}</i><em>${CPLX[c]}</em></div>${g && t ? `<div><small>Temps gagné</small><b>≈ ${dur(t)}</b><em>estimation</em></div>` : ''}<div><small>Ta réponse</small><b>${s.message ? 'Prête' : 'Plan prêt'}</b><em>${I('check', 12, '#6EE7B7', 3)}à relire</em></div></div>
+    <span class="ds-burst" aria-hidden="true">${Array.from({ length: 14 }, (_, k) => `<i style="--a:${k * 360 / 14}deg;--d:${60 + (k % 3) * 22}px;--t:${(k % 4) * 40}ms"></i>`).join('')}</span>
+  </div>`;
+}
+function winAnim() {
+  const w = app.querySelector('.screen:last-child [data-win]'); if (!w || w.classList.contains('done')) return;
+  requestAnimationFrame(() => w.classList.add('go'));
+  const b = w.querySelector('[data-count]'); if (!b) return;
+  const to = +b.dataset.count, dec = +b.dataset.dec, t0 = performance.now(), T = 1500;
+  const f = now => { if (!b.isConnected) return; const k = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - k, 4); b.textContent = (to * e).toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec }); if (k < 1) requestAnimationFrame(f); else { w.classList.add('pop'); navigator.vibrate && navigator.vibrate(18); } };
+  timers.push(setTimeout(() => requestAnimationFrame(f), 350));
+}
 function dossierAnim() {
+  winAnim();
   const el = app.querySelector('.screen:last-child [data-think]'); if (!el) return;
   let i = 0; const t = () => { if (!el.isConnected) return; el.classList.remove('sw'); void el.offsetWidth; el.textContent = THINK[i++ % THINK.length]; el.classList.add('sw'); timers.push(setTimeout(t, 3000)); };
   timers.push(setTimeout(t, 2200));
@@ -1887,6 +1912,7 @@ app.addEventListener('click', e => {
     case 'dfill': { closeSheet(); const mk = app.querySelector('.screen:last-child .ds-body .ds-m'); if (mk) { mk.scrollIntoView({ block: 'center', behavior: 'smooth' }); const r = document.createRange(); r.selectNodeContents(mk); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); mk.closest('.ds-body').focus(); } return; }
     case 'dholesgo': { closeSheet(); const f = S.afterHoles; S.afterHoles = null; return f && f(); }
     case 'dmail': return checkHoles(dMail);
+    case 'dcopyobj': { const m = S.real.dossier.sol.message; (navigator.clipboard ? navigator.clipboard.writeText(String(m.objet || '')) : Promise.reject()).then(() => toast('Objet copié')).catch(() => toast('Copie impossible ici', false)); return; }
     case 'dmode': { const m = S.real.dossier.sol.message; if (m.mode === ds.v) return; m.mode = ds.v; return rerender(); }
     case 'dshare': return dShare();
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
