@@ -1644,6 +1644,250 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 .acc-wel .welcome{padding-top:60px}
 @media (max-height:640px){.acc-wel .welcome{padding-top:52px}}
 
+/* dossier.css */
+/* ==========================================================================
+   Zone « dossier » : Régler ce courrier (questions, puis solution prête à envoyer)
+   Chargé après style.css : surcharge les anciens styles .ds-*.
+   Une seule couleur d'accent (violet), neutres encre, surfaces calmes.
+   ========================================================================== */
+.ds{--dk:#14102B;--d2:#2A2450;--dm:#6B6585;--dl:rgba(27,19,64,.08);--dv:#5B2EF5;--dvs:#F1ECFF;--dsurf:#fff;--dE:cubic-bezier(.2,.8,.2,1)}
+.ds .rl-body{gap:16px;margin-top:4px}
+.ds .scroll.pad{padding-bottom:128px}
+
+/* ---------- Contexte + progression ---------- */
+.ds-prog{gap:4px;padding:2px 20px 10px}
+.ds-prog i{height:3px;border-radius:3px;background:rgba(27,19,64,.09)}
+.ds-prog i.on{background:var(--dv)}
+.ds-prog i.cur{background:linear-gradient(90deg,var(--dv) 45%,rgba(27,19,64,.09) 45%);background-size:240% 100%}
+.ds-ctx{flex-direction:row;align-items:baseline;gap:6px;margin:0 0 14px;font-size:12.5px;line-height:1.4;white-space:nowrap;overflow:hidden}
+.ds-ctx b{flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:700;color:var(--d2)}
+.ds-ctx span{flex:1;min-width:0;color:var(--dm)}
+.ds-ctx b+span::before{content:'·';margin-inline-end:6px;color:#B9B3CC}
+
+/* ---------- Question : un écran net ---------- */
+.ds-q{gap:0;animation:none}
+.ds-qh{margin-bottom:10px}
+.ds-step{padding:0;background:none;border-radius:0;color:var(--dm);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;animation:dqUp .4s var(--dE) both}
+.ds-step b{color:var(--dv);font-weight:800}
+.ds-q h1{font-size:25px;line-height:1.2;letter-spacing:-.035em;color:var(--dk);font-weight:800;text-wrap:balance;animation:dqUp .5s var(--dE) 40ms both}
+.ds-why{margin-top:10px;padding:0;background:none;border-radius:0;gap:8px;font-size:14px;line-height:1.5;color:var(--dm);animation:dqUp .5s var(--dE) 80ms both}
+.ds-why svg{margin-top:2px;color:#A49CC0}
+.ds-ch{gap:10px;margin-top:22px}
+.ds-c{position:relative;justify-content:flex-start;gap:14px;min-height:62px;padding:12px 16px 12px 12px;padding-inline:12px 16px;border:1px solid var(--dl);border-radius:18px;background:var(--dsurf);font-size:16px;font-weight:700;color:var(--dk);box-shadow:0 1px 2px rgba(27,19,64,.04),0 6px 16px -12px rgba(27,19,64,.25);animation:dqIn .45s var(--dE) both;transition:transform .16s var(--dE),border-color .18s,background .18s,box-shadow .18s;-webkit-tap-highlight-color:transparent}
+.ds-c>span{flex:1;min-width:0}
+.ds-c .ds-k{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#F4F2F9;color:var(--dm);font-style:normal;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;transition:background .18s,color .18s}
+.ds-c svg{color:#C9C3DA;transition:transform .2s var(--dE),color .18s}
+.ds-c:active{transform:scale(.985);border-color:var(--dv);background:#FAF8FF;box-shadow:0 0 0 3px rgba(91,46,245,.12)}
+.ds-c:active .ds-k{background:var(--dv);color:#fff}
+.ds-c:active svg{color:var(--dv);transform:translateX(3px)}
+[dir=rtl] .ds-c:active svg{transform:scaleX(-1) translateX(3px)}
+@media (hover:hover){.ds-c:hover{border-color:rgba(91,46,245,.35)}.ds-c:hover svg{color:var(--dv)}}
+
+.ds-alt{display:grid;grid-template-columns:auto 1fr 48px;gap:8px;margin-top:14px;animation:dqIn .45s var(--dE) both}
+.ds-alt button{min-width:0;min-height:48px;padding:0 10px;border:1px dashed rgba(27,19,64,.16);border-radius:14px;background:transparent;color:var(--d2);font-size:13.5px;font-weight:700;gap:7px;white-space:nowrap;transition:background .18s,transform .16s var(--dE)}
+.ds-alt button span{overflow:hidden;text-overflow:ellipsis}
+.ds-alt button svg{flex:none;color:var(--dm)}
+.ds-alt button:first-child{padding:0 6px;border-color:transparent;color:var(--dm);text-decoration:underline;text-decoration-color:rgba(107,101,133,.35);text-underline-offset:4px}
+.ds-alt button:first-child svg{display:none}
+.ds-alt button:active{background:rgba(27,19,64,.05);transform:scale(.97)}
+.ds-alt .ds-vo{width:48px;min-width:48px;border:0;border-radius:14px;background:var(--dk);color:#fff;box-shadow:0 8px 18px -10px rgba(20,16,43,.8)}
+.ds-alt .ds-vo svg{color:#fff}
+.ds-or{display:flex;align-items:center;gap:10px;margin:18px 0 -8px;color:#A49CC0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.ds-or::before,.ds-or::after{content:'';flex:1;height:1px;background:var(--dl)}
+
+/* Mensualités : le montant par mois en grand, la durée en dessous */
+.ds-mens{flex-direction:column;align-items:stretch;gap:0;margin-top:22px;padding:18px 18px 14px;border-radius:22px;background:var(--dk);color:#fff;box-shadow:0 18px 34px -22px rgba(20,16,43,.9);animation:dqIn .5s var(--dE) 100ms both}
+.ds-me,.ds-mv{padding:0;border-radius:0;background:none;box-shadow:none;align-items:flex-start}
+.ds-me{flex-direction:row;align-items:baseline;gap:8px;color:#fff}
+.ds-me b{font-size:38px;line-height:1.05;letter-spacing:-.04em;font-weight:800}
+.ds-me span{font-size:14px;font-weight:600;color:#B8B0D9}
+.ds-mv{flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px;margin-top:6px}
+.ds-mv>span{font-size:14px;font-weight:600;color:#D8D2F0}.ds-mv>span b{font-size:14px;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+.ds-mv small{font-size:12.5px;font-weight:600;color:#B8B0D9;font-variant-numeric:tabular-nums}
+.ds-mens .ds-range{height:6px;margin:18px 0 8px;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.16) var(--p))}
+.ds-mens .ds-range::-webkit-slider-thumb{width:28px;height:28px;border:0;background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.14),0 6px 14px -4px rgba(0,0,0,.6)}
+.ds-mens .ds-range::-moz-range-thumb{border:0}
+.ds-mens .ds-mr{color:#8F87B3;font-size:12px}
+.ds-mok{margin-top:12px;animation:dqIn .45s var(--dE) 180ms both}
+
+/* Fil des réponses */
+.ds-trail{gap:0;margin-top:22px;padding:4px 0 0;border-top:1px solid var(--dl)}
+.ds-th{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.ds-th small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dm)}
+.ds-undo{margin:0;padding:8px 0;color:var(--dv);font-size:13px}
+.ds-qa{flex-direction:row;align-items:flex-start;gap:10px;padding:8px 0;font-size:12.5px}
+.ds-qa+.ds-qa{border-top:1px solid rgba(27,19,64,.05)}
+.ds-qa>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ds-qa span{color:var(--dm);line-height:1.4}.ds-qa b{font-size:14px;color:var(--dk)}
+.ds-qk{flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;display:grid;place-items:center;background:var(--dvs);color:var(--dv)}
+
+/* ---------- Réflexion : une lettre qui s'écrit ---------- */
+.ds-think{gap:18px;padding:34px 10px 8px;animation:dqIn .4s var(--dE) both}
+.ds-paper{position:relative;width:128px;height:156px;padding:22px 18px;border-radius:10px;background:#fff;display:flex;flex-direction:column;gap:11px;box-shadow:0 1px 0 rgba(27,19,64,.04),0 24px 44px -24px rgba(40,20,110,.55),0 0 0 1px var(--dl);transform:rotate(-2deg)}
+.ds-paper::before{content:'';position:absolute;inset:6px -6px -6px 6px;z-index:-1;border-radius:10px;background:#EEEAF7;transform:rotate(4deg)}
+.ds-paper i{display:block;height:5px;border-radius:3px;background:#ECE8F6;position:relative;overflow:hidden}
+.ds-paper i::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--dv);transform-origin:left;transform:scaleX(0);animation:dsWrite 3.5s var(--dE) infinite}
+.ds-paper i:nth-child(1){width:46%}.ds-paper i:nth-child(1)::after{background:var(--dk)}
+.ds-paper i:nth-child(2){width:100%;margin-top:6px}.ds-paper i:nth-child(2)::after{animation-delay:.35s}
+.ds-paper i:nth-child(3){width:92%}.ds-paper i:nth-child(3)::after{animation-delay:.7s}
+.ds-paper i:nth-child(4){width:100%}.ds-paper i:nth-child(4)::after{animation-delay:1.05s}
+.ds-paper i:nth-child(5){width:64%}.ds-paper i:nth-child(5)::after{animation-delay:1.4s}
+.ds-paper i:nth-child(n+2)::after{background:#C9BCFF}
+@keyframes dsWrite{0%{transform:scaleX(0)}22%,78%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.ds-think b{font-size:16px;font-weight:700;color:var(--dk);letter-spacing:-.01em}
+.ds-dots{display:flex;gap:5px}.ds-dots i{width:6px;height:6px;border-radius:50%;background:var(--dv);opacity:.25;animation:dsDot 1.2s ease-in-out infinite}
+.ds-dots i:nth-child(2){animation-delay:.15s}.ds-dots i:nth-child(3){animation-delay:.3s}
+@keyframes dsDot{40%{opacity:1;transform:translateY(-3px)}}
+
+/* ---------- Solution : le verdict ---------- */
+.ds-hero{padding:18px 18px 16px;border-radius:24px;background:radial-gradient(120% 80% at 100% 0,rgba(124,77,255,.32),transparent 60%),var(--dk);box-shadow:0 22px 40px -26px rgba(20,16,43,.95);animation:dqIn .55s var(--dE) both}
+.ds-hk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#C9F5DF}
+.ds-ok{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#34D399;color:var(--dk);animation:dsPop .5s var(--spring) .25s both}
+@keyframes dsPop{from{transform:scale(0)}}
+.ds-hk .say{margin-inline-start:auto}
+.ds-hl{display:block;margin-top:16px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9C93C6}
+.ds-hero h1{margin:6px 0 0;font-size:23px;line-height:1.22;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+.ds-hero>p{margin:8px 0 0;font-size:14px;line-height:1.55;color:#C7C0E4}
+.ds-figs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:16px;border-radius:16px;background:rgba(255,255,255,.06);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset}
+.ds-fig{min-width:0;padding:12px 14px}
+.ds-fig+.ds-fig{border-inline-start:1px solid rgba(255,255,255,.08)}
+.ds-fig.long,.ds-fig:only-child{grid-column:1/-1}
+.ds-figs:has(.long) .ds-fig+.ds-fig{border-inline-start:0;border-top:1px solid rgba(255,255,255,.08)}
+.ds-fig small{display:block;font-size:11.5px;font-weight:700;color:#9C93C6}
+.ds-fig b{display:block;margin-top:3px;font-size:19px;line-height:1.25;letter-spacing:-.02em;font-weight:800;color:#fff;overflow-wrap:anywhere}
+.ds-fig.long b{font-size:16px}
+.ds-fig span{display:block;margin-top:4px;font-size:12.5px;line-height:1.4;color:#B8B0D9}
+.ds-gain{display:flex;align-items:center;gap:10px;margin-top:12px;padding:0;background:none;border-radius:0;color:#6EE7B7;font-size:15px;font-weight:800;line-height:1.3}
+.ds-gain>span{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(52,211,153,.14)}
+.ds-gain b{font-weight:800}
+
+/* Titres de section */
+.ds-h{display:flex;align-items:center;gap:10px;margin:14px 2px -4px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dm)}
+.ds-h::after{content:'';flex:1;height:1px;background:var(--dl)}
+
+/* Plan d'étapes */
+.ds-plan{padding:6px 16px;border-radius:20px;background:var(--dsurf);box-shadow:0 0 0 1px var(--dl)}
+.ds-plan li{gap:14px;padding:14px 0;animation:dqIn .45s var(--dE) both}
+.ds-plan li+li{border-top:1px solid rgba(27,19,64,.06)}
+.ds-plan li:not(:last-child)::before{display:none}
+.ds-dot{width:28px;height:28px;margin-top:1px;border-radius:50%;background:var(--dvs);box-shadow:none;color:var(--dv);font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.ds-plan li:first-child .ds-dot{background:var(--dv);color:#fff}
+.ds-plan li>div{padding-top:0}
+.ds-plan em{display:flex;align-items:center;gap:5px;margin:0 0 3px;padding:0;background:none;border-radius:0;color:var(--dv);font-size:12px;font-weight:700}
+.ds-plan b{font-size:15.5px;line-height:1.3;color:var(--dk)}
+.ds-plan p{margin-top:4px;font-size:14px;color:var(--dm)}
+.ds-plan a{min-height:32px;margin-top:6px;color:var(--dv);font-size:13.5px}
+
+/* Pièces à joindre : une liste à cocher */
+.ds-docs{gap:0;padding:2px 14px;border-radius:20px;background:var(--dsurf);box-shadow:0 0 0 1px var(--dl)}
+.ds-doc{gap:12px;padding:13px 0;border-radius:0;background:none;box-shadow:none;align-items:center}
+.ds-doc+.ds-doc{border-top:1px solid rgba(27,19,64,.06)}
+.ds-box{width:24px;height:24px;border-radius:8px;border:1.5px solid #CFC9DE}
+.ds-doc.on .ds-box{background:var(--dv);border-color:var(--dv)}
+.ds-doc b{font-size:15px;color:var(--dk)}.ds-doc>span>small{color:var(--dm)}
+
+/* ---------- La lettre ---------- */
+.ds-letter{padding:0;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column}
+.ds-seg{gap:4px;padding:4px;border-radius:16px;background:rgba(27,19,64,.06)}
+.ds-seg button{flex-direction:row;flex-wrap:wrap;gap:6px;min-height:52px;padding:6px 8px;border-radius:12px;color:var(--dm);font-size:13.5px;font-weight:700}
+.ds-seg button.on{background:#fff;color:var(--dk);box-shadow:0 1px 2px rgba(27,19,64,.08),0 6px 14px -8px rgba(27,19,64,.3)}
+.ds-seg button.on svg{color:var(--dv)}
+.ds-seg em{flex-basis:100%;padding:0;border-radius:0;background:none;color:#059669;font-size:11px;font-weight:700;letter-spacing:.02em;line-height:1}
+.ds-seg button:not(.on) em{color:var(--dm)}
+.ds-why2{gap:7px;margin:10px 4px 0;font-size:13px;line-height:1.45;color:var(--dm)}
+.ds-why2 svg{color:#A49CC0}
+
+/* Formulaire « À compléter » */
+.ds-fill{margin:14px 0 0;padding:14px 14px 6px;border-radius:20px;background:#fff;border:0;box-shadow:0 0 0 1px var(--dl),0 10px 24px -20px rgba(27,19,64,.4)}
+.ds-fh b{gap:9px;font-size:15px;color:var(--dk)}
+.ds-fi{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#FFF4D1;color:#A16207}
+.ds-fh span{padding:4px 9px;border-radius:9px;background:#FFF4D1;color:#92400E;font-size:12.5px}
+.ds-fp{margin:6px 0 4px;font-size:13px;font-weight:500;color:var(--dm)}
+.ds-f{padding:12px 0;border-top:1px solid rgba(27,19,64,.06)}
+.ds-f:first-of-type{border-top:0}
+.ds-fl{gap:8px;font-size:14px;font-weight:700;color:var(--d2)}
+.ds-fl .say.sm{width:28px;height:28px;background:var(--dvs);color:var(--dv)}
+.ds-fx{position:relative;gap:0;margin-top:8px}
+.ds-fx input{height:48px;padding:0 52px 0 14px;border:1px solid rgba(27,19,64,.14);border-radius:14px;background:#FBFAFD;font-size:15.5px;color:var(--dk);transition:border-color .18s,box-shadow .18s,background .18s}
+.ds-fx input::placeholder{color:#A9A3BC}
+.ds-fx input:focus{border-color:var(--dv);background:#fff;box-shadow:0 0 0 3px rgba(91,46,245,.14)}
+.ds-f.ok .ds-fx input{border-color:#34D399;background:#F3FCF8}
+.ds-fx .ds-mic{position:absolute;right:4px;top:4px;width:40px;height:40px;border-radius:11px;background:transparent;color:var(--dm)}
+.ds-fx .ds-mic:active{background:var(--dvs);color:var(--dv)}
+.ds-fk{margin-top:5px;font-size:11.5px;color:var(--dm)}
+
+/* Enveloppe (recommandé) */
+.ds-env{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(27,19,64,.04)}
+.ds-envi{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#fff;color:var(--dv);box-shadow:0 0 0 1px var(--dl)}
+.ds-env .ds-to{margin:0;min-width:0}
+
+/* La feuille : ressemble à une vraie lettre */
+.ds-sheet{position:relative;margin-top:14px;border-radius:6px;background:#fff;box-shadow:0 0 0 1px rgba(27,19,64,.07),0 2px 4px rgba(27,19,64,.04),0 24px 40px -28px rgba(27,19,64,.55)}
+.ds-sheet::before,.ds-sheet::after{content:'';position:absolute;z-index:-1;left:8px;right:8px;bottom:-5px;height:20px;border-radius:0 0 6px 6px;background:#F6F4FA;box-shadow:0 0 0 1px rgba(27,19,64,.06)}
+.ds-sheet::after{left:16px;right:16px;bottom:-10px;background:#EFECF6}
+.ds-sheet .ds-to,.ds-sheet .ds-obj{display:grid!important;grid-template-columns:52px 1fr;align-items:baseline;gap:8px;margin:0;padding:11px 16px;border-bottom:1px solid rgba(27,19,64,.07);font-family:inherit;font-size:13.5px}
+.ds-sheet .ds-obj{grid-template-columns:52px 1fr 36px;align-items:center}
+.ds-to small,.ds-obj small{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#A49CC0}
+.ds-to>div,.ds-obj>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ds-to b,.ds-obj b{color:var(--dk);font-weight:700}
+.ds-to span{color:var(--dm);font-size:13px;line-height:1.4}
+.ds-cp{width:36px;height:36px;border-radius:10px;background:transparent;color:var(--dm)}
+.ds-cp:active{background:var(--dvs);color:var(--dv)}
+.ds-sheet .ds-body{margin:0;max-height:none;overflow:visible;padding:20px 20px 26px;border:0;border-radius:0 0 6px 6px;background:transparent;font-family:Georgia,'Times New Roman',serif;font-size:14.5px;line-height:1.65;color:#221D33}
+.ds-sheet.paper .ds-body{border-radius:6px;padding:24px 22px 30px;font-size:14px}
+.ds-body[contenteditable]:focus{box-shadow:0 0 0 2px var(--dv);border-radius:6px}
+.ds-body .ds-m,.ds-m{padding:1px 3px;border-radius:4px;background:#FFF1C2;color:#854D0E;box-shadow:inset 0 -1.5px 0 #F5C84C;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:.9em;font-weight:600}
+.ds-m.ok{background:#E3F8EE;color:#065F46;box-shadow:inset 0 -1.5px 0 #6EE7B7;font-family:inherit;font-size:1em;font-weight:inherit}
+.ds-hint{gap:6px;margin:16px 4px 0;font-size:12.5px;line-height:1.45;color:var(--dm);align-items:flex-start}
+.ds-hint svg{margin-top:2px}
+
+/* Actions secondaires (la principale est dans le bas de l'écran) */
+.ds-acts{display:flex!important;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ds-acts button{flex:1 1 0;min-width:0;min-height:46px;flex-direction:row;gap:7px;padding:0 10px;border-radius:14px;background:#fff;color:var(--dk);font-size:13.5px;font-weight:700;box-shadow:0 0 0 1px var(--dl);transition:transform .16s var(--dE),background .18s}
+.ds-acts button svg{flex:none;color:var(--dv)}
+.ds-acts button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-acts button:active{transform:scale(.97);background:#FAF8FF}
+.ds-tr{justify-content:flex-start;width:auto;align-self:flex-start;min-height:44px;margin-top:6px;padding:10px 4px;color:var(--dv)}
+
+/* Ensuite / Attention : une seule carte, deux lignes */
+.ds-next{display:flex;flex-direction:column;padding:2px 16px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--dl);margin-top:4px}
+.ds-nx{display:flex;gap:12px;padding:14px 0}
+.ds-nx+.ds-nx{border-top:1px solid rgba(27,19,64,.06)}
+.ds-ni{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--dvs);color:var(--dv)}
+.ds-nx.warn .ds-ni{background:#FFF4D1;color:#A16207}
+.ds-nx small{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dm)}
+.ds-nx p{margin:3px 0 0;font-size:14.5px;line-height:1.5;color:var(--d2)}
+.ds .rl-legal{margin-top:18px;font-size:12px;color:#8F89A6}
+
+/* Panneaux : réponse libre, cases manquantes */
+.ds-holes{display:flex;flex-wrap:wrap;gap:6px}
+.ds-holes .ds-m{padding:5px 9px;border-radius:9px;font-size:13.5px}
+.ds-fw{gap:8px}.ds-free{min-height:110px;margin:4px 0 6px;border:1px solid rgba(27,19,64,.14);border-radius:16px;background:#FBFAFD;font-size:15.5px;line-height:1.5}
+.ds-free:focus{border-color:#5B2EF5;background:#fff;box-shadow:0 0 0 3px rgba(91,46,245,.14)}
+.ds-mic.big{width:52px;height:52px;border-radius:16px;background:#14102B;color:#fff}
+
+/* Mouvements */
+@keyframes dqUp{from{opacity:0;transform:translateY(10px)}}
+@keyframes dqIn{from{opacity:0;transform:translateY(12px) scale(.99)}}
+@media (prefers-reduced-motion:reduce){.ds *{animation-duration:.01ms!important;animation-delay:0ms!important}}
+
+/* Petits écrans */
+@media (max-width:370px){
+  .ds-q h1{font-size:23px}
+  .ds-alt{gap:6px}
+  .ds-alt button:not(.ds-vo) svg{display:none}
+  .ds-alt button{font-size:13px;gap:5px;padding:0 8px}
+  .ds-hero h1{font-size:21.5px}
+  .ds-me b{font-size:34px}
+  .ds-sheet .ds-to,.ds-sheet .ds-obj{grid-template-columns:46px 1fr;padding-inline:14px}
+  .ds-sheet .ds-obj{grid-template-columns:46px 1fr 36px}
+  .ds-sheet .ds-body{padding-inline:16px}
+}
+
+/* Montants : toujours lisibles dans le bon sens, même en arabe */
+.ds-me b,.ds-mv small,.ds-fig b,.ds-gain b,.ds-fh span{unicode-bidi:plaintext}
+[dir=rtl] .ds-mr{direction:ltr}
+
 /* resultat.css */
 /* Zone « resultat » : écran du résultat de la vraie analyse (V.reel), carte gain, radar, choix de langue.
    Tout est préfixé .rl-screen (ou .lp-*) pour ne rien changer aux autres écrans. */
@@ -3863,10 +4107,10 @@ function lectureDone(R) { // l'IA a répondu : on surligne ce qu'elle a trouvé,
 
 /* ---------- Régler ce courrier : questions sur la situation, puis la solution clé en main ---------- */
 const DUI = { // petits textes fixes de cet écran, traduits ; le reste vient de l'IA
-  fr: ['Régler ce courrier', 'Je ne sais pas', 'Répondre autrement', 'Ce que je te conseille', 'À payer maintenant', 'À faire avant le', 'Ton plan', 'Pièces à joindre', 'Ta lettre est prête', 'Ensuite', 'Attention', 'Copier', 'E-mail', 'Partager', 'Voir la traduction', 'Voir la lettre en français', 'Question', 'Changer ma réponse', 'Je réfléchis à ta situation…'],
-  en: ['Sort out this letter', 'I don\'t know', 'Other answer', 'My advice', 'To pay now', 'Act before', 'Your plan', 'Documents to attach', 'Your letter is ready', 'Next', 'Be careful', 'Copy', 'E-mail', 'Share', 'See the translation', 'See the French letter', 'Question', 'Change my answer', 'Thinking about your situation…'],
-  ar: ['حلّ هذه الرسالة', 'لا أعرف', 'إجابة أخرى', 'نصيحتي لك', 'للدفع الآن', 'قبل تاريخ', 'خطتك', 'الوثائق المرفقة', 'رسالتك جاهزة', 'بعد ذلك', 'انتبه', 'نسخ', 'بريد', 'مشاركة', 'عرض الترجمة', 'عرض الرسالة بالفرنسية', 'سؤال', 'تغيير إجابتي', 'أفكر في وضعك…'],
-  es: ['Resolver esta carta', 'No lo sé', 'Otra respuesta', 'Lo que te aconsejo', 'A pagar ahora', 'Antes del', 'Tu plan', 'Documentos a adjuntar', 'Tu carta está lista', 'Después', 'Cuidado', 'Copiar', 'E-mail', 'Compartir', 'Ver la traducción', 'Ver la carta en francés', 'Pregunta', 'Cambiar mi respuesta', 'Pienso en tu situación…']
+  fr: ['Régler ce courrier', 'Je ne sais pas', 'Répondre autrement', 'Ce que je te conseille', 'À payer maintenant', 'À faire avant le', 'Ton plan', 'Pièces à joindre', 'Ta lettre est prête', 'Ensuite', 'Attention', 'Copier', 'E-mail', 'Partager', 'Voir la traduction', 'Voir la lettre en français', 'Question', 'Changer ma réponse', 'Je réfléchis à ta situation…', 'Tes réponses', 'Dossier prêt', 'À', 'Objet', 'Conseillé', 'ou'],
+  en: ['Sort out this letter', 'I don\'t know', 'Other answer', 'My advice', 'To pay now', 'Act before', 'Your plan', 'Documents to attach', 'Your letter is ready', 'Next', 'Be careful', 'Copy', 'E-mail', 'Share', 'See the translation', 'See the French letter', 'Question', 'Change my answer', 'Thinking about your situation…', 'Your answers', 'Ready to go', 'To', 'Subject', 'Advised', 'or'],
+  ar: ['حلّ هذه الرسالة', 'لا أعرف', 'إجابة أخرى', 'نصيحتي لك', 'للدفع الآن', 'قبل تاريخ', 'خطتك', 'الوثائق المرفقة', 'رسالتك جاهزة', 'بعد ذلك', 'انتبه', 'نسخ', 'بريد', 'مشاركة', 'عرض الترجمة', 'عرض الرسالة بالفرنسية', 'سؤال', 'تغيير إجابتي', 'أفكر في وضعك…', 'إجاباتك', 'الملف جاهز', 'إلى', 'الموضوع', 'مُستحسن', 'أو'],
+  es: ['Resolver esta carta', 'No lo sé', 'Otra respuesta', 'Lo que te aconsejo', 'A pagar ahora', 'Antes del', 'Tu plan', 'Documentos a adjuntar', 'Tu carta está lista', 'Después', 'Cuidado', 'Copiar', 'E-mail', 'Compartir', 'Ver la traducción', 'Ver la carta en francés', 'Pregunta', 'Cambiar mi respuesta', 'Pienso en tu situación…', 'Tus respuestas', 'Expediente listo', 'Para', 'Asunto', 'Aconsejado', 'o']
 };
 const dui = i => (DUI[S.real && S.real.lang] || DUI.fr)[i];
 const okM = m => { if (!m || typeof m !== 'object') return null; const montant = parseFloat(String(m.montant).replace(/\s/g, '').replace(',', '.')), min = Math.max(2, Math.round(+m.min || 2)), max = Math.min(84, Math.round(+m.max || 0)); return montant > 0 && max >= min ? { montant, min, max, v: Math.min(max, Math.max(min, Math.round(+m.conseil || Math.min(6, max)))) } : null; };
@@ -3875,9 +4119,9 @@ const eur = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFr
 const mensTxt = (m, k) => { const each = Math.ceil(m.montant / k * 100) / 100, last = Math.round((m.montant - each * (k - 1)) * 100) / 100; return [each, last]; };
 function mensHTML(m) {
   const [each, last] = mensTxt(m, m.v);
-  return `<div class="ds-mens"><div class="ds-mv"><b data-mk>${m.v}</b><span>mois</span></div><div class="ds-me"><b data-me>${eur(each)}</b><span>par mois</span></div></div>
+  return `<div class="ds-mens"><div class="ds-me"><b data-me>${eur(each)}</b><span>par mois</span></div><div class="ds-mv"><span><b data-mk>${m.v}</b> mois</span><small data-ml>${last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`}</small></div>
   <input type="range" class="ds-range" min="${m.min}" max="${m.max}" step="1" value="${m.v}" data-mens aria-label="Nombre de mensualités" style="--p:${((m.v - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1)}%">
-  <div class="ds-mr"><span>${m.min} mois</span><small data-ml>${last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`}</small><span>${m.max} mois</span></div>
+  <div class="ds-mr"><span>${m.min} mois</span><span>${m.max} mois</span></div></div>
   <button class="btn ds-mok" data-act="dmens">${I('check', 19, '#fff', 2.6)}Je choisis ce rythme</button>`;
 }
 const THINK = ['Je relis ton courrier avec tes réponses…', 'Je vérifie les délais et les montants…', 'Je cherche l\'option qui te protège le mieux…', 'Je rédige ta lettre…', 'Je relis tout une dernière fois…'];
@@ -3959,7 +4203,7 @@ const bodyHTML = m => esc(rawText(m)).replace(/\[[^\]\n]{1,90}\]/g, x => { const
 function fillHTML(m, R) {
   const F = fieldsOf(m); if (!F.length) return '';
   const n = F.filter(f => ((m.fill || {})[f.k] || '').trim()).length;
-  return `<div class="ds-fill"><div class="ds-fh"><b>${I('pencil', 15, '#9A5B00', 2.4)}${gui('fill')}</b><span data-fn dir="ltr">${n} / ${F.length}</span></div><p class="ds-fp">${gui('fillHint')}</p>
+  return `<div class="ds-fill"><div class="ds-fh"><b><span class="ds-fi">${I('pencil', 14, 'currentColor', 2.4)}</span>${gui('fill')}</b><span data-fn dir="ltr">${n} / ${F.length}</span></div><p class="ds-fp">${gui('fillHint')}</p>
     ${F.map((f, i) => { const v = (m.fill || {})[f.k] || ''; return `<div class="ds-f ${v.trim() ? 'ok' : ''}" data-fi="${i}"><div class="ds-fl"><button class="say sm" data-act="say" data-k="f" data-i="${i}" aria-label="${gui('say')}">${I('volume-2', 14, 'currentColor', 2.4)}</button><span>${esc(f.aide)}</span></div><div class="ds-fx"><input data-fill="${i}" value="${esc(v)}" placeholder="${esc(f.ex ? f.ex : f.cle)}" dir="ltr" lang="fr" enterkeyhint="next"><button class="ds-mic" data-act="dmic" data-i="${i}" aria-label="${gui('speak')}">${I('mic', 18, 'currentColor', 2.2)}</button></div>${R.lang !== 'fr' ? `<small class="ds-fk" dir="ltr">${esc(f.cle)}</small>` : ''}</div>`; }).join('')}</div>`;
 }
 function dActs(m) { // les boutons suivent la façon d'envoyer choisie
@@ -4033,53 +4277,57 @@ function checkHoles(go) { // avant d'envoyer : il reste des [cases] à remplir ?
   const m = S.real.dossier.sol.message, h = holes(curText(m));
   if (!h.length) return go();
   S.afterHoles = go;
-  sheet(`<div class="sh-ic">${I('pencil', 24, '#6A3DFF', 2.2)}</div><h3>Il reste ${h.length} case${h.length > 1 ? 's' : ''} à remplir</h3><p>${[...new Set(h)].slice(0, 5).map(x => `<mark class="ds-m">${esc(x)}</mark>`).join(' ')}</p><button class="btn" data-act="dfill">${I('pencil', 18, '#fff')}Je complète</button><button class="btn ghost" data-act="dholesgo">Continuer quand même</button>`);
+  sheet(`<div class="sh-ic">${I('pencil', 24, '#6A3DFF', 2.2)}</div><h3>Il reste ${h.length} case${h.length > 1 ? 's' : ''} à remplir</h3><p>Sans elles, ta lettre partirait avec des [crochets].</p><div class="ds-holes">${[...new Set(h)].slice(0, 5).map(x => `<mark class="ds-m">${esc(x)}</mark>`).join('')}</div><button class="btn" data-act="dfill">${I('pencil', 18, '#fff')}Je complète</button><button class="btn ghost" data-act="dholesgo">Continuer quand même</button>`);
 }
 
 V.dossier = () => {
   const R = S.real || {}, d = R.data || {}, D = R.dossier || { qa: [] }, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [];
   const n = D.qa.length, s = D.sol;
-  const trail = n ? `<div class="ds-trail">${D.qa.map((x, i) => `<div class="ds-qa"><span>${esc(x.q)}</span><b>${esc(x.a)}</b></div>`).join('')}<button class="ds-undo" data-act="dundo">${I('undo-2', 15, 'currentColor', 2.4)}${dui(17)}</button></div>` : '';
+  // Fil des réponses : discret, en bas, avec « Changer ma réponse »
+  const trail = n ? `<div class="ds-trail"><div class="ds-th"><small>${dui(19)}</small><button class="ds-undo" data-act="dundo">${I('undo-2', 14, 'currentColor', 2.4)}${dui(17)}</button></div>${D.qa.map(x => `<div class="ds-qa"><span class="ds-qk">${I('check', 12, 'currentColor', 3)}</span><div><span>${esc(x.q)}</span><b>${esc(x.a)}</b></div></div>`).join('')}</div>` : '';
   let main;
-  if (D.busy) main = `<div class="ds-think"><div class="ds-orb">${I('sparkles', 26, '#fff', 2.2)}</div><b data-think>${dui(18)}</b><div class="ds-sk"><i></i><i></i><i></i></div></div>${trail}`;
+  if (D.busy) main = `<div class="ds-think"><div class="ds-paper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><b data-think>${dui(18)}</b><div class="ds-dots" aria-hidden="true"><i></i><i></i><i></i></div></div>${trail}`;
   else if (D.err) main = `<div class="rl-card warn"><div class="kicker">${I('circle-alert', 16, '#C21740')}Oups</div><p>${esc(D.err)}</p></div><button class="btn ghost ds-retry" data-act="dretry">${I('history', 18, 'currentColor')}Réessayer</button>${trail}`;
   else if (D.cur) main = `
     <div class="ds-q">
-      <div class="ds-qh"><div class="ds-step">${I('message-circle-question', 15, '#6A3DFF', 2.4)}${dui(16)} ${n + 1}</div>${sayBtnHTML('q')}</div>
+      <div class="ds-qh"><span class="ds-step">${dui(16)} <b>${n + 1}</b></span>${sayBtnHTML('q')}</div>
       <h1>${esc(D.cur.question)}</h1>
-      ${D.cur.pourquoi ? `<p class="ds-why">${I('lightbulb', 15, '#9A5B00', 2.2)}<span>${esc(D.cur.pourquoi)}</span></p>` : ''}
+      ${D.cur.pourquoi ? `<p class="ds-why">${I('info', 15, 'currentColor', 2.2)}<span>${esc(D.cur.pourquoi)}</span></p>` : ''}
       ${D.cur.mens ? mensHTML(D.cur.mens) : ''}
-      <div class="ds-ch">${D.cur.choix.map((c, i) => `<button class="ds-c" data-act="dans" data-i="${i}" style="animation-delay:${80 + i * 70}ms"><span>${esc(c)}</span>${I('chevron-right', 18, 'currentColor', 2.4)}</button>`).join('')}</div>
-      <div class="ds-alt"><button data-act="dans" data-v="?">${dui(1)}</button><button data-act="dfree">${I('pencil', 14, 'currentColor', 2.4)}${dui(2)}</button><button class="ds-vo" data-act="dvoice" aria-label="${gui('speak')}">${I('mic', 18, '#fff', 2.2)}</button></div>
+      ${D.cur.mens && D.cur.choix.length ? `<div class="ds-or"><span>${dui(24)}</span></div>` : ''}
+      <div class="ds-ch">${D.cur.choix.map((c, i) => `<button class="ds-c" data-act="dans" data-i="${i}" style="animation-delay:${120 + i * 60}ms"><i class="ds-k" dir="ltr">${i + 1}</i><span>${esc(c)}</span>${I('arrow-right', 18, 'currentColor', 2.4)}</button>`).join('')}</div>
+      <div class="ds-alt" style="animation-delay:${160 + D.cur.choix.length * 60}ms"><button data-act="dans" data-v="?">${I('message-circle-question', 16, 'currentColor', 2.2)}<span>${dui(1)}</span></button><button data-act="dfree">${I('pencil', 15, 'currentColor', 2.2)}<span>${dui(2)}</span></button><button class="ds-vo" data-act="dvoice" aria-label="${gui('speak')}">${I('mic', 19, 'currentColor', 2.2)}</button></div>
     </div>${trail}`;
   else if (s) {
     const m = s.message && typeof s.message === 'object' && s.message.corps ? normMsg(s.message) : null;
     const showTr = m && D.tr && m.traduction;
     main = `
     <div class="ds-hero">
-      <div class="kicker">${I('sparkles', 15, '#FFE36B', 2.4)}${dui(3)}${sayBtnHTML('sol', 'dk')}</div>
+      <div class="ds-hk"><span class="ds-ok">${I('check', 13, 'currentColor', 3.2)}</span><span>${dui(20)}</span>${sayBtnHTML('sol', 'dk')}</div>
+      <small class="ds-hl">${dui(3)}</small>
       <h1>${esc(String(s.verdict))}</h1>
       ${s.pourquoi ? `<p>${esc(String(s.pourquoi))}</p>` : ''}
-      ${s.gain ? `<div class="ds-gain">${I('trending-down', 16, '#065F46', 2.4)}${esc(String(s.gain))}</div>` : ''}
+      ${s.a_payer || s.date_limite ? `<div class="ds-figs">${s.a_payer ? `<div class="ds-fig ${String(s.a_payer).length > 18 ? 'long' : ''}"><small>${dui(4)}</small><b>${esc(String(s.a_payer))}</b>${s.a_payer_quand ? `<span>${esc(String(s.a_payer_quand))}</span>` : ''}</div>` : ''}${s.date_limite ? `<div class="ds-fig ${String(s.date_limite).length > 18 ? 'long' : ''}"><small>${dui(5)}</small><b>${esc(String(s.date_limite))}</b>${s.date_conseil ? `<span>${esc(String(s.date_conseil))}</span>` : ''}</div>` : ''}</div>` : ''}
+      ${s.gain ? `<div class="ds-gain"><span>${I('trending-down', 15, 'currentColor', 2.6)}</span><b>${esc(String(s.gain))}</b></div>` : ''}
     </div>
-    ${s.a_payer || s.date_limite ? `<div class="ds-figs">${s.a_payer ? `<div class="rl-fig out ${String(s.a_payer).length > 22 ? 'long' : ''}"><small>${dui(4)}</small><b>${esc(String(s.a_payer))}</b>${s.a_payer_quand ? `<span>${esc(String(s.a_payer_quand))}</span>` : ''}</div>` : ''}${s.date_limite ? `<div class="rl-fig ${String(s.date_limite).length > 22 ? 'long' : ''}"><small>${dui(5)}</small><b>${esc(String(s.date_limite))}</b>${s.date_conseil ? `<span>${esc(String(s.date_conseil))}</span>` : ''}</div>` : ''}</div>` : ''}
-    ${A(s.etapes).length ? `<h3 class="rl-h">${dui(6)}</h3><ol class="ds-plan">${A(s.etapes).map((e, i) => { const u = safeUrl(e.lien); return `<li><span class="ds-dot">${I(STEPI[e.type] || 'check', 16, '#fff', 2.4)}</span><div><b>${esc(String(e.titre || ''))}</b>${e.quand ? `<em>${esc(String(e.quand))}</em>` : ''}<p>${esc(String(e.detail || ''))}</p>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${I('external-link', 14, 'currentColor', 2.4)}${esc(u.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a>` : ''}</div></li>`; }).join('')}</ol>` : ''}
-    ${A(s.documents).length ? `<h3 class="rl-h">${dui(7)}</h3><div class="ds-docs">${A(s.documents).map((x, i) => `<button class="ds-doc ${D.done[i] ? 'on' : ''}" data-act="ddoc" data-i="${i}"><span class="ds-box">${I('check', 14, '#fff', 3)}</span><span><b>${esc(String(x.nom || ''))}${x.obligatoire === false ? ' <small>(si tu l\'as)</small>' : ''}</b><small>${esc(String(x.detail || ''))}</small></span></button>`).join('')}</div>` : ''}
-    ${m ? `<h3 class="rl-h">${dui(8)}</h3>
+    ${A(s.etapes).length ? `<h3 class="ds-h">${dui(6)}</h3><ol class="ds-plan">${A(s.etapes).map((e, i) => { const u = safeUrl(e.lien); return `<li style="animation-delay:${200 + i * 80}ms"><span class="ds-dot" dir="ltr">${i + 1}</span><div>${e.quand ? `<em>${I(STEPI[e.type] || 'check', 12, 'currentColor', 2.6)}${esc(String(e.quand))}</em>` : ''}<b>${esc(String(e.titre || ''))}</b><p>${esc(String(e.detail || ''))}</p>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${I('external-link', 14, 'currentColor', 2.4)}${esc(u.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a>` : ''}</div></li>`; }).join('')}</ol>` : ''}
+    ${A(s.documents).length ? `<h3 class="ds-h">${dui(7)}</h3><div class="ds-docs">${A(s.documents).map((x, i) => `<button class="ds-doc ${D.done[i] ? 'on' : ''}" data-act="ddoc" data-i="${i}"><span class="ds-box">${I('check', 14, '#fff', 3)}</span><span><b>${esc(String(x.nom || ''))}${x.obligatoire === false ? ' <small>(si tu l\'as)</small>' : ''}</b><small>${esc(String(x.detail || ''))}</small></span></button>`).join('')}</div>` : ''}
+    ${m ? `<h3 class="ds-h">${dui(8)}</h3>
     <div class="ds-letter">
-      <div class="ds-seg" role="tablist">${[['mail', m.conseil === 'en_ligne' ? 'mail' : 'mail', m.conseil === 'en_ligne' ? 'Message en ligne' : 'E-mail', m.conseil !== 'recommande'], ['paper', 'file-check', 'Lettre recommandée', m.conseil === 'recommande']].map(([k, ic, t, rec]) => `<button role="tab" aria-selected="${m.mode === k}" class="${m.mode === k ? 'on' : ''}" data-act="dmode" data-v="${k}">${I(ic, 16, 'currentColor', 2.4)}<span>${t}</span>${rec ? '<em>Conseillé</em>' : ''}</button>`).join('')}</div>
-      ${m.canal_pourquoi ? `<p class="ds-why2">${I('lightbulb', 14, '#9A5B00', 2.2)}<span>${esc(String(m.canal_pourquoi))}</span></p>` : ''}
-      ${isPaper(m) ? `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.postale || 'Adresse postale non indiquée : regarde sur le courrier ou leur site')}</span></div>`
-      : `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.email || (m.conseil === 'en_ligne' ? 'Dans la messagerie de ton espace en ligne : copie ce message' : 'Pas d\'adresse e-mail sur le courrier : ton e-mail s\'ouvre déjà rempli, il te reste à ajouter l\'adresse (prends-la sur leur site officiel)'))}</span></div>${m.objet && !showTr ? `<div class="ds-obj"><div><small>Objet</small><b>${esc(String(m.objet))}</b></div><button class="ds-cp" data-act="dcopyobj" aria-label="Copier l'objet">${I('copy', 16, 'currentColor', 2.2)}</button></div>` : ''}`}
+      <div class="ds-seg" role="tablist">${[['mail', 'mail', m.conseil === 'en_ligne' ? 'Message en ligne' : 'E-mail', m.conseil !== 'recommande'], ['paper', 'file-check', 'Lettre recommandée', m.conseil === 'recommande']].map(([k, ic, t, rec]) => `<button role="tab" aria-selected="${m.mode === k}" class="${m.mode === k ? 'on' : ''}" data-act="dmode" data-v="${k}">${I(ic, 16, 'currentColor', 2.2)}<span>${t}</span>${rec ? `<em>${dui(23)}</em>` : ''}</button>`).join('')}</div>
+      ${m.canal_pourquoi ? `<p class="ds-why2">${I('info', 14, 'currentColor', 2.2)}<span>${esc(String(m.canal_pourquoi))}</span></p>` : ''}
       ${showTr ? '' : fillHTML(m, R)}
-      <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : bodyHTML(m)}</div>
+      ${isPaper(m) ? `<div class="ds-env"><span class="ds-envi">${I('mail', 16, 'currentColor', 2.2)}</span><div class="ds-to"><small>${dui(21)}</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.postale || 'Adresse postale non indiquée : regarde sur le courrier ou leur site')}</span></div></div>` : ''}
+      <div class="ds-sheet ${isPaper(m) ? 'paper' : 'mail'}">
+        ${isPaper(m) ? '' : `<div class="ds-to"><small>${dui(21)}</small><div><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.email || (m.conseil === 'en_ligne' ? 'Dans la messagerie de ton espace en ligne : copie ce message' : 'Pas d\'adresse e-mail sur le courrier : ton e-mail s\'ouvre déjà rempli, il te reste à ajouter l\'adresse (prends-la sur leur site officiel)'))}</span></div></div>${m.objet && !showTr ? `<div class="ds-obj"><small>${dui(22)}</small><div><b>${esc(String(m.objet))}</b></div><button class="ds-cp" data-act="dcopyobj" aria-label="Copier l'objet">${I('copy', 16, 'currentColor', 2.2)}</button></div>` : ''}`}
+        <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : bodyHTML(m)}</div>
+      </div>
       ${showTr ? '' : `<p class="ds-hint">${I('pencil', 13, 'currentColor', 2.4)}Touche le texte pour le modifier si besoin.</p>`}
-      <div class="ds-acts">${dActs(m).map(([a, ic, t]) => `<button data-act="${a}">${I(ic, 18, 'currentColor', 2.2)}${t}</button>`).join('')}</div>
-      ${isPaper(m) ? `<p class="ds-hint">${I('info', 13, 'currentColor', 2.4)}Pas d'imprimante ? La Poste peut imprimer et envoyer ta lettre recommandée pour toi : sur laposte.fr, cherche « lettre recommandée en ligne », et colle le texte.</p>` : ''}
+      <div class="ds-acts">${dActs(m).filter(([a]) => a !== dMain(m)[0]).map(([a, ic, t]) => `<button data-act="${a}">${I(ic, 17, 'currentColor', 2.2)}<span>${t}</span></button>`).join('')}</div>
       ${m.traduction && R.lang !== 'fr' ? `<button class="ds-tr" data-act="dtr">${I('languages', 15, 'currentColor', 2.4)}${showTr ? dui(15) : dui(14)}</button>` : ''}
+      ${isPaper(m) ? `<p class="ds-hint">${I('info', 13, 'currentColor', 2.4)}Pas d'imprimante ? La Poste peut imprimer et envoyer ta lettre recommandée pour toi : sur laposte.fr, cherche « lettre recommandée en ligne », et colle le texte.</p>` : ''}
     </div>` : ''}
-    ${s.apres ? `<div class="rl-card"><div class="kicker">${I('clock-3', 16, '#6A3DFF')}${dui(9)}</div><p>${esc(String(s.apres))}</p></div>` : ''}
-    ${s.prudence ? `<div class="rl-card amber"><div class="kicker">${I('shield-alert', 16, '#9A5B00')}${dui(10)}</div><p>${esc(String(s.prudence))}</p></div>` : ''}
+    ${s.apres || s.prudence ? `<div class="ds-next">${s.apres ? `<div class="ds-nx"><span class="ds-ni">${I('clock-3', 16, 'currentColor', 2.2)}</span><div><small>${dui(9)}</small><p>${esc(String(s.apres))}</p></div></div>` : ''}${s.prudence ? `<div class="ds-nx warn"><span class="ds-ni">${I('shield-alert', 16, 'currentColor', 2.2)}</span><div><small>${dui(10)}</small><p>${esc(String(s.prudence))}</p></div></div>` : ''}</div>` : ''}
     ${trail}`;
   } else main = '';
   return `
