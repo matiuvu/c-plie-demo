@@ -197,3 +197,11 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Sur une vraie amende radar, l'IA remplit le champ `radar` (vitesse mesurée, retenue, limite, points, lieu, date). Le résultat montre le compteur animé de la démo, les points perdus et un bouton « Voir le lieu sur Maps » (ouvre Google Maps sur le lieu écrit sur l'avis). La carte 3D reste dans la démo seulement (c'est un dessin, pas une vraie carte).
 - Tests du 9 décembre (14 cas) : très bons, mais analyses trop longues (23 à 78 s, une fois 3 min). Consigne raccourcie : extraits 10 à 25 lignes, « à vérifier » 4 points au maximum.
 - Voix : bouton « Écouter » aussi sur les résultats de démo (pour tester la voix sur le vrai site). Si la voix ou le micro sont bloqués (appli Claude Android), un message le dit au lieu de ne rien faire.
+
+## Refonte design par 4 agents (une zone chacun)
+- Demande : « c'est trop basique, ça se voit que c'est une IA ». 4 agents en parallèle, chacun sur une zone, CSS dans prototype/src/ui/<zone>.css (chargé après style.css par build.py).
+- Accueil : grande carte « Scanner un courrier », bouton Scanner dans la barre d'onglets, lignes de courrier plus lisibles, Historique en sections, Bienvenue allégé.
+- Scanner : écran photo plus pro (cadre, plateau des pages, boutons), rayons X plus net (feuille recadrée, surligneur, ondes de couleur, fin « C'est plié »).
+- Résultat : en-tête simplifié, urgence en mots, carte gain seule surface sombre, montant/date en « reçu », aperçu de la solution verrouillée, détails repliables, choix de langue en grille.
+- Solution : une question par écran avec choix numérotés, solution « Dossier prêt », la lettre ressemble à une vraie feuille, panneaux revus, arabe corrigé.
+- Reste : les polices de marque (Bricolage/Onest) ne sont pas chargées (Plus Jakarta Sans partout) ; quelques textes de l'écran solution pas encore traduits.
