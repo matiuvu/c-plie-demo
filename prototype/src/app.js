@@ -1008,11 +1008,11 @@ function toolsHead(t, sub) {
   return `<div class="tools-h"><span class="spark sm">${I('sparkles', 13, '#fff', 2.2)}</span><div><b>${t}</b><small>${sub}</small></div></div>`;
 }
 function speedo(r) {
-  const max = 160, a0 = -120, span = 240, ang = v => a0 + span * v / max;
+  const max = r.max || 160, a0 = -120, span = 240, ang = v => a0 + span * v / max;
   const R = 92, cx = 120, cy = 118;
   const pt = (v, rr) => { const t = (ang(v) - 90) * Math.PI / 180; return [cx + rr * Math.cos(t), cy + rr * Math.sin(t)]; };
   const arc = (v1, v2, rr) => { const [x1, y1] = pt(v1, rr), [x2, y2] = pt(v2, rr); return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${rr} ${rr} 0 ${(v2 - v1) / max * span > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
-  const ticks = Array.from({ length: 17 }, (_, i) => { const v = i * 10, [x1, y1] = pt(v, R - 4), [x2, y2] = pt(v, R - (i % 2 ? 10 : 16)); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${v > r.limite ? '#FF8DA1' : 'rgba(255,255,255,.55)'}" stroke-width="${i % 2 ? 1.2 : 2}"/>${i % 2 || v === r.limite ? '' : (() => { const [tx, ty] = pt(v, R - 30); return `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}">${v}</text>`; })()}`; }).join('');
+  const ticks = Array.from({ length: max / 10 + 1 }, (_, i) => { const v = i * 10, [x1, y1] = pt(v, R - 4), [x2, y2] = pt(v, R - (i % 2 ? 10 : 16)); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${v > r.limite ? '#FF8DA1' : 'rgba(255,255,255,.55)'}" stroke-width="${i % 2 ? 1.2 : 2}"/>${i % 2 || v === r.limite ? '' : (() => { const [tx, ty] = pt(v, R - 30); return `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}">${v}</text>`; })()}`; }).join('');
   const [lx, ly] = pt(r.limite, R + 9);
   return `<div class="dash" style="--rot:${ang(r.retenue)}deg">
     <div class="dash-top"><span>${I('gauge', 15, '#C4B2FF', 2)}Ta vitesse ce jour-là</span><span class="mono">${r.quand}</span></div>
@@ -1032,11 +1032,11 @@ function speedo(r) {
     </div>
     <div class="dash-row">
       <div><small>Mesurée</small><b>${r.mesuree} km/h</b></div>
-      <div class="minus"><small>Marge</small><b>−5 km/h</b></div>
+      <div class="minus"><small>Marge</small><b>−${r.mesuree - r.retenue} km/h</b></div>
       <div><small>Limite</small><b>${r.limite} km/h</b></div>
       <div class="over"><small>Excès</small><b>+${r.retenue - r.limite} km/h</b></div>
     </div>
-    <p class="dash-note">En dessous de 100 km/h, on retire 5 km/h à la vitesse mesurée pour tenir compte de la marge d'erreur du radar.</p>
+    <p class="dash-note">On retire à la vitesse mesurée la marge d'erreur du radar : 5 km/h en dessous de 100 km/h, 5 % au-dessus.</p>
   </div>`;
 }
 /* ---------- Carte 3D v5 : scène en relief, voiture animée, flash, replay ---------- */
@@ -1404,6 +1404,15 @@ function gainCard(d, R) {
   </div>`;
 }
 const ORGC = ['#1F6FD1', '#0E9F6E', '#C2273E', '#6A3DFF', '#D97706', '#0891B2', '#BE185D'];
+function radarReal(d) { // vraie amende radar : compteur + lieu sur Maps
+  const r = d.radar; if (!r || typeof r !== 'object') return '';
+  const n = k => Math.round(parseFloat(String(r[k] ?? '').replace(',', '.')) || 0), R = { mesuree: n('mesuree'), retenue: n('retenue'), limite: n('limite'), quand: esc(String(r.quand || '')) };
+  if (!(R.retenue > 0 && R.limite > 0 && R.retenue < 300)) return '';
+  if (R.mesuree < R.retenue) R.mesuree = R.retenue; R.max = Math.max(160, Math.ceil((R.mesuree + 10) / 20) * 20);
+  const lieu = String(r.lieu || '').trim().slice(0, 160), pts = n('points');
+  return `<h3 class="rl-h">Ton excès de vitesse</h3>${speedo(R)}
+    ${pts > 0 || lieu ? `<div class="rd-row">${pts > 0 ? `<div class="rd-pts"><b>−${pts}</b><span>point${pts > 1 ? 's' : ''} sur ton permis si tu paies</span></div>` : ''}${lieu ? `<a class="rd-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lieu)}" target="_blank" rel="noopener">${I('map-pin', 20, '#fff', 2.2)}<span><b>Voir le lieu sur Maps</b><small>${esc(lieu)}</small></span>${I('external-link', 15, '#fff', 2.2)}</a>` : ''}</div>` : ''}`;
+}
 V.reel = () => {
   const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [];
   const org = String(d.organisme || '?'), col = ORGC[[...org].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
@@ -1415,6 +1424,7 @@ V.reel = () => {
     <h1 class="rl-title">${esc(String(d.titre || ''))}</h1>
     ${gainCard(d, R)}
     ${d.montant || d.date_limite ? `<div class="rl-figs">${d.montant ? `<div class="rl-fig ${d.sens === 'recevoir' ? 'in' : d.sens === 'payer' ? 'out' : ''} ${String(d.montant).length > 18 ? 'long' : ''}"><small>${sens}</small><b>${esc(String(d.montant))}</b></div>` : ''}${d.date_limite ? `<div class="rl-fig ${String(d.date_limite).length > 18 ? 'long' : ''}"><small>${ui(8)}</small><b>${esc(String(d.date_limite))}</b></div>` : ''}</div>` : ''}
+    ${radarReal(d)}
     <div class="rl-card"><div class="kicker">${I('sparkles', 16, '#6A3DFF')}${ui(0)}</div><p>${esc(String(d.en_clair || ''))}</p></div>
     ${d.risque ? `<div class="rl-card warn"><div class="kicker">${I('triangle-alert', 16, '#C21740')}${ui(1)}</div><p>${esc(String(d.risque))}</p></div>` : ''}
     ${A(d.options).length ? `<h3 class="rl-h">${ui(2)}</h3><div class="rl-opts">${A(d.options).map((o, i) => `<div class="rl-opt"><span>${i + 1}</span><div><b>${esc(String(o.titre || ''))}</b><small>${esc(String(o.quand || ''))}</small></div></div>`).join('')}</div>` : ''}

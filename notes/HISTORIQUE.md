@@ -192,3 +192,7 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Carte « Tu dois payer » compacte : elle ne s'étire plus avec la date longue.
 - Cases [entre crochets] : formulaire « À compléter » expliqué dans la langue de la personne (champ `champs` de l'IA), qui remplit la lettre française tout seul.
 - Voix : bouton « Écouter » (résultat, questions, solution, chaque case) ; micro pour répondre avec ses mots dans sa langue, et pour remplir les cases. Le micro ne marche probablement pas dans le lien Claude, il marchera sur le vrai site (GitHub Pages).
+
+## Vraies amendes radar + analyse plus courte
+- Sur une vraie amende radar, l'IA remplit le champ `radar` (vitesse mesurée, retenue, limite, points, lieu, date). Le résultat montre le compteur animé de la démo, les points perdus et un bouton « Voir le lieu sur Maps » (ouvre Google Maps sur le lieu écrit sur l'avis). La carte 3D reste dans la démo seulement (c'est un dessin, pas une vraie carte).
+- Tests du 9 décembre (14 cas) : très bons, mais analyses trop longues (23 à 78 s, une fois 3 min). Consigne raccourcie : extraits 10 à 25 lignes, « à vérifier » 4 points au maximum.
