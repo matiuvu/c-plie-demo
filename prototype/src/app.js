@@ -1388,6 +1388,13 @@ function listen(lang, onText, btn) {
   try { r.start(); btn && btn.classList.add('on'); toast(gui('listen')); } catch (e) { rec = null; toast(gui('noMic'), false); }
 }
 /* Après le scanner : ce que la personne peut gagner (argent, sinon temps), pour donner envie de débloquer la solution */
+const RUI = { // petits textes de l'écran résultat (zone « resultat »)
+  fr: { title: 'Ton courrier', real: 'Vraie analyse', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'À traiter bientôt', basse: 'Pas urgent' }, lockT: 'Ta réponse est prête', lockS: 'Lettre pré-remplie, e-mail et étapes à suivre', more: 'Détails', langT: 'Dans quelle langue ?', langP: 'Je t\'explique ton courrier dans ta langue. La lettre à l\'administration reste en français.' },
+  en: { title: 'Your letter', real: 'Real analysis', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'Deal with it soon', basse: 'Not urgent' }, lockT: 'Your reply is ready', lockS: 'Pre-filled letter, e-mail and next steps', more: 'Details' },
+  ar: { title: 'رسالتك', real: 'تحليل حقيقي', pages: 'صفحات', urg: { haute: 'عاجل', moyenne: 'يُعالج قريبًا', basse: 'غير عاجل' }, lockT: 'ردّك جاهز', lockS: 'رسالة مملوءة مسبقًا وبريد إلكتروني وخطوات', more: 'تفاصيل' },
+  es: { title: 'Tu carta', real: 'Análisis real', pages: 'páginas', urg: { haute: 'Urgente', moyenne: 'A tratar pronto', basse: 'No urgente' }, lockT: 'Tu respuesta está lista', lockS: 'Carta rellenada, e-mail y pasos a seguir', more: 'Detalles' }
+};
+const rui = k => (RUI[S.real && S.real.lang] || RUI.fr)[k] ?? RUI.fr[k];
 function gainCard(d, R) {
   const G = d.gain && typeof d.gain === 'object' ? d.gain : {};
   const g = +G.euros > 0 ? Math.round(+G.euros * 100) / 100 : 0, t = +G.temps > 0 ? Math.min(+G.temps, 600) : 0, c = Math.max(1, Math.min(5, Math.round(+G.complexite || 3)));
@@ -1395,12 +1402,14 @@ function gainCard(d, R) {
   const done = R.won; R.won = true; const dec = g % 1 ? 2 : 0, fmt = v => v.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   const roi = Math.floor(g / 4.99), C = gui('cplx');
   return `<div class="ds-win rl-win ${done ? 'done' : ''}" data-win>
-    <div class="rw-k">${I('sparkles', 14, '#FFE36B', 2.4)}${gui('gainT')}</div>
-    ${g ? `<p class="rw-up">${gui('upTo')}</p><div class="ds-wn"><b data-count="${g}" data-dec="${dec}">${done ? fmt(g) : '0'}</b><span>€</span></div><p>${gui(G.sens === 'recupere' ? 'recupere' : G.sens === 'economise' ? 'economise' : 'evite')}</p>`
-    : `<div class="ds-wn t"><b>≈ ${dur(t)}</b></div><p>${gui('time')}</p>`}
+    <div class="rw-k"><span class="rw-dot"></span>${gui('gainT')}</div>
+    <div class="rw-main">
+      ${g ? `<div class="rw-amt"><small>${gui('upTo')}</small><div class="ds-wn"><b data-count="${g}" data-dec="${dec}">${done ? fmt(g) : '0'}</b><span>€</span></div></div><p class="rw-what">${gui(G.sens === 'recupere' ? 'recupere' : G.sens === 'economise' ? 'economise' : 'evite')}</p>`
+      : `<div class="rw-amt"><div class="ds-wn t"><b>≈ ${dur(t)}</b></div></div><p class="rw-what">${gui('time')}</p>`}
+    </div>
     ${roi >= 2 ? `<div class="rw-roi"><b dir="ltr">×${roi}</b><span>${esc(gui('roi')(roi))}</span></div>` : ''}
     ${G.phrase ? `<p class="rw-ph">${esc(String(G.phrase))}</p>` : ''}
-    <div class="ds-ws"><div><small>${gui('diff')}</small><i class="ds-lv">${[1, 2, 3, 4, 5].map(k => `<u class="${k <= c ? 'on' : ''}" style="transition-delay:${400 + k * 90}ms"></u>`).join('')}</i><em>${C[c]}</em></div>${g && t ? `<div><small>${gui('tg')}</small><b>≈ ${dur(t)}</b><em>${gui('est')}</em></div>` : ''}<div><small>${gui('sol')}</small><b>${gui('ready')}</b><em class="lk">${I('lock', 11, '#FFE36B', 2.6)}${gui('lock')}</em></div></div>
+    <div class="ds-ws rw-ws"><div><small>${gui('diff')}</small><span class="rw-lvl"><i class="ds-lv">${[1, 2, 3, 4, 5].map(k => `<u class="${k <= c ? 'on' : ''}" style="transition-delay:${400 + k * 90}ms"></u>`).join('')}</i><em>${C[c]}</em></span></div>${g && t ? `<div><small>${gui('tg')}</small><b>≈ ${dur(t)}</b></div>` : ''}</div>
     <span class="ds-burst" aria-hidden="true">${Array.from({ length: 14 }, (_, k) => `<i style="--a:${k * 360 / 14}deg;--d:${60 + (k % 3) * 22}px;--t:${(k % 4) * 40}ms"></i>`).join('')}</span>
   </div>`;
 }
@@ -1411,36 +1420,45 @@ function radarReal(d) { // vraie amende radar : compteur + lieu sur Maps
   if (!(R.retenue > 0 && R.limite > 0 && R.retenue < 300)) return '';
   if (R.mesuree < R.retenue) R.mesuree = R.retenue; R.max = Math.max(160, Math.ceil((R.mesuree + 10) / 20) * 20);
   const lieu = String(r.lieu || '').trim().slice(0, 160), pts = n('points');
-  return `<h3 class="rl-h">Ton excès de vitesse</h3>${speedo(R)}
-    ${pts > 0 || lieu ? `<div class="rd-row">${pts > 0 ? `<div class="rd-pts"><b>−${pts}</b><span>point${pts > 1 ? 's' : ''} sur ton permis si tu paies</span></div>` : ''}${lieu ? `<a class="rd-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lieu)}" target="_blank" rel="noopener">${I('map-pin', 20, '#fff', 2.2)}<span><b>Voir le lieu sur Maps</b><small>${esc(lieu)}</small></span>${I('external-link', 15, '#fff', 2.2)}</a>` : ''}</div>` : ''}`;
+  return `<div class="rl-sec rl-radar"><h3 class="rl-h">Ton excès de vitesse</h3>${speedo(R)}
+    ${pts > 0 || lieu ? `<div class="rd-row">${pts > 0 ? `<div class="rd-pts"><b>−${pts}</b><span>point${pts > 1 ? 's' : ''} sur ton permis si tu paies</span></div>` : ''}${lieu ? `<a class="rd-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lieu)}" target="_blank" rel="noopener"><i class="rd-pin">${I('map-pin', 18, '#fff', 2.2)}</i><span><b>Voir le lieu sur Maps</b><small>${esc(lieu)}</small></span>${I('external-link', 15, 'currentColor', 2.2)}</a>` : ''}</div>` : ''}</div>`;
 }
 V.reel = () => {
   const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [];
   const org = String(d.organisme || '?'), col = ORGC[[...org].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
   const urg = { haute: ['red', 'circle-alert'], moyenne: ['amber', 'clock-3'], basse: ['green', 'check'] }[d.urgence];
   const sens = d.sens === 'payer' ? ui(5) : d.sens === 'recevoir' ? ui(6) : ui(7);
+  const first = R.data && !R.seen; if (R.data) R.seen = true;
+  const locked = !(R.dossier && R.dossier.sol), pg = S.real && S.real.pages.length > 1 ? S.real.pages.length : 0;
   const langs = `<button class="rl-lang" data-act="langpick" aria-label="Changer de langue : ${esc(L[1])}"><span class="fl">${FLAG[L[0]]}</span>${L[0].toUpperCase()}${I('chevron-down', 14, 'currentColor', 2.4)}</button>`;
-  const body = d.courrier === false ? `<div class="rl-card"><p>${esc(String(d.en_clair || ''))}</p></div>` : `
-    <div class="rl-from"><span class="rl-av" style="background:${col}">${esc(org.trim().charAt(0).toUpperCase())}</span><div><b>${esc(org)}</b><span>${esc(String(d.type || ''))}</span></div>${urg ? `<span class="pill ${urg[0]}">${I(urg[1], 14, 'currentColor', 2.4)}</span>` : ''}</div>
-    <h1 class="rl-title">${esc(String(d.titre || ''))}</h1>
+  const fact = (cls, icon, label, val) => `<div class="rf ${cls}"><i class="rf-i">${I(icon, 17, 'currentColor', 2.2)}</i><small>${label}</small><b>${esc(String(val))}</b></div>`;
+  const more = A(d.a_verifier).length + A(d.references).length;
+  const body = d.courrier === false ? `<div class="rl-card rl-plain"><p>${esc(String(d.en_clair || ''))}</p></div>` : `
+    <div class="rl-hero">
+      <div class="rl-from"><span class="rl-av" style="--c:${col}">${esc(org.trim().charAt(0).toUpperCase())}</span><div><b>${esc(org)}</b><span>${esc(String(d.type || ''))}</span></div></div>
+      <h1 class="rl-title">${esc(String(d.titre || ''))}</h1>
+      <div class="rl-tags">${urg ? `<span class="rl-urg ${urg[0]}">${I(urg[1], 13, 'currentColor', 2.6)}${esc(rui('urg')[d.urgence])}</span>` : ''}${R.data ? sayBtnHTML('reel', 'rl-say') : ''}</div>
+    </div>
     ${gainCard(d, R)}
-    ${d.montant || d.date_limite ? `<div class="rl-figs">${d.montant ? `<div class="rl-fig ${d.sens === 'recevoir' ? 'in' : d.sens === 'payer' ? 'out' : ''} ${String(d.montant).length > 18 ? 'long' : ''}"><small>${sens}</small><b>${esc(String(d.montant))}</b></div>` : ''}${d.date_limite ? `<div class="rl-fig ${String(d.date_limite).length > 18 ? 'long' : ''}"><small>${ui(8)}</small><b>${esc(String(d.date_limite))}</b></div>` : ''}</div>` : ''}
+    ${d.montant || d.date_limite ? `<div class="rl-facts">${d.montant ? fact(d.sens === 'recevoir' ? 'in' : d.sens === 'payer' ? 'out' : '', 'euro', sens, d.montant) : ''}${d.date_limite ? fact('dl', 'calendar-days', ui(8), d.date_limite) : ''}</div>` : ''}
     ${radarReal(d)}
-    <div class="rl-card"><div class="kicker">${I('sparkles', 16, '#6A3DFF')}${ui(0)}</div><p>${esc(String(d.en_clair || ''))}</p></div>
-    ${d.risque ? `<div class="rl-card warn"><div class="kicker">${I('triangle-alert', 16, '#C21740')}${ui(1)}</div><p>${esc(String(d.risque))}</p></div>` : ''}
-    ${A(d.options).length ? `<h3 class="rl-h">${ui(2)}</h3><div class="rl-opts">${A(d.options).map((o, i) => `<div class="rl-opt"><span>${i + 1}</span><div><b>${esc(String(o.titre || ''))}</b><small>${esc(String(o.quand || ''))}</small></div></div>`).join('')}</div>` : ''}
-    ${A(d.a_verifier).length ? `<div class="rl-card amber"><div class="kicker">${I('file-search', 16, '#9A5B00')}${ui(3)}</div><ul>${A(d.a_verifier).map(x => `<li>${esc(String(x))}</li>`).join('')}</ul></div>` : ''}
-    ${A(d.references).length ? `<h3 class="rl-h">${ui(4)}</h3><div class="rl-refs">${A(d.references).map(r => `<div><span>${esc(String(r.nom || ''))}</span><b>${esc(String(r.valeur || ''))}</b></div>`).join('')}</div>` : ''}
+    <div class="rl-sec rl-read"><div class="kicker">${I('sparkles', 15, 'currentColor', 2.2)}${ui(0)}</div><p>${esc(String(d.en_clair || ''))}</p></div>
+    ${d.risque ? `<div class="rl-risk"><i>${I('triangle-alert', 17, 'currentColor', 2.2)}</i><div><b>${ui(1)}</b><p>${esc(String(d.risque))}</p></div></div>` : ''}
+    ${A(d.options).length ? `<div class="rl-sec"><h3 class="rl-h">${ui(2)}</h3><ol class="rl-opts">${A(d.options).map((o, i) => `<li class="rl-opt"><span>${i + 1}</span><div><b>${esc(String(o.titre || ''))}</b>${o.quand ? `<small>${esc(String(o.quand))}</small>` : ''}</div></li>`).join('')}</ol></div>` : ''}
+    ${R.data && locked ? `<button class="rl-lock" data-act="regler"><span class="rl-lk-doc" aria-hidden="true"><i></i><i></i><i></i><i></i><u>${I('lock', 15, '#fff', 2.4)}</u></span><span class="rl-lk-t"><small>${gui('sol')}</small><b>${rui('lockT')}</b><em>${rui('lockS')}</em></span>${I('chevron-right', 18, 'currentColor', 2.4)}</button>` : ''}
+    ${more ? `<details class="rl-more"><summary><span>${[A(d.a_verifier).length ? ui(3) : '', A(d.references).length ? ui(4) : ''].filter(Boolean).join(' · ')}</span><em>${more}</em>${I('chevron-down', 16, 'currentColor', 2.4)}</summary><div class="rl-more-in">
+      ${A(d.a_verifier).length ? `<ul class="rl-chk">${A(d.a_verifier).map(x => `<li>${I('file-search', 15, 'currentColor', 2.2)}<span>${esc(String(x))}</span></li>`).join('')}</ul>` : ''}
+      ${A(d.references).length ? `<div class="rl-refs">${A(d.references).map(r => `<div><span>${esc(String(r.nom || ''))}</span><b>${esc(String(r.valeur || ''))}</b></div>`).join('')}</div>` : ''}
+    </div></details>` : ''}
     ${d.confiance_note ? `<p class="rl-conf">${I('info', 14, 'currentColor', 2.2)}${esc(String(d.confiance_note))}</p>` : ''}`;
   return `
-<section class="screen light">
-  ${hdr(R.bench ? esc(R.bench) : 'Analyse réelle', true)}
+<section class="screen light rl-screen ${first ? 'rl-in' : ''}">
+  ${hdr(R.bench ? esc(R.bench) : esc(rui('title')), true, langs)}
   <div class="scroll pad">
-    <div class="rl-top"><div class="rl-badge">${I('badge-check', 15, '#047857', 2.4)}Vraie analyse${S.real && S.real.pages.length > 1 ? ` · ${S.real.pages.length} pages` : ''}</div>${R.data && d.courrier !== false ? sayBtnHTML('reel') : ''}${langs}</div>
-    <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${body}</div>
+    <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"><div class="rl-meta">${I('badge-check', 14, 'currentColor', 2.4)}${rui('real')}${pg ? ` · ${pg} ${rui('pages')}` : ''}</div>${body}</div>
     <p class="rl-legal">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. Ta photo n'est pas gardée par C-Plié.</p>
   </div>
-  <div class="dock">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : R.dossier && R.dossier.sol ? `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${dui(8)}${I('arrow-right', 18, '#fff', 2.4)}</button>` : `<button class="btn ds-go rl-cta" data-act="regler">${I('lock-open', 20, '#fff', 2.2)}<span>${gui('cta')}</span><em>${I('gift', 12, '#3B1A00', 2.6)}${gui('free')}</em></button>`}</div>
+  <div class="dock">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : !locked ? `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${dui(8)}${I('arrow-right', 18, '#fff', 2.4)}</button>` : `<button class="btn ds-go rl-cta" data-act="regler"><span class="rc-t"><b>${gui('cta')}</b><small>${I('gift', 13, 'currentColor', 2.4)}${gui('free')}</small></span></button>`}</div>
 </section>`;
 };
 const LECT = ['Je redresse la photo…', 'Je repère les montants et les dates…', 'Je vérifie ce qui cloche…', 'Je compare avec les règles…', 'Je prépare tes options…', 'Encore un instant, je relis tout…'];
@@ -2106,7 +2124,7 @@ app.addEventListener('click', e => {
     case 'dmode': { const m = S.real.dossier.sol.message; if (m.mode === ds.v) return; m.mode = ds.v; return rerender(); }
     case 'dshare': return dShare();
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
-    case 'langpick': return sheet(`<h3>Dans quelle langue ?</h3><p>Je t'explique ton courrier dans ta langue. La lettre à l'administration reste en français.</p><div class="lang-grid">${LANGS.map(l => `<button class="${S.real && l[0] === S.real.lang ? 'on' : ''}" data-act="reallang" data-l="${l[0]}"><span class="fl">${FLAG[l[0]]}</span>${l[1]}</button>`).join('')}</div>`);
+    case 'langpick': return sheet(`<div class="lp-h">${I('languages', 20, 'currentColor', 2.2)}<h3>${RUI.fr.langT}</h3></div><p>${RUI.fr.langP}</p><div class="lang-grid lp-grid">${LANGS.map(l => `<button class="${S.real && l[0] === S.real.lang ? 'on' : ''}" data-act="reallang" data-l="${l[0]}"><span class="fl">${FLAG[l[0]]}</span><span class="lp-n"><b dir="auto">${l[1]}</b><small>${l[2]}</small></span><i class="lp-ok">${I('check', 13, '#fff', 3)}</i></button>`).join('')}</div>`);
     case 'reallang': { closeSheet(); if (!S.real || ds.l === S.real.lang) return; S.real.bench = null; S.real.lang = ds.l; S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'lecture'; render(0); return runReal(); }
     case 'paysheet': return sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Payer 45 € en 2 minutes</h3><p>Copie le numéro, ouvre le site officiel et colle-le. Reviens ici pour copier la clé.</p>${telepayBox(true)}${offBtn('payAmende', 'payopen')}<p class="small">Payer, c'est reconnaître l'infraction : tu ne pourras plus contester ensuite.</p><button class="btn ghost" data-act="close">Plus tard</button>`);
     case 'payopen': { try { navigator.clipboard && navigator.clipboard.writeText(TELEPAY.num); } catch (e) {} setTimeout(() => sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Tu as payé ?</h3><p>Le numéro est déjà copié : colle-le dans la 1<sup>re</sup> case. Pour la 2<sup>e</sup> case, reviens copier la clé ou tape-la, c'est juste 2 chiffres.</p>${telepayBox(true)}<button class="btn" data-act="paid">Oui, j'ai payé 45 €</button><button class="btn ghost" data-act="close">Pas encore</button>`), 400); return; }
