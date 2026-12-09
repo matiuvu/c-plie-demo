@@ -184,3 +184,11 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
   - bouton pour copier seulement l'objet ; onglet « Lettre recommandée » ;
   - onglet e-mail : toujours « Envoyer mon e-mail » (mailto pré-rempli ; destinataire vide si le courrier n'en donne pas). Pas de recherche d'adresse sur Internet pour l'instant (impossible de la vérifier de façon sûre depuis l'appli) ;
   - test 011 : l'IA doit trouver l'arnaque même sans la mention « société privée » → règle « arnaques » dans `REGLES`.
+
+## Scanner rayons X réel, gain après le scan, cases à remplir dans sa langue, voix
+- Retour à l'ancien style de scanner (violet, étapes Lecture/Extraction/Vérification/Conseils, %, coins, laser) mais avec la VRAIE photo : l'appli repère les lignes de texte de la photo (compteur « 17 lignes ») ; quand l'IA répond, elle surligne en couleurs l'expéditeur (violet), le montant (rouge), la date (jaune), la référence (bleu) et le point suspect (rouge), avec des faisceaux vers les puces. L'IA donne la position approximative (champ `zones`). Toucher l'écran passe l'animation.
+- Le gain est maintenant juste après le scanner (carte « Ce que C-Plié peut te faire gagner », compteur animé, « ×13 : l'abonnement rentabilisé 13 fois »), plus dans la solution. Champ `gain` dans l'analyse : euros seulement si c'est certain.
+- Bouton « Débloquer ma solution clé en main » + badge « 1er courrier offert » (pas encore de paiement bloquant dans le lien de test).
+- Carte « Tu dois payer » compacte : elle ne s'étire plus avec la date longue.
+- Cases [entre crochets] : formulaire « À compléter » expliqué dans la langue de la personne (champ `champs` de l'IA), qui remplit la lettre française tout seul.
+- Voix : bouton « Écouter » (résultat, questions, solution, chaque case) ; micro pour répondre avec ses mots dans sa langue, et pour remplir les cases. Le micro ne marche probablement pas dans le lien Claude, il marchera sur le vrai site (GitHub Pages).

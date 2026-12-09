@@ -1355,15 +1355,54 @@ async function runReal() {
     if (S.screen === 'lecture') back(); toast(msg);
   }
 }
-const LECT = ['Je redresse la photo…', 'Je lis chaque ligne…', 'Je repère les montants et les dates…', 'Je vérifie ce qui cloche…', 'Je prépare tes options…', 'Encore un instant, je relis tout…'];
-V.lecture = () => `
-<section class="screen dark rl-lect">
-  <header class="topbar on-dark"><button class="iconbtn glass" data-act="realstop" aria-label="Annuler">${I('x', 20, '#fff', 2.2)}</button><h2>Analyse réelle</h2><span></span></header>
-  <div class="rl-photo">${(S.real ? S.real.pages : []).map((p, i) => `<img src="${p.url}" alt="Page ${i + 1} de ton courrier" class="${i ? '' : 'on'}">`).join('')}<span class="scanline"></span><i class="rl-grid"></i>${S.real && S.real.pages.length > 1 ? `<span class="rl-pg" data-lpg>Page 1 / ${S.real.pages.length}</span>` : ''}<div class="rl-found" data-found></div></div>
-  <div class="rl-status"><span class="rl-ai">${I('sparkles', 14, '#FFE36B', 2.4)}Lu par l'IA · ${esc(langOf(S.real ? S.real.lang : 'fr')[1])}</span>
-    <p data-lst aria-live="polite">${LECT[0]}</p><div class="an-prog"><i data-lpr></i></div>
-    <small>${S.real && S.real.pages.length > 1 ? 'Tes pages sont envoyées' : 'Ta photo est envoyée'} ${SAMPLE_IMG ? 'à Claude avec ton compte' : 'à l\'IA de C-Plié'}, seulement pour cette analyse. Rien n'est gardé.</small></div>
-</section>`;
+const GUI = { // textes fixes : gain, voix, cases à remplir
+  fr: { say: 'Écouter', stop: 'Stop', cta: 'Débloquer ma solution clé en main', free: '1er courrier offert', gainT: 'Ce que C-Plié peut te faire gagner', evite: 'que tu peux éviter de payer', recupere: 'que tu peux récupérer', economise: 'que tu peux économiser', upTo: 'jusqu\'à', time: 'de paperasse en moins', diff: 'Difficulté', tg: 'Temps gagné', est: 'estimation', sol: 'Ta solution', ready: 'Prête', lock: 'à débloquer', roi: n => `L'abonnement rentabilisé ${n} fois avec ce seul courrier (4,99 €/mois).`, cplx: ['', 'Simple', 'Facile', 'Technique', 'Complexe', 'Très complexe'], fill: 'À compléter', fillHint: 'Écris ou dis ta réponse : elle se met toute seule dans la lettre.', done: 'C\'est rempli', name: 'Ton prénom et ton nom', addr: 'Ton adresse', city: 'Ta ville', orgaddr: 'L\'adresse de l\'organisme (elle est sur le courrier)', speak: 'Parler', listen: 'Je t\'écoute… parle maintenant', noMic: 'Le micro ne marche pas ici. Il marchera sur le vrai site (le lien GitHub), avec Chrome.', micNo: 'Autorise le micro pour parler à C-Plié.', heard: 'Je n\'ai rien entendu. Réessaie.', noVoice: 'La lecture à voix haute ne marche pas sur ce navigateur.', voice: 'Dis ta réponse avec tes mots, dans ta langue.' },
+  en: { say: 'Listen', stop: 'Stop', cta: 'Unlock my ready-made solution', free: '1st letter free', gainT: 'What C-Plié can save you', evite: 'you can avoid paying', recupere: 'you can get back', economise: 'you can save', upTo: 'up to', time: 'of paperwork saved', diff: 'Difficulty', tg: 'Time saved', est: 'estimate', sol: 'Your solution', ready: 'Ready', lock: 'to unlock', roi: n => `The subscription paid back ${n} times with this one letter (€4.99/month).`, cplx: ['', 'Simple', 'Easy', 'Technical', 'Complex', 'Very complex'], fill: 'To fill in', fillHint: 'Type or say your answer: it goes into the letter by itself.', done: 'Filled', name: 'Your first and last name', addr: 'Your address', city: 'Your town', orgaddr: 'The organisation\'s address (it is on the letter)', speak: 'Speak', listen: 'I\'m listening… speak now', noMic: 'The microphone does not work here. It will work on the real website (the GitHub link), with Chrome.', micNo: 'Allow the microphone to talk to C-Plié.', heard: 'I heard nothing. Try again.', noVoice: 'Reading aloud does not work in this browser.', voice: 'Say your answer in your own words, in your language.' },
+  ar: { say: 'استمع', stop: 'توقف', cta: 'افتح الحل الجاهز', free: 'الرسالة الأولى مجانًا', gainT: 'ما يمكن أن يوفّره لك C-Plié', evite: 'يمكنك تجنّب دفعها', recupere: 'يمكنك استرجاعها', economise: 'يمكنك توفيرها', upTo: 'حتى', time: 'من الأوراق أقل', diff: 'الصعوبة', tg: 'الوقت الموفَّر', est: 'تقدير', sol: 'حلّك', ready: 'جاهز', lock: 'للفتح', roi: n => `ثمن الاشتراك مُسترجَع ${n} مرات بهذه الرسالة وحدها (4,99 € شهريًا).`, cplx: ['', 'بسيط', 'سهل', 'تقني', 'معقّد', 'معقّد جدًا'], fill: 'للإكمال', fillHint: 'اكتب أو قل إجابتك: ستوضع في الرسالة تلقائيًا.', done: 'تمّ', name: 'اسمك ولقبك', addr: 'عنوانك', city: 'مدينتك', orgaddr: 'عنوان الجهة (موجود في الرسالة)', speak: 'تكلّم', listen: 'أنا أستمع… تكلّم الآن', noMic: 'الميكروفون لا يعمل هنا. سيعمل على الموقع الحقيقي (رابط GitHub) مع Chrome.', micNo: 'اسمح باستخدام الميكروفون للتحدث مع C-Plié.', heard: 'لم أسمع شيئًا. حاول مرة أخرى.', noVoice: 'القراءة بصوت عالٍ لا تعمل في هذا المتصفح.', voice: 'قل إجابتك بكلماتك، بلغتك.' },
+  es: { say: 'Escuchar', stop: 'Parar', cta: 'Desbloquear mi solución lista', free: '1.ª carta gratis', gainT: 'Lo que C-Plié te puede ahorrar', evite: 'que puedes evitar pagar', recupere: 'que puedes recuperar', economise: 'que puedes ahorrar', upTo: 'hasta', time: 'de papeleo menos', diff: 'Dificultad', tg: 'Tiempo ahorrado', est: 'estimación', sol: 'Tu solución', ready: 'Lista', lock: 'por desbloquear', roi: n => `La suscripción amortizada ${n} veces con esta sola carta (4,99 €/mes).`, cplx: ['', 'Simple', 'Fácil', 'Técnico', 'Complejo', 'Muy complejo'], fill: 'Por completar', fillHint: 'Escribe o di tu respuesta: se pone sola en la carta.', done: 'Completado', name: 'Tu nombre y apellido', addr: 'Tu dirección', city: 'Tu ciudad', orgaddr: 'La dirección del organismo (está en la carta)', speak: 'Hablar', listen: 'Te escucho… habla ahora', noMic: 'El micrófono no funciona aquí. Funcionará en el sitio real (el enlace GitHub), con Chrome.', micNo: 'Permite el micrófono para hablar con C-Plié.', heard: 'No oí nada. Inténtalo de nuevo.', noVoice: 'La lectura en voz alta no funciona en este navegador.', voice: 'Di tu respuesta con tus palabras, en tu idioma.' }
+};
+const gui = k => (GUI[S.real && S.real.lang] || GUI.fr)[k] ?? GUI.fr[k];
+/* Voix : lire à voix haute (dans la langue choisie) et dicter une réponse */
+const BCP = { fr: 'fr-FR', ar: 'ar-SA', en: 'en-GB', es: 'es-ES', pt: 'pt-PT', tr: 'tr-TR', ro: 'ro-RO', uk: 'uk-UA', ru: 'ru-RU', zh: 'zh-CN', fa: 'fa-IR', ps: 'ps-AF' };
+let sayBtn = null;
+function sayStop() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} if (sayBtn) { sayBtn.classList.remove('on'); sayBtn = null; } }
+function say(text, lang, btn) {
+  const ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) return toast(gui('noVoice'), false);
+  const again = btn && btn === sayBtn; sayStop(); if (again) return;
+  const parts = String(text).replace(/\s+/g, ' ').match(/[^.!?؟。]+[.!?؟。]*/g) || [String(text)], code = BCP[lang] || 'fr-FR';
+  const v = ss.getVoices().find(v => v.lang.replace('_', '-') === code) || ss.getVoices().find(v => v.lang.slice(0, 2) === code.slice(0, 2));
+  sayBtn = btn || null; btn && btn.classList.add('on');
+  parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = code; if (v) u.voice = v; u.rate = .95; if (i === parts.length - 1) u.onend = u.onerror = () => { if (sayBtn === btn) sayStop(); }; ss.speak(u); });
+}
+const sayBtnHTML = (k, extra = '') => `<button class="say ${extra}" data-act="say" data-k="${k}" aria-label="${gui('say')}">${I('volume-2', 16, 'currentColor', 2.4)}<span>${gui('say')}</span></button>`;
+let rec = null;
+function listen(lang, onText, btn) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (rec) { try { rec.stop(); } catch (e) {} return; }
+  if (!SR) return toast(gui('noMic'), false);
+  sayStop(); const r = rec = new SR(); r.lang = BCP[lang] || 'fr-FR'; r.interimResults = true; r.maxAlternatives = 1; let got = false;
+  r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; got = !!t.trim(); onText(t.trim(), e.results[e.results.length - 1].isFinal); };
+  r.onerror = e => { got = true; toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? gui('noMic') : e.error === 'no-speech' ? gui('heard') : gui('noMic'), false); };
+  r.onend = () => { rec = null; btn && btn.classList.remove('on'); if (!got) toast(gui('heard'), false); };
+  try { r.start(); btn && btn.classList.add('on'); toast(gui('listen')); } catch (e) { rec = null; toast(gui('noMic'), false); }
+}
+/* Après le scanner : ce que la personne peut gagner (argent, sinon temps), pour donner envie de débloquer la solution */
+function gainCard(d, R) {
+  const G = d.gain && typeof d.gain === 'object' ? d.gain : {};
+  const g = +G.euros > 0 ? Math.round(+G.euros * 100) / 100 : 0, t = +G.temps > 0 ? Math.min(+G.temps, 600) : 0, c = Math.max(1, Math.min(5, Math.round(+G.complexite || 3)));
+  if (!g && !t) return '';
+  const done = R.won; R.won = true; const dec = g % 1 ? 2 : 0, fmt = v => v.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const roi = Math.floor(g / 4.99), C = gui('cplx');
+  return `<div class="ds-win rl-win ${done ? 'done' : ''}" data-win>
+    <div class="rw-k">${I('sparkles', 14, '#FFE36B', 2.4)}${gui('gainT')}</div>
+    ${g ? `<p class="rw-up">${gui('upTo')}</p><div class="ds-wn"><b data-count="${g}" data-dec="${dec}">${done ? fmt(g) : '0'}</b><span>€</span></div><p>${gui(G.sens === 'recupere' ? 'recupere' : G.sens === 'economise' ? 'economise' : 'evite')}</p>`
+    : `<div class="ds-wn t"><b>≈ ${dur(t)}</b></div><p>${gui('time')}</p>`}
+    ${roi >= 2 ? `<div class="rw-roi"><b dir="ltr">×${roi}</b><span>${esc(gui('roi')(roi))}</span></div>` : ''}
+    ${G.phrase ? `<p class="rw-ph">${esc(String(G.phrase))}</p>` : ''}
+    <div class="ds-ws"><div><small>${gui('diff')}</small><i class="ds-lv">${[1, 2, 3, 4, 5].map(k => `<u class="${k <= c ? 'on' : ''}" style="transition-delay:${400 + k * 90}ms"></u>`).join('')}</i><em>${C[c]}</em></div>${g && t ? `<div><small>${gui('tg')}</small><b>≈ ${dur(t)}</b><em>${gui('est')}</em></div>` : ''}<div><small>${gui('sol')}</small><b>${gui('ready')}</b><em class="lk">${I('lock', 11, '#FFE36B', 2.6)}${gui('lock')}</em></div></div>
+    <span class="ds-burst" aria-hidden="true">${Array.from({ length: 14 }, (_, k) => `<i style="--a:${k * 360 / 14}deg;--d:${60 + (k % 3) * 22}px;--t:${(k % 4) * 40}ms"></i>`).join('')}</span>
+  </div>`;
+}
 const ORGC = ['#1F6FD1', '#0E9F6E', '#C2273E', '#6A3DFF', '#D97706', '#0891B2', '#BE185D'];
 V.reel = () => {
   const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [];
@@ -1374,7 +1413,8 @@ V.reel = () => {
   const body = d.courrier === false ? `<div class="rl-card"><p>${esc(String(d.en_clair || ''))}</p></div>` : `
     <div class="rl-from"><span class="rl-av" style="background:${col}">${esc(org.trim().charAt(0).toUpperCase())}</span><div><b>${esc(org)}</b><span>${esc(String(d.type || ''))}</span></div>${urg ? `<span class="pill ${urg[0]}">${I(urg[1], 14, 'currentColor', 2.4)}</span>` : ''}</div>
     <h1 class="rl-title">${esc(String(d.titre || ''))}</h1>
-    ${d.montant || d.date_limite ? `<div class="rl-figs">${d.montant ? `<div class="rl-fig ${d.sens === 'recevoir' ? 'in' : d.sens === 'payer' ? 'out' : ''}"><small>${sens}</small><b>${esc(String(d.montant))}</b></div>` : ''}${d.date_limite ? `<div class="rl-fig"><small>${ui(8)}</small><b>${esc(String(d.date_limite))}</b></div>` : ''}</div>` : ''}
+    ${gainCard(d, R)}
+    ${d.montant || d.date_limite ? `<div class="rl-figs">${d.montant ? `<div class="rl-fig ${d.sens === 'recevoir' ? 'in' : d.sens === 'payer' ? 'out' : ''} ${String(d.montant).length > 18 ? 'long' : ''}"><small>${sens}</small><b>${esc(String(d.montant))}</b></div>` : ''}${d.date_limite ? `<div class="rl-fig ${String(d.date_limite).length > 18 ? 'long' : ''}"><small>${ui(8)}</small><b>${esc(String(d.date_limite))}</b></div>` : ''}</div>` : ''}
     <div class="rl-card"><div class="kicker">${I('sparkles', 16, '#6A3DFF')}${ui(0)}</div><p>${esc(String(d.en_clair || ''))}</p></div>
     ${d.risque ? `<div class="rl-card warn"><div class="kicker">${I('triangle-alert', 16, '#C21740')}${ui(1)}</div><p>${esc(String(d.risque))}</p></div>` : ''}
     ${A(d.options).length ? `<h3 class="rl-h">${ui(2)}</h3><div class="rl-opts">${A(d.options).map((o, i) => `<div class="rl-opt"><span>${i + 1}</span><div><b>${esc(String(o.titre || ''))}</b><small>${esc(String(o.quand || ''))}</small></div></div>`).join('')}</div>` : ''}
@@ -1385,33 +1425,153 @@ V.reel = () => {
 <section class="screen light">
   ${hdr(R.bench ? esc(R.bench) : 'Analyse réelle', true)}
   <div class="scroll pad">
-    <div class="rl-top"><div class="rl-badge">${I('badge-check', 15, '#047857', 2.4)}Vraie analyse${S.real && S.real.pages.length > 1 ? ` · ${S.real.pages.length} pages` : ''}</div>${langs}</div>
+    <div class="rl-top"><div class="rl-badge">${I('badge-check', 15, '#047857', 2.4)}Vraie analyse${S.real && S.real.pages.length > 1 ? ` · ${S.real.pages.length} pages` : ''}</div>${R.data && d.courrier !== false ? sayBtnHTML('reel') : ''}${langs}</div>
     <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${body}</div>
     <p class="rl-legal">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. Ta photo n'est pas gardée par C-Plié.</p>
   </div>
-  <div class="dock">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${R.dossier && R.dossier.sol ? dui(8) : dui(0)}${I('arrow-right', 18, '#fff', 2.4)}</button>`}</div>
+  <div class="dock">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : R.dossier && R.dossier.sol ? `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${dui(8)}${I('arrow-right', 18, '#fff', 2.4)}</button>` : `<button class="btn ds-go rl-cta" data-act="regler">${I('lock-open', 20, '#fff', 2.2)}<span>${gui('cta')}</span><em>${I('gift', 12, '#3B1A00', 2.6)}${gui('free')}</em></button>`}</div>
 </section>`;
 };
-function lectureAnim() {
-  const sc = app.querySelector('.screen:last-child'), st = sc.querySelector('[data-lst]'), pr = sc.querySelector('[data-lpr]'); if (!st) return;
-  let i = 0, t0 = performance.now();
-  const tick = () => { if (S.screen !== 'lecture' || !st.isConnected || sc.classList.contains('done')) return; i = Math.min(i + 1, LECT.length - 1); st.textContent = LECT[i]; timers.push(setTimeout(tick, 3200)); };
-  timers.push(setTimeout(tick, 2600));
-  const ims = sc.querySelectorAll('.rl-photo img'), lp = sc.querySelector('[data-lpg]');
-  if (ims.length > 1) { let k = 0; const flip = () => { if (!lp.isConnected || sc.classList.contains('done')) return; ims[k].classList.remove('on'); k = (k + 1) % ims.length; ims[k].classList.add('on'); lp.textContent = `Page ${k + 1} / ${ims.length}`; timers.push(setTimeout(flip, 2400)); }; timers.push(setTimeout(flip, 2400)); }
-  const grow = () => { if (!pr.isConnected || sc.classList.contains('done')) return; const s = (performance.now() - t0) / 1000; pr.style.width = (92 * (1 - Math.exp(-s / 14))).toFixed(1) + '%'; requestAnimationFrame(grow); };
-  requestAnimationFrame(grow);
+const LECT = ['Je redresse la photo…', 'Je repère les montants et les dates…', 'Je vérifie ce qui cloche…', 'Je compare avec les règles…', 'Je prépare tes options…', 'Encore un instant, je relis tout…'];
+V.lecture = () => {
+  const P = S.real ? S.real.pages : [];
+  return `
+<section class="screen dark an-screen rx-screen">
+  <button class="iconbtn rx-x" data-act="realstop" aria-label="Annuler">${I('x', 20, '#fff', 2.2)}</button>
+  <div class="an-head"><h1>Analyse en cours</h1>
+    <div class="an-steps">${AN_STEPS.map((t, i) => `<span class="as ${i ? '' : 'on'}" data-s="${i}"><i>${I('check', 10, '#fff', 3.4)}</i>${t}</span>`).join('')}</div>
+    <div class="an-prog"><i></i><b class="an-pct">0 %</b></div>
+    <p class="an-status" aria-live="polite">Je cadre ton courrier…</p></div>
+  <div class="hx rx lock">
+    <div class="hx-floor"></div><div class="hx-halo"></div>
+    ${Array.from({ length: 14 }, (_, i) => `<i class="hx-dot" style="--x:${(i * 37) % 100}%;--d:${(i % 7) * .35}s;--s:${2 + (i % 4)}px"></i>`).join('')}
+    <div class="hx-orbit"><i></i><i></i></div>
+    <div class="hx-sc"><div class="hx-doc">
+      <div class="hx-paper rx-paper">${P.map((p, i) => `<div class="rx-pg ${i ? '' : 'on'}" data-pg="${i}"><img src="${p.url}" alt="Page ${i + 1} de ton courrier"><div class="rx-marks"></div></div>`).join('')}</div>
+      <div class="hx-holo"></div>
+      <div class="hx-laser"></div>
+      <span class="hx-c c1"></span><span class="hx-c c2"></span><span class="hx-c c3"></span><span class="hx-c c4"></span>
+      <div class="hx-ok">${I('check', 26, '#fff', 3)}</div>
+      ${P.length > 1 ? `<span class="rx-pgn" data-lpg>1 / ${P.length}</span>` : ''}
+    </div></div>
+    <div class="hx-id"></div>
+    <div class="hx-verify"></div>
+  </div>
+  <svg class="hx-beams" aria-hidden="true"></svg>
+  <div class="hx-chips"><p class="rx-priv">${I('shield-check', 13, '#8EF0C4', 2.4)}${P.length > 1 ? 'Tes pages sont envoyées' : 'Ta photo est envoyée'} ${SAMPLE_IMG ? 'à Claude avec ton compte' : 'à l\'IA de C-Plié'}, seulement pour cette analyse. Rien n'est gardé.</p></div>
+</section>`;
+};
+/* Repère les lignes de texte de la photo (bandes sombres), pour animer la lecture et surligner au bon endroit */
+function textBands(img) {
+  try {
+    const W = 360, H = Math.max(1, Math.round(W * img.naturalHeight / img.naturalWidth)), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H);
+    const px = g.getImageData(0, 0, W, H).data, L = new Float32Array(W * H), I2 = new Float64Array((W + 1) * (H + 1));
+    for (let i = 0; i < W * H; i++) L[i] = px[i * 4] * .3 + px[i * 4 + 1] * .59 + px[i * 4 + 2] * .11;
+    for (let y = 0; y < H; y++) { let s = 0; for (let x = 0; x < W; x++) { s += L[y * W + x]; I2[(y + 1) * (W + 1) + x + 1] = I2[y * (W + 1) + x + 1] + s; } }
+    const r = 12, rows = [], hist = [...L].sort((a, b) => a - b), paper = Math.max(120, hist[Math.floor(hist.length * .7)] * .82);
+    for (let y = 0; y < H; y++) {
+      let n = 0, x0 = W, x1 = 0, p0 = -1, p1 = -1; const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1), M = new Float32Array(W);
+      for (let x = 0; x < W; x++) { const a = Math.max(0, x - r), b = Math.min(W, x + r + 1); M[x] = (I2[y1 * (W + 1) + b] - I2[y0 * (W + 1) + b] - I2[y1 * (W + 1) + a] + I2[y0 * (W + 1) + a]) / ((b - a) * (y1 - y0)); if (M[x] > paper) { if (p0 < 0) p0 = x; p1 = x; } }
+      for (let x = p0 + r + 2; x <= p1 - r - 2; x++) if (L[y * W + x] < M[x] - 28 && M[x] > paper * .85) { n++; if (x < x0) x0 = x; x1 = x; }
+      rows.push(n > W * .012 ? [x0, x1] : null);
+    }
+    const out = []; let cur = null, gap = 0;
+    rows.forEach((v, y) => {
+      if (v) { if (cur && gap <= 1) { cur.y1 = y; cur.x0 = Math.min(cur.x0, v[0]); cur.x1 = Math.max(cur.x1, v[1]); } else { cur && out.push(cur); cur = { y0: y, y1: y, x0: v[0], x1: v[1] }; } gap = 0; }
+      else gap++;
+    });
+    cur && out.push(cur);
+    return out.filter(b => b.y1 - b.y0 >= 2 && b.y1 - b.y0 < H * .06 && b.x1 - b.x0 > W * .04).slice(0, 90)
+      .map(b => ({ t: (b.y0 - 1) / H * 100, h: (b.y1 - b.y0 + 3) / H * 100, l: b.x0 / W * 100, w: (b.x1 - b.x0) / W * 100 }));
+  } catch (e) { return []; }
 }
-
-function lectureDone(R) { // on montre ce qui a été trouvé, puis le résultat
+function lectureAnim() {
+  const sc = app.querySelector('.screen:last-child'); if (!sc || !sc.classList.contains('rx-screen')) return;
+  const hx = sc.querySelector('.hx'), st = sc.querySelector('.an-status'), bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct');
+  const laser = sc.querySelector('.hx-laser'), holo = sc.querySelector('.hx-holo'), pgs = [...sc.querySelectorAll('.rx-pg')], lp = sc.querySelector('[data-lpg]');
+  const X = sc._rx = { pv: 0, pg: 0, bands: [], lines: 0, t0: performance.now() };
+  const fit = () => { const doc = sc.querySelector('.hx-doc'), img = pgs[0] && pgs[0].querySelector('img'); if (img && img.naturalWidth) { const a = img.naturalWidth / img.naturalHeight, h = 296, w = Math.max(170, Math.min(250, h * a)); doc.style.setProperty('--w', w.toFixed(0) + 'px'); doc.style.setProperty('--h', (a * h > 250 ? 250 / a : h).toFixed(0) + 'px'); } const k = Math.max(.55, Math.min(1.25, (hx.clientHeight - 30) / 300, (hx.clientWidth - 70) / 240)); sc.querySelector('.hx-sc').style.setProperty('--k', k.toFixed(3)); };
+  pgs.forEach((pg, i) => { const img = pg.querySelector('img'), go = () => { X.bands[i] = textBands(img); pg.querySelector('.rx-marks').innerHTML = X.bands[i].map((b, k) => `<i class="rx-ln" data-k="${k}" style="top:${b.t.toFixed(2)}%;height:${b.h.toFixed(2)}%;left:${b.l.toFixed(2)}%;width:${b.w.toFixed(2)}%"></i>`).join(''); if (!i) fit(); }; img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true }); });
+  fit();
+  st.textContent = sc.querySelector('.rx-priv') ? 'Je cadre ton courrier…' : '';
+  timers.push(setTimeout(() => { if (!sc.classList.contains('got')) hx.classList.add('scan'); }, 500));
+  let msg = -1; const tick = () => { if (!st.isConnected || sc.classList.contains('got')) return; msg = Math.min(msg + 1, LECT.length - 1); X.msg = LECT[msg]; timers.push(setTimeout(tick, 3400)); };
+  timers.push(setTimeout(tick, 6500));
+  const P = 2100; let lastHalf = 0;
+  const f = now => {
+    if (!hx.isConnected || sc.classList.contains('got')) return;
+    const s = (now - X.t0) / 1000, ph = (now - X.t0 - 500) / P, half = Math.floor(ph), u = ph - half, y = half % 2 ? 1 - u : u;
+    X.pv = 90 * (1 - Math.exp(-s / 16)); bar.style.width = X.pv + '%'; pct.textContent = Math.round(X.pv) + ' %';
+    if (ph > 0) {
+      const yy = (y * 100).toFixed(2); laser.style.top = yy + '%'; holo.style.setProperty('--p', (half % 2 ? 100 - u * 100 : u * 118).toFixed(1) + '%');
+      const B = X.bands[X.pg] || [], marks = pgs[X.pg].querySelectorAll('.rx-ln');
+      B.forEach((b, k) => { if (b.t + b.h / 2 <= y * 100 && marks[k] && !marks[k].classList.contains('rd')) { marks[k].classList.add('rd'); if (!X.done1) X.lines++; } });
+      if (half !== lastHalf) { lastHalf = half; if (half % 2 === 0 && pgs.length > 1) { pgs[X.pg].classList.remove('on'); X.pg = (X.pg + 1) % pgs.length; pgs[X.pg].classList.add('on'); lp.textContent = `${X.pg + 1} / ${pgs.length}`; if (!X.pg) X.done1 = true; } else if (pgs.length === 1 && half >= 1) X.done1 = true; if (half === 1) { sc.querySelectorAll('.as')[0].classList.replace('on', 'ok'); sc.querySelectorAll('.as')[1].classList.add('on'); } }
+      st.textContent = X.msg || (X.lines ? `Je lis ton courrier… ${X.lines} lignes` : 'Je lis ton courrier…');
+    }
+    requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
+const ZCOL = { organisme: 'v', montant: 'r', date: 'y', reference: 'b', danger: 'r' };
+function lectureDone(R) { // l'IA a répondu : on surligne ce qu'elle a trouvé, en couleurs, puis le résultat
   const sc = app.querySelector('.screen:last-child'), d = R.data || {};
   const go2 = () => { if (S.real !== R || S.screen !== 'lecture') return; S.stack = S.stack.filter(x => x !== 'lecture'); S.screen = 'reel'; render(1); };
-  if (!sc || !sc.classList.contains('rl-lect')) return go2();
-  sc.classList.add('done'); sc.querySelector('[data-lpr]').style.width = '100%';
-  sc.querySelector('[data-lst]').textContent = d.courrier === false ? 'C\'est lu.' : 'C\'est lu ! Voici l\'essentiel.';
-  const chips = d.courrier === false ? [] : [d.organisme, d.montant, d.date_limite].filter(Boolean);
-  sc.querySelector('[data-found]').innerHTML = chips.map((c, i) => `<span style="animation-delay:${i * 180}ms">${esc(String(c))}</span>`).join('');
-  setTimeout(go2, chips.length ? 1900 : 700);
+  if (!sc || !sc.classList.contains('rx-screen') || !sc._rx) return go2();
+  sc.classList.add('got'); const X = sc._rx, hx = sc.querySelector('.hx'), st = sc.querySelector('.an-status'), beams = sc.querySelector('.hx-beams');
+  const bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct'), pgs = [...sc.querySelectorAll('.rx-pg')], lp = sc.querySelector('[data-lpg]');
+  const at = (ms, f) => timers.push(setTimeout(() => { if (S.real === R && S.screen === 'lecture') f(); }, ms));
+  const prog = (to, dur) => { const from = X.pv, t0 = performance.now(); const f = t => { if (!bar.isConnected) return; const p = Math.min(1, (t - t0) / dur); X.pv = from + (to - from) * p; bar.style.width = X.pv + '%'; pct.textContent = Math.round(X.pv) + ' %'; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const step = k => sc.querySelectorAll('.as').forEach((e, i) => { e.classList.toggle('on', i === k); e.classList.toggle('ok', i < k); });
+  sc.addEventListener('click', e => { if (!e.target.closest('[data-act]')) go2(); });
+  hx.classList.remove('scan'); hx.classList.add('read'); sc.querySelectorAll('.rx-ln').forEach(e => e.classList.add('rd'));
+  if (d.courrier === false) { step(4); prog(100, 400); st.textContent = 'C\'est lu.'; return at(800, go2); }
+  const A = v => Array.isArray(v) ? v.filter(Boolean) : [], ref = A(d.references)[0], bad = A(d.a_verifier);
+  const chips = [['organisme', 'Expéditeur', d.organisme, 'v'], ['montant', d.sens === 'recevoir' ? 'Tu vas recevoir' : d.sens === 'payer' ? 'À payer' : 'Montant', d.montant, d.sens === 'recevoir' ? 'g' : 'r'], ['date', 'Date limite', d.date_limite, 'y'], bad.length ? ['danger', 'Point suspect', bad.length > 1 ? `${bad.length} points à vérifier` : bad[0], 'r'] : ['reference', ref ? String(ref.nom || 'Référence') : 'Référence', ref && ref.valeur, 'b']].filter(c => c[2]).slice(0, 4);
+  sc.querySelector('.hx-chips').innerHTML = chips.map((c, i) => `<div class="hx-chip ${c[3]}" data-c="${i}"><small>${esc(c[1])}</small><b data-final="${esc(String(c[2]))}">${esc(String(c[2]))}</b></div>`).join('');
+  const org = String(d.organisme || ''), col = ORGC[[...org].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
+  sc.querySelector('.hx-id').innerHTML = `<span class="rl-av" style="background:${col}">${esc(org.trim().charAt(0).toUpperCase() || '?')}</span><span><small>Document reconnu</small><b>${esc(org.slice(0, 34))}</b><em>${esc(String(d.type || '').slice(0, 40))}</em></span>${I('circle-check', 18, '#34D399', 2.4)}`;
+  const Z = A(d.zones).filter(z => ZCOL[z.quoi] && isFinite(+z.y));
+  const mark = (z, cls) => { // la bande de texte la plus proche de la position donnée par l'IA
+    const p = Math.max(0, Math.min(pgs.length - 1, (+z.page || 1) - 1)), B = X.bands[p] || [], y = +z.y, x = isFinite(+z.x) ? +z.x : 50;
+    let b = null, best = 7; B.forEach(c => { const dy = Math.abs(c.t + c.h / 2 - y); if (dy < best) { best = dy; b = c; } });
+    const box = b ? { t: b.t - .6, h: b.h + 1.2, l: Math.max(0, b.l - 1.5), w: Math.min(100, b.w + 3) } : { t: y - 2, h: 4, l: Math.max(2, x - 22), w: 44 };
+    if (pgs.length > 1 && !pgs[p].classList.contains('on')) { pgs.forEach(e => e.classList.remove('on')); pgs[p].classList.add('on'); lp && (lp.textContent = `${p + 1} / ${pgs.length}`); }
+    const el = document.createElement('i'); el.className = 'rx-hl ' + cls; el.style.cssText = `top:${box.t}%;height:${box.h}%;left:${box.l}%;width:${box.w}%`;
+    pgs[p].querySelector('.rx-marks').appendChild(el); return el;
+  };
+  const beam = (from, k) => {
+    const ch = sc.querySelector(`[data-c="${k}"]`); if (!from || !ch) return;
+    const Rc = sc.getBoundingClientRect(), a = from.getBoundingClientRect(), c = ch.getBoundingClientRect();
+    const x1 = a.left + a.width / 2 - Rc.left, y1 = a.top + a.height / 2 - Rc.top, x2 = c.left + c.width / 2 - Rc.left, y2 = c.top + 4 - Rc.top;
+    const colr = { r: '#FF5C7A', y: '#FFD23F', v: '#C4B2FF', b: '#6CB6FF', g: '#34D399' }[ch.classList[1]] || '#C4B2FF';
+    const dp = `M${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${(y1 + 60).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - 70).toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'bm');
+    g.innerHTML = `<path d="${dp}" stroke="${colr}" stroke-width="5" fill="none" opacity=".35" filter="blur(3px)" pathLength="100" class="bm-p"/><path d="${dp}" stroke="${colr}" stroke-width="1.8" fill="none" pathLength="100" class="bm-p"/><circle r="4" fill="#fff" style="filter:drop-shadow(0 0 6px ${colr})"><animateMotion dur=".55s" fill="freeze" path="${dp}"/></circle><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="5" fill="none" stroke="${colr}" stroke-width="2" class="bm-o"/>`;
+    beams.appendChild(g); setTimeout(() => g.remove(), 1500);
+  };
+  const GL = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789€#%';
+  const scramble = el => { const fin = el.dataset.final; if (!/\d/.test(fin) || fin.length > 24) return; const t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 650); el.textContent = p >= 1 ? fin : fin.split('').map((c, i) => c === ' ' || i < fin.length * p ? c : GL[Math.floor(Math.random() * GL.length)]).join(''); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const ID = 250, EX = 1250, HIT = 640, VER = EX + chips.length * HIT + 250, TH = VER + 3 * 430 + 350, DONE = TH + 650;
+  st.textContent = 'C\'est lu ! Je repère l\'essentiel…'; step(1); prog(92, 400);
+  at(ID, () => { hx.classList.add('idd'); st.textContent = 'Document reconnu'; });
+  at(EX, () => { hx.classList.remove('idd'); prog(96, chips.length * HIT); });
+  const used = new Set();
+  chips.forEach((c, k) => at(EX + 120 + k * HIT, () => {
+    st.textContent = { organisme: 'Je repère l\'expéditeur…', montant: 'Je repère le montant…', date: 'Je repère la date limite…', danger: 'Je repère ce qui cloche…', reference: 'Je repère la référence…' }[c[0]];
+    const z = Z.find((z, i) => !used.has(i) && z.quoi === c[0] && used.add(i)); const el = z ? mark(z, c[3]) : null;
+    beam(el || sc.querySelector('.hx-doc'), k);
+    setTimeout(() => { const ch = sc.querySelector(`[data-c="${k}"]`); if (ch) { ch.classList.add('in'); scramble(ch.querySelector('b')); } }, 420);
+  }));
+  at(EX + chips.length * HIT, () => Z.forEach((z, i) => { if (!used.has(i)) mark(z, ZCOL[z.quoi]); }));
+  const checks = [['Montants et calculs vérifiés', 0], ['Délais comparés aux règles officielles', 0], bad.length ? [`${bad.length} point${bad.length > 1 ? 's' : ''} suspect${bad.length > 1 ? 's' : ''} repéré${bad.length > 1 ? 's' : ''}`, 1] : ['Aucun piège repéré', 0]];
+  sc.querySelector('.hx-verify').innerHTML = checks.map(([t, w], i) => `<div class="hv ${w ? 'warn' : ''}" data-v="${i}"><span class="hv-i"><em></em>${I(w ? 'triangle-alert' : 'check', 12, '#fff', 3.2)}</span>${esc(t)}</div>`).join('');
+  at(VER, () => { hx.classList.add('verify'); step(2); st.textContent = 'Je vérifie avec les règles officielles…'; prog(99, 3 * 430); });
+  [0, 1, 2].forEach(k => { at(VER + 100 + k * 430, () => sc.querySelector(`[data-v="${k}"]`).classList.add('in')); at(VER + 100 + k * 430 + 330, () => sc.querySelector(`[data-v="${k}"]`).classList.add('ok')); });
+  at(TH, () => { hx.classList.remove('verify'); hx.classList.add('think'); step(3); st.textContent = 'Je prépare tes solutions…'; prog(100, 500); });
+  at(DONE, () => { hx.classList.remove('think'); hx.classList.add('done'); step(4); st.textContent = `C'est plié · ${chips.length} éléments clés trouvés`; navigator.vibrate && navigator.vibrate(18); });
+  at(DONE + 1100, go2);
 }
 
 /* ---------- Régler ce courrier : questions sur la situation, puis la solution clé en main ---------- */
@@ -1495,7 +1655,26 @@ function paperText(m) { // version papier : en-têtes ajoutés par l'appli autou
   return m.paper = [String(m.expediteur || '[Ton prénom et nom]\n[Ton adresse]').trim(), [m.destinataire, m.postale || '[Adresse postale]'].filter(Boolean).join('\n'),
     `À ${m.ville || '[ta ville]'}, le ${DATE_FR()}`, m.conseil === 'recommande' || m.mode === 'paper' ? 'Lettre recommandée avec avis de réception' : '', m.objet ? 'Objet : ' + m.objet : '', c].filter(Boolean).join('\n\n');
 }
-const curText = m => isPaper(m) ? paperText(m) : fillDate(m.corps);
+const rawText = m => isPaper(m) ? paperText(m) : fillDate(m.corps);
+/* Cases [entre crochets] : un petit formulaire, expliqué dans la langue de la personne, remplit la lettre en français */
+const STDH = { '[ton prénom et nom]': 'name', '[ton adresse]': 'addr', '[ta ville]': 'city', '[adresse postale]': 'orgaddr' };
+const hkey = t => String(t).toLowerCase().replace(/\s+/g, ' ').trim();
+const applyFill = (m, t) => String(t || '').replace(/\[[^\]\n]{1,90}\]/g, x => ((m.fill || {})[hkey(x)] || '').trim() || x);
+const curText = m => applyFill(m, rawText(m));
+function fieldsOf(m) {
+  const ch = Array.isArray(m.champs) ? m.champs.filter(c => c && c.cle) : [], seen = new Set(), bare = k => k.replace(/[\[\]]/g, '').trim();
+  return holes(rawText(m)).filter(h => !seen.has(hkey(h)) && seen.add(hkey(h))).map(h => {
+    const k = hkey(h), c = ch.find(c => hkey(c.cle) === k) || ch.find(c => bare(hkey(c.cle)) === bare(k));
+    return { k, cle: h, aide: c && c.aide ? String(c.aide) : STDH[k] ? gui(STDH[k]) : bare(h), ex: c && c.exemple ? String(c.exemple) : '' };
+  });
+}
+const bodyHTML = m => esc(rawText(m)).replace(/\[[^\]\n]{1,90}\]/g, x => { const v = ((m.fill || {})[hkey(x)] || '').trim(); return v ? `<mark class="ds-m ok">${esc(v)}</mark>` : `<mark class="ds-m">${x}</mark>`; });
+function fillHTML(m, R) {
+  const F = fieldsOf(m); if (!F.length) return '';
+  const n = F.filter(f => ((m.fill || {})[f.k] || '').trim()).length;
+  return `<div class="ds-fill"><div class="ds-fh"><b>${I('pencil', 15, '#9A5B00', 2.4)}${gui('fill')}</b><span data-fn dir="ltr">${n} / ${F.length}</span></div><p class="ds-fp">${gui('fillHint')}</p>
+    ${F.map((f, i) => { const v = (m.fill || {})[f.k] || ''; return `<div class="ds-f ${v.trim() ? 'ok' : ''}" data-fi="${i}"><div class="ds-fl"><button class="say sm" data-act="say" data-k="f" data-i="${i}" aria-label="${gui('say')}">${I('volume-2', 14, 'currentColor', 2.4)}</button><span>${esc(f.aide)}</span></div><div class="ds-fx"><input data-fill="${i}" value="${esc(v)}" placeholder="${esc(f.ex ? f.ex : f.cle)}" dir="ltr" lang="fr" enterkeyhint="next"><button class="ds-mic" data-act="dmic" data-i="${i}" aria-label="${gui('speak')}">${I('mic', 18, 'currentColor', 2.2)}</button></div>${R.lang !== 'fr' ? `<small class="ds-fk" dir="ltr">${esc(f.cle)}</small>` : ''}</div>`; }).join('')}</div>`;
+}
 function dActs(m) { // les boutons suivent la façon d'envoyer choisie
   if (isPaper(m)) return [['dpdf', 'file-down', 'PDF'], ['dprint', 'printer', 'Imprimer'], ['dpdfshare', 'share', dui(13)], ['dcopy', 'copy', dui(11)]];
   return [['dmail', 'mail', dui(12)], ['dcopy', 'copy', dui(11)], ['dshare', 'share', dui(13)]];
@@ -1504,7 +1683,7 @@ const dMain = m => isPaper(m) ? ['dpdf', 'file-down', 'Télécharger ma lettre e
 const STEPI = { envoyer: 'send', payer: 'euro', appeler: 'phone', en_ligne: 'external-link', documents: 'paperclip', attendre: 'hourglass', verifier: 'search' };
 const CANAL = { email: ['mail', 'Par e-mail'], recommande: ['file-check', 'En recommandé avec avis de réception'], courrier: ['send', 'Par courrier'], en_ligne: ['external-link', 'Sur l\'espace en ligne'] };
 const safeUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '';
-function msgText(m) { return isPaper(m) ? paperText(m) : [m.objet ? 'Objet : ' + m.objet : '', fillDate(m.corps)].filter(Boolean).join('\n\n'); }
+function msgText(m) { return isPaper(m) ? curText(m) : [m.objet ? 'Objet : ' + m.objet : '', curText(m)].filter(Boolean).join('\n\n'); }
 /* Lettre en PDF (A4, sans bibliothèque) : pour un envoi en recommandé ou par courrier */
 const DATE_FR = () => new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 const fillDate = t => String(t || '').replace(/\[\s*(?:la\s+)?date(?:\s+du\s+jour)?\s*\]/gi, DATE_FR());
@@ -1546,9 +1725,9 @@ function letterPDF(text) {
   out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
   return new Blob([out], { type: 'application/pdf' });
 }
-const letterFull = m => paperText(m);
+const letterFull = m => applyFill(m, paperText(m));
 const pdfName = m => 'lettre-' + String(m.objet || 'c-plie').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.pdf';
-function dMail() { const m = S.real.dossier.sol.message; location.href = `mailto:${m.email}?subject=${encodeURIComponent(m.objet || '')}&body=${encodeURIComponent(fillDate(m.corps))}`; }
+function dMail() { const m = S.real.dossier.sol.message; location.href = `mailto:${m.email}?subject=${encodeURIComponent(m.objet || '')}&body=${encodeURIComponent(applyFill(m, fillDate(m.corps)))}`; }
 let DL = null; // téléchargement dans le lien Claude (sur le vrai site : lien direct)
 if (window.claude && claude.use) claude.use('downloads').then(d => { DL = d; }).catch(() => {});
 async function dPdf(mode) {
@@ -1579,19 +1758,19 @@ V.dossier = () => {
   else if (D.err) main = `<div class="rl-card warn"><div class="kicker">${I('circle-alert', 16, '#C21740')}Oups</div><p>${esc(D.err)}</p></div><button class="btn ghost ds-retry" data-act="dretry">${I('history', 18, 'currentColor')}Réessayer</button>${trail}`;
   else if (D.cur) main = `
     <div class="ds-q">
-      <div class="ds-step">${I('message-circle-question', 15, '#6A3DFF', 2.4)}${dui(16)} ${n + 1}</div>
+      <div class="ds-qh"><div class="ds-step">${I('message-circle-question', 15, '#6A3DFF', 2.4)}${dui(16)} ${n + 1}</div>${sayBtnHTML('q')}</div>
       <h1>${esc(D.cur.question)}</h1>
       ${D.cur.pourquoi ? `<p class="ds-why">${I('lightbulb', 15, '#9A5B00', 2.2)}<span>${esc(D.cur.pourquoi)}</span></p>` : ''}
       ${D.cur.mens ? mensHTML(D.cur.mens) : ''}
       <div class="ds-ch">${D.cur.choix.map((c, i) => `<button class="ds-c" data-act="dans" data-i="${i}" style="animation-delay:${80 + i * 70}ms"><span>${esc(c)}</span>${I('chevron-right', 18, 'currentColor', 2.4)}</button>`).join('')}</div>
-      <div class="ds-alt"><button data-act="dans" data-v="?">${dui(1)}</button><button data-act="dfree">${I('pencil', 14, 'currentColor', 2.4)}${dui(2)}</button></div>
+      <div class="ds-alt"><button data-act="dans" data-v="?">${dui(1)}</button><button data-act="dfree">${I('pencil', 14, 'currentColor', 2.4)}${dui(2)}</button><button class="ds-vo" data-act="dvoice" aria-label="${gui('speak')}">${I('mic', 18, '#fff', 2.2)}</button></div>
     </div>${trail}`;
   else if (s) {
     const m = s.message && typeof s.message === 'object' && s.message.corps ? normMsg(s.message) : null;
     const showTr = m && D.tr && m.traduction;
-    main = `${winHTML(s, D)}
+    main = `
     <div class="ds-hero">
-      <div class="kicker">${I('sparkles', 15, '#FFE36B', 2.4)}${dui(3)}</div>
+      <div class="kicker">${I('sparkles', 15, '#FFE36B', 2.4)}${dui(3)}${sayBtnHTML('sol', 'dk')}</div>
       <h1>${esc(String(s.verdict))}</h1>
       ${s.pourquoi ? `<p>${esc(String(s.pourquoi))}</p>` : ''}
       ${s.gain ? `<div class="ds-gain">${I('trending-down', 16, '#065F46', 2.4)}${esc(String(s.gain))}</div>` : ''}
@@ -1605,8 +1784,9 @@ V.dossier = () => {
       ${m.canal_pourquoi ? `<p class="ds-why2">${I('lightbulb', 14, '#9A5B00', 2.2)}<span>${esc(String(m.canal_pourquoi))}</span></p>` : ''}
       ${isPaper(m) ? `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.postale || 'Adresse postale non indiquée : regarde sur le courrier ou leur site')}</span></div>`
       : `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.email || (m.conseil === 'en_ligne' ? 'Dans la messagerie de ton espace en ligne : copie ce message' : 'Pas d\'adresse e-mail sur le courrier : ton e-mail s\'ouvre déjà rempli, il te reste à ajouter l\'adresse (prends-la sur leur site officiel)'))}</span></div>${m.objet && !showTr ? `<div class="ds-obj"><div><small>Objet</small><b>${esc(String(m.objet))}</b></div><button class="ds-cp" data-act="dcopyobj" aria-label="Copier l'objet">${I('copy', 16, 'currentColor', 2.2)}</button></div>` : ''}`}
-      <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : esc(curText(m)).replace(/\[[^\]\n]{1,90}\]/g, x => `<mark class="ds-m">${x}</mark>`)}</div>
-      ${showTr ? '' : `<p class="ds-hint">${I('pencil', 13, 'currentColor', 2.4)}Touche le texte pour le modifier. Remplace ce qui est [entre crochets].</p>`}
+      ${showTr ? '' : fillHTML(m, R)}
+      <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : bodyHTML(m)}</div>
+      ${showTr ? '' : `<p class="ds-hint">${I('pencil', 13, 'currentColor', 2.4)}Touche le texte pour le modifier si besoin.</p>`}
       <div class="ds-acts">${dActs(m).map(([a, ic, t]) => `<button data-act="${a}">${I(ic, 18, 'currentColor', 2.2)}${t}</button>`).join('')}</div>
       ${isPaper(m) ? `<p class="ds-hint">${I('info', 13, 'currentColor', 2.4)}Pas d'imprimante ? La Poste peut imprimer et envoyer ta lettre recommandée pour toi : sur laposte.fr, cherche « lettre recommandée en ligne », et colle le texte.</p>` : ''}
       ${m.traduction && R.lang !== 'fr' ? `<button class="ds-tr" data-act="dtr">${I('languages', 15, 'currentColor', 2.4)}${showTr ? dui(15) : dui(14)}</button>` : ''}
@@ -1630,19 +1810,6 @@ V.dossier = () => {
 /* Le gain du courrier : l'argent économisé (compteur animé), sinon le temps et la complexité évités */
 const CPLX = ['', 'Simple', 'Facile', 'Technique', 'Complexe', 'Très complexe'];
 const dur = n => { n = Math.round(+n || 0); return n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ' ' + String(n % 60).padStart(2, '0') : ''}`; };
-function winHTML(s, D) {
-  const g = +s.gain_euros > 0 ? Math.round(+s.gain_euros * 100) / 100 : 0, c = Math.max(1, Math.min(5, Math.round(+s.complexite || 0))), t = +s.temps_gagne > 0 ? Math.min(+s.temps_gagne, 600) : 0;
-  if (!g && !s.complexite && !t) return '';
-  const lab = { evite: 'que tu ne paieras pas à tort', recupere: 'à récupérer', economise: 'économisés' }[s.gain_sens] || 'économisés';
-  const done = D.won; D.won = true;
-  const fmt = v => v.toLocaleString('fr-FR', { minimumFractionDigits: g % 1 ? 2 : 0, maximumFractionDigits: 2 });
-  return `<div class="ds-win ${done ? 'done' : ''}" data-win>
-    ${g ? `<div class="ds-wn"><b data-count="${g}" data-dec="${g % 1 ? 2 : 0}">${done ? fmt(g) : '0'}</b><span>€</span></div><p>${lab}</p>`
-    : `<div class="ds-wn t"><b>${t ? '≈ ' + dur(t) : CPLX[c]}</b></div><p>${t ? 'de paperasse évitée' : 'démarche préparée pour toi'}</p>`}
-    <div class="ds-ws"><div><small>Difficulté</small><i class="ds-lv">${[1, 2, 3, 4, 5].map(k => `<u class="${k <= c ? 'on' : ''}" style="transition-delay:${400 + k * 90}ms"></u>`).join('')}</i><em>${CPLX[c]}</em></div>${g && t ? `<div><small>Temps gagné</small><b>≈ ${dur(t)}</b><em>estimation</em></div>` : ''}<div><small>Ta réponse</small><b>${s.message ? 'Prête' : 'Plan prêt'}</b><em>${I('check', 12, '#6EE7B7', 3)}à relire</em></div></div>
-    <span class="ds-burst" aria-hidden="true">${Array.from({ length: 14 }, (_, k) => `<i style="--a:${k * 360 / 14}deg;--d:${60 + (k % 3) * 22}px;--t:${(k % 4) * 40}ms"></i>`).join('')}</span>
-  </div>`;
-}
 function winAnim() {
   const w = app.querySelector('.screen:last-child [data-win]'); if (!w || w.classList.contains('done')) return;
   requestAnimationFrame(() => w.classList.add('go'));
@@ -1775,11 +1942,13 @@ function closeSheet() { const s = document.getElementById('sheet'); s.classList.
 let timers = [];
 function after(quiet) {
   timers.forEach(clearTimeout); timers = [];
+  sayStop(); if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
   mapStops.forEach(f => f()); mapStops = [];
   app.querySelectorAll('.screen:last-child .m3').forEach(mapInit);
   if (S.screen === 'bienvenue') heroCycle();
   if (S.screen === 'lecture') lectureAnim();
   if (S.screen === 'dossier') dossierAnim();
+  if (S.screen === 'reel') winAnim();
   if (S.screen === 'scan') camStart(); else camStop();
   app.classList.toggle('real', ['scan', 'lecture', 'reel', 'banc', 'dossier'].includes(S.screen));
   if (S.screen === 'analyse') {
@@ -1898,7 +2067,16 @@ app.addEventListener('click', e => {
     case 'bancopen': { const it = S.banc[+ds.i]; if (!it || !it.data) return; S.real = { pages: it.pages, lang: 'fr', data: it.data, bench: it.id, rec: it.rec }; return go('reel', 1); }
     case 'regler': return openDossier();
     case 'dans': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; return answer(ds.v === '?' ? dui(1) : D.cur.choix[+ds.i]); }
-    case 'dfree': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; sheet(`<h3>${esc(D.cur.question)}</h3><p>Écris ta réponse avec tes mots.</p><textarea class="ds-free" data-dfree rows="4" maxlength="400" placeholder="Ex. : j'ai déjà payé le 3 mars, par virement"></textarea><button class="btn" data-act="dfreego">${I('send', 18, '#fff')}Envoyer ma réponse</button>`); setTimeout(() => { const t = document.querySelector('[data-dfree]'); t && t.focus(); }, 350); return; }
+    case 'dfree': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; sheet(`<h3>${esc(D.cur.question)}</h3><p>Écris ta réponse avec tes mots.</p><div class="ds-fw"><textarea class="ds-free" data-dfree rows="4" maxlength="400" placeholder="Ex. : j'ai déjà payé le 3 mars, par virement"></textarea><button class="ds-mic big" data-act="dmicfree" aria-label="${gui('speak')}">${I('mic', 22, 'currentColor', 2.2)}</button></div><p class="ds-fp">${I('mic', 13, 'currentColor', 2.4)} ${gui('voice')}</p><button class="btn" data-act="dfreego">${I('send', 18, '#fff')}Envoyer ma réponse</button>`); setTimeout(() => { const t = document.querySelector('[data-dfree]'); t && t.focus(); }, 350); return; }
+    case 'dvoice': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; b.dataset.act = 'dfree'; b.click(); b.dataset.act = 'dvoice'; setTimeout(() => { const m = document.querySelector('[data-act="dmicfree"]'); m && m.click(); }, 380); return; }
+    case 'dmicfree': { const t = document.querySelector('[data-dfree]'); if (!t) return; const base = t.value.trim(); return listen(S.real.lang, x => { t.value = (base ? base + ' ' : '') + x; }, b); }
+    case 'dmic': { const m = S.real.dossier.sol.message, inp = app.querySelector(`[data-fill="${ds.i}"]`); if (!inp) return; return listen('fr', x => { inp.value = x; inp.dispatchEvent(new Event('input', { bubbles: true })); }, b); }
+    case 'say': { const R = S.real || {}, d = R.data || {}, D = R.dossier || {}, A = v => Array.isArray(v) ? v.filter(Boolean) : []; let t = '';
+      if (ds.k === 'reel') t = [d.titre, d.en_clair, d.risque, d.gain && d.gain.phrase].filter(Boolean).join('. ');
+      else if (ds.k === 'q' && D.cur) t = [D.cur.question, D.cur.pourquoi, ...D.cur.choix.map((c, i) => `${i + 1} : ${c}`)].filter(Boolean).join('. ');
+      else if (ds.k === 'sol' && D.sol) t = [D.sol.verdict, D.sol.pourquoi, ...A(D.sol.etapes).map((e, i) => `${i + 1} : ${e.titre}. ${e.detail || ''}`), D.sol.apres].filter(Boolean).join('. ');
+      else if (ds.k === 'f' && D.sol && D.sol.message) { const f = fieldsOf(D.sol.message)[+ds.i]; t = f ? f.aide : ''; }
+      return t && say(t, R.lang, b); }
     case 'dfreego': { const t = document.querySelector('[data-dfree]'), v = t ? t.value.trim() : ''; if (!v) { toast('Écris d\'abord ta réponse', false); return; } closeSheet(); return answer(v); }
     case 'dundo': { const D = S.real && S.real.dossier; if (!D || !D.qa.length) return; D.ctl && D.ctl.abort(); const x = D.qa.pop(); D.cur = x.prev; D.sol = null; D.err = null; D.busy = false; saveDossier(S.real); return rerender(); }
     case 'dretry': return nextStep();
@@ -1991,6 +2169,9 @@ app.addEventListener('input', e => {
   if (e.target.matches('[data-mens]')) { const m = S.real.dossier.cur.mens, k = +e.target.value, [each, last] = mensTxt(m, k), sc = e.target.closest('.ds-q'); m.v = k;
     sc.querySelector('[data-mk]').textContent = k; sc.querySelector('[data-me]').textContent = eur(each); sc.querySelector('[data-ml]').textContent = last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`;
     e.target.style.setProperty('--p', ((k - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1) + '%'); return; }
+  if (e.target.matches('[data-fill]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; const F = fieldsOf(m), f = F[+e.target.dataset.fill]; if (!f) return;
+    (m.fill = m.fill || {})[f.k] = e.target.value; const sc = e.target.closest('.screen'), bd = sc.querySelector('[data-dbody]'); if (bd) bd.innerHTML = bodyHTML(m);
+    e.target.closest('.ds-f').classList.toggle('ok', !!e.target.value.trim()); const fn = sc.querySelector('[data-fn]'); if (fn) fn.textContent = `${F.filter(x => (m.fill[x.k] || '').trim()).length} / ${F.length}`; return; }
   if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) { if (isPaper(m)) m.paper = e.target.innerText; else m.corps = e.target.innerText; } return; }
   if (e.target.matches('[data-edit]')) {
     const k = e.target.dataset.edit, v = e.target.value;
