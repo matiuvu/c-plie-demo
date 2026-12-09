@@ -26,6 +26,9 @@ js = (SRC / 'app.js').read_text().replace('__ICONS__', json.dumps(icons)).replac
 css = (SRC / 'style.css').read_text()
 pc = (SRC / 'paper.css').read_text()
 pc = re.sub(r'(-?\d*\.?\d+)px', lambda m: ('%g' % round(float(m.group(1)) * 3, 2)) + 'px', pc)
+# Retouches design par zone d'écran (un fichier par zone, chargé après style.css)
+for f in sorted((SRC / 'ui').glob('*.css')) if (SRC / 'ui').is_dir() else []:
+    css += '\n/* ' + f.name + ' */\n' + f.read_text()
 css += ('\n' + pc + '\n.hx-paper>.pa{transform:scale(.33333);transform-origin:0 0}\n'
         '.pa-box{width:690px!important;height:888px!important}\n')
 
