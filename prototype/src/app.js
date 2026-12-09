@@ -1587,10 +1587,10 @@ function lectureDone(R) { // l'IA a répondu : on surligne ce qu'elle a trouvé,
 
 /* ---------- Régler ce courrier : questions sur la situation, puis la solution clé en main ---------- */
 const DUI = { // petits textes fixes de cet écran, traduits ; le reste vient de l'IA
-  fr: ['Régler ce courrier', 'Je ne sais pas', 'Répondre autrement', 'Ce que je te conseille', 'À payer maintenant', 'À faire avant le', 'Ton plan', 'Pièces à joindre', 'Ta lettre est prête', 'Ensuite', 'Attention', 'Copier', 'E-mail', 'Partager', 'Voir la traduction', 'Voir la lettre en français', 'Question', 'Changer ma réponse', 'Je réfléchis à ta situation…'],
-  en: ['Sort out this letter', 'I don\'t know', 'Other answer', 'My advice', 'To pay now', 'Act before', 'Your plan', 'Documents to attach', 'Your letter is ready', 'Next', 'Be careful', 'Copy', 'E-mail', 'Share', 'See the translation', 'See the French letter', 'Question', 'Change my answer', 'Thinking about your situation…'],
-  ar: ['حلّ هذه الرسالة', 'لا أعرف', 'إجابة أخرى', 'نصيحتي لك', 'للدفع الآن', 'قبل تاريخ', 'خطتك', 'الوثائق المرفقة', 'رسالتك جاهزة', 'بعد ذلك', 'انتبه', 'نسخ', 'بريد', 'مشاركة', 'عرض الترجمة', 'عرض الرسالة بالفرنسية', 'سؤال', 'تغيير إجابتي', 'أفكر في وضعك…'],
-  es: ['Resolver esta carta', 'No lo sé', 'Otra respuesta', 'Lo que te aconsejo', 'A pagar ahora', 'Antes del', 'Tu plan', 'Documentos a adjuntar', 'Tu carta está lista', 'Después', 'Cuidado', 'Copiar', 'E-mail', 'Compartir', 'Ver la traducción', 'Ver la carta en francés', 'Pregunta', 'Cambiar mi respuesta', 'Pienso en tu situación…']
+  fr: ['Régler ce courrier', 'Je ne sais pas', 'Répondre autrement', 'Ce que je te conseille', 'À payer maintenant', 'À faire avant le', 'Ton plan', 'Pièces à joindre', 'Ta lettre est prête', 'Ensuite', 'Attention', 'Copier', 'E-mail', 'Partager', 'Voir la traduction', 'Voir la lettre en français', 'Question', 'Changer ma réponse', 'Je réfléchis à ta situation…', 'Tes réponses', 'Dossier prêt', 'À', 'Objet', 'Conseillé', 'ou'],
+  en: ['Sort out this letter', 'I don\'t know', 'Other answer', 'My advice', 'To pay now', 'Act before', 'Your plan', 'Documents to attach', 'Your letter is ready', 'Next', 'Be careful', 'Copy', 'E-mail', 'Share', 'See the translation', 'See the French letter', 'Question', 'Change my answer', 'Thinking about your situation…', 'Your answers', 'Ready to go', 'To', 'Subject', 'Advised', 'or'],
+  ar: ['حلّ هذه الرسالة', 'لا أعرف', 'إجابة أخرى', 'نصيحتي لك', 'للدفع الآن', 'قبل تاريخ', 'خطتك', 'الوثائق المرفقة', 'رسالتك جاهزة', 'بعد ذلك', 'انتبه', 'نسخ', 'بريد', 'مشاركة', 'عرض الترجمة', 'عرض الرسالة بالفرنسية', 'سؤال', 'تغيير إجابتي', 'أفكر في وضعك…', 'إجاباتك', 'الملف جاهز', 'إلى', 'الموضوع', 'مُستحسن', 'أو'],
+  es: ['Resolver esta carta', 'No lo sé', 'Otra respuesta', 'Lo que te aconsejo', 'A pagar ahora', 'Antes del', 'Tu plan', 'Documentos a adjuntar', 'Tu carta está lista', 'Después', 'Cuidado', 'Copiar', 'E-mail', 'Compartir', 'Ver la traducción', 'Ver la carta en francés', 'Pregunta', 'Cambiar mi respuesta', 'Pienso en tu situación…', 'Tus respuestas', 'Expediente listo', 'Para', 'Asunto', 'Aconsejado', 'o']
 };
 const dui = i => (DUI[S.real && S.real.lang] || DUI.fr)[i];
 const okM = m => { if (!m || typeof m !== 'object') return null; const montant = parseFloat(String(m.montant).replace(/\s/g, '').replace(',', '.')), min = Math.max(2, Math.round(+m.min || 2)), max = Math.min(84, Math.round(+m.max || 0)); return montant > 0 && max >= min ? { montant, min, max, v: Math.min(max, Math.max(min, Math.round(+m.conseil || Math.min(6, max)))) } : null; };
@@ -1599,9 +1599,9 @@ const eur = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFr
 const mensTxt = (m, k) => { const each = Math.ceil(m.montant / k * 100) / 100, last = Math.round((m.montant - each * (k - 1)) * 100) / 100; return [each, last]; };
 function mensHTML(m) {
   const [each, last] = mensTxt(m, m.v);
-  return `<div class="ds-mens"><div class="ds-mv"><b data-mk>${m.v}</b><span>mois</span></div><div class="ds-me"><b data-me>${eur(each)}</b><span>par mois</span></div></div>
+  return `<div class="ds-mens"><div class="ds-me"><b data-me>${eur(each)}</b><span>par mois</span></div><div class="ds-mv"><span><b data-mk>${m.v}</b> mois</span><small data-ml>${last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`}</small></div>
   <input type="range" class="ds-range" min="${m.min}" max="${m.max}" step="1" value="${m.v}" data-mens aria-label="Nombre de mensualités" style="--p:${((m.v - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1)}%">
-  <div class="ds-mr"><span>${m.min} mois</span><small data-ml>${last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`}</small><span>${m.max} mois</span></div>
+  <div class="ds-mr"><span>${m.min} mois</span><span>${m.max} mois</span></div></div>
   <button class="btn ds-mok" data-act="dmens">${I('check', 19, '#fff', 2.6)}Je choisis ce rythme</button>`;
 }
 const THINK = ['Je relis ton courrier avec tes réponses…', 'Je vérifie les délais et les montants…', 'Je cherche l\'option qui te protège le mieux…', 'Je rédige ta lettre…', 'Je relis tout une dernière fois…'];
@@ -1683,7 +1683,7 @@ const bodyHTML = m => esc(rawText(m)).replace(/\[[^\]\n]{1,90}\]/g, x => { const
 function fillHTML(m, R) {
   const F = fieldsOf(m); if (!F.length) return '';
   const n = F.filter(f => ((m.fill || {})[f.k] || '').trim()).length;
-  return `<div class="ds-fill"><div class="ds-fh"><b>${I('pencil', 15, '#9A5B00', 2.4)}${gui('fill')}</b><span data-fn dir="ltr">${n} / ${F.length}</span></div><p class="ds-fp">${gui('fillHint')}</p>
+  return `<div class="ds-fill"><div class="ds-fh"><b><span class="ds-fi">${I('pencil', 14, 'currentColor', 2.4)}</span>${gui('fill')}</b><span data-fn dir="ltr">${n} / ${F.length}</span></div><p class="ds-fp">${gui('fillHint')}</p>
     ${F.map((f, i) => { const v = (m.fill || {})[f.k] || ''; return `<div class="ds-f ${v.trim() ? 'ok' : ''}" data-fi="${i}"><div class="ds-fl"><button class="say sm" data-act="say" data-k="f" data-i="${i}" aria-label="${gui('say')}">${I('volume-2', 14, 'currentColor', 2.4)}</button><span>${esc(f.aide)}</span></div><div class="ds-fx"><input data-fill="${i}" value="${esc(v)}" placeholder="${esc(f.ex ? f.ex : f.cle)}" dir="ltr" lang="fr" enterkeyhint="next"><button class="ds-mic" data-act="dmic" data-i="${i}" aria-label="${gui('speak')}">${I('mic', 18, 'currentColor', 2.2)}</button></div>${R.lang !== 'fr' ? `<small class="ds-fk" dir="ltr">${esc(f.cle)}</small>` : ''}</div>`; }).join('')}</div>`;
 }
 function dActs(m) { // les boutons suivent la façon d'envoyer choisie
@@ -1757,53 +1757,57 @@ function checkHoles(go) { // avant d'envoyer : il reste des [cases] à remplir ?
   const m = S.real.dossier.sol.message, h = holes(curText(m));
   if (!h.length) return go();
   S.afterHoles = go;
-  sheet(`<div class="sh-ic">${I('pencil', 24, '#6A3DFF', 2.2)}</div><h3>Il reste ${h.length} case${h.length > 1 ? 's' : ''} à remplir</h3><p>${[...new Set(h)].slice(0, 5).map(x => `<mark class="ds-m">${esc(x)}</mark>`).join(' ')}</p><button class="btn" data-act="dfill">${I('pencil', 18, '#fff')}Je complète</button><button class="btn ghost" data-act="dholesgo">Continuer quand même</button>`);
+  sheet(`<div class="sh-ic">${I('pencil', 24, '#6A3DFF', 2.2)}</div><h3>Il reste ${h.length} case${h.length > 1 ? 's' : ''} à remplir</h3><p>Sans elles, ta lettre partirait avec des [crochets].</p><div class="ds-holes">${[...new Set(h)].slice(0, 5).map(x => `<mark class="ds-m">${esc(x)}</mark>`).join('')}</div><button class="btn" data-act="dfill">${I('pencil', 18, '#fff')}Je complète</button><button class="btn ghost" data-act="dholesgo">Continuer quand même</button>`);
 }
 
 V.dossier = () => {
   const R = S.real || {}, d = R.data || {}, D = R.dossier || { qa: [] }, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [];
   const n = D.qa.length, s = D.sol;
-  const trail = n ? `<div class="ds-trail">${D.qa.map((x, i) => `<div class="ds-qa"><span>${esc(x.q)}</span><b>${esc(x.a)}</b></div>`).join('')}<button class="ds-undo" data-act="dundo">${I('undo-2', 15, 'currentColor', 2.4)}${dui(17)}</button></div>` : '';
+  // Fil des réponses : discret, en bas, avec « Changer ma réponse »
+  const trail = n ? `<div class="ds-trail"><div class="ds-th"><small>${dui(19)}</small><button class="ds-undo" data-act="dundo">${I('undo-2', 14, 'currentColor', 2.4)}${dui(17)}</button></div>${D.qa.map(x => `<div class="ds-qa"><span class="ds-qk">${I('check', 12, 'currentColor', 3)}</span><div><span>${esc(x.q)}</span><b>${esc(x.a)}</b></div></div>`).join('')}</div>` : '';
   let main;
-  if (D.busy) main = `<div class="ds-think"><div class="ds-orb">${I('sparkles', 26, '#fff', 2.2)}</div><b data-think>${dui(18)}</b><div class="ds-sk"><i></i><i></i><i></i></div></div>${trail}`;
+  if (D.busy) main = `<div class="ds-think"><div class="ds-paper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><b data-think>${dui(18)}</b><div class="ds-dots" aria-hidden="true"><i></i><i></i><i></i></div></div>${trail}`;
   else if (D.err) main = `<div class="rl-card warn"><div class="kicker">${I('circle-alert', 16, '#C21740')}Oups</div><p>${esc(D.err)}</p></div><button class="btn ghost ds-retry" data-act="dretry">${I('history', 18, 'currentColor')}Réessayer</button>${trail}`;
   else if (D.cur) main = `
     <div class="ds-q">
-      <div class="ds-qh"><div class="ds-step">${I('message-circle-question', 15, '#6A3DFF', 2.4)}${dui(16)} ${n + 1}</div>${sayBtnHTML('q')}</div>
+      <div class="ds-qh"><span class="ds-step">${dui(16)} <b>${n + 1}</b></span>${sayBtnHTML('q')}</div>
       <h1>${esc(D.cur.question)}</h1>
-      ${D.cur.pourquoi ? `<p class="ds-why">${I('lightbulb', 15, '#9A5B00', 2.2)}<span>${esc(D.cur.pourquoi)}</span></p>` : ''}
+      ${D.cur.pourquoi ? `<p class="ds-why">${I('info', 15, 'currentColor', 2.2)}<span>${esc(D.cur.pourquoi)}</span></p>` : ''}
       ${D.cur.mens ? mensHTML(D.cur.mens) : ''}
-      <div class="ds-ch">${D.cur.choix.map((c, i) => `<button class="ds-c" data-act="dans" data-i="${i}" style="animation-delay:${80 + i * 70}ms"><span>${esc(c)}</span>${I('chevron-right', 18, 'currentColor', 2.4)}</button>`).join('')}</div>
-      <div class="ds-alt"><button data-act="dans" data-v="?">${dui(1)}</button><button data-act="dfree">${I('pencil', 14, 'currentColor', 2.4)}${dui(2)}</button><button class="ds-vo" data-act="dvoice" aria-label="${gui('speak')}">${I('mic', 18, '#fff', 2.2)}</button></div>
+      ${D.cur.mens && D.cur.choix.length ? `<div class="ds-or"><span>${dui(24)}</span></div>` : ''}
+      <div class="ds-ch">${D.cur.choix.map((c, i) => `<button class="ds-c" data-act="dans" data-i="${i}" style="animation-delay:${120 + i * 60}ms"><i class="ds-k" dir="ltr">${i + 1}</i><span>${esc(c)}</span>${I('arrow-right', 18, 'currentColor', 2.4)}</button>`).join('')}</div>
+      <div class="ds-alt" style="animation-delay:${160 + D.cur.choix.length * 60}ms"><button data-act="dans" data-v="?">${I('message-circle-question', 16, 'currentColor', 2.2)}<span>${dui(1)}</span></button><button data-act="dfree">${I('pencil', 15, 'currentColor', 2.2)}<span>${dui(2)}</span></button><button class="ds-vo" data-act="dvoice" aria-label="${gui('speak')}">${I('mic', 19, 'currentColor', 2.2)}</button></div>
     </div>${trail}`;
   else if (s) {
     const m = s.message && typeof s.message === 'object' && s.message.corps ? normMsg(s.message) : null;
     const showTr = m && D.tr && m.traduction;
     main = `
     <div class="ds-hero">
-      <div class="kicker">${I('sparkles', 15, '#FFE36B', 2.4)}${dui(3)}${sayBtnHTML('sol', 'dk')}</div>
+      <div class="ds-hk"><span class="ds-ok">${I('check', 13, 'currentColor', 3.2)}</span><span>${dui(20)}</span>${sayBtnHTML('sol', 'dk')}</div>
+      <small class="ds-hl">${dui(3)}</small>
       <h1>${esc(String(s.verdict))}</h1>
       ${s.pourquoi ? `<p>${esc(String(s.pourquoi))}</p>` : ''}
-      ${s.gain ? `<div class="ds-gain">${I('trending-down', 16, '#065F46', 2.4)}${esc(String(s.gain))}</div>` : ''}
+      ${s.a_payer || s.date_limite ? `<div class="ds-figs">${s.a_payer ? `<div class="ds-fig ${String(s.a_payer).length > 18 ? 'long' : ''}"><small>${dui(4)}</small><b>${esc(String(s.a_payer))}</b>${s.a_payer_quand ? `<span>${esc(String(s.a_payer_quand))}</span>` : ''}</div>` : ''}${s.date_limite ? `<div class="ds-fig ${String(s.date_limite).length > 18 ? 'long' : ''}"><small>${dui(5)}</small><b>${esc(String(s.date_limite))}</b>${s.date_conseil ? `<span>${esc(String(s.date_conseil))}</span>` : ''}</div>` : ''}</div>` : ''}
+      ${s.gain ? `<div class="ds-gain"><span>${I('trending-down', 15, 'currentColor', 2.6)}</span><b>${esc(String(s.gain))}</b></div>` : ''}
     </div>
-    ${s.a_payer || s.date_limite ? `<div class="ds-figs">${s.a_payer ? `<div class="rl-fig out ${String(s.a_payer).length > 22 ? 'long' : ''}"><small>${dui(4)}</small><b>${esc(String(s.a_payer))}</b>${s.a_payer_quand ? `<span>${esc(String(s.a_payer_quand))}</span>` : ''}</div>` : ''}${s.date_limite ? `<div class="rl-fig ${String(s.date_limite).length > 22 ? 'long' : ''}"><small>${dui(5)}</small><b>${esc(String(s.date_limite))}</b>${s.date_conseil ? `<span>${esc(String(s.date_conseil))}</span>` : ''}</div>` : ''}</div>` : ''}
-    ${A(s.etapes).length ? `<h3 class="rl-h">${dui(6)}</h3><ol class="ds-plan">${A(s.etapes).map((e, i) => { const u = safeUrl(e.lien); return `<li><span class="ds-dot">${I(STEPI[e.type] || 'check', 16, '#fff', 2.4)}</span><div><b>${esc(String(e.titre || ''))}</b>${e.quand ? `<em>${esc(String(e.quand))}</em>` : ''}<p>${esc(String(e.detail || ''))}</p>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${I('external-link', 14, 'currentColor', 2.4)}${esc(u.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a>` : ''}</div></li>`; }).join('')}</ol>` : ''}
-    ${A(s.documents).length ? `<h3 class="rl-h">${dui(7)}</h3><div class="ds-docs">${A(s.documents).map((x, i) => `<button class="ds-doc ${D.done[i] ? 'on' : ''}" data-act="ddoc" data-i="${i}"><span class="ds-box">${I('check', 14, '#fff', 3)}</span><span><b>${esc(String(x.nom || ''))}${x.obligatoire === false ? ' <small>(si tu l\'as)</small>' : ''}</b><small>${esc(String(x.detail || ''))}</small></span></button>`).join('')}</div>` : ''}
-    ${m ? `<h3 class="rl-h">${dui(8)}</h3>
+    ${A(s.etapes).length ? `<h3 class="ds-h">${dui(6)}</h3><ol class="ds-plan">${A(s.etapes).map((e, i) => { const u = safeUrl(e.lien); return `<li style="animation-delay:${200 + i * 80}ms"><span class="ds-dot" dir="ltr">${i + 1}</span><div>${e.quand ? `<em>${I(STEPI[e.type] || 'check', 12, 'currentColor', 2.6)}${esc(String(e.quand))}</em>` : ''}<b>${esc(String(e.titre || ''))}</b><p>${esc(String(e.detail || ''))}</p>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${I('external-link', 14, 'currentColor', 2.4)}${esc(u.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a>` : ''}</div></li>`; }).join('')}</ol>` : ''}
+    ${A(s.documents).length ? `<h3 class="ds-h">${dui(7)}</h3><div class="ds-docs">${A(s.documents).map((x, i) => `<button class="ds-doc ${D.done[i] ? 'on' : ''}" data-act="ddoc" data-i="${i}"><span class="ds-box">${I('check', 14, '#fff', 3)}</span><span><b>${esc(String(x.nom || ''))}${x.obligatoire === false ? ' <small>(si tu l\'as)</small>' : ''}</b><small>${esc(String(x.detail || ''))}</small></span></button>`).join('')}</div>` : ''}
+    ${m ? `<h3 class="ds-h">${dui(8)}</h3>
     <div class="ds-letter">
-      <div class="ds-seg" role="tablist">${[['mail', m.conseil === 'en_ligne' ? 'mail' : 'mail', m.conseil === 'en_ligne' ? 'Message en ligne' : 'E-mail', m.conseil !== 'recommande'], ['paper', 'file-check', 'Lettre recommandée', m.conseil === 'recommande']].map(([k, ic, t, rec]) => `<button role="tab" aria-selected="${m.mode === k}" class="${m.mode === k ? 'on' : ''}" data-act="dmode" data-v="${k}">${I(ic, 16, 'currentColor', 2.4)}<span>${t}</span>${rec ? '<em>Conseillé</em>' : ''}</button>`).join('')}</div>
-      ${m.canal_pourquoi ? `<p class="ds-why2">${I('lightbulb', 14, '#9A5B00', 2.2)}<span>${esc(String(m.canal_pourquoi))}</span></p>` : ''}
-      ${isPaper(m) ? `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.postale || 'Adresse postale non indiquée : regarde sur le courrier ou leur site')}</span></div>`
-      : `<div class="ds-to"><small>À</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.email || (m.conseil === 'en_ligne' ? 'Dans la messagerie de ton espace en ligne : copie ce message' : 'Pas d\'adresse e-mail sur le courrier : ton e-mail s\'ouvre déjà rempli, il te reste à ajouter l\'adresse (prends-la sur leur site officiel)'))}</span></div>${m.objet && !showTr ? `<div class="ds-obj"><div><small>Objet</small><b>${esc(String(m.objet))}</b></div><button class="ds-cp" data-act="dcopyobj" aria-label="Copier l'objet">${I('copy', 16, 'currentColor', 2.2)}</button></div>` : ''}`}
+      <div class="ds-seg" role="tablist">${[['mail', 'mail', m.conseil === 'en_ligne' ? 'Message en ligne' : 'E-mail', m.conseil !== 'recommande'], ['paper', 'file-check', 'Lettre recommandée', m.conseil === 'recommande']].map(([k, ic, t, rec]) => `<button role="tab" aria-selected="${m.mode === k}" class="${m.mode === k ? 'on' : ''}" data-act="dmode" data-v="${k}">${I(ic, 16, 'currentColor', 2.2)}<span>${t}</span>${rec ? `<em>${dui(23)}</em>` : ''}</button>`).join('')}</div>
+      ${m.canal_pourquoi ? `<p class="ds-why2">${I('info', 14, 'currentColor', 2.2)}<span>${esc(String(m.canal_pourquoi))}</span></p>` : ''}
       ${showTr ? '' : fillHTML(m, R)}
-      <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : bodyHTML(m)}</div>
+      ${isPaper(m) ? `<div class="ds-env"><span class="ds-envi">${I('mail', 16, 'currentColor', 2.2)}</span><div class="ds-to"><small>${dui(21)}</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.postale || 'Adresse postale non indiquée : regarde sur le courrier ou leur site')}</span></div></div>` : ''}
+      <div class="ds-sheet ${isPaper(m) ? 'paper' : 'mail'}">
+        ${isPaper(m) ? '' : `<div class="ds-to"><small>${dui(21)}</small><div><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.email || (m.conseil === 'en_ligne' ? 'Dans la messagerie de ton espace en ligne : copie ce message' : 'Pas d\'adresse e-mail sur le courrier : ton e-mail s\'ouvre déjà rempli, il te reste à ajouter l\'adresse (prends-la sur leur site officiel)'))}</span></div></div>${m.objet && !showTr ? `<div class="ds-obj"><small>${dui(22)}</small><div><b>${esc(String(m.objet))}</b></div><button class="ds-cp" data-act="dcopyobj" aria-label="Copier l'objet">${I('copy', 16, 'currentColor', 2.2)}</button></div>` : ''}`}
+        <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : bodyHTML(m)}</div>
+      </div>
       ${showTr ? '' : `<p class="ds-hint">${I('pencil', 13, 'currentColor', 2.4)}Touche le texte pour le modifier si besoin.</p>`}
-      <div class="ds-acts">${dActs(m).map(([a, ic, t]) => `<button data-act="${a}">${I(ic, 18, 'currentColor', 2.2)}${t}</button>`).join('')}</div>
-      ${isPaper(m) ? `<p class="ds-hint">${I('info', 13, 'currentColor', 2.4)}Pas d'imprimante ? La Poste peut imprimer et envoyer ta lettre recommandée pour toi : sur laposte.fr, cherche « lettre recommandée en ligne », et colle le texte.</p>` : ''}
+      <div class="ds-acts">${dActs(m).filter(([a]) => a !== dMain(m)[0]).map(([a, ic, t]) => `<button data-act="${a}">${I(ic, 17, 'currentColor', 2.2)}<span>${t}</span></button>`).join('')}</div>
       ${m.traduction && R.lang !== 'fr' ? `<button class="ds-tr" data-act="dtr">${I('languages', 15, 'currentColor', 2.4)}${showTr ? dui(15) : dui(14)}</button>` : ''}
+      ${isPaper(m) ? `<p class="ds-hint">${I('info', 13, 'currentColor', 2.4)}Pas d'imprimante ? La Poste peut imprimer et envoyer ta lettre recommandée pour toi : sur laposte.fr, cherche « lettre recommandée en ligne », et colle le texte.</p>` : ''}
     </div>` : ''}
-    ${s.apres ? `<div class="rl-card"><div class="kicker">${I('clock-3', 16, '#6A3DFF')}${dui(9)}</div><p>${esc(String(s.apres))}</p></div>` : ''}
-    ${s.prudence ? `<div class="rl-card amber"><div class="kicker">${I('shield-alert', 16, '#9A5B00')}${dui(10)}</div><p>${esc(String(s.prudence))}</p></div>` : ''}
+    ${s.apres || s.prudence ? `<div class="ds-next">${s.apres ? `<div class="ds-nx"><span class="ds-ni">${I('clock-3', 16, 'currentColor', 2.2)}</span><div><small>${dui(9)}</small><p>${esc(String(s.apres))}</p></div></div>` : ''}${s.prudence ? `<div class="ds-nx warn"><span class="ds-ni">${I('shield-alert', 16, 'currentColor', 2.2)}</span><div><small>${dui(10)}</small><p>${esc(String(s.prudence))}</p></div></div>` : ''}</div>` : ''}
     ${trail}`;
   } else main = '';
   return `
