@@ -1506,6 +1506,144 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 /* 00-lisezmoi.css */
 /* Retouches design : un fichier par zone d'écran (accueil, scan, resultat, dossier, demo). */
 
+/* accueil.css */
+/* ===== Zone accueil : bienvenue, accueil, barre d'onglets, en-têtes, échéances, historique, profil ===== */
+/* Principes : une seule couleur forte (violet) = l'action « scanner » ; surfaces blanches calmes ;
+   échelle d'espacement 4/8 ; texte ≥ 11 px ; animations 150-300 ms. */
+
+/* ---------- Fond des écrans clairs de la zone : plus calme, moins de halos ---------- */
+.acc.light{background:radial-gradient(70% 28% at 100% 0%,rgba(167,139,250,.22),transparent 70%),#F6F4FB}
+
+/* ---------- En-têtes (homebar) cohérents sur les 4 onglets ---------- */
+.acc .homebar{padding:48px 20px 0;min-height:96px;align-items:flex-end;padding-bottom:4px}
+.acc .homebar .iconbtn{width:40px;height:40px;background:#fff;color:#1B1340;box-shadow:0 0 0 1px rgba(27,19,64,.06),0 4px 12px -8px rgba(27,19,64,.35)}
+.acc .homebar .logo-l .brand-ic{filter:drop-shadow(0 4px 8px rgba(40,14,120,.18))}
+.ah-h1{margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.03em;color:#1B1340}
+.acc-home .ah-h1{margin-top:2px}
+.ah-date{margin:16px 0 0;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#8E87A8}
+.ah-sub{margin:4px 0 16px;font-size:14.5px;line-height:1.45;color:var(--mute)}
+.acc-hist .ah-sub{margin-top:8px}
+
+/* ---------- Sections ---------- */
+.acc .sec{margin:24px 0 8px;align-items:center}
+.acc .sec h2{font-size:16px;font-weight:800;letter-spacing:-.01em;color:#1B1340}
+.acc .lnk{font-size:13.5px;min-height:40px;padding:0 2px}
+.ah-n{min-width:24px;height:22px;padding:0 7px;border-radius:7px;background:#ECE8F6;color:#5B5578;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+
+/* ---------- Cartes : ombre fine et nette, plus d'ombre molle violette ---------- */
+.acc .card{border-radius:20px;box-shadow:0 0 0 1px rgba(27,19,64,.05),0 1px 2px rgba(27,19,64,.04),0 12px 28px -22px rgba(27,19,64,.4)}
+
+/* ---------- Carte principale : scanner un courrier ---------- */
+.ah-scan{border-radius:24px;padding:6px;background:linear-gradient(155deg,#2B1580,#170C42 70%);box-shadow:0 18px 36px -22px rgba(23,12,66,.9);position:relative;overflow:hidden;animation:ahIn .5s var(--ease) both}
+.ah-scan::before{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(146,115,255,.45),transparent 65%);pointer-events:none}
+.ah-go{position:relative;width:100%;border:none;background:none;color:#fff;display:flex;align-items:center;gap:14px;padding:14px 12px 12px;text-align:left;border-radius:18px;transition:transform .18s var(--ease)}
+.ah-go:active{transform:scale(.98)}
+.ah-ic{flex:none;width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#9273FF,#5122EE);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 20px -8px rgba(106,61,255,.9),inset 0 1px 0 rgba(255,255,255,.3);position:relative}
+.ah-ic::after{content:"";position:absolute;inset:-4px;border-radius:20px;border:1.5px solid rgba(146,115,255,.55);animation:ahRing 2.4s var(--ease) infinite}
+.ah-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ah-t b{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.ah-t small{font-size:13.5px;color:rgba(236,232,255,.72);font-weight:500}
+.ah-arr{flex:none;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;transition:transform .2s var(--ease)}
+.ah-go:active .ah-arr{transform:translateX(3px)}
+.ah-foot{position:relative;display:flex;align-items:center;gap:8px;margin:2px 0 0;padding:10px 6px 6px 12px;border-top:1px solid rgba(196,178,255,.14)}
+.ah-all{flex:1;min-width:0;margin:0;font-size:12.5px;line-height:1.35;color:rgba(236,232,255,.62)}
+.ah-all b{color:#fff;font-weight:700}
+.ah-imp{flex:none;min-height:36px;padding:0 12px;border:none;border-radius:12px;background:rgba(255,255,255,.1);color:#E9E2FF;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;transition:background .18s}
+.ah-imp:active{background:rgba(255,255,255,.18)}
+
+/* ---------- Trouvé pour toi : carte claire, accent vert (gain) ---------- */
+.ah-gain{width:100%;margin-top:12px;border:none;text-align:left;display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(27,19,64,.05),0 12px 28px -22px rgba(27,19,64,.4);color:#1B1340;animation:ahIn .5s var(--ease) .06s both;transition:transform .18s var(--ease)}
+.ah-gain:active{transform:scale(.985)}
+.ag-i{flex:none;width:40px;height:40px;border-radius:12px;background:#DCFCEB;display:flex;align-items:center;justify-content:center}
+.ag-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ag-t small{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#047857}
+.ag-t b{font-size:16.5px;font-weight:800;letter-spacing:-.015em}
+.ag-t b span{color:#047857;font-variant-numeric:tabular-nums}
+.ag-t em{font-style:normal;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Résumé argent : une seule carte, deux colonnes ---------- */
+.ah-sum{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(27,19,64,.05),0 12px 28px -22px rgba(27,19,64,.4);animation:ahIn .5s var(--ease) .12s both}
+.ah-sum div{padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ah-sum div+div{border-left:1px solid var(--line)}
+.ah-sum small{font-size:12.5px;font-weight:700;color:var(--mute)}
+.ah-sum b{font-size:21px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#1B1340;white-space:nowrap}
+.ah-sum b.pos{color:#047857}
+.ah-sum span{font-size:12px;color:#8E87A8;font-weight:600}
+
+/* ---------- Lignes de courrier ---------- */
+.acc .row{min-height:68px;padding:12px 14px;gap:12px}
+
+.acc .rt b{font-size:14.5px;font-weight:700;color:#1B1340}
+.acc .rt small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc .rt small em{font-style:normal;font-weight:700;color:#5B5578}
+.acc .row .pill,.acc .evrow .pill{height:24px;padding:0 8px;border-radius:8px;font-size:12px;font-variant-numeric:tabular-nums}
+
+/* ---------- Question : ligne discrète, plus de gros bloc sombre ---------- */
+.ah-ask{width:100%;margin-top:12px;border:none;text-align:left;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(27,19,64,.06);color:#1B1340;transition:background .18s}
+.ah-ask:active{background:#fff}
+.ah-ask .rt b{font-size:14px}
+
+/* ---------- Barre d'onglets : nette, bouton Scanner intégré ---------- */
+.acc .tabbar{height:80px;padding:6px 6px 16px;background:rgba(255,255,255,.92);border-top:1px solid rgba(27,19,64,.06);box-shadow:0 -10px 30px -24px rgba(27,19,64,.35)}
+.acc .tab{height:56px;gap:3px;color:#8E87A8;font-size:11px;font-weight:600;transition:color .2s var(--ease)}
+.acc .tab .tb-i{width:52px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;transition:background .25s var(--ease),transform .2s var(--ease)}
+.acc .tab.on{color:#5122EE;font-weight:800}
+.acc .tab.on .tb-i{background:#EFEAFF}
+.acc .tab:active .tb-i{transform:scale(.92)}
+.acc .fab{width:auto;height:56px;margin:0;border-radius:0;background:none;box-shadow:none;flex-direction:column;gap:3px;color:#5122EE;font-size:11px;font-weight:800}
+.acc .fab .fab-i{width:52px;height:34px;border-radius:12px;background:linear-gradient(135deg,#8B6BFF,#5122EE);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px -8px rgba(81,34,238,.9),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .18s var(--ease)}
+.acc .fab:active{transform:none}.acc .fab:active .fab-i{transform:scale(.92)}
+.acc.big .tab,.acc.big .fab{font-size:12px}
+
+/* ---------- Échéances ---------- */
+.acc-cal .cal-head{border-radius:0 0 28px 28px}
+.acc-cal .ch-t h1{font-size:26px}
+.acc-cal .evrow{border-radius:20px}
+.acc-cal .evrow .rt b{white-space:normal;line-height:1.25}
+.acc-cal .remind{margin-top:8px;padding:12px 14px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(27,19,64,.05)}
+
+/* ---------- Profil ---------- */
+.acc-prof .me{margin-top:16px}
+.acc-prof .me b{font-size:16px}
+.ah-legal{margin:16px 4px 0;display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;color:#8E87A8}
+.ah-legal svg{flex:none;margin-top:2px}
+
+/* ---------- Bienvenue ---------- */
+.acc-wel .welcome{gap:12px}
+.acc-wel .welcome h1{letter-spacing:-.04em}
+.aw-kinds{margin:2px 0 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;font-size:12.5px;font-weight:700;color:rgba(236,232,255,.45)}
+.aw-kinds span{transition:color .3s var(--ease)}
+.aw-kinds span.on{color:#fff}
+.aw-kinds .aw-all{color:#C4B2FF}
+.aw-kinds i{width:3px;height:3px;border-radius:50%;background:rgba(236,232,255,.3)}
+.acc-wel .wl-imp{font-size:14px;color:#CFC2FF;min-height:40px}
+.acc-wel .trust{font-size:12px}
+
+@keyframes ahIn{from{opacity:0;transform:translateY(8px)}}
+@keyframes ahRing{0%{opacity:.9;transform:scale(.94)}70%,100%{opacity:0;transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.ah-ic::after{animation:none;opacity:0}.ah-scan,.ah-gain,.ah-sum{animation:none}}
+
+/* Petits écrans (360×592) */
+@media (max-height:640px){
+  .acc .homebar{padding-top:42px;min-height:84px}
+  .ah-date{margin-top:12px}
+  .ah-sub{margin-bottom:12px}
+  .ah-go{padding:10px 10px 10px}
+  .ah-ic{width:46px;height:46px;border-radius:14px}
+  .ah-t b{font-size:17px}
+}
+@media (max-width:370px){
+  .ah-sum b{font-size:19px}
+  .ah-sum div{padding:12px 14px}
+}
+
+/* Logo : la pastille « IA » reste lisible (≥ 11 px) même quand le logo est petit */
+.acc .homebar .wm sup,.acc-wel .wm sup{font-size:11px;padding:2px 5px 1px;border-radius:6px;margin-top:0}
+.acc .row .sender,.acc .evrow .sender{font-size:11px!important;letter-spacing:0}
+.acc .fab{color:#1B1340}
+.acc-wel .welcome{padding-top:60px}
+@media (max-height:640px){.acc-wel .welcome{padding-top:52px}}
+
 /* Courriers du scanner : écrits à l'échelle 1 (230×296), convertis ×3 au build puis réduits par transform. */
 .pa{position:relative;width:690px;height:888px;padding:33px 36px;font-size:12px;line-height:1.38;color:#222;overflow:hidden;font-family:'Plus Jakarta Sans',Arial,sans-serif;
   background:linear-gradient(180deg,transparent 32.9%,rgba(30,20,80,.06) 33.3%,rgba(255,255,255,.9) 33.6%,transparent 34.4%),linear-gradient(180deg,transparent 65.9%,rgba(30,20,80,.06) 66.3%,rgba(255,255,255,.9) 66.6%,transparent 67.4%),linear-gradient(170deg,#FFFFFF,#F5F4F0)}
@@ -1731,8 +1869,8 @@ const hdr = (title, back = true, right = '') => `
 const tabbar = active => `
   <nav class="tabbar" aria-label="Navigation principale">
     ${[['accueil', 'house', 'Accueil'], ['calendrier', 'calendar-days', 'Échéances'], null, ['historique', 'history', 'Historique'], ['profil', 'user', 'Profil']].map(t => t ? `
-      <button class="tab ${active === t[0] ? 'on' : ''}" data-tab="${t[0]}" ${active === t[0] ? 'aria-current="page"' : ''}>${I(t[1], 22, 'currentColor', active === t[0] ? 2.1 : 1.8)}<span>${t[2]}</span></button>` :
-      `<button class="fab" data-go="scan" aria-label="Scanner un courrier">${I('plus', 26, '#fff', 2.4)}</button>`).join('')}
+      <button class="tab ${active === t[0] ? 'on' : ''}" data-tab="${t[0]}" ${active === t[0] ? 'aria-current="page"' : ''}><span class="tb-i">${I(t[1], 21, 'currentColor', active === t[0] ? 2.2 : 1.8)}</span><span>${t[2]}</span></button>` :
+      `<button class="fab" data-go="scan" aria-label="Scanner un courrier"><span class="fab-i">${I('scan-line', 22, '#fff', 2.2)}</span><span>Scanner</span></button>`).join('')}
   </nav>`;
 
 /* ---------- Illustration de la page d'accueil ---------- */
@@ -1768,6 +1906,7 @@ const heroIllu = () => `
   <div class="translate glass">${heroClear(HERO[0])}</div>
   <div class="hero-dots">${HERO.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
 </div></div>`;
+const KINDS = ['Aides', 'Loyer', 'Énergie', 'Impôts']; // même ordre que HERO
 function heroCycle() {
   const sc = app.querySelector('.screen:last-child'), L = sc && sc.querySelector('.hero-illu .letter'); if (!L) return;
   const T = sc.querySelector('.hero-illu .translate'), dots = sc.querySelectorAll('.hero-dots i'); let i = 0;
@@ -1778,6 +1917,7 @@ function heroCycle() {
     timers.push(setTimeout(() => {
       L.innerHTML = heroLetter(HERO[i]); T.innerHTML = heroClear(HERO[i]);
       dots.forEach((d, j) => d.classList.toggle('on', j === i));
+      sc.querySelectorAll('.aw-kinds span:not(.aw-all)').forEach((k, j) => k.classList.toggle('on', j === i));
       L.classList.remove('out'); T.classList.remove('out'); L.classList.add('in'); T.classList.add('in');
       timers.push(setTimeout(() => { L.classList.remove('in'); T.classList.remove('in'); }, 700));
       timers.push(setTimeout(step, 3600));
@@ -1789,17 +1929,18 @@ function heroCycle() {
 /* ---------- Écrans ---------- */
 const V = {};
 V.bienvenue = () => `
-<section class="screen dark home-screen">
+<section class="screen dark home-screen acc-wel">
   <div class="welcome">
-    <div class="logo">${logo(32)}</div>
+    <div class="logo">${logo(26)}</div>
     <h1>Tes courriers administratifs, <em class="gt">enfin compris.</em></h1>
     <p class="lead">Une photo suffit. Je t'explique, je vérifie, et je prépare ta réponse.</p>
+    <p class="aw-kinds" aria-label="Pour tous les courriers : aides, loyer, énergie, impôts, et tous les autres">${KINDS.map((k, i) => `<span class="${i ? '' : 'on'}" aria-hidden="true">${k}</span>`).join('<i aria-hidden="true"></i>')}<i aria-hidden="true"></i><span class="aw-all" aria-hidden="true">tout le reste</span></p>
   </div>
   ${heroIllu()}
   <div class="bottom-cta">
     <button class="btn" data-go="scan">${I('camera', 20, '#fff')}Scanner mon premier courrier</button>
-    <button class="linkbtn ondark wl-imp" data-act="importpick">${I('file-up', 18, 'currentColor')}Importer un PDF</button>
-    <div class="trust">${I('shield-check', 15, '#A78BFA')}Rien n'est envoyé sans ton accord</div>
+    <button class="linkbtn ondark wl-imp" data-act="importpick">${I('file-up', 17, 'currentColor')}Importer un PDF ou des photos</button>
+    <div class="trust">${I('shield-check', 14, '#A78BFA')}Rien n'est envoyé sans ton accord</div>
   </div>
 </section>`;
 
@@ -2427,6 +2568,8 @@ V.regle = () => {
 </section>`;
 };
 
+const fmtS = d => `${d.getDate() === 1 ? '1er' : d.getDate()} ${MOIS[d.getMonth()]}`; // « 2 janv. »
+const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 function docRow(id) {
   const d = DOCS[id];
   let badge;
@@ -2434,33 +2577,45 @@ function docRow(id) {
   else if (id === 'recouv') badge = `<span class="pill green">−69 €</span>`;
   else if (d.sens === 'recevoir') badge = `<span class="pill green">+${fmtE(d.amount)}</span>`;
   else { const n = daysLeft(d.deadline), u = urg(n); badge = `<span class="pill" style="background:${u.bg};color:${u.fg}">J-${n}</span>`; }
-  const sub = S.sent[id] ? 'Réglé le 5 déc. 2026' : id === 'recouv' ? '261,40 € réclamés · 69 € pas dus' : d.sens === 'recevoir' ? 'Remboursement à venir' : `${d.sens === 'payer' ? fmtE(d.amount) + ' · ' : ''}avant le ${fmtD(d.deadline)}`;
-  return `<button class="row" data-open="${id}">${sender(d.kind, 42)}<span class="rt"><b>${d.org} · ${d.short}</b><small>${sub}</small></span>${badge}</button>`;
+  const sub = S.sent[id] ? 'Réglé le 5 déc.' : id === 'recouv' ? '261,40 € réclamés' : d.sens === 'recevoir' ? 'Remboursement' : `${d.sens === 'payer' ? fmtE(d.amount) + ' · ' : ''}avant le ${fmtS(d.deadline)}`;
+  return `<button class="row" data-open="${id}">${sender(d.kind, 42)}<span class="rt"><b>${d.short}</b><small><em>${d.org}</em> · ${sub}</small></span>${badge}</button>`;
 }
 V.accueil = () => {
-  const toPay = ['caf', 'amende', 'recouv'].filter(k => !S.sent[k]).reduce((a, k) => a + (DOCS[k].due || DOCS[k].amount), 0);
-  const actions = ['caf', 'amende', 'recouv'].filter(k => !S.sent[k]).length;
+  const open = ['caf', 'amende', 'recouv'].filter(k => !S.sent[k]);
+  const toPay = open.reduce((a, k) => a + (DOCS[k].due || DOCS[k].amount), 0);
+  const actions = open.length, rc = !!S.sent.recouv;
   return `
-<section class="screen light">
-  <header class="homebar">${logo(28, '#1B1340')}<button class="iconbtn" data-act="toast" data-msg="Aucune nouvelle notification" aria-label="Notifications">${I('bell', 20)}<span class="dotn"></span></button></header>
+<section class="screen light acc acc-home">
+  <header class="homebar">${logo(22, '#1B1340')}<button class="iconbtn" data-act="toast" data-msg="Aucune nouvelle notification" aria-label="Notifications">${I('bell', 19, 'currentColor', 1.9)}</button></header>
   <div class="scroll pad tabpad">
-    <h1 class="h1">Bonjour Inès</h1>
-    <p class="sub">${actions ? `${actions === 1 ? 'Un courrier attend' : actions + ' courriers attendent'} une action de ta part.` : 'Tout est à jour. Bravo !'}</p>
-    <div class="wow-mini" data-open="recouv" role="button">
-      <span class="wm-i">${I('sparkles', 18, '#FFE36B', 2.2)}</span>
-      <div><small>Trouvé pour toi</small><b><span data-count="69">69 €</span> à ne pas payer</b><em>Frais illégaux sur ta mise en demeure Arvel</em></div>
-      ${I('chevron-right', 18, '#C4B2FF', 2.4)}
+    <p class="ah-date">${JOURS[TODAY.getDay()]} ${fmtS(TODAY).replace('.', '')}</p>
+    <h1 class="ah-h1">Bonjour Inès</h1>
+    <p class="ah-sub">${actions ? `${actions === 1 ? 'Un courrier attend' : actions + ' courriers attendent'} une action.` : 'Tout est à jour. Bravo !'}</p>
+    <div class="ah-scan">
+      <button class="ah-go" data-go="scan">
+        <span class="ah-ic">${I('scan-line', 24, '#fff', 2)}</span>
+        <span class="ah-t"><b>Scanner un courrier</b><small>Une photo, et c'est plié.</small></span>
+        <span class="ah-arr">${I('arrow-right', 18, '#fff', 2.4)}</span>
+      </button>
+      <div class="ah-foot"><p class="ah-all">Impôts, loyer, banque, santé… <b>tous tes courriers.</b></p>
+      <button class="ah-imp" data-act="importpick">${I('file-up', 15, 'currentColor', 2.2)}PDF</button></div>
     </div>
-    <div class="balance">
-      <div class="bal pay"><small>${I('arrow-up-right', 14, 'currentColor', 2.4)}À payer</small><b>${fmtE(toPay)}</b><span>${actions} courrier${actions > 1 ? 's' : ''}</span></div>
-      <div class="bal get"><small>${I('arrow-down-left', 14, 'currentColor', 2.4)}À recevoir</small><b>${fmtE(DOCS.impots.amount)}</b><span>Impôts</span></div>
+    <button class="ah-gain" data-open="recouv">
+      <span class="ag-i">${I('sparkles', 18, '#047857', 2.2)}</span>
+      <span class="ag-t"><small>Trouvé pour toi</small><b><span data-count="69">69 €</span> ${rc ? 'économisés' : 'à ne pas payer'}</b><em>Frais interdits sur ta lettre Arvel</em></span>
+      ${I('chevron-right', 18, '#A79FC4', 2.2)}
+    </button>
+    <div class="ah-sum">
+      <div><small>À régler</small><b>${fmtE(toPay)}</b><span>${actions} courrier${actions > 1 ? 's' : ''}</span></div>
+      <div><small>À recevoir</small><b class="pos">+${fmtE(DOCS.impots.amount)}</b><span>Impôts</span></div>
     </div>
     <div class="sec"><h2>Mes courriers</h2><button class="lnk" data-tab="historique">Tout voir</button></div>
     <div class="card list">${['recouv', 'amende', 'caf', 'impots'].map(docRow).join('')}</div>
-    <div class="ask">
-      <div><b>Une question sur un courrier ?</b><small>Pose-la comme à un ami.</small></div>
-      <button data-act="toast" data-msg="Démo : l'assistant arrive bientôt">${I('message-circle', 17, '#5122EE', 2.2)}Demander</button>
-    </div>
+    <button class="ah-ask" data-act="toast" data-msg="Démo : l'assistant arrive bientôt">
+      <span class="fi violet">${I('message-circle', 18, '#6A3DFF', 2.1)}</span>
+      <span class="rt"><b>Une question sur un courrier ?</b><small>Pose-la comme à un ami.</small></span>
+      ${I('chevron-right', 18, '#A79FC4', 2.2)}
+    </button>
   </div>
   ${tabbar('accueil')}
 </section>`;
@@ -2479,7 +2634,7 @@ V.calendrier = () => {
   }
   const list = EVENTS.filter(e => !S.sent[e.doc] && (S.selDay ? e.date.getFullYear() === y && e.date.getMonth() === m && e.date.getDate() === S.selDay : e.date >= TODAY));
   return `
-<section class="screen light">
+<section class="screen light acc acc-cal">
   <div class="scroll">
   <div class="cal-head dark-bg">
     <div class="ch-t"><h1>Mes échéances</h1><p>${EVENTS.filter(e => !S.sent[e.doc]).length} dates à ne pas rater</p></div>
@@ -2502,30 +2657,35 @@ V.calendrier = () => {
 </section>`;
 };
 
-V.historique = () => `
-<section class="screen light">
-  <header class="homebar"><h1 class="h1" style="margin:0">Historique</h1><span></span></header>
+V.historique = () => {
+  const todo = ['recouv', 'amende', 'caf'].filter(k => !S.sent[k]), done = ['recouv', 'amende', 'caf'].filter(k => S.sent[k]).concat('impots');
+  return `
+<section class="screen light acc acc-hist">
+  <header class="homebar"><h1 class="ah-h1">Mes courriers</h1><span></span></header>
   <div class="scroll pad tabpad">
-    <p class="sub">Tous tes courriers, rangés au même endroit.</p>
-    <div class="card list">${['recouv', 'amende', 'caf', 'impots'].map(docRow).join('')}</div>
-    <div class="card list" style="margin-top:12px">
-      <div class="row static">${sender('ameli', 42)}<span class="rt"><b>Ameli · Relevé de remboursements</b><small>Pour info · 9 nov. 2026</small></span><span class="pill grey">Rien à faire</span></div>
+    <p class="ah-sub">Tous tes courriers, rangés au même endroit.</p>
+    ${todo.length ? `<div class="sec"><h2>À traiter</h2><span class="ah-n">${todo.length}</span></div><div class="card list">${todo.map(docRow).join('')}</div>` : ''}
+    <div class="sec"><h2>Classés</h2><span class="ah-n">${done.length + 1}</span></div>
+    <div class="card list">${done.map(docRow).join('')}
+      <div class="row static">${sender('ameli', 42)}<span class="rt"><b>Relevé de soins</b><small><em>Ameli</em> · Pour info · 9 nov.</small></span><span class="pill grey">Rien à faire</span></div>
     </div>
   </div>
   ${tabbar('historique')}
 </section>`;
+};
 
 V.profil = () => `
-<section class="screen light">
-  <header class="homebar"><h1 class="h1" style="margin:0">Profil</h1><span></span></header>
+<section class="screen light acc acc-prof">
+  <header class="homebar"><h1 class="ah-h1">Profil</h1><span></span></header>
   <div class="scroll pad tabpad">
-    <div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration</small></div></div>
-    <div class="card list" style="margin-top:14px">
+    <div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration (fictif)</small></div></div>
+    <div class="sec"><h2>Réglages</h2></div>
+    <div class="card list">
       <div class="row static"><span class="fi violet">${I('type', 18, '#6A3DFF')}</span><span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
-      <div class="row static"><span class="fi violet">${I('bell-ring', 18, '#6A3DFF')}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? 'Activés' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
-      <div class="row static"><span class="fi violet">${I('info', 18, '#6A3DFF')}</span><span class="rt"><b>Mentions</b><small style="white-space:normal">C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</small></span></div>
-      <button class="row" data-act="restart"><span class="fi violet">${I('history', 18, '#6A3DFF')}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, '#A79FC4')}</button>
+      <div class="row static"><span class="fi violet">${I('bell-ring', 18, '#6A3DFF')}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
+      <button class="row" data-act="restart"><span class="fi violet">${I('undo-2', 18, '#6A3DFF')}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, '#A79FC4')}</button>
     </div>
+    <p class="ah-legal">${I('info', 14, 'currentColor', 2)}<span>C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</span></p>
   </div>
   ${tabbar('profil')}
 </section>`;

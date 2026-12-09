@@ -109,8 +109,8 @@ const hdr = (title, back = true, right = '') => `
 const tabbar = active => `
   <nav class="tabbar" aria-label="Navigation principale">
     ${[['accueil', 'house', 'Accueil'], ['calendrier', 'calendar-days', 'Échéances'], null, ['historique', 'history', 'Historique'], ['profil', 'user', 'Profil']].map(t => t ? `
-      <button class="tab ${active === t[0] ? 'on' : ''}" data-tab="${t[0]}" ${active === t[0] ? 'aria-current="page"' : ''}>${I(t[1], 22, 'currentColor', active === t[0] ? 2.1 : 1.8)}<span>${t[2]}</span></button>` :
-      `<button class="fab" data-go="scan" aria-label="Scanner un courrier">${I('plus', 26, '#fff', 2.4)}</button>`).join('')}
+      <button class="tab ${active === t[0] ? 'on' : ''}" data-tab="${t[0]}" ${active === t[0] ? 'aria-current="page"' : ''}><span class="tb-i">${I(t[1], 21, 'currentColor', active === t[0] ? 2.2 : 1.8)}</span><span>${t[2]}</span></button>` :
+      `<button class="fab" data-go="scan" aria-label="Scanner un courrier"><span class="fab-i">${I('scan-line', 22, '#fff', 2.2)}</span><span>Scanner</span></button>`).join('')}
   </nav>`;
 
 /* ---------- Illustration de la page d'accueil ---------- */
@@ -146,6 +146,7 @@ const heroIllu = () => `
   <div class="translate glass">${heroClear(HERO[0])}</div>
   <div class="hero-dots">${HERO.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
 </div></div>`;
+const KINDS = ['Aides', 'Loyer', 'Énergie', 'Impôts']; // même ordre que HERO
 function heroCycle() {
   const sc = app.querySelector('.screen:last-child'), L = sc && sc.querySelector('.hero-illu .letter'); if (!L) return;
   const T = sc.querySelector('.hero-illu .translate'), dots = sc.querySelectorAll('.hero-dots i'); let i = 0;
@@ -156,6 +157,7 @@ function heroCycle() {
     timers.push(setTimeout(() => {
       L.innerHTML = heroLetter(HERO[i]); T.innerHTML = heroClear(HERO[i]);
       dots.forEach((d, j) => d.classList.toggle('on', j === i));
+      sc.querySelectorAll('.aw-kinds span:not(.aw-all)').forEach((k, j) => k.classList.toggle('on', j === i));
       L.classList.remove('out'); T.classList.remove('out'); L.classList.add('in'); T.classList.add('in');
       timers.push(setTimeout(() => { L.classList.remove('in'); T.classList.remove('in'); }, 700));
       timers.push(setTimeout(step, 3600));
@@ -167,17 +169,18 @@ function heroCycle() {
 /* ---------- Écrans ---------- */
 const V = {};
 V.bienvenue = () => `
-<section class="screen dark home-screen">
+<section class="screen dark home-screen acc-wel">
   <div class="welcome">
-    <div class="logo">${logo(32)}</div>
+    <div class="logo">${logo(26)}</div>
     <h1>Tes courriers administratifs, <em class="gt">enfin compris.</em></h1>
     <p class="lead">Une photo suffit. Je t'explique, je vérifie, et je prépare ta réponse.</p>
+    <p class="aw-kinds" aria-label="Pour tous les courriers : aides, loyer, énergie, impôts, et tous les autres">${KINDS.map((k, i) => `<span class="${i ? '' : 'on'}" aria-hidden="true">${k}</span>`).join('<i aria-hidden="true"></i>')}<i aria-hidden="true"></i><span class="aw-all" aria-hidden="true">tout le reste</span></p>
   </div>
   ${heroIllu()}
   <div class="bottom-cta">
     <button class="btn" data-go="scan">${I('camera', 20, '#fff')}Scanner mon premier courrier</button>
-    <button class="linkbtn ondark wl-imp" data-act="importpick">${I('file-up', 18, 'currentColor')}Importer un PDF</button>
-    <div class="trust">${I('shield-check', 15, '#A78BFA')}Rien n'est envoyé sans ton accord</div>
+    <button class="linkbtn ondark wl-imp" data-act="importpick">${I('file-up', 17, 'currentColor')}Importer un PDF ou des photos</button>
+    <div class="trust">${I('shield-check', 14, '#A78BFA')}Rien n'est envoyé sans ton accord</div>
   </div>
 </section>`;
 
@@ -805,6 +808,8 @@ V.regle = () => {
 </section>`;
 };
 
+const fmtS = d => `${d.getDate() === 1 ? '1er' : d.getDate()} ${MOIS[d.getMonth()]}`; // « 2 janv. »
+const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 function docRow(id) {
   const d = DOCS[id];
   let badge;
@@ -812,33 +817,45 @@ function docRow(id) {
   else if (id === 'recouv') badge = `<span class="pill green">−69 €</span>`;
   else if (d.sens === 'recevoir') badge = `<span class="pill green">+${fmtE(d.amount)}</span>`;
   else { const n = daysLeft(d.deadline), u = urg(n); badge = `<span class="pill" style="background:${u.bg};color:${u.fg}">J-${n}</span>`; }
-  const sub = S.sent[id] ? 'Réglé le 5 déc. 2026' : id === 'recouv' ? '261,40 € réclamés · 69 € pas dus' : d.sens === 'recevoir' ? 'Remboursement à venir' : `${d.sens === 'payer' ? fmtE(d.amount) + ' · ' : ''}avant le ${fmtD(d.deadline)}`;
-  return `<button class="row" data-open="${id}">${sender(d.kind, 42)}<span class="rt"><b>${d.org} · ${d.short}</b><small>${sub}</small></span>${badge}</button>`;
+  const sub = S.sent[id] ? 'Réglé le 5 déc.' : id === 'recouv' ? '261,40 € réclamés' : d.sens === 'recevoir' ? 'Remboursement' : `${d.sens === 'payer' ? fmtE(d.amount) + ' · ' : ''}avant le ${fmtS(d.deadline)}`;
+  return `<button class="row" data-open="${id}">${sender(d.kind, 42)}<span class="rt"><b>${d.short}</b><small><em>${d.org}</em> · ${sub}</small></span>${badge}</button>`;
 }
 V.accueil = () => {
-  const toPay = ['caf', 'amende', 'recouv'].filter(k => !S.sent[k]).reduce((a, k) => a + (DOCS[k].due || DOCS[k].amount), 0);
-  const actions = ['caf', 'amende', 'recouv'].filter(k => !S.sent[k]).length;
+  const open = ['caf', 'amende', 'recouv'].filter(k => !S.sent[k]);
+  const toPay = open.reduce((a, k) => a + (DOCS[k].due || DOCS[k].amount), 0);
+  const actions = open.length, rc = !!S.sent.recouv;
   return `
-<section class="screen light">
-  <header class="homebar">${logo(28, '#1B1340')}<button class="iconbtn" data-act="toast" data-msg="Aucune nouvelle notification" aria-label="Notifications">${I('bell', 20)}<span class="dotn"></span></button></header>
+<section class="screen light acc acc-home">
+  <header class="homebar">${logo(22, '#1B1340')}<button class="iconbtn" data-act="toast" data-msg="Aucune nouvelle notification" aria-label="Notifications">${I('bell', 19, 'currentColor', 1.9)}</button></header>
   <div class="scroll pad tabpad">
-    <h1 class="h1">Bonjour Inès</h1>
-    <p class="sub">${actions ? `${actions === 1 ? 'Un courrier attend' : actions + ' courriers attendent'} une action de ta part.` : 'Tout est à jour. Bravo !'}</p>
-    <div class="wow-mini" data-open="recouv" role="button">
-      <span class="wm-i">${I('sparkles', 18, '#FFE36B', 2.2)}</span>
-      <div><small>Trouvé pour toi</small><b><span data-count="69">69 €</span> à ne pas payer</b><em>Frais illégaux sur ta mise en demeure Arvel</em></div>
-      ${I('chevron-right', 18, '#C4B2FF', 2.4)}
+    <p class="ah-date">${JOURS[TODAY.getDay()]} ${fmtS(TODAY).replace('.', '')}</p>
+    <h1 class="ah-h1">Bonjour Inès</h1>
+    <p class="ah-sub">${actions ? `${actions === 1 ? 'Un courrier attend' : actions + ' courriers attendent'} une action.` : 'Tout est à jour. Bravo !'}</p>
+    <div class="ah-scan">
+      <button class="ah-go" data-go="scan">
+        <span class="ah-ic">${I('scan-line', 24, '#fff', 2)}</span>
+        <span class="ah-t"><b>Scanner un courrier</b><small>Une photo, et c'est plié.</small></span>
+        <span class="ah-arr">${I('arrow-right', 18, '#fff', 2.4)}</span>
+      </button>
+      <div class="ah-foot"><p class="ah-all">Impôts, loyer, banque, santé… <b>tous tes courriers.</b></p>
+      <button class="ah-imp" data-act="importpick">${I('file-up', 15, 'currentColor', 2.2)}PDF</button></div>
     </div>
-    <div class="balance">
-      <div class="bal pay"><small>${I('arrow-up-right', 14, 'currentColor', 2.4)}À payer</small><b>${fmtE(toPay)}</b><span>${actions} courrier${actions > 1 ? 's' : ''}</span></div>
-      <div class="bal get"><small>${I('arrow-down-left', 14, 'currentColor', 2.4)}À recevoir</small><b>${fmtE(DOCS.impots.amount)}</b><span>Impôts</span></div>
+    <button class="ah-gain" data-open="recouv">
+      <span class="ag-i">${I('sparkles', 18, '#047857', 2.2)}</span>
+      <span class="ag-t"><small>Trouvé pour toi</small><b><span data-count="69">69 €</span> ${rc ? 'économisés' : 'à ne pas payer'}</b><em>Frais interdits sur ta lettre Arvel</em></span>
+      ${I('chevron-right', 18, '#A79FC4', 2.2)}
+    </button>
+    <div class="ah-sum">
+      <div><small>À régler</small><b>${fmtE(toPay)}</b><span>${actions} courrier${actions > 1 ? 's' : ''}</span></div>
+      <div><small>À recevoir</small><b class="pos">+${fmtE(DOCS.impots.amount)}</b><span>Impôts</span></div>
     </div>
     <div class="sec"><h2>Mes courriers</h2><button class="lnk" data-tab="historique">Tout voir</button></div>
     <div class="card list">${['recouv', 'amende', 'caf', 'impots'].map(docRow).join('')}</div>
-    <div class="ask">
-      <div><b>Une question sur un courrier ?</b><small>Pose-la comme à un ami.</small></div>
-      <button data-act="toast" data-msg="Démo : l'assistant arrive bientôt">${I('message-circle', 17, '#5122EE', 2.2)}Demander</button>
-    </div>
+    <button class="ah-ask" data-act="toast" data-msg="Démo : l'assistant arrive bientôt">
+      <span class="fi violet">${I('message-circle', 18, '#6A3DFF', 2.1)}</span>
+      <span class="rt"><b>Une question sur un courrier ?</b><small>Pose-la comme à un ami.</small></span>
+      ${I('chevron-right', 18, '#A79FC4', 2.2)}
+    </button>
   </div>
   ${tabbar('accueil')}
 </section>`;
@@ -857,7 +874,7 @@ V.calendrier = () => {
   }
   const list = EVENTS.filter(e => !S.sent[e.doc] && (S.selDay ? e.date.getFullYear() === y && e.date.getMonth() === m && e.date.getDate() === S.selDay : e.date >= TODAY));
   return `
-<section class="screen light">
+<section class="screen light acc acc-cal">
   <div class="scroll">
   <div class="cal-head dark-bg">
     <div class="ch-t"><h1>Mes échéances</h1><p>${EVENTS.filter(e => !S.sent[e.doc]).length} dates à ne pas rater</p></div>
@@ -880,30 +897,35 @@ V.calendrier = () => {
 </section>`;
 };
 
-V.historique = () => `
-<section class="screen light">
-  <header class="homebar"><h1 class="h1" style="margin:0">Historique</h1><span></span></header>
+V.historique = () => {
+  const todo = ['recouv', 'amende', 'caf'].filter(k => !S.sent[k]), done = ['recouv', 'amende', 'caf'].filter(k => S.sent[k]).concat('impots');
+  return `
+<section class="screen light acc acc-hist">
+  <header class="homebar"><h1 class="ah-h1">Mes courriers</h1><span></span></header>
   <div class="scroll pad tabpad">
-    <p class="sub">Tous tes courriers, rangés au même endroit.</p>
-    <div class="card list">${['recouv', 'amende', 'caf', 'impots'].map(docRow).join('')}</div>
-    <div class="card list" style="margin-top:12px">
-      <div class="row static">${sender('ameli', 42)}<span class="rt"><b>Ameli · Relevé de remboursements</b><small>Pour info · 9 nov. 2026</small></span><span class="pill grey">Rien à faire</span></div>
+    <p class="ah-sub">Tous tes courriers, rangés au même endroit.</p>
+    ${todo.length ? `<div class="sec"><h2>À traiter</h2><span class="ah-n">${todo.length}</span></div><div class="card list">${todo.map(docRow).join('')}</div>` : ''}
+    <div class="sec"><h2>Classés</h2><span class="ah-n">${done.length + 1}</span></div>
+    <div class="card list">${done.map(docRow).join('')}
+      <div class="row static">${sender('ameli', 42)}<span class="rt"><b>Relevé de soins</b><small><em>Ameli</em> · Pour info · 9 nov.</small></span><span class="pill grey">Rien à faire</span></div>
     </div>
   </div>
   ${tabbar('historique')}
 </section>`;
+};
 
 V.profil = () => `
-<section class="screen light">
-  <header class="homebar"><h1 class="h1" style="margin:0">Profil</h1><span></span></header>
+<section class="screen light acc acc-prof">
+  <header class="homebar"><h1 class="ah-h1">Profil</h1><span></span></header>
   <div class="scroll pad tabpad">
-    <div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration</small></div></div>
-    <div class="card list" style="margin-top:14px">
+    <div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration (fictif)</small></div></div>
+    <div class="sec"><h2>Réglages</h2></div>
+    <div class="card list">
       <div class="row static"><span class="fi violet">${I('type', 18, '#6A3DFF')}</span><span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
-      <div class="row static"><span class="fi violet">${I('bell-ring', 18, '#6A3DFF')}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? 'Activés' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
-      <div class="row static"><span class="fi violet">${I('info', 18, '#6A3DFF')}</span><span class="rt"><b>Mentions</b><small style="white-space:normal">C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</small></span></div>
-      <button class="row" data-act="restart"><span class="fi violet">${I('history', 18, '#6A3DFF')}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, '#A79FC4')}</button>
+      <div class="row static"><span class="fi violet">${I('bell-ring', 18, '#6A3DFF')}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
+      <button class="row" data-act="restart"><span class="fi violet">${I('undo-2', 18, '#6A3DFF')}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, '#A79FC4')}</button>
     </div>
+    <p class="ah-legal">${I('info', 14, 'currentColor', 2)}<span>C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</span></p>
   </div>
   ${tabbar('profil')}
 </section>`;
