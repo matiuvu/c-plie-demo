@@ -1486,3 +1486,4 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 .rd-map{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#0E9F6E,#047857);box-shadow:0 14px 26px -16px rgba(4,120,87,.9)}
 .rd-map span{flex:1;min-width:0;display:flex;flex-direction:column}.rd-map b{font-size:15px}.rd-map small{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:370px){.rd-map b{font-size:13.5px;white-space:nowrap}.rd-map{gap:8px;padding:12px}}
+.topbar .say{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}.topbar .say span{display:none}
