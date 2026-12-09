@@ -189,33 +189,38 @@ V.scan = () => `
   <header class="topbar on-dark">
     <button class="iconbtn glass" data-act="back" aria-label="Fermer">${I('x', 20, '#fff', 2.2)}</button>
     <h2>Nouveau courrier<small data-pgc>${pgCount()}</small></h2>
-    <button class="iconbtn glass" data-act="torch" aria-label="Flash">${I('zap', 19, '#FFE36B')}</button>
+    <button class="iconbtn glass" data-act="torch" aria-label="Flash">${I('zap', 19, 'currentColor', 2.2)}</button>
   </header>
   <div class="rs-stage">
     <video class="rs-video" playsinline muted autoplay></video>
+    <div class="rs-shade"></div>
     <img class="rs-last" alt="Dernière page ajoutée" ${S.pages.length ? `src="${S.pages[S.pages.length - 1].url}"` : ''}>
-    <button class="rs-nocam" data-act="snap">${I('camera', 30, '#C4B2FF', 1.8)}<b>Prends ton courrier en photo</b><span>Une photo par page, à plat et bien éclairée. Tu peux aussi importer des photos ou un PDF.</span></button>
+    <span class="rs-pgtag" data-pgtag>${pgTag()}</span>
+    <button class="rs-nocam" data-act="snap"><span class="rs-ic">${I('camera', 26, '#fff', 1.9)}</span><b>Prends ton courrier en photo</b><span>Une photo par page, à plat et bien éclairée.</span><em>${I('plus', 15, 'currentColor', 2.6)}Ajouter une page</em></button>
     <div class="rs-guide"><i></i><i></i><i></i><i></i><span class="scanline"></span></div>
-    <div class="rs-tip">Cadre toute la page</div>
+    <div class="rs-tip">${I('scan-line', 14, 'currentColor', 2.2)}Cadre toute la page</div>
   </div>
   <div class="rs-strip" data-strip>${stripHTML()}</div>
   <div class="cam-bar rs-bar">
-    <button class="camside glass" data-act="importpick" aria-label="Importer des photos ou un PDF">${I('images', 22, '#fff', 1.8)}</button>
+    <button class="rs-side" data-act="importpick" aria-label="Importer des photos ou un PDF"><span class="camside glass">${I('images', 21, '#fff', 1.9)}</span><small>Importer</small></button>
     <button class="shutter" data-act="snap" aria-label="Prendre la page en photo"><span></span></button>
     ${doneHTML()}
   </div>
   <input type="file" accept="image/*" ${window.claude ? 'multiple' : 'capture="environment"'} data-file="cam" hidden>
   <div class="flash"></div>
 </section>`;
-const pgCount = () => S.pages.length ? `${S.pages.length} page${S.pages.length > 1 ? 's' : ''}` : 'Page 1';
-const stripHTML = () => S.pages.length ? S.pages.map((p, i) => `<div class="rs-th"><img src="${p.url}" alt="Page ${i + 1}"><span>${i + 1}</span><button data-act="pgdel" data-i="${i}" aria-label="Retirer la page ${i + 1}">${I('x', 12, '#fff', 3)}</button></div>`).join('') : '<p class="rs-empty">Courrier de plusieurs pages ? Prends-les une par une.</p>';
-const doneHTML = () => `<button class="rs-done ${S.pages.length ? 'on' : ''}" data-act="scandone">Analyser${S.pages.length ? `<b>${S.pages.length}</b>` : ''}</button>`;
+const pgCount = () => S.pages.length ? `${S.pages.length} page${S.pages.length > 1 ? 's' : ''} prête${S.pages.length > 1 ? 's' : ''}` : 'Photo ou PDF';
+const pgTag = () => S.pages.length ? `${I('check', 12, 'currentColor', 3)}Page ${S.pages.length}` : '';
+const stripHTML = () => S.pages.length ? S.pages.map((p, i) => `<div class="rs-th"><img src="${p.url}" alt="Page ${i + 1}"><span>${i + 1}</span><button data-act="pgdel" data-i="${i}" aria-label="Retirer la page ${i + 1}">${I('x', 11, '#fff', 3)}</button></div>`).join('') + (S.pages.length < PG_MAX() ? `<button class="rs-add" data-act="snap" aria-label="Ajouter une page">${I('plus', 18, 'currentColor', 2.4)}</button>` : '') : '<p class="rs-empty">Plusieurs pages ? Prends-les une par une.</p>';
+const doneHTML = () => `<button class="rs-side rs-done ${S.pages.length ? 'on' : ''}" data-act="scandone" aria-label="Analyser"><span class="rs-go">${I('arrow-right', 22, 'currentColor', 2.4)}${S.pages.length ? `<b>${S.pages.length}</b>` : ''}</span><small>Analyser</small></button>`;
 function updStrip() {
   const sc = app.querySelector('.screen:last-child'); if (!sc || S.screen !== 'scan') return;
   const st = sc.querySelector('[data-strip]'); st.innerHTML = stripHTML(); st.scrollLeft = st.scrollWidth;
   sc.querySelector('[data-pgc]').textContent = pgCount();
   sc.querySelector('.rs-done').outerHTML = doneHTML();
-  const n = S.pages.length; sc.classList.toggle('has', !!n); if (n) sc.querySelector('.rs-last').src = S.pages[n - 1].url;
+  const n = S.pages.length; sc.classList.toggle('has', !!n);
+  const tg = sc.querySelector('[data-pgtag]'); tg.innerHTML = pgTag(); tg.classList.remove('pop'); void tg.offsetWidth; tg.classList.add('pop');
+  if (n) { const im = sc.querySelector('.rs-last'); im.src = S.pages[n - 1].url; im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop'); }
 }
 const PG_MAX = () => Math.min(20, SAMPLE_MAX || 20);
 function addPages(blobs) {
@@ -1465,7 +1470,7 @@ V.reel = () => {
   <div class="dock">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : R.dossier && R.dossier.sol ? `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${dui(8)}${I('arrow-right', 18, '#fff', 2.4)}</button>` : `<button class="btn ds-go rl-cta" data-act="regler">${I('lock-open', 20, '#fff', 2.2)}<span>${gui('cta')}</span><em>${I('gift', 12, '#3B1A00', 2.6)}${gui('free')}</em></button>`}</div>
 </section>`;
 };
-const LECT = ['Je redresse la photo…', 'Je repère les montants et les dates…', 'Je vérifie ce qui cloche…', 'Je compare avec les règles…', 'Je prépare tes options…', 'Encore un instant, je relis tout…'];
+const LECT = ['Je repère les montants et les dates…', 'Je cherche ce qui cloche…', 'Je compare avec les règles…', 'Je prépare tes options…', 'Encore un instant, je relis tout…'];
 V.lecture = () => {
   const P = S.real ? S.real.pages : [];
   return `
@@ -1494,6 +1499,8 @@ V.lecture = () => {
   <div class="hx-chips"><p class="rx-priv">${I('shield-check', 13, '#8EF0C4', 2.4)}${P.length > 1 ? 'Tes pages sont envoyées' : 'Ta photo est envoyée'} ${SAMPLE_IMG ? 'à Claude avec ton compte' : 'à l\'IA de C-Plié'}, seulement pour cette analyse. Rien n'est gardé.</p></div>
 </section>`;
 };
+/* Passe d'une position en % de la photo à une position en % de la feuille recadrée */
+const rxIn = (c, b) => ({ t: (b.t - c.t) / c.h * 100, h: b.h / c.h * 100, l: (b.l - c.l) / c.w * 100, w: b.w / c.w * 100 });
 /* Repère les lignes de texte de la photo (bandes sombres), pour animer la lecture et surligner au bon endroit */
 function textBands(img) {
   try {
@@ -1509,25 +1516,41 @@ function textBands(img) {
       for (let x = p0 + r + 2; x <= p1 - r - 2; x++) if (L[y * W + x] < M[x] - 28 && M[x] > paper * .85) { n++; if (x < x0) x0 = x; x1 = x; }
       rows.push(n > W * .012 ? [x0, x1] : null);
     }
+    // La feuille : lignes et colonnes surtout claires (on enlève la table ou le fond autour)
+    const brt = paper * .92, rowF = new Float32Array(H), colF = new Float32Array(W);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (L[y * W + x] > brt) { rowF[y]++; colF[x]++; }
+    const span = (F, n, m) => { let a = 0, b = n - 1; while (a < n && F[a] < m * .55) a++; while (b > a && F[b] < m * .55) b--; return [a, b]; };
+    const [cy0, cy1] = span(rowF, H, W), [cx0, cx1] = span(colF, W, H);
+    let crop = { t: cy0 / H * 100, l: cx0 / W * 100, h: (cy1 - cy0 + 1) / H * 100, w: (cx1 - cx0 + 1) / W * 100 };
+    if (crop.w * crop.h < 3500 || crop.w * crop.h > 9300 || crop.w < 45 || crop.h < 45) crop = { t: 0, l: 0, h: 100, w: 100 };
+    else crop = { t: crop.t + .6, l: crop.l + .6, h: crop.h - 1.2, w: crop.w - 1.2 };
     const out = []; let cur = null, gap = 0;
     rows.forEach((v, y) => {
       if (v) { if (cur && gap <= 1) { cur.y1 = y; cur.x0 = Math.min(cur.x0, v[0]); cur.x1 = Math.max(cur.x1, v[1]); } else { cur && out.push(cur); cur = { y0: y, y1: y, x0: v[0], x1: v[1] }; } gap = 0; }
       else gap++;
     });
     cur && out.push(cur);
-    return out.filter(b => b.y1 - b.y0 >= 2 && b.y1 - b.y0 < H * .06 && b.x1 - b.x0 > W * .04).slice(0, 90)
-      .map(b => ({ t: (b.y0 - 1) / H * 100, h: (b.y1 - b.y0 + 3) / H * 100, l: b.x0 / W * 100, w: (b.x1 - b.x0) / W * 100 }));
-  } catch (e) { return []; }
+    const res = out.filter(b => b.y1 - b.y0 >= 2 && b.y1 - b.y0 < H * .06 && b.x1 - b.x0 > W * .04).slice(0, 90)
+      .map(b => rxIn(crop, { t: (b.y0 - 1) / H * 100, h: (b.y1 - b.y0 + 3) / H * 100, l: b.x0 / W * 100, w: (b.x1 - b.x0) / W * 100 }));
+    res.crop = crop; return res;
+  } catch (e) { const r = []; r.crop = { t: 0, l: 0, h: 100, w: 100 }; return r; }
 }
 function lectureAnim() {
   const sc = app.querySelector('.screen:last-child'); if (!sc || !sc.classList.contains('rx-screen')) return;
   const hx = sc.querySelector('.hx'), st = sc.querySelector('.an-status'), bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct');
   const laser = sc.querySelector('.hx-laser'), holo = sc.querySelector('.hx-holo'), pgs = [...sc.querySelectorAll('.rx-pg')], lp = sc.querySelector('[data-lpg]');
   const X = sc._rx = { pv: 0, pg: 0, bands: [], lines: 0, t0: performance.now() };
-  const fit = () => { const doc = sc.querySelector('.hx-doc'), img = pgs[0] && pgs[0].querySelector('img'); if (img && img.naturalWidth) { const a = img.naturalWidth / img.naturalHeight, h = 296, w = Math.max(170, Math.min(250, h * a)); doc.style.setProperty('--w', w.toFixed(0) + 'px'); doc.style.setProperty('--h', (a * h > 250 ? 250 / a : h).toFixed(0) + 'px'); } const k = Math.max(.55, Math.min(1.25, (hx.clientHeight - 30) / 300, (hx.clientWidth - 70) / 240)); sc.querySelector('.hx-sc').style.setProperty('--k', k.toFixed(3)); };
-  pgs.forEach((pg, i) => { const img = pg.querySelector('img'), go = () => { X.bands[i] = textBands(img); pg.querySelector('.rx-marks').innerHTML = X.bands[i].map((b, k) => `<i class="rx-ln" data-k="${k}" style="top:${b.t.toFixed(2)}%;height:${b.h.toFixed(2)}%;left:${b.l.toFixed(2)}%;width:${b.w.toFixed(2)}%"></i>`).join(''); if (!i) fit(); }; img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true }); });
+  const fit = X.fit = () => { // taille de la feuille (recadrée) et zoom pour tenir dans la place libre, sans toucher les puces
+    const doc = sc.querySelector('.hx-doc'), img = pgs[0] && pgs[0].querySelector('img'), c = (X.bands[0] && X.bands[0].crop) || { w: 100, h: 100 };
+    let w = 230, h = 296;
+    if (img && img.naturalWidth) { const a = img.naturalWidth * c.w / (img.naturalHeight * c.h); w = h * a; if (w > 250) { w = 250; h = w / a; } w = Math.max(170, w); }
+    doc.style.setProperty('--w', w.toFixed(0) + 'px'); doc.style.setProperty('--h', h.toFixed(0) + 'px');
+    const k = Math.max(.5, Math.min(1.15, (hx.clientHeight - 30) / (h + 34), (hx.clientWidth - 60) / (w + 34)));
+    sc.querySelector('.hx-sc').style.setProperty('--k', k.toFixed(3));
+  };
+  pgs.forEach((pg, i) => { const img = pg.querySelector('img'), go = () => { X.bands[i] = textBands(img); const c = X.bands[i].crop; if (c.w < 100 || c.h < 100) img.style.cssText = `position:absolute;max-width:none;width:${(10000 / c.w).toFixed(2)}%;height:${(10000 / c.h).toFixed(2)}%;left:${(-c.l / c.w * 100).toFixed(2)}%;top:${(-c.t / c.h * 100).toFixed(2)}%`; pg.querySelector('.rx-marks').innerHTML = X.bands[i].map((b, k) => `<i class="rx-ln" data-k="${k}" style="top:${b.t.toFixed(2)}%;height:${b.h.toFixed(2)}%;left:${b.l.toFixed(2)}%;width:${b.w.toFixed(2)}%"></i>`).join(''); if (!i) fit(); }; img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true }); });
   fit();
-  st.textContent = sc.querySelector('.rx-priv') ? 'Je cadre ton courrier…' : '';
+  st.textContent = 'Je cadre ton courrier…';
   timers.push(setTimeout(() => { if (!sc.classList.contains('got')) hx.classList.add('scan'); }, 500));
   let msg = -1; const tick = () => { if (!st.isConnected || sc.classList.contains('got')) return; msg = Math.min(msg + 1, LECT.length - 1); X.msg = LECT[msg]; timers.push(setTimeout(tick, 3400)); };
   timers.push(setTimeout(tick, 6500));
@@ -1541,12 +1564,14 @@ function lectureAnim() {
       const B = X.bands[X.pg] || [], marks = pgs[X.pg].querySelectorAll('.rx-ln');
       B.forEach((b, k) => { if (b.t + b.h / 2 <= y * 100 && marks[k] && !marks[k].classList.contains('rd')) { marks[k].classList.add('rd'); if (!X.done1) X.lines++; } });
       if (half !== lastHalf) { lastHalf = half; if (half % 2 === 0 && pgs.length > 1) { pgs[X.pg].classList.remove('on'); X.pg = (X.pg + 1) % pgs.length; pgs[X.pg].classList.add('on'); lp.textContent = `${X.pg + 1} / ${pgs.length}`; if (!X.pg) X.done1 = true; } else if (pgs.length === 1 && half >= 1) X.done1 = true; if (half === 1) { sc.querySelectorAll('.as')[0].classList.replace('on', 'ok'); sc.querySelectorAll('.as')[1].classList.add('on'); } }
-      st.textContent = X.msg || (X.lines ? `Je lis ton courrier… ${X.lines} lignes` : 'Je lis ton courrier…');
+      rxSay(st, X.msg || (X.lines ? `Je lis ton courrier… ${X.lines} lignes` : 'Je lis ton courrier…'));
     }
     requestAnimationFrame(f);
   };
   requestAnimationFrame(f);
 }
+/* Change la phrase d'état ; petite transition seulement quand la phrase change (pas pour le compteur de lignes) */
+function rxSay(st, t) { if (!st || st.textContent === t) return; const k = s => s.replace(/\d+/g, ''); const sw = k(st.textContent) !== k(t); st.textContent = t; if (sw) { st.classList.remove('sw'); void st.offsetWidth; st.classList.add('sw'); } }
 const ZCOL = { organisme: 'v', montant: 'r', date: 'y', reference: 'b', danger: 'r' };
 function lectureDone(R) { // l'IA a répondu : on surligne ce qu'elle a trouvé, en couleurs, puis le résultat
   const sc = app.querySelector('.screen:last-child'), d = R.data || {};
@@ -1561,13 +1586,16 @@ function lectureDone(R) { // l'IA a répondu : on surligne ce qu'elle a trouvé,
   hx.classList.remove('scan'); hx.classList.add('read'); sc.querySelectorAll('.rx-ln').forEach(e => e.classList.add('rd'));
   if (d.courrier === false) { step(4); prog(100, 400); st.textContent = 'C\'est lu.'; return at(800, go2); }
   const A = v => Array.isArray(v) ? v.filter(Boolean) : [], ref = A(d.references)[0], bad = A(d.a_verifier);
-  const chips = [['organisme', 'Expéditeur', d.organisme, 'v'], ['montant', d.sens === 'recevoir' ? 'Tu vas recevoir' : d.sens === 'payer' ? 'À payer' : 'Montant', d.montant, d.sens === 'recevoir' ? 'g' : 'r'], ['date', 'Date limite', d.date_limite, 'y'], bad.length ? ['danger', 'Point suspect', bad.length > 1 ? `${bad.length} points à vérifier` : bad[0], 'r'] : ['reference', ref ? String(ref.nom || 'Référence') : 'Référence', ref && ref.valeur, 'b']].filter(c => c[2]).slice(0, 4);
-  sc.querySelector('.hx-chips').innerHTML = chips.map((c, i) => `<div class="hx-chip ${c[3]}" data-c="${i}"><small>${esc(c[1])}</small><b data-final="${esc(String(c[2]))}">${esc(String(c[2]))}</b></div>`).join('');
+  const short = (v, n) => { v = String(v || '').trim(); return v.length > n ? v.split(/[,;(]/)[0].trim() : v; };
+  const chips = [['organisme', 'Expéditeur', d.organisme, 'v'], ['montant', d.sens === 'recevoir' ? 'Tu vas recevoir' : d.sens === 'payer' ? 'À payer' : 'Montant', d.montant, d.sens === 'recevoir' ? 'g' : 'r'], ['date', 'Date limite', d.date_limite && short(d.date_limite, 18), 'y'], bad.length ? ['danger', 'À vérifier', bad.length > 1 || String(bad[0]).length > 22 ? `${bad.length} point${bad.length > 1 ? 's' : ''} suspect${bad.length > 1 ? 's' : ''}` : bad[0], 'r'] : ['reference', ref ? String(ref.nom || 'Référence') : 'Référence', ref && ref.valeur, 'b']].filter(c => c[2]).slice(0, 4);
+  sc.querySelector('.hx-chips').innerHTML = chips.map((c, i) => `<div class="hx-chip ${c[3]}" data-c="${i}"><small><i></i>${esc(c[1])}</small><b data-final="${esc(String(c[2]))}">${esc(String(c[2]))}</b></div>`).join('');
   const org = String(d.organisme || ''), col = ORGC[[...org].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
   sc.querySelector('.hx-id').innerHTML = `<span class="rl-av" style="background:${col}">${esc(org.trim().charAt(0).toUpperCase() || '?')}</span><span><small>Document reconnu</small><b>${esc(org.slice(0, 34))}</b><em>${esc(String(d.type || '').slice(0, 40))}</em></span>${I('circle-check', 18, '#34D399', 2.4)}`;
   const Z = A(d.zones).filter(z => ZCOL[z.quoi] && isFinite(+z.y));
+  sc.classList.add('chipsin'); setTimeout(() => X.fit && X.fit(), 30);
   const mark = (z, cls) => { // la bande de texte la plus proche de la position donnée par l'IA
-    const p = Math.max(0, Math.min(pgs.length - 1, (+z.page || 1) - 1)), B = X.bands[p] || [], y = +z.y, x = isFinite(+z.x) ? +z.x : 50;
+    const p = Math.max(0, Math.min(pgs.length - 1, (+z.page || 1) - 1)), B = X.bands[p] || [], c = (B.crop) || { t: 0, l: 0, h: 100, w: 100 };
+    const y = (+z.y - c.t) / c.h * 100, x = isFinite(+z.x) ? (+z.x - c.l) / c.w * 100 : 50;
     let b = null, best = 7; B.forEach(c => { const dy = Math.abs(c.t + c.h / 2 - y); if (dy < best) { best = dy; b = c; } });
     const box = b ? { t: b.t - .6, h: b.h + 1.2, l: Math.max(0, b.l - 1.5), w: Math.min(100, b.w + 3) } : { t: y - 2, h: 4, l: Math.max(2, x - 22), w: 44 };
     if (pgs.length > 1 && !pgs[p].classList.contains('on')) { pgs.forEach(e => e.classList.remove('on')); pgs[p].classList.add('on'); lp && (lp.textContent = `${p + 1} / ${pgs.length}`); }
@@ -1587,12 +1615,12 @@ function lectureDone(R) { // l'IA a répondu : on surligne ce qu'elle a trouvé,
   const GL = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789€#%';
   const scramble = el => { const fin = el.dataset.final; if (!/\d/.test(fin) || fin.length > 24) return; const t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 650); el.textContent = p >= 1 ? fin : fin.split('').map((c, i) => c === ' ' || i < fin.length * p ? c : GL[Math.floor(Math.random() * GL.length)]).join(''); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
   const ID = 250, EX = 1250, HIT = 640, VER = EX + chips.length * HIT + 250, TH = VER + 3 * 430 + 350, DONE = TH + 650;
-  st.textContent = 'C\'est lu ! Je repère l\'essentiel…'; step(1); prog(92, 400);
-  at(ID, () => { hx.classList.add('idd'); st.textContent = 'Document reconnu'; });
+  rxSay(st, 'C\'est lu ! J\'identifie le courrier…'); step(1); prog(92, 400);
+  at(ID, () => { hx.classList.add('idd'); });
   at(EX, () => { hx.classList.remove('idd'); prog(96, chips.length * HIT); });
   const used = new Set();
   chips.forEach((c, k) => at(EX + 120 + k * HIT, () => {
-    st.textContent = { organisme: 'Je repère l\'expéditeur…', montant: 'Je repère le montant…', date: 'Je repère la date limite…', danger: 'Je repère ce qui cloche…', reference: 'Je repère la référence…' }[c[0]];
+    rxSay(st, { organisme: 'Je repère l\'expéditeur…', montant: 'Je repère le montant…', date: 'Je repère la date limite…', danger: 'Je repère ce qui cloche…', reference: 'Je repère la référence…' }[c[0]]);
     const z = Z.find((z, i) => !used.has(i) && z.quoi === c[0] && used.add(i)); const el = z ? mark(z, c[3]) : null;
     beam(el || sc.querySelector('.hx-doc'), k);
     setTimeout(() => { const ch = sc.querySelector(`[data-c="${k}"]`); if (ch) { ch.classList.add('in'); scramble(ch.querySelector('b')); } }, 420);
@@ -1600,10 +1628,10 @@ function lectureDone(R) { // l'IA a répondu : on surligne ce qu'elle a trouvé,
   at(EX + chips.length * HIT, () => Z.forEach((z, i) => { if (!used.has(i)) mark(z, ZCOL[z.quoi]); }));
   const checks = [['Montants et calculs vérifiés', 0], ['Délais comparés aux règles officielles', 0], bad.length ? [`${bad.length} point${bad.length > 1 ? 's' : ''} suspect${bad.length > 1 ? 's' : ''} repéré${bad.length > 1 ? 's' : ''}`, 1] : ['Aucun piège repéré', 0]];
   sc.querySelector('.hx-verify').innerHTML = checks.map(([t, w], i) => `<div class="hv ${w ? 'warn' : ''}" data-v="${i}"><span class="hv-i"><em></em>${I(w ? 'triangle-alert' : 'check', 12, '#fff', 3.2)}</span>${esc(t)}</div>`).join('');
-  at(VER, () => { hx.classList.add('verify'); step(2); st.textContent = 'Je vérifie avec les règles officielles…'; prog(99, 3 * 430); });
+  at(VER, () => { hx.classList.add('verify'); step(2); rxSay(st, 'Je vérifie avec les règles officielles…'); prog(99, 3 * 430); });
   [0, 1, 2].forEach(k => { at(VER + 100 + k * 430, () => sc.querySelector(`[data-v="${k}"]`).classList.add('in')); at(VER + 100 + k * 430 + 330, () => sc.querySelector(`[data-v="${k}"]`).classList.add('ok')); });
-  at(TH, () => { hx.classList.remove('verify'); hx.classList.add('think'); step(3); st.textContent = 'Je prépare tes solutions…'; prog(100, 500); });
-  at(DONE, () => { hx.classList.remove('think'); hx.classList.add('done'); step(4); st.textContent = `C'est plié · ${chips.length} éléments clés trouvés`; navigator.vibrate && navigator.vibrate(18); });
+  at(TH, () => { hx.classList.remove('verify'); hx.classList.add('think'); step(3); rxSay(st, 'Je prépare tes solutions…'); prog(100, 500); });
+  at(DONE, () => { hx.classList.remove('think'); hx.classList.add('done'); sc.classList.add('fin'); step(4); const h1 = sc.querySelector('.an-head h1'); if (h1) h1.textContent = 'C\'est plié'; rxSay(st, `${chips.length} éléments clés trouvés`); navigator.vibrate && navigator.vibrate(18); });
   at(DONE + 1100, go2);
 }
 
@@ -2149,7 +2177,7 @@ app.addEventListener('click', e => {
     }
     case 'importpick': {
       const cam = S.screen === 'scan' ? 'data-act="close"' : 'data-go="scan" data-close="1"';
-      return sheet(`<div class="sh-ic">${I('file-up', 24, '#6A3DFF', 2.2)}</div><h3>Ajouter un courrier</h3><p>Plusieurs pages ? Choisis toutes les photos d'un coup, ou un PDF : toutes ses pages sont prises.</p>
+      return sheet(`<div class="sh-ic">${I('file-up', 24, '#6A3DFF', 2.2)}</div><h3>Ajouter un courrier</h3><p>Plusieurs pages ? Choisis toutes les photos d'un coup, ou un PDF entier.</p>
         <div class="send-opts">
           <button class="send-opt" ${cam}><span class="so-i v">${I('camera', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Prendre en photo</b><small>Page par page</small></span>${I('chevron-right', 16, '#A79FC4')}</button>
           <label class="send-opt"><span class="so-i v">${I('images', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir des photos</b><small>Une ou plusieurs, dans ta galerie</small></span><input type="file" accept="image/*" multiple data-file hidden></label>
