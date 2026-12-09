@@ -1644,6 +1644,185 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 .acc-wel .welcome{padding-top:60px}
 @media (max-height:640px){.acc-wel .welcome{padding-top:52px}}
 
+/* resultat.css */
+/* Zone « resultat » : écran du résultat de la vraie analyse (V.reel), carte gain, radar, choix de langue.
+   Tout est préfixé .rl-screen (ou .lp-*) pour ne rien changer aux autres écrans. */
+.rl-screen{--rk:#140B38;--rk2:#4A4366;--rk3:#7A7494;--rl-line:#ECE8F6;--rl-surf:#fff;--rl-r:20px;--mint:#5EEAD4;--mint2:#34D399;--rl-head:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif}
+.rl-screen .topbar{grid-template-columns:72px 1fr 72px}
+.rl-screen .topbar h2{font-size:15px;font-weight:700;color:var(--rk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-screen .rl-lang{justify-self:end;height:36px;padding:0 8px 0 7px;gap:5px;border:0;border-radius:18px;background:#fff;color:var(--rk);font-size:12.5px;font-weight:800;letter-spacing:.02em;box-shadow:0 0 0 1px rgba(20,11,56,.07),0 6px 14px -10px rgba(40,20,110,.45);transition:transform .15s var(--ease)}
+.rl-screen .rl-lang:active{transform:scale(.95)}
+.rl-screen .rl-lang .fl{font-size:15px;line-height:1}
+.rl-screen .pad{padding:4px 20px 132px}
+
+/* Corps */
+.rl-screen .rl-body{gap:0;margin-top:0}
+.rl-screen .rl-body>*+*{margin-top:12px}
+.rl-meta{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#0F7A57;letter-spacing:.01em}
+
+/* En-tête : qui écrit, le message principal, l'urgence */
+.rl-hero{margin-top:10px!important;padding-bottom:6px}
+.rl-screen .rl-from{gap:10px}
+.rl-screen .rl-from>div{min-width:0}
+.rl-screen .rl-from b{font-size:14.5px;font-weight:800;color:var(--rk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-screen .rl-from>div span{font-size:12.5px;font-weight:600;color:var(--rk3)}
+.rl-screen .rl-av{width:38px;height:38px;border-radius:12px;font-size:16px;color:#fff;background:var(--c)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -8px 14px -8px rgba(0,0,0,.35),0 6px 14px -8px var(--c)}
+.rl-screen .rl-title{margin:14px 0 0;font-family:var(--rl-head);font-size:26px;font-weight:800;line-height:1.12;letter-spacing:-.035em;color:var(--rk);text-wrap:balance}
+.rl-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.rl-urg{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 9px;border-radius:10px;font-size:12.5px;font-weight:800}
+.rl-urg.red{background:#FFE8EC;color:#B3123A}.rl-urg.amber{background:#FFF1D6;color:#8A4B00}.rl-urg.green{background:#DDF8EB;color:#06704F}
+.rl-screen .say.rl-say{height:30px;border-radius:10px;padding:0 11px 0 9px;background:#fff;color:var(--rk);box-shadow:0 0 0 1px var(--rl-line);font-size:12.5px;transition:transform .15s var(--ease),background .2s}
+.rl-screen .say.rl-say:active{transform:scale(.95)}
+.rl-screen .say.rl-say.on{background:var(--rk);color:#fff;box-shadow:none}
+
+/* Carte gain : la seule surface sombre de l'écran */
+.rl-screen .rl-win{margin-top:16px!important;padding:16px 16px 14px;border-radius:24px;text-align:start;color:#fff;
+  background:radial-gradient(120% 90% at 100% 0,rgba(94,234,212,.20),transparent 55%),radial-gradient(90% 80% at 0 100%,rgba(106,61,255,.32),transparent 60%),linear-gradient(165deg,#1A1046,#0D0826);
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 0 0 1px rgba(255,255,255,.04) inset,0 22px 40px -24px rgba(20,8,70,.9)}
+.rl-screen .rw-k{justify-content:flex-start;gap:8px;font-size:12px;font-weight:700;color:rgba(236,232,255,.72);letter-spacing:.01em}
+.rw-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(94,234,212,.16),0 0 12px rgba(94,234,212,.8)}
+.rw-main{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:14px;row-gap:2px;margin-top:10px}
+.rw-amt small{display:block;font-size:12.5px;font-weight:700;color:rgba(167,243,208,.85);margin-bottom:-2px}
+.rl-screen .rl-win .ds-wn{justify-content:flex-start;gap:4px}
+.rl-screen .rl-win .ds-wn b{font-family:var(--rl-head);font-size:54px;letter-spacing:-.05em;background:linear-gradient(180deg,#F0FDFA 10%,#6EE7B7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rl-screen .rl-win .ds-wn span{font-size:28px;font-weight:800;color:#6EE7B7}
+.rl-screen .rl-win .ds-wn.t b{font-size:36px}
+.rl-screen .rl-win:not(.done) .ds-wn{transform:translateY(10px);opacity:0}
+.rl-screen .rl-win.go .ds-wn{transform:none;opacity:1;transition:transform .6s var(--ease),opacity .4s}
+.rl-screen .rw-what{flex:1 1 110px;margin:0 0 9px!important;font-size:14px!important;line-height:1.3;font-weight:700!important;color:#CFFAEA!important}
+.rl-screen .rw-roi{gap:10px;margin:12px 0 0;padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.06);border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.rl-screen .rw-roi b{min-width:44px;height:32px;padding:0 8px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#0D0826;background:linear-gradient(135deg,#99F6E4,#34D399);text-shadow:none;box-shadow:0 6px 14px -6px rgba(52,211,153,.8)}
+.rl-screen .rw-roi span{font-size:12.5px;font-weight:600;color:rgba(236,232,255,.85)}
+.rl-screen .rw-ph{margin:10px 0 0!important;font-size:13px!important;line-height:1.45;font-weight:500!important;color:rgba(236,232,255,.72)!important}
+.rl-screen .rw-ws{display:flex;gap:0;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.09)}
+.rl-screen .rw-ws>div{flex:1;align-items:flex-start;gap:4px;padding-inline-end:10px}
+.rl-screen .rw-ws>div+div{padding-inline-start:12px;border-inline-start:1px solid rgba(255,255,255,.09)}
+.rl-screen .rw-ws small{font-size:11px;color:rgba(236,232,255,.55)}
+.rl-screen .rw-ws b{font-size:14px;font-weight:800}
+.rw-lvl{display:flex;align-items:center;gap:8px}.rw-lvl em{font-style:normal;font-size:13px;font-weight:800;color:#fff}
+.rl-screen .ds-lv u{width:10px;height:5px}
+.rl-screen .ds-burst{left:58px;top:72px}
+.rl-screen [dir=rtl] .ds-burst{left:auto;right:58px}
+
+/* Montant et date : une liste type « reçu » */
+.rl-facts{border-radius:var(--rl-r);background:var(--rl-surf);box-shadow:0 0 0 1px rgba(20,11,56,.04),0 12px 28px -22px rgba(40,20,110,.55);padding:2px 14px}
+.rf{display:grid;grid-template-columns:32px auto 1fr;align-items:center;column-gap:10px;padding:11px 0}
+.rf+.rf{border-top:1px solid var(--rl-line)}
+.rf-i{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#F3F0FB;color:var(--rk2)}
+.rf small{font-size:13px;font-weight:600;color:var(--rk3);white-space:nowrap}
+.rf b{justify-self:end;text-align:end;font-size:15px;font-weight:800;line-height:1.3;color:var(--rk);overflow-wrap:anywhere;max-width:100%}
+.rf.out b,.rf.in b{font-family:var(--rl-head);font-size:21px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rf.out .rf-i{background:#FFE8EC;color:#B3123A}
+.rf.in .rf-i{background:#DDF8EB;color:#06704F}.rf.in b{color:#06704F}
+.rf.dl .rf-i{background:#EEE8FF;color:#5122EE}
+
+/* Sections de lecture */
+.rl-screen .rl-sec{margin-top:22px!important}
+.rl-screen .rl-h{margin:0 0 10px;font-family:var(--rl-head);font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--rk)}
+.rl-read{padding:0 2px}
+.rl-read .kicker{gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5122EE}
+.rl-read p{margin:8px 0 0;font-size:16px;line-height:1.55;color:#2A2250}
+.rl-screen .rl-plain{margin-top:12px}
+
+.rl-risk{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border-radius:18px;background:#FFF3F5;box-shadow:inset 0 0 0 1px #FFE0E6}
+.rl-risk>i{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#FFE0E6;color:#C21740}
+.rl-risk b{display:block;font-size:13.5px;font-weight:800;color:#A3112F;margin-top:6px}
+.rl-risk p{margin:4px 0 0;font-size:14.5px;line-height:1.5;color:#4B2233}
+
+.rl-screen .rl-opts{list-style:none;margin:0;padding:2px 14px;gap:0;border-radius:var(--rl-r);background:var(--rl-surf);box-shadow:0 0 0 1px rgba(20,11,56,.04),0 12px 28px -22px rgba(40,20,110,.55)}
+.rl-screen .rl-opt{border:0;border-radius:0;padding:12px 0;background:none;gap:12px;align-items:flex-start}
+.rl-screen .rl-opt+.rl-opt{border-top:1px solid var(--rl-line)}
+.rl-screen .rl-opt>span{width:24px;height:24px;border-radius:8px;font-size:12.5px;background:#EEE8FF;color:#5122EE;margin-top:1px}
+.rl-screen .rl-opt b{font-size:14.5px;font-weight:700;color:var(--rk);line-height:1.35}
+.rl-screen .rl-opt small{font-size:13px;color:var(--rk3)}
+
+/* Aperçu verrouillé de la solution (même action que le bouton principal) */
+.rl-lock{width:100%;margin-top:16px!important;display:flex;align-items:center;gap:13px;padding:12px 14px 12px 12px;border:0;border-radius:var(--rl-r);background:linear-gradient(135deg,#F4F0FF,#FBF9FF);box-shadow:inset 0 0 0 1.5px #DCD1FF;color:#5122EE;font:inherit;text-align:start;transition:transform .15s var(--ease)}
+.rl-lock:active{transform:scale(.98)}
+.rl-lk-doc{position:relative;flex:none;width:46px;height:56px;border-radius:7px;background:#fff;padding:9px 7px;display:flex;flex-direction:column;gap:5px;box-shadow:0 8px 16px -10px rgba(81,34,238,.7),0 0 0 1px rgba(81,34,238,.08);transform:rotate(-4deg)}
+.rl-lk-doc i{height:3px;border-radius:2px;background:#D9D0F5;filter:blur(.4px)}.rl-lk-doc i:nth-child(2){width:70%}.rl-lk-doc i:nth-child(4){width:50%}
+.rl-lk-doc u{position:absolute;right:-7px;bottom:-6px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#8A66FF,#5122EE);box-shadow:0 0 0 3px #F6F3FF;transform:rotate(4deg)}
+.rl-lk-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rl-lk-t small{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7A5CF0}
+.rl-lk-t b{font-size:15.5px;font-weight:800;color:var(--rk);letter-spacing:-.01em}
+.rl-lk-t em{font-style:normal;font-size:12.5px;line-height:1.35;font-weight:600;color:var(--rk3)}
+[dir=rtl] .rl-lock>svg{transform:scaleX(-1)}
+
+/* Détails repliables : à vérifier + références */
+.rl-more{margin-top:16px!important;border-radius:16px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px var(--rl-line)}
+.rl-more summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;font-size:14px;font-weight:700;color:var(--rk2);cursor:pointer}
+.rl-more summary::-webkit-details-marker{display:none}
+.rl-more summary span{flex:1;min-width:0}
+.rl-more summary em{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#EEE8FF;color:#5122EE;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rl-more summary svg{color:var(--rk3);transition:transform .25s var(--ease)}
+.rl-more[open] summary svg{transform:rotate(180deg)}
+.rl-more-in{padding:0 14px 12px;animation:rlDet .3s var(--ease) both}
+@keyframes rlDet{from{opacity:0;transform:translateY(-4px)}}
+.rl-chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rl-chk li{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--rk2)}.rl-chk svg{flex:none;margin-top:2px;color:#9A5B00}
+.rl-screen .rl-refs{margin-top:10px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--rl-line)}
+.rl-chk:empty+.rl-refs,.rl-more-in>.rl-refs:first-child{margin-top:0}
+.rl-screen .rl-refs div{font-size:13px;padding:9px 12px}
+.rl-screen .rl-refs b{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.rl-screen .rl-conf{margin-top:12px!important;font-size:12.5px;line-height:1.45}
+.rl-screen .rl-legal{margin:20px 2px 0;font-size:11.5px;color:#958FAE}
+
+/* Radar (vraie amende) */
+.rl-screen .rl-radar .dash{margin:0}
+.rl-screen .dash-row small{font-size:11px}
+.rl-screen .rd-row{margin:10px 0 0;gap:8px}
+.rl-screen .rd-pts{width:92px;border-radius:16px;background:#FFF3F5;box-shadow:inset 0 0 0 1px #FFE0E6;padding:10px 6px}
+.rl-screen .rd-pts b{font-family:var(--rl-head);font-size:24px}
+.rl-screen .rd-pts span{font-size:11px;line-height:1.3}
+.rl-screen .rd-map{border-radius:16px;padding:10px 12px;gap:10px;color:var(--rk);background:#fff;box-shadow:0 0 0 1px rgba(20,11,56,.05),0 12px 28px -22px rgba(40,20,110,.55)}
+.rl-screen .rd-map>svg{color:var(--rk3);flex:none}
+.rd-pin{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#10B981,#047857);box-shadow:0 6px 12px -6px rgba(4,120,87,.8)}
+.rl-screen .rd-map b{font-size:14px;font-weight:800}
+.rl-screen .rd-map small{font-size:12px;color:var(--rk3);opacity:1}
+
+/* Bouton principal : 2 lignes, badge « 1er courrier offert » intégré (plus de pastille qui déborde) */
+.rl-screen .dock{padding:22px 20px 22px}
+.rl-screen .rl-cta{min-height:62px;padding:8px 14px;justify-content:center;border-radius:20px;
+  background:linear-gradient(135deg,#7B52FF,#5122EE 60%,#4316D8);box-shadow:0 18px 30px -14px rgba(81,34,238,.85),inset 0 1px 0 rgba(255,255,255,.28)}
+.rl-screen .rl-cta:active{transform:scale(.98)}
+.rl-screen .rl-cta .rc-t{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;overflow:visible;white-space:normal;text-align:center}
+.rc-t b{font-size:16px;font-weight:800;line-height:1.2;letter-spacing:-.01em}
+.rc-t small{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#FFE38A}
+.rl-screen .rl-cta::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%) -200% 0/200% 100% no-repeat;animation:rlShine 3.6s var(--ease) 1.6s infinite;pointer-events:none}
+@keyframes rlShine{0%{background-position:-200% 0}40%,100%{background-position:200% 0}}
+
+/* Entrée : les blocs arrivent l'un après l'autre (une seule fois) */
+.rl-in .rl-body>*{animation:rlUp .5s var(--ease) both}
+.rl-in .rl-body>:nth-child(2){animation-delay:.05s}.rl-in .rl-body>:nth-child(3){animation-delay:.12s}.rl-in .rl-body>:nth-child(4){animation-delay:.2s}
+.rl-in .rl-body>:nth-child(5){animation-delay:.27s}.rl-in .rl-body>:nth-child(n+6){animation-delay:.33s}
+.rl-in .dock .btn{animation:rlUp .5s var(--ease) .35s both}
+@keyframes rlUp{from{opacity:0;transform:translateY(12px)}}
+
+/* Petits écrans */
+@media (max-width:370px){
+  .rl-screen .pad{padding-inline:16px}
+  .rl-screen .rl-title{font-size:23px}
+  .rl-screen .rl-win .ds-wn b{font-size:48px}
+  .rc-t b{font-size:15px}
+  .rl-screen .dock{padding-inline:16px}
+}
+@media (prefers-reduced-motion:reduce){.rl-in .rl-body>*,.rl-in .dock .btn{animation:none}.rl-screen .rl-cta::after{display:none}}
+
+/* Panneau « Dans quelle langue ? » */
+.lp-h{display:flex;align-items:center;gap:10px;color:#5122EE}
+.lp-h h3{color:#140B38}
+.lp-grid{gap:8px!important;margin-top:4px!important}
+.lp-grid button{position:relative;height:56px!important;padding:0 10px!important;gap:10px!important;border-radius:14px!important;border:0!important;background:#F7F5FC!important;box-shadow:inset 0 0 0 1px #ECE8F6;transition:transform .15s var(--ease),box-shadow .2s,background .2s}
+.lp-grid button:active{transform:scale(.97)}
+.lp-grid .fl{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;font-size:17px;box-shadow:0 0 0 1px #ECE8F6}
+.lp-n{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.lp-grid button.on .lp-n{padding-inline-end:20px}
+.lp-n b{font-size:14.5px;font-weight:800;color:#140B38;text-align:left;unicode-bidi:plaintext;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-n small{font-size:11.5px;font-weight:600;color:#7A7494}
+.lp-ok{position:absolute;top:18px;inset-inline-end:10px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#5122EE;transform:scale(0);transition:transform .25s var(--spring)}
+.lp-grid button.on{background:#F1ECFF!important;box-shadow:inset 0 0 0 2px #6A3DFF}
+.lp-grid button.on .lp-ok{transform:none}
+
 /* scan.css */
 /* ==========================================================================
    Zone « scan » : écran caméra / import (V.scan) et lecture rayons X (V.lecture)
@@ -3444,6 +3623,13 @@ function listen(lang, onText, btn) {
   try { r.start(); btn && btn.classList.add('on'); toast(gui('listen')); } catch (e) { rec = null; toast(gui('noMic'), false); }
 }
 /* Après le scanner : ce que la personne peut gagner (argent, sinon temps), pour donner envie de débloquer la solution */
+const RUI = { // petits textes de l'écran résultat (zone « resultat »)
+  fr: { title: 'Ton courrier', real: 'Vraie analyse', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'À traiter bientôt', basse: 'Pas urgent' }, lockT: 'Ta réponse est prête', lockS: 'Lettre pré-remplie, e-mail et étapes à suivre', more: 'Détails', langT: 'Dans quelle langue ?', langP: 'Je t\'explique ton courrier dans ta langue. La lettre à l\'administration reste en français.' },
+  en: { title: 'Your letter', real: 'Real analysis', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'Deal with it soon', basse: 'Not urgent' }, lockT: 'Your reply is ready', lockS: 'Pre-filled letter, e-mail and next steps', more: 'Details' },
+  ar: { title: 'رسالتك', real: 'تحليل حقيقي', pages: 'صفحات', urg: { haute: 'عاجل', moyenne: 'يُعالج قريبًا', basse: 'غير عاجل' }, lockT: 'ردّك جاهز', lockS: 'رسالة مملوءة مسبقًا وبريد إلكتروني وخطوات', more: 'تفاصيل' },
+  es: { title: 'Tu carta', real: 'Análisis real', pages: 'páginas', urg: { haute: 'Urgente', moyenne: 'A tratar pronto', basse: 'No urgente' }, lockT: 'Tu respuesta está lista', lockS: 'Carta rellenada, e-mail y pasos a seguir', more: 'Detalles' }
+};
+const rui = k => (RUI[S.real && S.real.lang] || RUI.fr)[k] ?? RUI.fr[k];
 function gainCard(d, R) {
   const G = d.gain && typeof d.gain === 'object' ? d.gain : {};
   const g = +G.euros > 0 ? Math.round(+G.euros * 100) / 100 : 0, t = +G.temps > 0 ? Math.min(+G.temps, 600) : 0, c = Math.max(1, Math.min(5, Math.round(+G.complexite || 3)));
@@ -3451,12 +3637,14 @@ function gainCard(d, R) {
   const done = R.won; R.won = true; const dec = g % 1 ? 2 : 0, fmt = v => v.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   const roi = Math.floor(g / 4.99), C = gui('cplx');
   return `<div class="ds-win rl-win ${done ? 'done' : ''}" data-win>
-    <div class="rw-k">${I('sparkles', 14, '#FFE36B', 2.4)}${gui('gainT')}</div>
-    ${g ? `<p class="rw-up">${gui('upTo')}</p><div class="ds-wn"><b data-count="${g}" data-dec="${dec}">${done ? fmt(g) : '0'}</b><span>€</span></div><p>${gui(G.sens === 'recupere' ? 'recupere' : G.sens === 'economise' ? 'economise' : 'evite')}</p>`
-    : `<div class="ds-wn t"><b>≈ ${dur(t)}</b></div><p>${gui('time')}</p>`}
+    <div class="rw-k"><span class="rw-dot"></span>${gui('gainT')}</div>
+    <div class="rw-main">
+      ${g ? `<div class="rw-amt"><small>${gui('upTo')}</small><div class="ds-wn"><b data-count="${g}" data-dec="${dec}">${done ? fmt(g) : '0'}</b><span>€</span></div></div><p class="rw-what">${gui(G.sens === 'recupere' ? 'recupere' : G.sens === 'economise' ? 'economise' : 'evite')}</p>`
+      : `<div class="rw-amt"><div class="ds-wn t"><b>≈ ${dur(t)}</b></div></div><p class="rw-what">${gui('time')}</p>`}
+    </div>
     ${roi >= 2 ? `<div class="rw-roi"><b dir="ltr">×${roi}</b><span>${esc(gui('roi')(roi))}</span></div>` : ''}
     ${G.phrase ? `<p class="rw-ph">${esc(String(G.phrase))}</p>` : ''}
-    <div class="ds-ws"><div><small>${gui('diff')}</small><i class="ds-lv">${[1, 2, 3, 4, 5].map(k => `<u class="${k <= c ? 'on' : ''}" style="transition-delay:${400 + k * 90}ms"></u>`).join('')}</i><em>${C[c]}</em></div>${g && t ? `<div><small>${gui('tg')}</small><b>≈ ${dur(t)}</b><em>${gui('est')}</em></div>` : ''}<div><small>${gui('sol')}</small><b>${gui('ready')}</b><em class="lk">${I('lock', 11, '#FFE36B', 2.6)}${gui('lock')}</em></div></div>
+    <div class="ds-ws rw-ws"><div><small>${gui('diff')}</small><span class="rw-lvl"><i class="ds-lv">${[1, 2, 3, 4, 5].map(k => `<u class="${k <= c ? 'on' : ''}" style="transition-delay:${400 + k * 90}ms"></u>`).join('')}</i><em>${C[c]}</em></span></div>${g && t ? `<div><small>${gui('tg')}</small><b>≈ ${dur(t)}</b></div>` : ''}</div>
     <span class="ds-burst" aria-hidden="true">${Array.from({ length: 14 }, (_, k) => `<i style="--a:${k * 360 / 14}deg;--d:${60 + (k % 3) * 22}px;--t:${(k % 4) * 40}ms"></i>`).join('')}</span>
   </div>`;
 }
@@ -3467,36 +3655,45 @@ function radarReal(d) { // vraie amende radar : compteur + lieu sur Maps
   if (!(R.retenue > 0 && R.limite > 0 && R.retenue < 300)) return '';
   if (R.mesuree < R.retenue) R.mesuree = R.retenue; R.max = Math.max(160, Math.ceil((R.mesuree + 10) / 20) * 20);
   const lieu = String(r.lieu || '').trim().slice(0, 160), pts = n('points');
-  return `<h3 class="rl-h">Ton excès de vitesse</h3>${speedo(R)}
-    ${pts > 0 || lieu ? `<div class="rd-row">${pts > 0 ? `<div class="rd-pts"><b>−${pts}</b><span>point${pts > 1 ? 's' : ''} sur ton permis si tu paies</span></div>` : ''}${lieu ? `<a class="rd-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lieu)}" target="_blank" rel="noopener">${I('map-pin', 20, '#fff', 2.2)}<span><b>Voir le lieu sur Maps</b><small>${esc(lieu)}</small></span>${I('external-link', 15, '#fff', 2.2)}</a>` : ''}</div>` : ''}`;
+  return `<div class="rl-sec rl-radar"><h3 class="rl-h">Ton excès de vitesse</h3>${speedo(R)}
+    ${pts > 0 || lieu ? `<div class="rd-row">${pts > 0 ? `<div class="rd-pts"><b>−${pts}</b><span>point${pts > 1 ? 's' : ''} sur ton permis si tu paies</span></div>` : ''}${lieu ? `<a class="rd-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lieu)}" target="_blank" rel="noopener"><i class="rd-pin">${I('map-pin', 18, '#fff', 2.2)}</i><span><b>Voir le lieu sur Maps</b><small>${esc(lieu)}</small></span>${I('external-link', 15, 'currentColor', 2.2)}</a>` : ''}</div>` : ''}</div>`;
 }
 V.reel = () => {
   const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [];
   const org = String(d.organisme || '?'), col = ORGC[[...org].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
   const urg = { haute: ['red', 'circle-alert'], moyenne: ['amber', 'clock-3'], basse: ['green', 'check'] }[d.urgence];
   const sens = d.sens === 'payer' ? ui(5) : d.sens === 'recevoir' ? ui(6) : ui(7);
+  const first = R.data && !R.seen; if (R.data) R.seen = true;
+  const locked = !(R.dossier && R.dossier.sol), pg = S.real && S.real.pages.length > 1 ? S.real.pages.length : 0;
   const langs = `<button class="rl-lang" data-act="langpick" aria-label="Changer de langue : ${esc(L[1])}"><span class="fl">${FLAG[L[0]]}</span>${L[0].toUpperCase()}${I('chevron-down', 14, 'currentColor', 2.4)}</button>`;
-  const body = d.courrier === false ? `<div class="rl-card"><p>${esc(String(d.en_clair || ''))}</p></div>` : `
-    <div class="rl-from"><span class="rl-av" style="background:${col}">${esc(org.trim().charAt(0).toUpperCase())}</span><div><b>${esc(org)}</b><span>${esc(String(d.type || ''))}</span></div>${urg ? `<span class="pill ${urg[0]}">${I(urg[1], 14, 'currentColor', 2.4)}</span>` : ''}</div>
-    <h1 class="rl-title">${esc(String(d.titre || ''))}</h1>
+  const fact = (cls, icon, label, val) => `<div class="rf ${cls}"><i class="rf-i">${I(icon, 17, 'currentColor', 2.2)}</i><small>${label}</small><b>${esc(String(val))}</b></div>`;
+  const more = A(d.a_verifier).length + A(d.references).length;
+  const body = d.courrier === false ? `<div class="rl-card rl-plain"><p>${esc(String(d.en_clair || ''))}</p></div>` : `
+    <div class="rl-hero">
+      <div class="rl-from"><span class="rl-av" style="--c:${col}">${esc(org.trim().charAt(0).toUpperCase())}</span><div><b>${esc(org)}</b><span>${esc(String(d.type || ''))}</span></div></div>
+      <h1 class="rl-title">${esc(String(d.titre || ''))}</h1>
+      <div class="rl-tags">${urg ? `<span class="rl-urg ${urg[0]}">${I(urg[1], 13, 'currentColor', 2.6)}${esc(rui('urg')[d.urgence])}</span>` : ''}${R.data ? sayBtnHTML('reel', 'rl-say') : ''}</div>
+    </div>
     ${gainCard(d, R)}
-    ${d.montant || d.date_limite ? `<div class="rl-figs">${d.montant ? `<div class="rl-fig ${d.sens === 'recevoir' ? 'in' : d.sens === 'payer' ? 'out' : ''} ${String(d.montant).length > 18 ? 'long' : ''}"><small>${sens}</small><b>${esc(String(d.montant))}</b></div>` : ''}${d.date_limite ? `<div class="rl-fig ${String(d.date_limite).length > 18 ? 'long' : ''}"><small>${ui(8)}</small><b>${esc(String(d.date_limite))}</b></div>` : ''}</div>` : ''}
+    ${d.montant || d.date_limite ? `<div class="rl-facts">${d.montant ? fact(d.sens === 'recevoir' ? 'in' : d.sens === 'payer' ? 'out' : '', 'euro', sens, d.montant) : ''}${d.date_limite ? fact('dl', 'calendar-days', ui(8), d.date_limite) : ''}</div>` : ''}
     ${radarReal(d)}
-    <div class="rl-card"><div class="kicker">${I('sparkles', 16, '#6A3DFF')}${ui(0)}</div><p>${esc(String(d.en_clair || ''))}</p></div>
-    ${d.risque ? `<div class="rl-card warn"><div class="kicker">${I('triangle-alert', 16, '#C21740')}${ui(1)}</div><p>${esc(String(d.risque))}</p></div>` : ''}
-    ${A(d.options).length ? `<h3 class="rl-h">${ui(2)}</h3><div class="rl-opts">${A(d.options).map((o, i) => `<div class="rl-opt"><span>${i + 1}</span><div><b>${esc(String(o.titre || ''))}</b><small>${esc(String(o.quand || ''))}</small></div></div>`).join('')}</div>` : ''}
-    ${A(d.a_verifier).length ? `<div class="rl-card amber"><div class="kicker">${I('file-search', 16, '#9A5B00')}${ui(3)}</div><ul>${A(d.a_verifier).map(x => `<li>${esc(String(x))}</li>`).join('')}</ul></div>` : ''}
-    ${A(d.references).length ? `<h3 class="rl-h">${ui(4)}</h3><div class="rl-refs">${A(d.references).map(r => `<div><span>${esc(String(r.nom || ''))}</span><b>${esc(String(r.valeur || ''))}</b></div>`).join('')}</div>` : ''}
+    <div class="rl-sec rl-read"><div class="kicker">${I('sparkles', 15, 'currentColor', 2.2)}${ui(0)}</div><p>${esc(String(d.en_clair || ''))}</p></div>
+    ${d.risque ? `<div class="rl-risk"><i>${I('triangle-alert', 17, 'currentColor', 2.2)}</i><div><b>${ui(1)}</b><p>${esc(String(d.risque))}</p></div></div>` : ''}
+    ${A(d.options).length ? `<div class="rl-sec"><h3 class="rl-h">${ui(2)}</h3><ol class="rl-opts">${A(d.options).map((o, i) => `<li class="rl-opt"><span>${i + 1}</span><div><b>${esc(String(o.titre || ''))}</b>${o.quand ? `<small>${esc(String(o.quand))}</small>` : ''}</div></li>`).join('')}</ol></div>` : ''}
+    ${R.data && locked ? `<button class="rl-lock" data-act="regler"><span class="rl-lk-doc" aria-hidden="true"><i></i><i></i><i></i><i></i><u>${I('lock', 15, '#fff', 2.4)}</u></span><span class="rl-lk-t"><small>${gui('sol')}</small><b>${rui('lockT')}</b><em>${rui('lockS')}</em></span>${I('chevron-right', 18, 'currentColor', 2.4)}</button>` : ''}
+    ${more ? `<details class="rl-more"><summary><span>${[A(d.a_verifier).length ? ui(3) : '', A(d.references).length ? ui(4) : ''].filter(Boolean).join(' · ')}</span><em>${more}</em>${I('chevron-down', 16, 'currentColor', 2.4)}</summary><div class="rl-more-in">
+      ${A(d.a_verifier).length ? `<ul class="rl-chk">${A(d.a_verifier).map(x => `<li>${I('file-search', 15, 'currentColor', 2.2)}<span>${esc(String(x))}</span></li>`).join('')}</ul>` : ''}
+      ${A(d.references).length ? `<div class="rl-refs">${A(d.references).map(r => `<div><span>${esc(String(r.nom || ''))}</span><b>${esc(String(r.valeur || ''))}</b></div>`).join('')}</div>` : ''}
+    </div></details>` : ''}
     ${d.confiance_note ? `<p class="rl-conf">${I('info', 14, 'currentColor', 2.2)}${esc(String(d.confiance_note))}</p>` : ''}`;
   return `
-<section class="screen light">
-  ${hdr(R.bench ? esc(R.bench) : 'Analyse réelle', true)}
+<section class="screen light rl-screen ${first ? 'rl-in' : ''}">
+  ${hdr(R.bench ? esc(R.bench) : esc(rui('title')), true, langs)}
   <div class="scroll pad">
-    <div class="rl-top"><div class="rl-badge">${I('badge-check', 15, '#047857', 2.4)}Vraie analyse${S.real && S.real.pages.length > 1 ? ` · ${S.real.pages.length} pages` : ''}</div>${R.data && d.courrier !== false ? sayBtnHTML('reel') : ''}${langs}</div>
-    <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${body}</div>
+    <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"><div class="rl-meta">${I('badge-check', 14, 'currentColor', 2.4)}${rui('real')}${pg ? ` · ${pg} ${rui('pages')}` : ''}</div>${body}</div>
     <p class="rl-legal">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. Ta photo n'est pas gardée par C-Plié.</p>
   </div>
-  <div class="dock">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : R.dossier && R.dossier.sol ? `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${dui(8)}${I('arrow-right', 18, '#fff', 2.4)}</button>` : `<button class="btn ds-go rl-cta" data-act="regler">${I('lock-open', 20, '#fff', 2.2)}<span>${gui('cta')}</span><em>${I('gift', 12, '#3B1A00', 2.6)}${gui('free')}</em></button>`}</div>
+  <div class="dock">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : !locked ? `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${dui(8)}${I('arrow-right', 18, '#fff', 2.4)}</button>` : `<button class="btn ds-go rl-cta" data-act="regler"><span class="rc-t"><b>${gui('cta')}</b><small>${I('gift', 13, 'currentColor', 2.4)}${gui('free')}</small></span></button>`}</div>
 </section>`;
 };
 const LECT = ['Je repère les montants et les dates…', 'Je cherche ce qui cloche…', 'Je compare avec les règles…', 'Je prépare tes options…', 'Encore un instant, je relis tout…'];
@@ -4185,7 +4382,7 @@ app.addEventListener('click', e => {
     case 'dmode': { const m = S.real.dossier.sol.message; if (m.mode === ds.v) return; m.mode = ds.v; return rerender(); }
     case 'dshare': return dShare();
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
-    case 'langpick': return sheet(`<h3>Dans quelle langue ?</h3><p>Je t'explique ton courrier dans ta langue. La lettre à l'administration reste en français.</p><div class="lang-grid">${LANGS.map(l => `<button class="${S.real && l[0] === S.real.lang ? 'on' : ''}" data-act="reallang" data-l="${l[0]}"><span class="fl">${FLAG[l[0]]}</span>${l[1]}</button>`).join('')}</div>`);
+    case 'langpick': return sheet(`<div class="lp-h">${I('languages', 20, 'currentColor', 2.2)}<h3>${RUI.fr.langT}</h3></div><p>${RUI.fr.langP}</p><div class="lang-grid lp-grid">${LANGS.map(l => `<button class="${S.real && l[0] === S.real.lang ? 'on' : ''}" data-act="reallang" data-l="${l[0]}"><span class="fl">${FLAG[l[0]]}</span><span class="lp-n"><b dir="auto">${l[1]}</b><small>${l[2]}</small></span><i class="lp-ok">${I('check', 13, '#fff', 3)}</i></button>`).join('')}</div>`);
     case 'reallang': { closeSheet(); if (!S.real || ds.l === S.real.lang) return; S.real.bench = null; S.real.lang = ds.l; S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'lecture'; render(0); return runReal(); }
     case 'paysheet': return sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Payer 45 € en 2 minutes</h3><p>Copie le numéro, ouvre le site officiel et colle-le. Reviens ici pour copier la clé.</p>${telepayBox(true)}${offBtn('payAmende', 'payopen')}<p class="small">Payer, c'est reconnaître l'infraction : tu ne pourras plus contester ensuite.</p><button class="btn ghost" data-act="close">Plus tard</button>`);
     case 'payopen': { try { navigator.clipboard && navigator.clipboard.writeText(TELEPAY.num); } catch (e) {} setTimeout(() => sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Tu as payé ?</h3><p>Le numéro est déjà copié : colle-le dans la 1<sup>re</sup> case. Pour la 2<sup>e</sup> case, reviens copier la clé ou tape-la, c'est juste 2 chiffres.</p>${telepayBox(true)}<button class="btn" data-act="paid">Oui, j'ai payé 45 €</button><button class="btn ghost" data-act="close">Pas encore</button>`), 400); return; }
