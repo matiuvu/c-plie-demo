@@ -245,6 +245,8 @@ function addPages(blobs) {
   blobs.slice(0, Math.max(0, room)).forEach(blob => S.pages.push({ blob, url: URL.createObjectURL(blob) }));
   updStrip();
 }
+/* Perf : quand une nouvelle analyse remplace l'ancienne, on libère la mémoire des anciennes photos (plusieurs Mo chacune) */
+function realFree() { const R = S.real; if (!R || R.bench) return; R.pages.forEach(p => { if (!S.pages.includes(p) && !(S.banc || []).some(it => (it.pages || []).includes(p))) URL.revokeObjectURL(p.url); }); }
 function resetPages() { S.pages.forEach(p => { if (!S.real || !S.real.pages.includes(p)) URL.revokeObjectURL(p.url); }); S.pages = []; }
 
 /* Appareil photo en direct (sur un vrai site). Dans l'appli Claude il est bloqué : on passe par le sélecteur du téléphone. */
@@ -1629,7 +1631,8 @@ async function shrink(file) { // photo réduite (1600 px) : plus rapide à envoy
   } catch (e) { return file; }
 }
 function startReal() {
-  S.real = { pages: S.pages.slice(), lang: (S.real && S.real.lang) || phoneLang(), data: null };
+  const lang = (S.real && S.real.lang) || phoneLang(); realFree();
+  S.real = { pages: S.pages.slice(), lang, data: null };
   camStop(); go('lecture', 1); runReal();
 }
 const ACACHE = new Map(); // en mémoire seulement : rien n'est gardé après fermeture
@@ -1711,7 +1714,7 @@ async function startDemoReal(kind) {
   kind = DEMOS[kind] ? kind : 'recouv';
   let blob; try { const r = await fetch(DEMOS[kind].img); if (!r.ok) throw 0; blob = await r.blob(); } catch (e) { return toast('Exemple indisponible. Vérifie ta connexion.', false); }
   const ph = phoneLang();
-  S.real = { pages: [{ blob, url: URL.createObjectURL(blob) }], lang: demoTr(kind, ph) ? ph : 'fr', data: null, demo: kind };
+  realFree(); S.real = { pages: [{ blob, url: URL.createObjectURL(blob) }], lang: demoTr(kind, ph) ? ph : 'fr', data: null, demo: kind };
   camStop(); go('lecture', 1); runReal();
 }
 async function runReal() {
@@ -1904,16 +1907,21 @@ V.lecture = () => {
 /* Passe d'une position en % de la photo à une position en % de la feuille recadrée */
 const rxIn = (c, b) => ({ t: (b.t - c.t) / c.h * 100, h: b.h / c.h * 100, l: (b.l - c.l) / c.w * 100, w: b.w / c.w * 100 });
 /* Repère les lignes de texte de la photo (bandes sombres), pour animer la lecture et surligner au bon endroit */
-function textBands(img) {
+function textBands(img, src) {
   try {
     const W = 360, H = Math.max(1, Math.round(W * img.naturalHeight / img.naturalWidth)), c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H);
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src || img, 0, 0, W, H);
     const px = g.getImageData(0, 0, W, H).data, L = new Float32Array(W * H), I2 = new Float64Array((W + 1) * (H + 1));
     for (let i = 0; i < W * H; i++) L[i] = px[i * 4] * .3 + px[i * 4 + 1] * .59 + px[i * 4 + 2] * .11;
     for (let y = 0; y < H; y++) { let s = 0; for (let x = 0; x < W; x++) { s += L[y * W + x]; I2[(y + 1) * (W + 1) + x + 1] = I2[y * (W + 1) + x + 1] + s; } }
-    const r = 12, rows = [], hist = [...L].sort((a, b) => a - b), paper = Math.max(120, hist[Math.floor(hist.length * .7)] * .82);
+    // 70e centile de la luminosité, exact, sans trier toute l'image (comptage par tranches de 1 puis tri d'une seule tranche)
+    const q = Math.floor(L.length * .7), bin = new Uint32Array(257); for (let i = 0; i < L.length; i++) bin[Math.min(256, L[i] | 0)]++;
+    let b0 = 0, below = 0; while (below + bin[b0] <= q) below += bin[b0++];
+    const inBin = []; for (let i = 0; i < L.length; i++) if (Math.min(256, L[i] | 0) === b0) inBin.push(L[i]);
+    inBin.sort((a, b) => a - b);
+    const r = 12, rows = [], M = new Float32Array(W), paper = Math.max(120, inBin[q - below] * .82);
     for (let y = 0; y < H; y++) {
-      let n = 0, x0 = W, x1 = 0, p0 = -1, p1 = -1; const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1), M = new Float32Array(W);
+      let n = 0, x0 = W, x1 = 0, p0 = -1, p1 = -1; const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
       for (let x = 0; x < W; x++) { const a = Math.max(0, x - r), b = Math.min(W, x + r + 1); M[x] = (I2[y1 * (W + 1) + b] - I2[y0 * (W + 1) + b] - I2[y1 * (W + 1) + a] + I2[y0 * (W + 1) + a]) / ((b - a) * (y1 - y0)); if (M[x] > paper) { if (p0 < 0) p0 = x; p1 = x; } }
       for (let x = p0 + r + 2; x <= p1 - r - 2; x++) if (L[y * W + x] < M[x] - 28 && M[x] > paper * .85) { n++; if (x < x0) x0 = x; x1 = x; }
       rows.push(n > W * .012 ? [x0, x1] : null);
@@ -1941,7 +1949,7 @@ function lectureAnim() {
   const sc = app.querySelector('.screen:last-child'); if (!sc || !sc.classList.contains('rx-screen')) return;
   const hx = sc.querySelector('.hx'), st = sc.querySelector('.an-status'), bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct');
   const laser = sc.querySelector('.hx-laser'), holo = sc.querySelector('.hx-holo'), pgs = [...sc.querySelectorAll('.rx-pg')], lp = sc.querySelector('[data-lpg]');
-  const X = sc._rx = { pv: 0, pg: 0, bands: [], lines: 0, t0: performance.now() };
+  const X = sc._rx = { pv: 0, pg: 0, bands: [], lines: 0, t0: performance.now() }, PG = S.real ? S.real.pages : [];
   const fit = X.fit = () => { // taille de la feuille (recadrée) et zoom pour tenir dans la place libre, sans toucher les puces
     const doc = sc.querySelector('.hx-doc'), img = pgs[0] && pgs[0].querySelector('img'), c = (X.bands[0] && X.bands[0].crop) || { w: 100, h: 100 };
     let w = 230, h = 296;
@@ -1950,7 +1958,9 @@ function lectureAnim() {
     const k = X.k = Math.max(.5, Math.min(1.3, (hx.clientHeight - 28) / (h + 30), (hx.clientWidth - 56) / (w + 30)));
     sc.querySelector('.hx-sc').style.setProperty('--k', k.toFixed(3));
   };
-  pgs.forEach((pg, i) => { const img = pg.querySelector('img'), go = () => { X.bands[i] = textBands(img); const c = X.bands[i].crop; if (c.w < 100 || c.h < 100) img.style.cssText = `position:absolute;max-width:none;width:${(10000 / c.w).toFixed(2)}%;height:${(10000 / c.h).toFixed(2)}%;left:${(-c.l / c.w * 100).toFixed(2)}%;top:${(-c.t / c.h * 100).toFixed(2)}%`; pg.querySelector('.rx-marks').innerHTML = X.bands[i].map((b, k) => `<i class="rx-ln" data-k="${k}" style="top:${b.t.toFixed(2)}%;height:${b.h.toFixed(2)}%;left:${b.l.toFixed(2)}%;width:${b.w.toFixed(2)}%"></i>`).join(''); if (!i) fit(); }; img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true }); });
+  pgs.forEach((pg, i) => { const img = pg.querySelector('img'), go = bm => { if (bm && (bm.width !== img.naturalWidth || bm.height !== img.naturalHeight)) bm = null; X.bands[i] = textBands(img, bm); bm && bm.close && bm.close(); const c = X.bands[i].crop; if (c.w < 100 || c.h < 100) img.style.cssText = `position:absolute;max-width:none;width:${(10000 / c.w).toFixed(2)}%;height:${(10000 / c.h).toFixed(2)}%;left:${(-c.l / c.w * 100).toFixed(2)}%;top:${(-c.t / c.h * 100).toFixed(2)}%`; pg.querySelector('.rx-marks').innerHTML = X.bands[i].map((b, k) => `<i class="rx-ln" data-k="${k}" style="top:${b.t.toFixed(2)}%;height:${b.h.toFixed(2)}%;left:${b.l.toFixed(2)}%;width:${b.w.toFixed(2)}%"></i>`).join(''); if (!i) fit(); };
+    // Grosse photo (> 2 Mpx) : décodage hors du fil principal (createImageBitmap), sinon l'animation se fige ~0,5 s sur un téléphone moyen
+    const ready = () => img.naturalWidth * img.naturalHeight > 2e6 && window.createImageBitmap ? createImageBitmap(PG[i] && PG[i].blob || img).then(go, () => go()) : go(); img.complete && img.naturalWidth ? ready() : img.addEventListener('load', ready, { once: true }); });
   fit();
   st.textContent = gui('frame'); fitSay(st);
   timers.push(setTimeout(() => { if (!sc.classList.contains('got')) hx.classList.add('scan'); }, 500));
@@ -1960,9 +1970,11 @@ function lectureAnim() {
   const f = now => {
     if (!hx.isConnected || sc.classList.contains('got')) return;
     const s = (now - X.t0) / 1000, ph = (now - X.t0 - 500) / P, half = Math.floor(ph), u = ph - half, y = half % 2 ? 1 - u : u;
-    X.pv = 90 * (1 - Math.exp(-s / 16)); bar.style.width = X.pv + '%'; pct.textContent = Math.round(X.pv) + ' %';
+    // Perf : on n'écrit dans la page que ce qui change (la barre a déjà une transition CSS de 0,2 s qui lisse entre deux valeurs)
+    X.pv = 90 * (1 - Math.exp(-s / 16)); if (Math.abs(X.pv - (X.bw || 0)) >= .25) { X.bw = X.pv; bar.style.width = X.pv + '%'; } const pt = Math.round(X.pv) + ' %'; if (pct.textContent !== pt) pct.textContent = pt;
     if (ph > 0) {
-      const yy = (y * 100).toFixed(2); laser.style.top = yy + '%'; holo.style.setProperty('--p', (half % 2 ? 100 - u * 100 : u * 118).toFixed(1) + '%');
+      // Perf : le laser glisse en transform (même position que top:y%) => pas de recalcul de mise en page à chaque image
+      laser.style.transform = `translate3d(0,${(y * (laser.offsetParent ? laser.offsetParent.clientHeight : 0)).toFixed(2)}px,0)`; holo.style.setProperty('--p', (half % 2 ? 100 - u * 100 : u * 118).toFixed(1) + '%');
       const B = X.bands[X.pg] || [], marks = pgs[X.pg].querySelectorAll('.rx-ln');
       B.forEach((b, k) => { if (b.t + b.h / 2 <= y * 100 && marks[k] && !marks[k].classList.contains('rd')) { marks[k].classList.add('rd'); if (!X.done1) X.lines++; } });
       if (half !== lastHalf) { lastHalf = half; if (half % 2 === 0 && pgs.length > 1) { pgs[X.pg].classList.remove('on'); X.pg = (X.pg + 1) % pgs.length; pgs[X.pg].classList.add('on'); lp.textContent = `${X.pg + 1} / ${pgs.length}`; if (!X.pg) X.done1 = true; } else if (pgs.length === 1 && half >= 1) X.done1 = true; if (half === 1) { sc.querySelectorAll('.as')[0].classList.replace('on', 'ok'); sc.querySelectorAll('.as')[1].classList.add('on'); } }

@@ -27,11 +27,36 @@ js = js.replace('/*I18N*/', (SRC / 'i18n.js').read_text() if (SRC / 'i18n.js').e
 
 import base64
 FONTS = ROOT / 'brand' / 'fonts'
+WEB = FONTS / 'web'  # polices allégées pour le web (générées une fois, gardées dans le dépôt)
+
+
+def webfont(f, wght):
+    """Police variable réduite aux graisses utilisées (wght), sans hinting. Repli : la police d'origine."""
+    out = WEB / f
+    if not out.exists():
+        try:
+            import io
+            from fontTools.ttLib import TTFont
+            from fontTools.varLib import instancer
+            t = instancer.instantiateVariableFont(TTFont(FONTS / f), {'wght': wght})
+            for tag in ('prep', 'fpgm', 'cvt ', 'hdmx', 'VDMX', 'LTSH'):
+                if tag in t:
+                    del t[tag]
+            t.flavor = 'woff2'
+            b = io.BytesIO(); t.save(b)
+            WEB.mkdir(exist_ok=True); out.write_bytes(b.getvalue())
+        except Exception as e:  # fontTools absent : on garde la police complète
+            print('  (police non réduite :', f, e, ')')
+            return (FONTS / f).read_bytes()
+    return out.read_bytes()
+
+
+# Graisses réellement utilisées dans le CSS : 400 à 800 (titres), 400 à 900 (texte)
 fontcss = ''.join(
     "@font-face{font-family:'%s';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:%s;font-display:swap}\n"
-    % (fam, base64.b64encode((FONTS / f).read_bytes()).decode(), w)
-    for fam, f, w in [('Bricolage Grotesque', 'bricolage-grotesque-latin-wght-normal.woff2', '200 800'),
-                      ('Onest', 'onest-latin-wght-normal.woff2', '100 900')] if (FONTS / f).exists())
+    % (fam, base64.b64encode(webfont(f, w)).decode(), '%d %d' % w)
+    for fam, f, w in [('Bricolage Grotesque', 'bricolage-grotesque-latin-wght-normal.woff2', (400, 800)),
+                      ('Onest', 'onest-latin-wght-normal.woff2', (400, 900))] if (FONTS / f).exists())
 css = fontcss + (SRC / 'style.css').read_text()
 pc = (SRC / 'paper.css').read_text()
 pc = re.sub(r'(-?\d*\.?\d+)px', lambda m: ('%g' % round(float(m.group(1)) * 3, 2)) + 'px', pc)
@@ -41,6 +66,119 @@ for f in sorted((SRC / 'ui').glob('*.css')) if (SRC / 'ui').is_dir() else []:
 css += ('\n' + pc + '\n.hx-paper>.pa{transform:scale(.33333);transform-origin:0 0}\n'
         '.pa-box{width:690px!important;height:888px!important}\n')
 
+
+# ---------- Allègement du CSS (même rendu) ----------
+# 1) on retire les règles dont un sélecteur vise une classe qui n'existe nulle part dans le code
+# 2) on retire les @keyframes jamais utilisés
+# 3) on enlève commentaires et espaces inutiles (le texte des chaînes "..." reste intact)
+USED = set(re.findall(r'[\w-]+', js + (SRC / 'shell.html').read_text() + Path(__file__).read_text()))
+DYN = re.compile(r'^(hit|p|r|s|f|l|c|xr-)\d+$')  # classes fabriquées par le code (ex. 'hit' + k)
+
+
+def _strip(c):  # commentaires hors chaînes
+    out, i, n = [], 0, len(c)
+    while i < n:
+        ch = c[i]
+        if ch in '"\'':
+            j = i + 1
+            while j < n and c[j] != ch:
+                j += 2 if c[j] == '\\' else 1
+            out.append(c[i:j + 1]); i = j + 1
+        elif c.startswith('/*', i):
+            j = c.find('*/', i + 2); i = n if j < 0 else j + 2
+        else:
+            out.append(ch); i += 1
+    return ''.join(out)
+
+
+def _blocks(c):  # découpe le niveau courant : [(prélude, corps ou None)]
+    out, i, n, start = [], 0, len(c), 0
+    while i < n:
+        ch = c[i]
+        if ch in '"\'':
+            j = i + 1
+            while j < n and c[j] != ch:
+                j += 2 if c[j] == '\\' else 1
+            i = j + 1; continue
+        if ch == ';':
+            out.append((c[start:i].strip(), None)); i += 1; start = i; continue
+        if ch == '{':
+            d, j = 1, i + 1
+            while j < n and d:
+                if c[j] in '"\'':
+                    q = c[j]; j += 1
+                    while j < n and c[j] != q:
+                        j += 2 if c[j] == '\\' else 1
+                elif c[j] == '{': d += 1
+                elif c[j] == '}': d -= 1
+                j += 1
+            out.append((c[start:i].strip(), c[i + 1:j - 1])); i = j; start = i; continue
+        i += 1
+    if c[start:].strip():
+        out.append((c[start:].strip(), None))
+    return out
+
+
+def _split(sel):  # virgules de premier niveau
+    parts, d, cur = [], 0, ''
+    for ch in sel:
+        if ch in '([': d += 1
+        elif ch in ')]': d -= 1
+        if ch == ',' and not d:
+            parts.append(cur); cur = ''
+        else:
+            cur += ch
+    return parts + [cur]
+
+
+def _dead(sel):  # une classe inconnue hors de :not()/:is()/[…] => le sélecteur ne peut rien viser
+    flat, d = '', 0
+    for ch in sel:
+        if ch in '([': d += 1
+        elif ch in ')]': d -= 1
+        elif not d: flat += ch
+    return any(c not in USED and not DYN.match(c) for c in re.findall(r'\.(-?[_a-zA-Z][\w-]*)', flat))
+
+
+def _purge(c):
+    out = []
+    for pre, body in _blocks(c):
+        if body is None:
+            out.append(pre + ';')
+        elif pre.startswith('@'):
+            if re.match(r'@(media|supports|container|layer)\b', pre):
+                inner = _purge(body)
+                if inner.strip(): out.append(pre + '{' + inner + '}')
+            else:
+                out.append(pre + '{' + body + '}')
+        else:
+            keep = [s for s in _split(pre) if not _dead(s)]
+            if keep: out.append(','.join(s.strip() for s in keep) + '{' + body + '}')
+    return ''.join(out)
+
+
+def _min(c):  # espaces inutiles, hors chaînes
+    parts = re.split(r'("(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\')', c)
+    for k in range(0, len(parts), 2):
+        t = re.sub(r'\s+', ' ', parts[k])
+        t = re.sub(r'\s*([{};,>])\s*', r'\1', t)
+        parts[k] = t.replace(';}', '}')
+    return ''.join(parts)
+
+
+def _kf(c):  # @keyframes jamais référencés (CSS ou JS)
+    names = re.findall(r'@(?:-webkit-)?keyframes\s+([\w-]+)', c)
+    rest = re.sub(r'@(?:-webkit-)?keyframes\s+[\w-]+', '', c)
+    for nm in names:
+        if not re.search(r'\b' + re.escape(nm) + r'\b', rest) and nm not in USED_JS:
+            c = re.sub(r'@(?:-webkit-)?keyframes\s+' + re.escape(nm) + r'\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', c)
+    return c
+
+
+USED_JS = set(re.findall(r'[\w-]+', js))
+_n0 = len(css)
+css = _min(_strip(css)) if __import__("os").environ.get("NOPURGE") else _min(_kf(_purge(_strip(css))))
+print(f'CSS : {_n0 // 1024} Ko -> {len(css) // 1024} Ko')
 shell = (SRC / 'shell.html').read_text()
 out = ROOT / 'index.html'
 out.write_text(shell.replace('/*CSS*/', css).replace('/*JS*/', js))
