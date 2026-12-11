@@ -2917,6 +2917,8 @@ async function pubRun() {
     await pubUntil(() => S.screen === 'reel');                              // révélation « jusqu'à 69 € »
     await pubSleep(4300);                                                   // la révélation se lève, le gain se compte
     await pubTap('.dock .ds-go');                                           // « Débloquer ma solution »
+    await pubSleep(1300); const fr = document.querySelector('[data-act=usefree]'); // paywall : 1er courrier offert
+    if (fr && S.screen !== 'dossier') { await pubTap(fr); }
     await pubUntil(() => S.screen === 'dossier');
     for (let i = 0; i < 4; i++) {                                           // réponses : un toucher chacune
       await pubUntil(() => pubQ('.ds-c') || (S.real && S.real.dossier && S.real.dossier.sol), 15000);
