@@ -211,3 +211,11 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - 41 langues, dont ourdou, hindi, pendjabi, bengali, tamoul, cingalais, persan, dari, pachto, kabyle, kurde, wolof, peul, bambara, soninké, lingala, swahili, somali, tigrigna, amharique, créole haïtien, vietnamien, tagalog, langues d'Europe de l'Est.
 - Réglage Affichage : Auto / Clair / Sombre (Profil). Polices de marque intégrées (Bricolage Grotesque, Onest).
 - Vague 2 de design lancée (5 agents : accueil, scanner, résultat, dossier, global + démo + mode sombre).
+
+## 11 déc. 2026 — Design vague 2 (5 agents, un par zone) + mode sombre complet
+- Scanner « rayons X » refait (lecture ligne par ligne, bulles, « C'est plié »).
+- Accueil, Historique, Profil, Calendrier : nouveaux styles clair/sombre.
+- Résultat : révélation plein écran du gain (« jusqu'à 69 € »), carte gain en ticket, lecture éditoriale, aperçu flouté de la lettre verrouillée, bouton d'achat sur 2 lignes, sélecteur de 41 langues avec recherche.
+- Dossier : questions en dialogue animé, feuille qui se plie pendant l'attente, solution en « dossier plié » avec sceau.
+- Global : jetons de design clair/sombre (01-global.css), panneaux, toasts, boutons, écrans de démo refaits.
+- Reste : textes nouveaux traduits seulement en fr/en/ar/es (les autres langues retombent sur le français).
