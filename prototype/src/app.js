@@ -1682,18 +1682,25 @@ const DUI = { // petits textes fixes de cet écran, traduits ; le reste vient de
   es: ['Resolver esta carta', 'No lo sé', 'Otra respuesta', 'Lo que te aconsejo', 'A pagar ahora', 'Antes del', 'Tu plan', 'Documentos a adjuntar', 'Tu carta está lista', 'Después', 'Cuidado', 'Copiar', 'E-mail', 'Compartir', 'Ver la traducción', 'Ver la carta en francés', 'Pregunta', 'Cambiar mi respuesta', 'Pienso en tu situación…', 'Tus respuestas', 'Expediente listo', 'Para', 'Asunto', 'Aconsejado', 'o']
 };
 const dui = i => (DUI[S.real && S.real.lang] || DUI.fr)[i];
+const THINK = ['Je relis ton courrier avec tes réponses…', 'Je vérifie les délais et les montants…', 'Je cherche l\'option qui te protège le mieux…', 'Je rédige ta lettre…', 'Je relis tout une dernière fois…'];
+const DUK = { // autres textes fixes de cet écran (mensualités, réflexion, lettre, panneaux), traduits
+  fr: { perMonth: 'par mois', months: 'mois', last: 'dernière :', total: 'total :', pick: 'Je choisis ce rythme', nb: 'Nombre de mensualités', oops: 'Oups', retry: 'Réessayer', online: 'Message en ligne', reco: 'Lettre recommandée', noPost: 'Adresse postale non indiquée : regarde sur le courrier ou leur site', inbox: 'Dans la messagerie de ton espace en ligne : copie ce message', noMail: 'Pas d\'adresse e-mail sur le courrier : ton e-mail s\'ouvre déjà rempli, il te reste à ajouter l\'adresse (prends-la sur leur site officiel)', copyObj: 'Copier l\'objet', tapEdit: 'Touche le texte pour le modifier si besoin.', noPrinter: 'Pas d\'imprimante ? La Poste peut imprimer et envoyer ta lettre recommandée pour toi : sur laposte.fr, cherche « lettre recommandée en ligne », et colle le texte.', legal: 'Information générale et aide à la rédaction produites par une IA, pas un conseil juridique. Relis la lettre avant de l\'envoyer : c\'est toi qui décides.', ifHave: 'si tu l\'as', print: 'Imprimer', dlPdf: 'Télécharger ma lettre en PDF', copyMsg: 'Copier mon message', sendMail: 'Envoyer mon e-mail', holesT: n => `Il reste ${n} case${n > 1 ? 's' : ''} à remplir`, holesP: 'Sans elles, ta lettre partirait avec des [crochets].', holesGo: 'Je complète', holesAny: 'Continuer quand même', freeP: 'Écris ta réponse avec tes mots.', freePh: 'Ex. : j\'ai déjà payé le 3 mars, par virement', freeSend: 'Envoyer ma réponse', freeEmpty: 'Écris d\'abord ta réponse', think: THINK, asks: 'C-Plié te demande', paper: 'Lettre', mail: 'Message' },
+  en: { perMonth: 'a month', months: 'months', last: 'last one:', total: 'total:', pick: 'I choose this pace', nb: 'Number of monthly payments', oops: 'Oops', retry: 'Try again', online: 'Online message', reco: 'Registered letter', noPost: 'No postal address given: check the letter or their website', inbox: 'In the inbox of your online account: copy this message', noMail: 'No e-mail address on the letter: your e-mail opens already filled in, you just add the address (take it from their official website)', copyObj: 'Copy the subject', tapEdit: 'Tap the text to change it if needed.', noPrinter: 'No printer? La Poste can print and send your registered letter for you: on laposte.fr, search for “lettre recommandée en ligne” and paste the text.', legal: 'General information and writing help produced by an AI, not legal advice. Read the letter again before sending it: you decide.', ifHave: 'if you have it', print: 'Print', dlPdf: 'Download my letter (PDF)', copyMsg: 'Copy my message', sendMail: 'Send my e-mail', holesT: n => `${n} box${n > 1 ? 'es' : ''} left to fill in`, holesP: 'Without them, your letter would go out with [brackets].', holesGo: 'Fill them in', holesAny: 'Continue anyway', freeP: 'Write your answer in your own words.', freePh: 'E.g. I already paid on 3 March, by bank transfer', freeSend: 'Send my answer', freeEmpty: 'Write your answer first', think: ['Rereading your letter with your answers…', 'Checking the deadlines and amounts…', 'Finding the option that protects you best…', 'Writing your letter…', 'Checking everything one last time…'], asks: 'C-Plié asks', paper: 'Letter', mail: 'Message' },
+  ar: { perMonth: 'في الشهر', months: 'أشهر', last: 'الأخيرة:', total: 'المجموع:', pick: 'أختار هذا الإيقاع', nb: 'عدد الأقساط الشهرية', oops: 'عذرًا', retry: 'أعد المحاولة', online: 'رسالة عبر الإنترنت', reco: 'رسالة مضمونة', noPost: 'العنوان البريدي غير مذكور: انظر في الرسالة أو على موقعهم', inbox: 'في صندوق رسائل حسابك على الإنترنت: انسخ هذه الرسالة', noMail: 'لا يوجد بريد إلكتروني في الرسالة: يُفتح بريدك جاهزًا، ويبقى أن تضيف العنوان (خذه من موقعهم الرسمي)', copyObj: 'نسخ الموضوع', tapEdit: 'المس النص لتعديله إذا لزم الأمر.', noPrinter: 'لا توجد طابعة؟ يمكن لـ La Poste طباعة رسالتك المضمونة وإرسالها عنك: على laposte.fr ابحث عن « lettre recommandée en ligne » والصق النص.', legal: 'معلومات عامة ومساعدة في الكتابة من إنتاج ذكاء اصطناعي، وليست استشارة قانونية. أعد قراءة الرسالة قبل إرسالها: القرار لك.', ifHave: 'إن كانت لديك', print: 'طباعة', dlPdf: 'تحميل رسالتي (PDF)', copyMsg: 'نسخ رسالتي', sendMail: 'إرسال بريدي', holesT: n => `خانات باقية للملء: ${n}`, holesP: 'بدونها ستُرسَل رسالتك وفيها [أقواس].', holesGo: 'أُكمل الخانات', holesAny: 'المتابعة على أي حال', freeP: 'اكتب إجابتك بكلماتك.', freePh: 'مثال: دفعت يوم 3 مارس بتحويل بنكي', freeSend: 'إرسال إجابتي', freeEmpty: 'اكتب إجابتك أولًا', think: ['أعيد قراءة رسالتك مع إجاباتك…', 'أتحقق من المواعيد والمبالغ…', 'أبحث عن الخيار الذي يحميك أكثر…', 'أكتب رسالتك…', 'أراجع كل شيء مرة أخيرة…'], asks: 'C-Plié يسألك', paper: 'رسالة', mail: 'بريد' },
+  es: { perMonth: 'al mes', months: 'meses', last: 'la última:', total: 'total:', pick: 'Elijo este ritmo', nb: 'Número de mensualidades', oops: 'Uy', retry: 'Reintentar', online: 'Mensaje en línea', reco: 'Carta certificada', noPost: 'Dirección postal no indicada: mira en la carta o en su web', inbox: 'En la mensajería de tu espacio en línea: copia este mensaje', noMail: 'No hay e-mail en la carta: tu correo se abre ya escrito, solo falta añadir la dirección (búscala en su web oficial)', copyObj: 'Copiar el asunto', tapEdit: 'Toca el texto para cambiarlo si hace falta.', noPrinter: '¿Sin impresora? La Poste puede imprimir y enviar tu carta certificada por ti: en laposte.fr busca «lettre recommandée en ligne» y pega el texto.', legal: 'Información general y ayuda para redactar generadas por una IA, no es asesoramiento jurídico. Relee la carta antes de enviarla: decides tú.', ifHave: 'si la tienes', print: 'Imprimir', dlPdf: 'Descargar mi carta (PDF)', copyMsg: 'Copiar mi mensaje', sendMail: 'Enviar mi e-mail', holesT: n => `Queda${n > 1 ? 'n' : ''} ${n} casilla${n > 1 ? 's' : ''} por rellenar`, holesP: 'Sin ellas, tu carta saldría con [corchetes].', holesGo: 'Las completo', holesAny: 'Seguir de todos modos', freeP: 'Escribe tu respuesta con tus palabras.', freePh: 'Ej.: ya pagué el 3 de marzo, por transferencia', freeSend: 'Enviar mi respuesta', freeEmpty: 'Escribe primero tu respuesta', think: ['Releo tu carta con tus respuestas…', 'Compruebo los plazos y los importes…', 'Busco la opción que mejor te protege…', 'Redacto tu carta…', 'Lo reviso todo una última vez…'], asks: 'C-Plié te pregunta', paper: 'Carta', mail: 'Mensaje' }
+};
+const duk = k => { const t = DUK[S.real && S.real.lang] || DUK.fr; return t[k] ?? DUK.fr[k]; };
 const okM = m => { if (!m || typeof m !== 'object') return null; const montant = parseFloat(String(m.montant).replace(/\s/g, '').replace(',', '.')), min = Math.max(2, Math.round(+m.min || 2)), max = Math.min(84, Math.round(+m.max || 0)); return montant > 0 && max >= min ? { montant, min, max, v: Math.min(max, Math.max(min, Math.round(+m.conseil || Math.min(6, max)))) } : null; };
 const okQ = q => { if (!q || typeof q !== 'object' || !q.question) return null; const m = okM(q.mensualites), choix = Array.isArray(q.choix) ? q.choix.slice(0, 5).map(String) : []; return choix.length || m ? { question: String(q.question), pourquoi: String(q.pourquoi || ''), choix, mens: m } : null; };
 const eur = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const mensTxt = (m, k) => { const each = Math.ceil(m.montant / k * 100) / 100, last = Math.round((m.montant - each * (k - 1)) * 100) / 100; return [each, last]; };
 function mensHTML(m) {
-  const [each, last] = mensTxt(m, m.v);
-  return `<div class="ds-mens"><div class="ds-me"><b data-me>${eur(each)}</b><span>par mois</span></div><div class="ds-mv"><span><b data-mk>${m.v}</b> mois</span><small data-ml>${last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`}</small></div>
-  <input type="range" class="ds-range" min="${m.min}" max="${m.max}" step="1" value="${m.v}" data-mens aria-label="Nombre de mensualités" style="--p:${((m.v - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1)}%">
-  <div class="ds-mr"><span>${m.min} mois</span><span>${m.max} mois</span></div></div>
-  <button class="btn ds-mok" data-act="dmens">${I('check', 19, '#fff', 2.6)}Je choisis ce rythme</button>`;
+  const [each, last] = mensTxt(m, m.v), p = ((m.v - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1);
+  return `<div class="ds-mens"><div class="ds-me"><b data-me>${eur(each)}</b><span>${duk('perMonth')}</span></div><div class="ds-mv"><span><b data-mk dir="ltr">${m.v}</b> ${duk('months')}</span><small data-ml>${last !== each ? `${duk('last')} ${eur(last)}` : `${duk('total')} ${eur(m.montant)}`}</small></div>
+  <div class="ds-rw"><input type="range" class="ds-range" min="${m.min}" max="${m.max}" step="1" value="${m.v}" data-mens aria-label="${duk('nb')}" style="--p:${p}%"><div class="ds-ticks" aria-hidden="true">${Array.from({ length: Math.min(24, m.max - m.min + 1) }, () => '<i></i>').join('')}</div></div>
+  <div class="ds-mr" dir="ltr"><span>${m.min} ${duk('months')}</span><span>${m.max} ${duk('months')}</span></div></div>
+  <button class="btn ds-mok" data-act="dmens">${I('check', 19, '#fff', 2.6)}${duk('pick')}</button>`;
 }
-const THINK = ['Je relis ton courrier avec tes réponses…', 'Je vérifie les délais et les montants…', 'Je cherche l\'option qui te protège le mieux…', 'Je rédige ta lettre…', 'Je relis tout une dernière fois…'];
 async function stepJSON(R, signal) {
   if (SAMPLE) return SAMPLE.json(stepPrompt(R, langOf(R.lang)[2]), { modelTier: 'complex', signal });
   const base = { ...R.data }; delete base.premiere_question;
@@ -1776,10 +1783,10 @@ function fillHTML(m, R) {
     ${F.map((f, i) => { const v = (m.fill || {})[f.k] || ''; return `<div class="ds-f ${v.trim() ? 'ok' : ''}" data-fi="${i}"><div class="ds-fl"><button class="say sm" data-act="say" data-k="f" data-i="${i}" aria-label="${gui('say')}">${I('volume-2', 14, 'currentColor', 2.4)}</button><span>${esc(f.aide)}</span></div><div class="ds-fx"><input data-fill="${i}" value="${esc(v)}" placeholder="${esc(f.ex ? f.ex : f.cle)}" dir="ltr" lang="fr" enterkeyhint="next"><button class="ds-mic" data-act="dmic" data-i="${i}" aria-label="${gui('speak')}">${I('mic', 18, 'currentColor', 2.2)}</button></div>${R.lang !== 'fr' ? `<small class="ds-fk" dir="ltr">${esc(f.cle)}</small>` : ''}</div>`; }).join('')}</div>`;
 }
 function dActs(m) { // les boutons suivent la façon d'envoyer choisie
-  if (isPaper(m)) return [['dpdf', 'file-down', 'PDF'], ['dprint', 'printer', 'Imprimer'], ['dpdfshare', 'share', dui(13)], ['dcopy', 'copy', dui(11)]];
+  if (isPaper(m)) return [['dpdf', 'file-down', 'PDF'], ['dprint', 'printer', duk('print')], ['dpdfshare', 'share', dui(13)], ['dcopy', 'copy', dui(11)]];
   return [['dmail', 'mail', dui(12)], ['dcopy', 'copy', dui(11)], ['dshare', 'share', dui(13)]];
 }
-const dMain = m => isPaper(m) ? ['dpdf', 'file-down', 'Télécharger ma lettre en PDF'] : m.conseil === 'en_ligne' && !m.email ? ['dcopy', 'copy', 'Copier mon message'] : ['dmail', 'mail', 'Envoyer mon e-mail'];
+const dMain = m => isPaper(m) ? ['dpdf', 'file-down', duk('dlPdf')] : m.conseil === 'en_ligne' && !m.email ? ['dcopy', 'copy', duk('copyMsg')] : ['dmail', 'mail', duk('sendMail')];
 const STEPI = { envoyer: 'send', payer: 'euro', appeler: 'phone', en_ligne: 'external-link', documents: 'paperclip', attendre: 'hourglass', verifier: 'search' };
 const CANAL = { email: ['mail', 'Par e-mail'], recommande: ['file-check', 'En recommandé avec avis de réception'], courrier: ['send', 'Par courrier'], en_ligne: ['external-link', 'Sur l\'espace en ligne'] };
 const safeUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '';
@@ -1843,72 +1850,84 @@ function dPrint() {
   z.textContent = letterFull(m); window.print();
 }
 function checkHoles(go) { // avant d'envoyer : il reste des [cases] à remplir ?
-  const m = S.real.dossier.sol.message, h = holes(curText(m));
+  const m = S.real.dossier.sol.message, h = holes(curText(m)), u = [...new Set(h)];
   if (!h.length) return go();
   S.afterHoles = go;
-  sheet(`<div class="sh-ic">${I('pencil', 24, '#6A3DFF', 2.2)}</div><h3>Il reste ${h.length} case${h.length > 1 ? 's' : ''} à remplir</h3><p>Sans elles, ta lettre partirait avec des [crochets].</p><div class="ds-holes">${[...new Set(h)].slice(0, 5).map(x => `<mark class="ds-m">${esc(x)}</mark>`).join('')}</div><button class="btn" data-act="dfill">${I('pencil', 18, '#fff')}Je complète</button><button class="btn ghost" data-act="dholesgo">Continuer quand même</button>`);
+  sheet(`<div class="ds-hh"><span class="ds-hn" dir="ltr">${u.length}</span><h3>${duk('holesT')(u.length)}</h3></div><p>${duk('holesP')}</p><div class="ds-holes" dir="ltr" lang="fr">${u.slice(0, 5).map((x, i) => `<mark class="ds-m" style="--i:${i}">${esc(x)}</mark>`).join('')}</div><button class="btn" data-act="dfill">${I('pencil', 18, '#fff')}${duk('holesGo')}</button><button class="btn ghost" data-act="dholesgo">${duk('holesAny')}</button>`);
 }
 
+const dsWords = t => { let k = 0; return esc(String(t)).split(/(\s+)/).map(w => /^\s*$/.test(w) ? w : `<span class="ds-w" style="--i:${k++}">${w}</span>`).join(''); };
 V.dossier = () => {
   const R = S.real || {}, d = R.data || {}, D = R.dossier || { qa: [] }, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [];
   const n = D.qa.length, s = D.sol;
+  // Les entrées animées ne se jouent qu'à la première apparition d'un état (pas quand on change d'onglet ou de mode d'envoi)
+  const st = D.busy ? null : D.err || D.cur || s || null, still = !!st && D._seen === st; if (R.dossier) D._seen = st;
   // Fil des réponses : discret, en bas, avec « Changer ma réponse »
   const trail = n ? `<div class="ds-trail"><div class="ds-th"><small>${dui(19)}</small><button class="ds-undo" data-act="dundo">${I('undo-2', 14, 'currentColor', 2.4)}${dui(17)}</button></div>${D.qa.map(x => `<div class="ds-qa"><span class="ds-qk">${I('check', 12, 'currentColor', 3)}</span><div><span>${esc(x.q)}</span><b>${esc(x.a)}</b></div></div>`).join('')}</div>` : '';
   let main;
-  if (D.busy) main = `<div class="ds-think"><div class="ds-paper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><b data-think>${dui(18)}</b><div class="ds-dots" aria-hidden="true"><i></i><i></i><i></i></div></div>${trail}`;
-  else if (D.err) main = `<div class="rl-card warn"><div class="kicker">${I('circle-alert', 16, '#C21740')}Oups</div><p>${esc(D.err)}</p></div><button class="btn ghost ds-retry" data-act="dretry">${I('history', 18, 'currentColor')}Réessayer</button>${trail}`;
+  if (D.busy) main = `<div class="ds-think" role="status" aria-live="polite">
+      <div class="ds-stage" aria-hidden="true"><i class="ds-glow"></i><div class="ds-fold"><div class="ds-pn p2"><b class="f"><i></i><i></i></b></div><div class="ds-pn p3"><b class="f"><i></i><i></i></b><b class="b"></b></div><div class="ds-pn p1"><b class="f"><i></i><i></i></b><b class="b"></b></div><span class="ds-seal">${I('check', 15, '#fff', 3.2)}</span></div><i class="ds-shadow"></i></div>
+      <b class="ds-tt" data-think>${dui(18)}</b>
+      <div class="ds-tp" aria-hidden="true">${duk('think').map((_, i) => `<i class="${i ? '' : 'cur'}"></i>`).join('')}</div>
+    </div>${trail}`;
+  else if (D.err) main = `<div class="ds-err"><span class="ds-erri">${I('circle-alert', 22, 'currentColor', 2.2)}</span><b>${duk('oops')}</b><p>${esc(D.err)}</p></div><button class="btn ghost ds-retry" data-act="dretry">${I('history', 18, 'currentColor')}${duk('retry')}</button>${trail}`;
   else if (D.cur) main = `
     <div class="ds-q">
-      <div class="ds-qh"><span class="ds-step">${dui(16)} <b>${n + 1}</b></span>${sayBtnHTML('q')}</div>
-      <h1>${esc(D.cur.question)}</h1>
+      <div class="ds-qh"><span class="ds-ava">${brandIcon(28)}</span><span class="ds-step"><small>${duk('asks')}</small><span>${dui(16)} <b dir="ltr">${n + 1}</b></span></span>${sayBtnHTML('q')}</div>
+      <h1 class="ds-qt">${dsWords(D.cur.question)}</h1>
       ${D.cur.pourquoi ? `<p class="ds-why">${I('info', 15, 'currentColor', 2.2)}<span>${esc(D.cur.pourquoi)}</span></p>` : ''}
       ${D.cur.mens ? mensHTML(D.cur.mens) : ''}
       ${D.cur.mens && D.cur.choix.length ? `<div class="ds-or"><span>${dui(24)}</span></div>` : ''}
-      <div class="ds-ch">${D.cur.choix.map((c, i) => `<button class="ds-c" data-act="dans" data-i="${i}" style="animation-delay:${120 + i * 60}ms"><i class="ds-k" dir="ltr">${i + 1}</i><span>${esc(c)}</span>${I('arrow-right', 18, 'currentColor', 2.4)}</button>`).join('')}</div>
-      <div class="ds-alt" style="animation-delay:${160 + D.cur.choix.length * 60}ms"><button data-act="dans" data-v="?">${I('message-circle-question', 16, 'currentColor', 2.2)}<span>${dui(1)}</span></button><button data-act="dfree">${I('pencil', 15, 'currentColor', 2.2)}<span>${dui(2)}</span></button><button class="ds-vo" data-act="dvoice" aria-label="${gui('speak')}">${I('mic', 19, 'currentColor', 2.2)}</button></div>
+      <div class="ds-ch">${D.cur.choix.map((c, i) => `<button class="ds-c" data-act="dans" data-i="${i}" style="--d:${i}"><i class="ds-k" dir="ltr">${i + 1}</i><span>${esc(c)}</span><span class="ds-ci">${I('arrow-right', 18, 'currentColor', 2.4)}${I('check', 18, 'currentColor', 3)}</span></button>`).join('')}</div>
+      <div class="ds-alt" style="--d:${D.cur.choix.length}"><button data-act="dans" data-v="?">${I('message-circle-question', 16, 'currentColor', 2.2)}<span>${dui(1)}</span></button><button data-act="dfree">${I('pencil', 15, 'currentColor', 2.2)}<span>${dui(2)}</span></button><button class="ds-vo" data-act="dvoice" aria-label="${gui('speak')}">${I('mic', 19, 'currentColor', 2.2)}</button></div>
     </div>${trail}`;
   else if (s) {
     const m = s.message && typeof s.message === 'object' && s.message.corps ? normMsg(s.message) : null;
-    const showTr = m && D.tr && m.traduction;
+    const showTr = m && D.tr && m.traduction, P = m && isPaper(m);
     main = `
     <div class="ds-hero">
-      <div class="ds-hk"><span class="ds-ok">${I('check', 13, 'currentColor', 3.2)}</span><span>${dui(20)}</span>${sayBtnHTML('sol', 'dk')}</div>
-      <small class="ds-hl">${dui(3)}</small>
-      <h1>${esc(String(s.verdict))}</h1>
-      ${s.pourquoi ? `<p>${esc(String(s.pourquoi))}</p>` : ''}
-      ${s.a_payer || s.date_limite ? `<div class="ds-figs">${s.a_payer ? `<div class="ds-fig ${String(s.a_payer).length > 18 ? 'long' : ''}"><small>${dui(4)}</small><b>${esc(String(s.a_payer))}</b>${s.a_payer_quand ? `<span>${esc(String(s.a_payer_quand))}</span>` : ''}</div>` : ''}${s.date_limite ? `<div class="ds-fig ${String(s.date_limite).length > 18 ? 'long' : ''}"><small>${dui(5)}</small><b>${esc(String(s.date_limite))}</b>${s.date_conseil ? `<span>${esc(String(s.date_conseil))}</span>` : ''}</div>` : ''}</div>` : ''}
-      ${s.gain ? `<div class="ds-gain"><span>${I('trending-down', 15, 'currentColor', 2.6)}</span><b>${esc(String(s.gain))}</b></div>` : ''}
+      <i class="ds-peek" aria-hidden="true"></i>
+      <div class="ds-tab"><span class="ds-seal2">${brandIcon(22)}<i>${I('check', 9, '#fff', 4)}</i></span><span>${dui(20)}</span></div>
+      <div class="ds-hin">
+        <i class="ds-sweep" aria-hidden="true"></i>
+        <div class="ds-hk"><small class="ds-hl">${dui(3)}</small>${sayBtnHTML('sol', 'dk')}</div>
+        <h1>${esc(String(s.verdict))}</h1>
+        ${s.pourquoi ? `<p>${esc(String(s.pourquoi))}</p>` : ''}
+        ${s.a_payer || s.date_limite ? `<div class="ds-figs">${s.a_payer ? `<div class="ds-fig ${String(s.a_payer).length > 18 ? 'long' : ''}"><small>${dui(4)}</small><b>${esc(String(s.a_payer))}</b>${s.a_payer_quand ? `<span>${esc(String(s.a_payer_quand))}</span>` : ''}</div>` : ''}${s.date_limite ? `<div class="ds-fig ${String(s.date_limite).length > 18 ? 'long' : ''}"><small>${dui(5)}</small><b>${esc(String(s.date_limite))}</b>${s.date_conseil ? `<span>${esc(String(s.date_conseil))}</span>` : ''}</div>` : ''}</div>` : ''}
+        ${s.gain ? `<div class="ds-gain"><span>${I('trending-down', 15, 'currentColor', 2.6)}</span><b>${esc(String(s.gain))}</b></div>` : ''}
+      </div>
     </div>
-    ${A(s.etapes).length ? `<h3 class="ds-h">${dui(6)}</h3><ol class="ds-plan">${A(s.etapes).map((e, i) => { const u = safeUrl(e.lien); return `<li style="animation-delay:${200 + i * 80}ms"><span class="ds-dot" dir="ltr">${i + 1}</span><div>${e.quand ? `<em>${I(STEPI[e.type] || 'check', 12, 'currentColor', 2.6)}${esc(String(e.quand))}</em>` : ''}<b>${esc(String(e.titre || ''))}</b><p>${esc(String(e.detail || ''))}</p>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${I('external-link', 14, 'currentColor', 2.4)}${esc(u.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a>` : ''}</div></li>`; }).join('')}</ol>` : ''}
-    ${A(s.documents).length ? `<h3 class="ds-h">${dui(7)}</h3><div class="ds-docs">${A(s.documents).map((x, i) => `<button class="ds-doc ${D.done[i] ? 'on' : ''}" data-act="ddoc" data-i="${i}"><span class="ds-box">${I('check', 14, '#fff', 3)}</span><span><b>${esc(String(x.nom || ''))}${x.obligatoire === false ? ' <small>(si tu l\'as)</small>' : ''}</b><small>${esc(String(x.detail || ''))}</small></span></button>`).join('')}</div>` : ''}
+    ${A(s.etapes).length ? `<h3 class="ds-h">${dui(6)}</h3><ol class="ds-plan">${A(s.etapes).map((e, i) => { const u = safeUrl(e.lien); return `<li style="--d:${i}"><span class="ds-dot" dir="ltr">${i + 1}</span><div>${e.quand ? `<em>${I(STEPI[e.type] || 'check', 12, 'currentColor', 2.6)}${esc(String(e.quand))}</em>` : ''}<b>${esc(String(e.titre || ''))}</b><p>${esc(String(e.detail || ''))}</p>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${I('external-link', 14, 'currentColor', 2.4)}${esc(u.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a>` : ''}</div></li>`; }).join('')}</ol>` : ''}
+    ${A(s.documents).length ? `<h3 class="ds-h">${dui(7)}</h3><div class="ds-docs">${A(s.documents).map((x, i) => `<button class="ds-doc ${D.done[i] ? 'on' : ''}" data-act="ddoc" data-i="${i}"><span class="ds-box">${I('check', 14, '#fff', 3)}</span><span><b>${esc(String(x.nom || ''))}${x.obligatoire === false ? ` <small>(${duk('ifHave')})</small>` : ''}</b><small>${esc(String(x.detail || ''))}</small></span></button>`).join('')}</div>` : ''}
     ${m ? `<h3 class="ds-h">${dui(8)}</h3>
     <div class="ds-letter">
-      <div class="ds-seg" role="tablist">${[['mail', 'mail', m.conseil === 'en_ligne' ? 'Message en ligne' : 'E-mail', m.conseil !== 'recommande'], ['paper', 'file-check', 'Lettre recommandée', m.conseil === 'recommande']].map(([k, ic, t, rec]) => `<button role="tab" aria-selected="${m.mode === k}" class="${m.mode === k ? 'on' : ''}" data-act="dmode" data-v="${k}">${I(ic, 16, 'currentColor', 2.2)}<span>${t}</span>${rec ? `<em>${dui(23)}</em>` : ''}</button>`).join('')}</div>
+      <div class="ds-seg ${P ? 'r' : ''}" role="tablist">${[['mail', 'mail', m.conseil === 'en_ligne' ? duk('online') : dui(12), m.conseil !== 'recommande'], ['paper', 'file-check', duk('reco'), m.conseil === 'recommande']].map(([k, ic, t, rec]) => `<button role="tab" aria-selected="${m.mode === k}" class="${m.mode === k ? 'on' : ''}" data-act="dmode" data-v="${k}">${I(ic, 16, 'currentColor', 2.2)}<span>${t}</span>${rec ? `<em>${dui(23)}</em>` : ''}</button>`).join('')}</div>
       ${m.canal_pourquoi ? `<p class="ds-why2">${I('info', 14, 'currentColor', 2.2)}<span>${esc(String(m.canal_pourquoi))}</span></p>` : ''}
       ${showTr ? '' : fillHTML(m, R)}
-      ${isPaper(m) ? `<div class="ds-env"><span class="ds-envi">${I('mail', 16, 'currentColor', 2.2)}</span><div class="ds-to"><small>${dui(21)}</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.postale || 'Adresse postale non indiquée : regarde sur le courrier ou leur site')}</span></div></div>` : ''}
-      <div class="ds-sheet ${isPaper(m) ? 'paper' : 'mail'}">
-        ${isPaper(m) ? '' : `<div class="ds-to"><small>${dui(21)}</small><div><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.email || (m.conseil === 'en_ligne' ? 'Dans la messagerie de ton espace en ligne : copie ce message' : 'Pas d\'adresse e-mail sur le courrier : ton e-mail s\'ouvre déjà rempli, il te reste à ajouter l\'adresse (prends-la sur leur site officiel)'))}</span></div></div>${m.objet && !showTr ? `<div class="ds-obj"><small>${dui(22)}</small><div><b>${esc(String(m.objet))}</b></div><button class="ds-cp" data-act="dcopyobj" aria-label="Copier l'objet">${I('copy', 16, 'currentColor', 2.2)}</button></div>` : ''}`}
+      ${P ? `<div class="ds-env"><span class="ds-envi">${I('mail', 16, 'currentColor', 2.2)}</span><div class="ds-to"><small>${dui(21)}</small><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.postale || duk('noPost'))}</span></div></div>` : ''}
+      <div class="ds-sheet ${P ? 'paper' : 'mail'}">
+        ${P ? '<i class="ds-folds" aria-hidden="true"></i>' : `<div class="ds-mbar" aria-hidden="true">${I('mail', 13, 'currentColor', 2.4)}<span>${duk('mail')}</span></div><div class="ds-to"><small>${dui(21)}</small><div><b>${esc(String(m.destinataire || ''))}</b><span>${esc(m.email || (m.conseil === 'en_ligne' ? duk('inbox') : duk('noMail')))}</span></div></div>${m.objet && !showTr ? `<div class="ds-obj"><small>${dui(22)}</small><div><b>${esc(String(m.objet))}</b></div><button class="ds-cp" data-act="dcopyobj" aria-label="${duk('copyObj')}">${I('copy', 16, 'currentColor', 2.2)}</button></div>` : ''}`}
         <div class="ds-body" ${showTr ? `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : bodyHTML(m)}</div>
       </div>
-      ${showTr ? '' : `<p class="ds-hint">${I('pencil', 13, 'currentColor', 2.4)}Touche le texte pour le modifier si besoin.</p>`}
+      ${showTr ? '' : `<p class="ds-hint">${I('pencil', 13, 'currentColor', 2.4)}${duk('tapEdit')}</p>`}
       <div class="ds-acts">${dActs(m).filter(([a]) => a !== dMain(m)[0]).map(([a, ic, t]) => `<button data-act="${a}">${I(ic, 17, 'currentColor', 2.2)}<span>${t}</span></button>`).join('')}</div>
       ${m.traduction && R.lang !== 'fr' ? `<button class="ds-tr" data-act="dtr">${I('languages', 15, 'currentColor', 2.4)}${showTr ? dui(15) : dui(14)}</button>` : ''}
-      ${isPaper(m) ? `<p class="ds-hint">${I('info', 13, 'currentColor', 2.4)}Pas d'imprimante ? La Poste peut imprimer et envoyer ta lettre recommandée pour toi : sur laposte.fr, cherche « lettre recommandée en ligne », et colle le texte.</p>` : ''}
+      ${P ? `<p class="ds-hint">${I('info', 13, 'currentColor', 2.4)}${duk('noPrinter')}</p>` : ''}
     </div>` : ''}
     ${s.apres || s.prudence ? `<div class="ds-next">${s.apres ? `<div class="ds-nx"><span class="ds-ni">${I('clock-3', 16, 'currentColor', 2.2)}</span><div><small>${dui(9)}</small><p>${esc(String(s.apres))}</p></div></div>` : ''}${s.prudence ? `<div class="ds-nx warn"><span class="ds-ni">${I('shield-alert', 16, 'currentColor', 2.2)}</span><div><small>${dui(10)}</small><p>${esc(String(s.prudence))}</p></div></div>` : ''}</div>` : ''}
     ${trail}`;
   } else main = '';
+  const steps = Math.max(3, n + 2);
   return `
-<section class="screen light ds">
+<section class="screen light ds ${D.busy ? 'is-busy' : D.cur ? 'is-q' : s ? 'is-sol' : ''} ${still ? 'still' : ''}">
   ${hdr(R.bench ? esc(R.bench) : dui(0), true)}
-  ${!s && !D.err ? `<div class="ds-prog">${Array.from({ length: Math.max(3, n + 2) }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'cur' : ''}"></i>`).join('')}</div>` : ''}
+  ${!s && !D.err ? `<div class="ds-prog" style="--n:${steps}">${Array.from({ length: steps }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'cur' : ''}"></i>`).join('')}</div>` : ''}
   <div class="scroll pad">
     <div class="ds-ctx"><b>${esc(String(d.organisme || ''))}</b><span>${esc(String(d.titre || ''))}</span></div>
     <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${main}</div>
-    ${s ? '<p class="rl-legal">Information générale et aide à la rédaction produites par une IA, pas un conseil juridique. Relis la lettre avant de l\'envoyer : c\'est toi qui décides.</p>' : ''}
+    ${s ? `<p class="rl-legal" dir="${L[3] ? 'rtl' : 'ltr'}">${duk('legal')}</p>` : ''}
   </div>
-  ${s ? `<div class="dock">${s.message && s.message.corps ? (([a, ic, t]) => `<button class="btn" data-act="${a}">${I(ic, 20, '#fff')}${t}</button>`)(dMain(s.message)) : `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>`}</div>` : ''}
+  ${s ? `<div class="dock">${s.message && s.message.corps ? (([a, ic, t]) => `<button class="btn ds-send" data-act="${a}">${I(ic, 20, '#fff')}<span>${t}</span></button>`)(dMain(s.message)) : `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>`}</div>` : ''}
 </section>`;
 };
 /* Le gain du courrier : l'argent économisé (compteur animé), sinon le temps et la complexité évités */
@@ -1924,9 +1943,40 @@ function winAnim() {
 }
 function dossierAnim() {
   winAnim();
-  const el = app.querySelector('.screen:last-child [data-think]'); if (!el) return;
-  let i = 0; const t = () => { if (!el.isConnected) return; el.classList.remove('sw'); void el.offsetWidth; el.textContent = THINK[i++ % THINK.length]; el.classList.add('sw'); timers.push(setTimeout(t, 3000)); };
-  timers.push(setTimeout(t, 2200));
+  const sc = app.querySelector('.screen:last-child'); if (!sc || !sc.classList.contains('ds')) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  // Chaque toucher laisse une onde, partie du doigt
+  sc.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.ds-c,.ds-alt button,.ds-acts button,.ds-doc,.ds-seg button,.ds-mok,.ds-tr,.ds-undo'); if (!b) return;
+    const r = b.getBoundingClientRect(); b.style.setProperty('--rx', (e.clientX - r.left) + 'px'); b.style.setProperty('--ry', (e.clientY - r.top) + 'px');
+    b.classList.remove('rp'); void b.offsetWidth; b.classList.add('rp');
+  });
+  // Une réponse choisie s'allume, les autres s'effacent, la question s'envole… puis on l'envoie
+  sc.addEventListener('click', e => {
+    const b = e.target.closest('[data-act=dans],[data-act=dmens]'); if (!b || b.dataset.sent) return;
+    const q = sc.querySelector('.ds-q'); if (!q) return;
+    e.stopPropagation(); e.preventDefault(); if (q.classList.contains('leaving')) return;
+    q.classList.add('leaving'); b.classList.add('picked'); buzz(12);
+    timers.push(setTimeout(() => { b.dataset.sent = '1'; b.click(); }, calm ? 0 : 460));
+  }, true);
+  // Le curseur des mensualités : textes traduits + le montant qui « respire » à chaque cran
+  const rg = sc.querySelector('[data-mens]');
+  if (rg) rg.addEventListener('input', () => requestAnimationFrame(() => {
+    const m = S.real && S.real.dossier && S.real.dossier.cur && S.real.dossier.cur.mens; if (!m) return;
+    const [each, last] = mensTxt(m, m.v), ml = sc.querySelector('[data-ml]'), me = sc.querySelector('[data-me]');
+    if (ml) ml.textContent = last !== each ? `${duk('last')} ${eur(last)}` : `${duk('total')} ${eur(m.montant)}`;
+    if (me) { me.classList.remove('tick'); void me.offsetWidth; me.classList.add('tick'); }
+    buzz(4);
+  }));
+  // La réflexion : une phrase à la fois, et un point par étape
+  const el = sc.querySelector('[data-think]');
+  if (el) {
+    const th = duk('think'), dots = sc.querySelectorAll('.ds-tp i'); let i = 0;
+    const t = () => { if (!el.isConnected) return; const k = Math.min(i, th.length - 1); el.classList.remove('sw'); void el.offsetWidth; el.textContent = th[k]; el.classList.add('sw'); dots.forEach((x, j) => { x.className = j < k ? 'on' : j === k ? 'cur' : ''; }); if (++i < th.length) timers.push(setTimeout(t, 2800)); };
+    timers.push(setTimeout(t, 1600));
+  }
+  // Le dossier arrive : le sceau se pose (petite vibration), une seule fois
+  if (sc.querySelector('.ds-hero') && !sc.classList.contains('still')) timers.push(setTimeout(() => buzz([10, 70, 22]), calm ? 0 : 620));
 }
 async function dShare() {
   const m = S.real.dossier.sol.message, txt = msgText(m);
@@ -2176,7 +2226,7 @@ app.addEventListener('click', e => {
     case 'bancopen': { const it = S.banc[+ds.i]; if (!it || !it.data) return; S.real = { pages: it.pages, lang: 'fr', data: it.data, bench: it.id, rec: it.rec }; return go('reel', 1); }
     case 'regler': return openDossier();
     case 'dans': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; return answer(ds.v === '?' ? dui(1) : D.cur.choix[+ds.i]); }
-    case 'dfree': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; sheet(`<h3>${esc(D.cur.question)}</h3><p>Écris ta réponse avec tes mots.</p><div class="ds-fw"><textarea class="ds-free" data-dfree rows="4" maxlength="400" placeholder="Ex. : j'ai déjà payé le 3 mars, par virement"></textarea><button class="ds-mic big" data-act="dmicfree" aria-label="${gui('speak')}">${I('mic', 22, 'currentColor', 2.2)}</button></div><p class="ds-fp">${I('mic', 13, 'currentColor', 2.4)} ${gui('voice')}</p><button class="btn" data-act="dfreego">${I('send', 18, '#fff')}Envoyer ma réponse</button>`); setTimeout(() => { const t = document.querySelector('[data-dfree]'); t && t.focus(); }, 350); return; }
+    case 'dfree': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; sheet(`<div class="ds-fq"><span class="ds-ava">${brandIcon(24)}</span><small>${duk('asks')}</small></div><h3>${esc(D.cur.question)}</h3><p>${duk('freeP')}</p><div class="ds-fw"><textarea class="ds-free" data-dfree rows="4" maxlength="400" dir="auto" placeholder="${esc(duk('freePh'))}"></textarea><button class="ds-mic big" data-act="dmicfree" aria-label="${gui('speak')}">${I('mic', 22, 'currentColor', 2.2)}</button></div><p class="ds-fp">${I('mic', 13, 'currentColor', 2.4)} ${gui('voice')}</p><button class="btn" data-act="dfreego">${I('send', 18, '#fff')}${duk('freeSend')}</button>`); setTimeout(() => { const t = document.querySelector('[data-dfree]'); t && t.focus(); }, 350); return; }
     case 'dvoice': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; b.dataset.act = 'dfree'; b.click(); b.dataset.act = 'dvoice'; setTimeout(() => { const m = document.querySelector('[data-act="dmicfree"]'); m && m.click(); }, 380); return; }
     case 'dmicfree': { const t = document.querySelector('[data-dfree]'); if (!t) return; const base = t.value.trim(); return listen(S.real.lang, x => { t.value = (base ? base + ' ' : '') + x; }, b); }
     case 'dmic': { const m = S.real.dossier.sol.message, inp = app.querySelector(`[data-fill="${ds.i}"]`); if (!inp) return; return listen('fr', x => { inp.value = x; inp.dispatchEvent(new Event('input', { bubbles: true })); }, b); }
@@ -2187,7 +2237,7 @@ app.addEventListener('click', e => {
       else if (ds.k === 'sol' && D.sol) t = [D.sol.verdict, D.sol.pourquoi, ...A(D.sol.etapes).map((e, i) => `${i + 1} : ${e.titre}. ${e.detail || ''}`), D.sol.apres].filter(Boolean).join('. ');
       else if (ds.k === 'f' && D.sol && D.sol.message) { const f = fieldsOf(D.sol.message)[+ds.i]; t = f ? f.aide : ''; }
       return t && say(t, R.lang, b); }
-    case 'dfreego': { const t = document.querySelector('[data-dfree]'), v = t ? t.value.trim() : ''; if (!v) { toast('Écris d\'abord ta réponse', false); return; } closeSheet(); return answer(v); }
+    case 'dfreego': { const t = document.querySelector('[data-dfree]'), v = t ? t.value.trim() : ''; if (!v) { toast(duk('freeEmpty'), false); return; } closeSheet(); return answer(v); }
     case 'dundo': { const D = S.real && S.real.dossier; if (!D || !D.qa.length) return; D.ctl && D.ctl.abort(); const x = D.qa.pop(); D.cur = x.prev; D.sol = null; D.err = null; D.busy = false; saveDossier(S.real); return rerender(); }
     case 'dretry': return nextStep();
     case 'dmens': { const D = S.real && S.real.dossier, m = D && D.cur && D.cur.mens; if (!m) return; const [each, last] = mensTxt(m, m.v); return answer(`Je choisis de payer ${eur(m.montant)} en ${m.v} mensualités : ${last !== each ? `${m.v - 1} de ${eur(each)} puis une de ${eur(last)}` : `${eur(each)} par mois`}`); }
