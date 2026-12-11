@@ -1533,6 +1533,7 @@ V.reel = () => {
       <div class="rl-tags">${urg ? `<span class="rl-urg ${urg[0]}"><i></i>${esc(rui('urg')[d.urgence])}</span>` : ''}${R.data ? sayBtnHTML('reel', 'rl-say') : ''}</div>
     </div>
     ${gainCard(d, R)}
+    ${shareGainBtn(d)}
     ${d.montant || d.date_limite ? `<div class="rl-facts">${d.montant ? fact(d.sens === 'recevoir' ? 'in' : d.sens === 'payer' ? 'out' : '', 'euro', sens, d.montant) : ''}${d.date_limite ? fact('dl', 'calendar-days', ui(8), d.date_limite) : ''}</div>` : ''}
     ${radarReal(d)}
     <div class="rl-sec rl-read"><div class="kicker">${I('sparkles', 14, 'currentColor', 2.4)}${ui(0)}</div><p>${esc(String(d.en_clair || ''))}</p></div>
@@ -2382,6 +2383,7 @@ app.addEventListener('click', e => {
           ${SAMPLE_IMG ? `<button class="send-opt" data-go="banc" data-close="1"><span class="so-i v">${I('flask-conical', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Banc d'essai</b><small>Tester plusieurs courriers fictifs d'un coup</small></span>${I('chevron-right', 16, '#A79FC4')}</button>` : ''}
         </div>`);
     }
+    case 'share-gain': return shareGain(ds.v);
     case 'importdemo': {
       closeSheet(); return setTimeout(startDemoReal, 250);
     }
@@ -2458,4 +2460,179 @@ app.addEventListener('change', e => {
   if (fs.length) addFiles(fs);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+/* ==========================================================================
+   Zone « viral » : 1) carte de partage du gain (image 1080×1920, sans donnée perso)
+                    2) mode pub (?pub=1 ou #pub) pour filmer des TikTok
+   ========================================================================== */
+const SITE_URL = 'https://matiuvu.github.io/c-plie-demo/';
+/* Type de courrier en mots génériques : jamais l'organisme, le nom ou la référence */
+function gainCat(d) {
+  const t = ' ' + [d.type, d.titre].map(x => String(x || '')).join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + ' ';
+  const C = [
+    [/amende|contravention|radar|exces de vitesse|stationnement|\bfps\b/, 'Une amende'],
+    [/impot|taxe d|taxe fonciere|fiscal|\bdgfip\b/, 'Un avis d\'impôt'],
+    [/\bcaf\b|\bapl\b|\brsa\b|allocation|prime d.activite|trop.percu|\bmsa\b|france travail|pole emploi|chomage/, 'Un courrier d\'aides'],
+    [/recouvrement|mise en demeure|relance|impaye|dette|creance|huissier|commissaire de justice/, 'Une relance pour une dette'],
+    [/facture|abonnement|electricite|\bgaz\b|internet|telephone|\bbox\b|operateur|mobile/, 'Une facture'],
+    [/loyer|\bbail\b|proprietaire|logement|syndic|charges locatives/, 'Un courrier de logement'],
+    [/banque|bancaire|credit|\bpret\b|assurance|mutuelle/, 'Un courrier de banque ou d\'assurance'],
+    [/sante|\bcpam\b|ameli|securite sociale|hopital/, 'Un courrier de santé']
+  ];
+  const m = C.find(([r]) => r.test(t)); return m ? m[1] : 'Un courrier administratif';
+}
+function shareGainBtn(d) {
+  const { g, t } = gainOf(d || {}); if (!g && !t) return '';
+  return `<div class="vg-row"><button class="vg-share" data-act="share-gain" aria-label="Partager mon gain en image">${I('share', 15, 'currentColor', 2.2)}<span>Partager mon gain</span></button></div>`;
+}
+const VG = { blob: null, url: null };
+function vgLoadImg(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
+/* Dessine la carte. Uniquement : montant / temps, catégorie, marque, appel, adresse du site. */
+async function shareCard(d, demo) {
+  const { G, g, t } = gainOf(d || {}), W = 1080, H = 1920;
+  try { await Promise.all(['800 64px Syne', '700 100px "Bricolage Grotesque"', '800 100px "Bricolage Grotesque"', '500 40px Onest', '600 40px Onest'].map(f => document.fonts.load(f))); } catch (e) {}
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const HEAD = '"Bricolage Grotesque", Onest, system-ui, sans-serif', BODY = 'Onest, system-ui, sans-serif';
+  const sp = v => { if ('letterSpacing' in x) x.letterSpacing = v; };
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
+  // Fond : encre violette profonde, deux lumières (marque + menthe), trame de points
+  let gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#140C38'); gr.addColorStop(.55, '#0B0724'); gr.addColorStop(1, '#06041A'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  const glow = (cx, cy, r, col) => { const q = x.createRadialGradient(cx, cy, 0, cx, cy, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, W, H); };
+  glow(180, 260, 980, 'rgba(106,61,255,.55)'); glow(1000, 1120, 760, 'rgba(62,240,176,.20)'); glow(540, 1960, 820, 'rgba(81,34,238,.35)');
+  for (let yy = 30; yy < H; yy += 40) for (let xx = 30; xx < W; xx += 40) { const k = Math.max(0, 1 - Math.hypot(xx - 700, yy - 900) / 900); if (k > .02) { x.fillStyle = `rgba(255,255,255,${(.07 * k).toFixed(3)})`; x.fillRect(xx, yy, 2.4, 2.4); } }
+  // Cadre fin
+  x.strokeStyle = 'rgba(255,255,255,.10)'; x.lineWidth = 2; rr(40, 40, W - 80, H - 80, 64); x.stroke();
+  // Marque : icône « Ruban lumière » + nom en Syne dégradé
+  const L = 96;
+  try { const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 100 100">${BRAND_SVG.replace(/@@/g, 'vg')}</svg>`; const u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); const im = await vgLoadImg(u); x.drawImage(im, L, 150, 112, 112); URL.revokeObjectURL(u); } catch (e) {}
+  x.font = '800 68px Syne, ' + HEAD; sp('-2px'); x.textBaseline = 'alphabetic';
+  const wmW = x.measureText('C-Plié').width; gr = x.createLinearGradient(L + 140, 0, L + 140 + wmW, 0); gr.addColorStop(0, '#D9CCFF'); gr.addColorStop(.45, '#9C85FF'); gr.addColorStop(1, '#3EF0B0'); x.fillStyle = gr; x.fillText('C-Plié', L + 140, 230);
+  sp('2px'); x.font = `800 22px ${BODY}`; const iaX = L + 140 + wmW + 14; gr = x.createLinearGradient(iaX, 180, iaX + 50, 214); gr.addColorStop(0, '#8F6BFF'); gr.addColorStop(1, '#5122EE'); x.fillStyle = gr; rr(iaX, 176, 52, 36, 10); x.fill(); x.fillStyle = '#fff'; x.fillText('IA', iaX + 11, 203);
+  // Exemple fictif (démo) : bien visible, en haut à droite
+  if (demo) { x.font = `700 27px ${BODY}`; sp('3px'); const tx = 'EXEMPLE FICTIF', tw = x.measureText(tx).width, bw = tw + 84, bx = W - L - bw; x.fillStyle = 'rgba(245,158,11,.14)'; rr(bx, 176, bw, 60, 30); x.fill(); x.strokeStyle = 'rgba(245,158,11,.45)'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#F59E0B'; x.beginPath(); x.arc(bx + 34, 206, 7, 0, 7); x.fill(); x.fillStyle = '#FDE7B0'; x.fillText(tx, bx + 54, 216); }
+  // Catégorie
+  let y = 600; sp('0px'); x.font = `600 38px ${BODY}`; x.fillStyle = '#3EF0B0'; x.beginPath(); x.arc(L + 9, y - 13, 9, 0, 7); x.fill(); x.shadowColor = 'rgba(62,240,176,.8)'; x.shadowBlur = 18; x.fill(); x.shadowBlur = 0;
+  x.fillStyle = '#B9F5DE'; x.fillText(gainCat(d || {}), L + 36, y);
+  // Phrase + montant géant
+  const verb = g ? (G.sens === 'recupere' ? ['C-Plié m\'a fait', 'récupérer'] : G.sens === 'economise' ? ['C-Plié m\'a fait', 'économiser'] : ['C-Plié m\'a évité', 'de payer']) : ['C-Plié m\'a fait', 'gagner'];
+  x.font = `600 92px ${HEAD}`; sp('-2.5px'); x.fillStyle = '#FFFFFF'; y += 140; x.fillText(verb[0], L - 4, y); y += 104; x.fillStyle = 'rgba(255,255,255,.62)'; x.fillText(verb[1], L - 4, y);
+  const amt = g ? rlEur(g, g % 1 ? 2 : 0) : dur(t), unit = g ? '€' : '';
+  let fs = 400; x.font = `800 ${fs}px ${HEAD}`; sp('-16px');
+  while (x.measureText(amt).width + (unit ? fs * .5 : 0) > W - 2 * L && fs > 140) { fs -= 10; x.font = `800 ${fs}px ${HEAD}`; }
+  y += fs * .86; const aw = x.measureText(amt).width;
+  gr = x.createLinearGradient(0, y - fs * .75, 0, y); gr.addColorStop(0, '#F2FFF9'); gr.addColorStop(1, '#3EF0B0');
+  x.save(); x.shadowColor = 'rgba(62,240,176,.45)'; x.shadowBlur = 80; x.fillStyle = gr; x.fillText(amt, L - fs * .05, y); x.restore();
+  if (unit) { x.font = `700 ${Math.round(fs * .42)}px ${HEAD}`; sp('0px'); x.fillStyle = '#3EF0B0'; x.fillText(unit, L - fs * .05 + aw + fs * .06, y); }
+  y += 90; x.font = `500 40px ${BODY}`; sp('0px'); x.fillStyle = 'rgba(255,255,255,.66)'; x.fillText(g ? (t ? `Et ≈ ${dur(t)} de paperasse en moins.` : 'Sans me prendre la tête.') : 'de paperasse en moins.', L, y);
+  // Séparateur pointillé type ticket
+  y = Math.min(y + 90, 1360); x.strokeStyle = 'rgba(255,255,255,.16)'; x.setLineDash([3, 14]); x.lineCap = 'round'; x.lineWidth = 4; x.beginPath(); x.moveTo(L, y); x.lineTo(W - L, y); x.stroke(); x.setLineDash([]);
+  // Appel + adresse du site
+  y = 1480; x.font = `700 66px ${HEAD}`; sp('-1.5px'); x.fillStyle = '#FFFFFF'; x.fillText('Un courrier qui t\'angoisse ?', L, y);
+  y += 78; x.font = `500 44px ${BODY}`; sp('0px'); x.fillStyle = 'rgba(255,255,255,.7)'; x.fillText('Prends-le en photo. C\'est plié.', L, y);
+  y += 70; const host = SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''); x.font = `600 38px ${BODY}`; const hw = x.measureText(host).width, pw = hw + 150;
+  gr = x.createLinearGradient(L, y, L + pw, y + 96); gr.addColorStop(0, '#7A55FF'); gr.addColorStop(1, '#5122EE'); x.fillStyle = gr; rr(L, y, pw, 96, 48); x.fill();
+  x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 2; rr(L + 1, y + 1, pw - 2, 94, 47); x.stroke();
+  x.fillStyle = '#fff'; x.fillText(host, L + 44, y + 61);
+  x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#fff'; const ax = L + 44 + hw + 30, ay = y + 48; x.beginPath(); x.moveTo(ax, ay); x.lineTo(ax + 40, ay); x.moveTo(ax + 24, ay - 16); x.lineTo(ax + 40, ay); x.lineTo(ax + 24, ay + 16); x.stroke();
+  x.font = `500 26px ${BODY}`; x.fillStyle = 'rgba(255,255,255,.42)'; x.fillText(demo ? 'Exemple fictif · Analyse gratuite · C-Plié n\'est affilié à aucun organisme' : 'Analyse gratuite · C-Plié n\'est affilié à aucun organisme', L, H - 116);
+  return new Promise(ok => c.toBlob(ok, 'image/png'));
+}
+async function shareGain(v) {
+  const R = S.real; if (!R || !R.data) return;
+  const name = 'c-plie-gain.png';
+  if (v === 'go' || v === 'dl') {
+    if (!VG.blob) return;
+    const f = new File([VG.blob], name, { type: 'image/png' });
+    if (v === 'go' && navigator.canShare && navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f], text: `C-Plié m'a aidé avec un courrier. Essaie : ${SITE_URL}` }); } catch (e) {}
+      return;
+    }
+    const a = document.createElement('a'); a.href = VG.url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    return toast('Image enregistrée dans tes téléchargements');
+  }
+  const canFiles = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], name, { type: 'image/png' })] })); } catch (e) { return false; } })();
+  sheet(`<div class="vg-sheet"><div class="vg-prev" data-vgprev><i class="vg-load"></i></div>
+    <div class="vg-txt"><h3>Partage ton gain</h3><p>${I('shield-check', 15, 'currentColor', 2.4)}<span>Ni ton nom, ni ton adresse, ni ta référence. Juste le montant et le type de courrier.</span></p></div>
+    <div class="vg-btns">${canFiles ? `<button class="btn" data-act="share-gain" data-v="go" disabled>${I('share', 18, '#fff', 2.2)}Partager l'image</button><button class="btn ghost" data-act="share-gain" data-v="dl" disabled>${I('download', 18, 'currentColor', 2.2)}Enregistrer</button>` : `<button class="btn" data-act="share-gain" data-v="dl" disabled>${I('download', 18, '#fff', 2.2)}Enregistrer l'image</button>`}</div></div>`);
+  const blob = await shareCard(R.data, !!(R.demo || R.data.demo));
+  if (VG.url) URL.revokeObjectURL(VG.url); VG.blob = blob; VG.url = URL.createObjectURL(blob);
+  const box = document.querySelector('#sheet [data-vgprev]'); if (!box) return;
+  box.innerHTML = `<img src="${VG.url}" alt="Aperçu de l'image à partager">`; box.classList.add('on');
+  document.querySelectorAll('#sheet [data-act="share-gain"]').forEach(b => b.disabled = false);
+}
+
+/* ---------- Mode pub : ?pub=1 ou #pub ---------- */
+const PUB = (() => { try { const q = new URLSearchParams(location.search); return q.get('pub') === '1' || /^#pub\b/.test(location.hash); } catch (e) { return false; } })();
+const pubSleep = ms => new Promise(ok => setTimeout(ok, ms));
+async function pubUntil(f, ms = 40000) { const t0 = Date.now(); while (!f()) { if (Date.now() - t0 > ms) throw new Error('pub: délai dépassé'); await pubSleep(80); } }
+const pubQ = sel => app.querySelector('.screen:last-child ' + sel);
+function pubFinger() {
+  let f = document.getElementById('pubf');
+  if (!f) { f = document.createElement('div'); f.id = 'pubf'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = '<i></i>'; app.appendChild(f); const r = app.getBoundingClientRect(); f.style.transform = `translate(${r.width * .78}px,${r.height + 60}px)`; }
+  return f;
+}
+/* Le faux doigt glisse jusqu'à l'élément, appuie (onde), puis l'action se fait */
+async function pubTap(sel, act) {
+  const el = typeof sel === 'string' ? pubQ(sel) : sel; if (!el) return false;
+  const f = pubFinger(), a = app.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const px = Math.min(r.width * .62, r.width - 28), py = r.height / 2;
+  f.classList.add('on'); f.style.transform = `translate(${(r.left - a.left + px).toFixed(1)}px,${(r.top - a.top + py).toFixed(1)}px)`;
+  await pubSleep(720);
+  f.classList.remove('tap'); void f.offsetWidth; f.classList.add('tap'); el.classList.add('pub-press');
+  await pubSleep(170);
+  el.classList.remove('pub-press'); act ? act() : el.click();
+  await pubSleep(380); f.classList.remove('on');
+  return true;
+}
+function pubScroll(to, ms = 900) {
+  const sc = pubQ('.scroll'); if (!sc) return pubSleep(0);
+  const from = sc.scrollTop, end = typeof to === 'number' ? to : Math.max(0, to.getBoundingClientRect().top - sc.getBoundingClientRect().top + from - 16), t0 = performance.now();
+  return new Promise(ok => { const s = now => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; sc.scrollTop = from + (end - from) * e; k < 1 ? requestAnimationFrame(s) : ok(); }; requestAnimationFrame(s); });
+}
+async function pubRun() {
+  const H = document.documentElement; H.classList.add('pub-run');
+  try {
+    if (S.screen !== 'bienvenue') { S.stack = []; S.screen = 'bienvenue'; render(0); }
+    await pubSleep(900);
+    await pubTap('.aw-cta', () => startDemoReal());                       // « Scanner mon premier courrier »
+    await pubUntil(() => S.screen === 'reel' || app.querySelector('.screen:last-child.got'));
+    if (S.screen === 'lecture') {                                         // l'IA a lu : on montre ce qu'elle trouve, puis on passe
+      await pubSleep(3300); const sc = app.querySelector('.screen:last-child.got'); if (S.screen === 'lecture' && sc) sc.click();
+    }
+    await pubUntil(() => S.screen === 'reel');                              // révélation « jusqu'à 69 € »
+    await pubSleep(4300);                                                   // la révélation se lève, le gain se compte
+    await pubTap('.dock .ds-go');                                           // « Débloquer ma solution »
+    await pubUntil(() => S.screen === 'dossier');
+    for (let i = 0; i < 4; i++) {                                           // réponses : un toucher chacune
+      await pubUntil(() => pubQ('.ds-c') || (S.real && S.real.dossier && S.real.dossier.sol), 15000);
+      if (S.real.dossier.sol) break;
+      await pubSleep(650); const c = pubQ('.ds-c'); if (!c) break; await pubTap(c);
+      await pubUntil(() => !pubQ('.ds-q.leaving'), 4000).catch(() => {});
+    }
+    await pubUntil(() => S.real && S.real.dossier && S.real.dossier.sol && pubQ('.ds-letter'), 15000);
+    await pubSleep(2600);                                                   // « Ne paie pas les 69 € » : la solution est prête
+    const l = pubQ('.ds-letter'); if (l) { await pubScroll(l, 1300); await pubSleep(1500); }
+    pubEnd();
+  } catch (e) { pubEnd(); }
+  H.classList.remove('pub-run');
+}
+function pubEnd() {
+  const o = document.createElement('div'); o.className = 'pub-end';
+  o.innerHTML = `<div class="pe-in"><span class="pe-logo">${logo(40)}</span><h2>Ton courrier ?<br><em>C'est plié.</em></h2><p>Analyse gratuite. Solution prête en 1 minute.</p><span class="pe-url">${SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span><small>Exemple fictif · C-Plié n'est affilié à aucun organisme</small></div><button class="pe-again" aria-label="Rejouer">${I('play', 16, 'currentColor', 2.4)}Rejouer</button>`;
+  o.querySelector('.pe-again').addEventListener('click', () => { o.remove(); S.real = null; S.stack = []; S.screen = 'bienvenue'; render(0); pubRun(); });
+  app.appendChild(o);
+}
+function pubBoot() {
+  if (!PUB) return;
+  document.documentElement.classList.add('pub');
+  const auto = /[?&]go=1\b/.test(location.search);
+  if (auto) return void setTimeout(pubRun, 300);
+  const o = document.createElement('div'); o.className = 'pub-go';
+  o.innerHTML = `<div class="pg-in"><span class="pg-k">Mode pub</span><h2>Prêt à filmer</h2><ol><li>Lance l'enregistrement d'écran.</li><li>Reviens ici et touche l'écran.</li><li>La démo se joue seule (≈ 30 s).</li></ol><span class="pg-tap">${I('play', 18, 'currentColor', 2.4)}Toucher pour démarrer</span></div>`;
+  o.addEventListener('click', () => {
+    try { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); } catch (e) {}
+    o.classList.add('bye'); setTimeout(() => { o.remove(); pubRun(); }, 700);
+  }, { once: true });
+  app.appendChild(o);
+}
 render(null);
+pubBoot();

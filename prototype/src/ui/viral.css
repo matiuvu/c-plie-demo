@@ -1,0 +1,82 @@
+/* ==========================================================================
+   Zone « viral » : bouton + panneau « Partager mon gain », mode pub (?pub=1)
+   ========================================================================== */
+
+/* ---------- Bouton discret sous la carte du gain ---------- */
+.vg-row{display:flex;justify-content:flex-end;margin:-6px 2px 14px}
+.vg-share{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 11px;border:0;border-radius:12px;background:transparent;
+  font-family:var(--f-body);font-size:13.5px;font-weight:600;letter-spacing:-.005em;color:var(--vt,#5122EE);
+  box-shadow:inset 0 0 0 1px var(--line2,rgba(21,17,43,.12));transition:transform .15s var(--e-out),background .2s}
+.vg-share svg{flex:none}
+.vg-share:active{transform:scale(.95);background:var(--vs,#F0EBFF)}
+html.dark .vg-share{color:#C9B8FF;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+html.dark .vg-share:active{background:rgba(255,255,255,.06)}
+
+/* ---------- Panneau d'aperçu ---------- */
+.vg-sheet{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+.vg-prev{position:relative;align-self:center;height:min(46vh,380px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#0B0724;
+  box-shadow:0 0 0 1px rgba(21,17,43,.08),0 24px 48px -20px rgba(44,24,120,.55);transform:rotate(-1.2deg)}
+.vg-prev img{display:block;width:100%;height:100%;object-fit:cover;animation:vgIn .5s var(--e-out) both}
+.vg-load{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.08) 50%,transparent 70%) #140C38;background-size:220% 100%;animation:vgShim 1.2s linear infinite}
+@keyframes vgShim{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes vgIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.vg-txt{display:flex;flex-direction:column;gap:6px}
+.vg-txt h3{font-family:var(--f-head);font-size:21px;font-weight:700;letter-spacing:-.02em}
+.vg-txt p{display:flex;gap:8px;align-items:flex-start;font-size:14px!important;line-height:1.45!important;color:var(--mute)!important}
+.vg-txt p svg{flex:none;margin-top:2px;color:var(--ok,#047857)}
+html.dark .vg-txt p svg{color:#3EF0B0}
+.vg-btns{display:flex;gap:10px}
+.vg-btns .btn{min-height:52px;font-size:15px}
+.vg-btns .btn.ghost{flex:0 0 auto;width:auto;padding:0 18px}
+.vg-btns .btn:disabled{opacity:.55}
+html.dark .vg-prev{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 24px 48px -20px #000}
+
+/* ---------- Mode pub : plein écran, rien de parasite ---------- */
+html.pub body{display:block;background:#0C0726;overflow:hidden}
+html.pub .side{display:none}
+html.pub .device{width:min(100vw,calc(100dvh * .5625));height:100dvh;margin:0 auto;border-radius:0;padding:0;box-shadow:none;transform:none!important}
+html.pub #app{border-radius:0}
+html.pub #toasts,html.pub .rl-lang,html.pub .vg-row{visibility:hidden!important}
+html.pub.pub-run #app{pointer-events:none}
+html.pub.pub-run #app .pub-end{pointer-events:auto}
+/* Le badge démo reste (règle), mais discret */
+html.pub #app .demo,html.pub #app.real .demo{display:flex!important;top:8px;transform:translateX(-50%) scale(.86);opacity:.78}
+
+/* Faux doigt : un disque translucide qui glisse puis appuie */
+#pubf{position:absolute;left:0;top:0;z-index:250;width:0;height:0;pointer-events:none;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+#pubf i{position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.95),rgba(255,255,255,.7) 60%,rgba(255,255,255,.55));
+  box-shadow:0 0 0 2px rgba(106,61,255,.55),0 0 0 7px rgba(106,61,255,.14),0 10px 28px -6px rgba(10,4,48,.55);opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s var(--e-out)}
+#pubf.on i{opacity:.92;transform:scale(1)}
+#pubf::after{content:'';position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;border:2.5px solid rgba(255,255,255,.9);opacity:0}
+#pubf.tap i{animation:pubPress .34s ease-out}
+#pubf.tap::after{animation:pubRing .6s var(--e-out) forwards}
+@keyframes pubPress{40%{transform:scale(.78)}100%{transform:scale(1)}}
+@keyframes pubRing{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(2.1)}}
+.pub-press{transform:scale(.96)!important;transition:transform .12s!important}
+
+/* Écran « Prêt à filmer » */
+.pub-go,.pub-end{position:absolute;inset:0;z-index:240;display:flex;flex-direction:column;justify-content:center;padding:0 28px;color:#fff;
+  background:radial-gradient(80% 50% at 20% 15%,rgba(106,61,255,.55),transparent 70%),radial-gradient(70% 40% at 90% 80%,rgba(62,240,176,.16),transparent 70%),linear-gradient(180deg,#140C38,#07051A)}
+.pub-go{cursor:pointer;transition:opacity .6s var(--e-out)}
+.pub-go.bye{opacity:0}
+.pg-in{display:flex;flex-direction:column;gap:14px}
+.pg-k{align-self:flex-start;font-family:var(--f-body);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#3EF0B0}
+.pub-go h2{margin:0;font-family:var(--f-head);font-size:34px;font-weight:700;letter-spacing:-.03em}
+.pub-go ol{margin:4px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-family:var(--f-body);font-size:16px;line-height:1.45;color:rgba(255,255,255,.78)}
+.pg-tap{margin-top:22px;align-self:flex-start;display:inline-flex;align-items:center;gap:9px;height:52px;padding:0 22px;border-radius:26px;background:#fff;color:#1B1340;font-family:var(--f-body);font-weight:700;font-size:15.5px;animation:pgPulse 1.8s ease-in-out infinite}
+@keyframes pgPulse{50%{box-shadow:0 0 0 10px rgba(255,255,255,.08)}}
+
+/* Fin de pub : la marque, l'appel, l'adresse */
+.pub-end{animation:peIn .7s var(--e-out) both}
+@keyframes peIn{from{opacity:0}to{opacity:1}}
+.pe-in{display:flex;flex-direction:column;gap:16px}
+.pe-in>*{animation:peUp .7s var(--e-out) both}
+.pe-in>:nth-child(2){animation-delay:.15s}.pe-in>:nth-child(3){animation-delay:.3s}.pe-in>:nth-child(4){animation-delay:.45s}.pe-in>:nth-child(5){animation-delay:.6s}
+@keyframes peUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.pub-end h2{margin:14px 0 0;font-family:var(--f-head);font-size:44px;line-height:1.02;font-weight:700;letter-spacing:-.035em}
+.pub-end h2 em{font-style:normal;background:linear-gradient(100deg,#F2FFF9,#3EF0B0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pub-end p{margin:0;font-family:var(--f-body);font-size:17px;color:rgba(255,255,255,.74)}
+.pe-url{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:24px;background:linear-gradient(135deg,#7A55FF,#5122EE);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 16px 32px -14px rgba(106,61,255,.9);font-family:var(--f-body);font-size:15px;font-weight:600}
+.pub-end small{font-family:var(--f-body);font-size:12px;color:rgba(255,255,255,.5)}
+.pe-again{position:absolute;right:20px;bottom:24px;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border:0;border-radius:20px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);font-family:var(--f-body);font-size:13.5px;font-weight:600;opacity:0;animation:peUp .5s var(--e-out) 3.5s forwards}
+@media (prefers-reduced-motion:reduce){#pubf{transition-duration:.01ms}.pg-tap{animation:none}}
