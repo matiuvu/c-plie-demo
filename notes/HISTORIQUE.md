@@ -219,3 +219,12 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Dossier : questions en dialogue animé, feuille qui se plie pendant l'attente, solution en « dossier plié » avec sceau.
 - Global : jetons de design clair/sombre (01-global.css), panneaux, toasts, boutons, écrans de démo refaits.
 - Reste : textes nouveaux traduits seulement en fr/en/ar/es (les autres langues retombent sur le français).
+
+## 11 déc. 2026 — Vague 3 « avance majeure » (6 agents spécialistes)
+- Démos : les 4 exemples (Caf, amende, Arvel, impôts) ouvrent le nouveau parcours (scanner → gain → questions → solution), avec de vraies images de courriers fictifs (demo/).
+- Conversion : nouvel écran de bienvenue (« Ta paperasse, enfin pliée. »), vrai paywall au bouton « Débloquer » (1er courrier offert, puis 4,99 €/mois ou 1,99 €), fête au déblocage, bloc Premium dans Profil.
+- Accueil : les vraies analyses sont gardées sur le téléphone (résumé seulement, jamais la photo), compteur « Trouvé pour toi », prochaine échéance, rappels, calendrier sur le mois en cours, fiche d'un courrier, « Tout effacer ».
+- Langues : textes fixes traduits dans les 41 langues (i18n.js) ; langues rares partielles (repli français) à faire relire par des natifs.
+- Performance : affichage ~2× plus rapide (polices allégées, plus de Google Fonts, CSS allégé au build), scanner et révélation plus fluides, appli installable (manifest + service worker réseau d'abord).
+- Viral : « Partager mon gain » (image 1080×1920 sans donnée personnelle, formulée comme une estimation) ; mode pub `?pub=1` pour filmer une démo automatique (~35 s).
+- À faire : relecture native des langues rares ; textes du paywall / partage / accueil traduits seulement fr/en/ar/es ; vérifier la règle de marge radar (speedo) sur Légifrance avant lancement.
