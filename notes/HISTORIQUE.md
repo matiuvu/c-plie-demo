@@ -205,3 +205,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Résultat : en-tête simplifié, urgence en mots, carte gain seule surface sombre, montant/date en « reçu », aperçu de la solution verrouillée, détails repliables, choix de langue en grille.
 - Solution : une question par écran avec choix numérotés, solution « Dossier prêt », la lettre ressemble à une vraie feuille, panneaux revus, arabe corrigé.
 - Reste : les polices de marque (Bricolage/Onest) ne sont pas chargées (Plus Jakarta Sans partout) ; quelques textes de l'écran solution pas encore traduits.
+
+## Même courrier, autre langue = même analyse ; 41 langues ; mode sombre
+- Problème vu : le même PDF donnait 3 points suspects en français et 4 en arabe (deux analyses séparées, l'IA n'est jamais identique à 100 %). Maintenant, si le même courrier a déjà été analysé dans la session, l'appli TRADUIT l'analyse au lieu de la refaire (mêmes points, plus rapide). Consigne : un seul point par problème distinct.
+- 41 langues, dont ourdou, hindi, pendjabi, bengali, tamoul, cingalais, persan, dari, pachto, kabyle, kurde, wolof, peul, bambara, soninké, lingala, swahili, somali, tigrigna, amharique, créole haïtien, vietnamien, tagalog, langues d'Europe de l'Est.
+- Réglage Affichage : Auto / Clair / Sombre (Profil). Polices de marque intégrées (Bricolage Grotesque, Onest).
+- Vague 2 de design lancée (5 agents : accueil, scanner, résultat, dossier, global + démo + mode sombre).
