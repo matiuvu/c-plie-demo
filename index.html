@@ -1509,142 +1509,336 @@ div.tg,p.tg{display:block;padding:3px 5px;margin-left:-5px;margin-right:-5px}
 /* Retouches design : un fichier par zone d'écran (accueil, scan, resultat, dossier, demo). */
 
 /* accueil.css */
-/* ===== Zone accueil : bienvenue, accueil, barre d'onglets, en-têtes, échéances, historique, profil ===== */
-/* Principes : une seule couleur forte (violet) = l'action « scanner » ; surfaces blanches calmes ;
-   échelle d'espacement 4/8 ; texte ≥ 11 px ; animations 150-300 ms. */
+/* ===== Zone accueil (vague 2) : bienvenue, accueil, barre d'onglets, échéances, historique, profil =====
+   Direction : surfaces calmes en couches, typo éditoriale (Bricolage Grotesque pour les titres et chiffres, Onest pour le texte),
+   une seule couleur forte par écran (violet = scanner), vert = argent gagné, ambre/rouge = urgence.
+   Espacements 4/8, texte ≥ 11 px, animations 150-300 ms (signature : 6,8 s en boucle).
+   Clair par défaut, sombre via html.dark. Les couleurs passent par des variables --a-*. */
 
-/* ---------- Fond des écrans clairs de la zone : plus calme, moins de halos ---------- */
-.acc.light{background:radial-gradient(70% 28% at 100% 0%,rgba(167,139,250,.22),transparent 70%),#F6F4FB}
+.acc,.acc-wel{font-family:'Onest',system-ui,-apple-system,sans-serif;font-feature-settings:"ss01"}
+.acc{
+  --a-bg:#F5F3FA;--a-s1:#FFFFFF;--a-s2:#F0EDF7;--a-ink:#16102E;--a-ink2:#3B3557;--a-mute:#6B6585;--a-faint:#8D86A6;
+  --a-line:rgba(22,16,46,.07);--a-acc:#5B2EF0;--a-acc-bg:#EEE9FF;
+  --a-green:#04774F;--a-green-bg:#DCF7EA;--a-amber:#8F5200;--a-amber-bg:#FFEFD1;--a-red:#BE1640;--a-red-bg:#FFE3EA;--a-calm:#4B3FA0;--a-calm-bg:#EEEBFA;
+  --a-ring:0 0 0 1px rgba(22,16,46,.06);--a-sh:0 0 0 1px rgba(22,16,46,.05),0 1px 2px rgba(22,16,46,.04),0 14px 30px -24px rgba(22,16,46,.45);
+  --a-bar:rgba(255,255,255,.82);
+  color:var(--a-ink)
+}
+html.dark .acc{
+  --a-bg:#0C0920;--a-s1:#161230;--a-s2:#1E1940;--a-ink:#F2EFFF;--a-ink2:#D3CDEB;--a-mute:#A39CC2;--a-faint:#8780A8;
+  --a-line:rgba(255,255,255,.07);--a-acc:#A08BFF;--a-acc-bg:rgba(146,115,255,.16);
+  --a-green:#4BE3A6;--a-green-bg:rgba(75,227,166,.13);--a-amber:#FFC46B;--a-amber-bg:rgba(255,196,107,.13);--a-red:#FF8AA2;--a-red-bg:rgba(255,122,147,.14);--a-calm:#C4B6FF;--a-calm-bg:rgba(196,182,255,.12);
+  --a-ring:0 0 0 1px rgba(255,255,255,.06);--a-sh:0 0 0 1px rgba(255,255,255,.06),inset 0 1px 0 rgba(255,255,255,.04),0 18px 36px -26px rgba(0,0,0,.9);
+  --a-bar:rgba(22,18,48,.78);
+  color-scheme:dark
+}
 
-/* ---------- En-têtes (homebar) cohérents sur les 4 onglets ---------- */
+/* ---------- Fond ---------- */
+.acc.light{background:radial-gradient(90% 30% at 100% 0%,rgba(150,120,255,.16),transparent 70%),var(--a-bg)}
+html.dark .acc.light{background:radial-gradient(90% 34% at 100% 0%,rgba(110,69,255,.22),transparent 70%),radial-gradient(70% 30% at 0% 100%,rgba(62,240,176,.05),transparent 70%),var(--a-bg)}
+
+/* ---------- En-têtes communs aux 4 onglets ---------- */
 .acc .homebar{padding:48px 20px 0;min-height:96px;align-items:flex-end;padding-bottom:4px}
-.acc .homebar .iconbtn{width:40px;height:40px;background:#fff;color:#1B1340;box-shadow:0 0 0 1px rgba(27,19,64,.06),0 4px 12px -8px rgba(27,19,64,.35)}
+.acc .homebar .iconbtn{width:40px;height:40px;background:var(--a-s1);color:var(--a-ink);box-shadow:var(--a-sh)}
 .acc .homebar .logo-l .brand-ic{filter:drop-shadow(0 4px 8px rgba(40,14,120,.18))}
-.ah-h1{margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.03em;color:#1B1340}
-.acc-home .ah-h1{margin-top:2px}
-.ah-date{margin:16px 0 0;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#8E87A8}
-.ah-sub{margin:4px 0 16px;font-size:14.5px;line-height:1.45;color:var(--mute)}
-.acc-hist .ah-sub{margin-top:8px}
+html.dark .acc .wm.on-light .wm-t{background-image:linear-gradient(100deg,#D9CCFF,#9C85FF 45%,#3EF0B0)}
+.ah-h1{margin:0;font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.035em;color:var(--a-ink);font-variation-settings:"opsz" 48}
+.acc-home .ah-h1{margin-top:2px;font-size:32px}
+.ah-date{margin:16px 0 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a-faint)}
+.ah-sub{margin:6px 0 16px;font-size:14.5px;line-height:1.45;color:var(--a-mute)}
 
 /* ---------- Sections ---------- */
-.acc .sec{margin:24px 0 8px;align-items:center}
-.acc .sec h2{font-size:16px;font-weight:800;letter-spacing:-.01em;color:#1B1340}
-.acc .lnk{font-size:13.5px;min-height:40px;padding:0 2px}
-.ah-n{min-width:24px;height:22px;padding:0 7px;border-radius:7px;background:#ECE8F6;color:#5B5578;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.acc .sec{margin:28px 0 10px;align-items:center}
+.acc .sec h2{font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--a-ink)}
+.acc .lnk{font-size:13.5px;min-height:40px;padding:0 2px;color:var(--a-acc)}
+.ah-n{min-width:24px;height:22px;padding:0 7px;border-radius:7px;background:var(--a-s2);color:var(--a-mute);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 
-/* ---------- Cartes : ombre fine et nette, plus d'ombre molle violette ---------- */
-.acc .card{border-radius:20px;box-shadow:0 0 0 1px rgba(27,19,64,.05),0 1px 2px rgba(27,19,64,.04),0 12px 28px -22px rgba(27,19,64,.4)}
+/* ---------- Cartes, lignes, pastilles ---------- */
+.acc .card{background:var(--a-s1);border-radius:20px;box-shadow:var(--a-sh)}
+.acc .row{min-height:68px;padding:12px 14px;gap:12px;border-bottom-color:var(--a-line);transition:background .18s var(--ease)}
+.acc .row:active{background:var(--a-s2)}
+.acc .row.static:active{background:none}
+.acc .rt b{font-size:14.5px;font-weight:700;color:var(--a-ink);letter-spacing:-.005em}
+.acc .rt small{font-size:12.5px;color:var(--a-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc .rt small em{font-style:normal;font-weight:700;color:var(--a-ink2)}
+.acc .pill{height:24px;padding:0 8px;border-radius:8px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.acc .pill.green{background:var(--a-green-bg);color:var(--a-green)}
+.acc .pill.grey{background:var(--a-s2);color:var(--a-mute)}
+.acc .pill.u-red{background:var(--a-red-bg);color:var(--a-red)}
+.acc .pill.u-amber{background:var(--a-amber-bg);color:var(--a-amber)}
+.acc .pill.u-calm{background:var(--a-calm-bg);color:var(--a-calm)}
+.acc .fi.violet{background:var(--a-acc-bg);color:var(--a-acc)}
+.acc .row>svg:last-child{color:var(--a-faint)}
+.acc .row .sender,.acc .ac-ev .sender{font-size:11px!important;letter-spacing:0}
+html.dark .acc .sender{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(255,255,255,.06)!important}
+.acc .switch{background:var(--a-s2);box-shadow:inset 0 0 0 1px var(--a-line)}
+.acc .switch.on{background:linear-gradient(135deg,#8B6BFF,#5122EE);box-shadow:none}
 
-/* ---------- Carte principale : scanner un courrier ---------- */
-.ah-scan{border-radius:24px;padding:6px;background:linear-gradient(155deg,#2B1580,#170C42 70%);box-shadow:0 18px 36px -22px rgba(23,12,66,.9);position:relative;overflow:hidden;animation:ahIn .5s var(--ease) both}
-.ah-scan::before{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(146,115,255,.45),transparent 65%);pointer-events:none}
-.ah-go{position:relative;width:100%;border:none;background:none;color:#fff;display:flex;align-items:center;gap:14px;padding:14px 12px 12px;text-align:left;border-radius:18px;transition:transform .18s var(--ease)}
+/* =========================================================
+   ACCUEIL
+   ========================================================= */
+/* Carte « Scanner » : la seule surface forte de l'écran */
+.ah-scan{position:relative;border-radius:26px;padding:6px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 90% at 100% 0%,#4320C9 0%,transparent 55%),linear-gradient(160deg,#21106A,#120A38 75%);
+  box-shadow:0 22px 40px -24px rgba(23,12,66,.95),inset 0 1px 0 rgba(255,255,255,.12);animation:ahIn .5s var(--ease) both}
+html.dark .ah-scan{background:radial-gradient(120% 90% at 100% 0%,#5530E8 0%,transparent 55%),linear-gradient(160deg,#2A1680,#181049 75%);box-shadow:0 0 0 1px rgba(170,150,255,.22),0 24px 48px -24px rgba(90,50,255,.55),inset 0 1px 0 rgba(255,255,255,.14)}
+.ah-scan::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ah-go{position:relative;width:100%;min-height:148px;border:none;background:none;color:#fff;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px 14px 14px;text-align:left;border-radius:20px;transition:transform .2s var(--ease)}
 .ah-go:active{transform:scale(.98)}
-.ah-ic{flex:none;width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#9273FF,#5122EE);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 20px -8px rgba(106,61,255,.9),inset 0 1px 0 rgba(255,255,255,.3);position:relative}
-.ah-ic::after{content:"";position:absolute;inset:-4px;border-radius:20px;border:1.5px solid rgba(146,115,255,.55);animation:ahRing 2.4s var(--ease) infinite}
-.ah-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.ah-t b{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
-.ah-t small{font-size:13.5px;color:rgba(236,232,255,.72);font-weight:500}
-.ah-arr{flex:none;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;transition:transform .2s var(--ease)}
-.ah-go:active .ah-arr{transform:translateX(3px)}
-.ah-foot{position:relative;display:flex;align-items:center;gap:8px;margin:2px 0 0;padding:10px 6px 6px 12px;border-top:1px solid rgba(196,178,255,.14)}
+.ah-t{display:flex;flex-direction:column;gap:4px;max-width:58%}
+.ah-t b{font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.ah-t small{font-size:13.5px;color:rgba(236,232,255,.74);font-weight:500;line-height:1.35}
+.ah-cta{margin-top:auto;height:38px;padding:0 14px 0 12px;border-radius:12px;background:#fff;color:#2A1395;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px;box-shadow:0 8px 18px -10px rgba(0,0,0,.6);transition:transform .2s var(--ease)}
+.ah-go:active .ah-cta{transform:scale(.96)}
+/* Mini courrier en train d'être scanné (décor) */
+.ah-doc{position:absolute;right:16px;top:16px;width:96px;height:120px;transform:rotate(6deg);pointer-events:none}
+.ah-sheet{position:absolute;inset:8px;border-radius:4px;background:linear-gradient(180deg,#fff,#F1EDFB);box-shadow:0 18px 26px -12px rgba(0,0,0,.7);padding:12px 10px;display:flex;flex-direction:column;gap:6px}
+.ah-sheet i{height:4px;border-radius:2px;background:#DDD6F2}
+.ah-sheet i:nth-child(1){width:46%;height:6px;background:#B9A8F5}
+.ah-sheet i:nth-child(3){width:78%}
+.ah-sheet i:nth-child(4){width:40%;height:7px;margin-top:2px;background:#FFE36B}
+.ah-sheet i:nth-child(5){width:66%}
+.ah-cn{position:absolute;inset:0;background:
+  linear-gradient(#C4B2FF,#C4B2FF) 0 0/16px 2.5px,linear-gradient(#C4B2FF,#C4B2FF) 0 0/2.5px 16px,
+  linear-gradient(#C4B2FF,#C4B2FF) 100% 0/16px 2.5px,linear-gradient(#C4B2FF,#C4B2FF) 100% 0/2.5px 16px,
+  linear-gradient(#C4B2FF,#C4B2FF) 0 100%/16px 2.5px,linear-gradient(#C4B2FF,#C4B2FF) 0 100%/2.5px 16px,
+  linear-gradient(#C4B2FF,#C4B2FF) 100% 100%/16px 2.5px,linear-gradient(#C4B2FF,#C4B2FF) 100% 100%/2.5px 16px;background-repeat:no-repeat;animation:ahBreathe 3.2s var(--ease) infinite}
+.ah-sl{position:absolute;left:4px;right:4px;top:8px;height:30px;background:linear-gradient(180deg,transparent,rgba(146,115,255,.4));border-bottom:2px solid #C4B2FF;filter:drop-shadow(0 0 6px rgba(160,130,255,.9));animation:ahSweep 2.6s cubic-bezier(.65,0,.35,1) infinite alternate}
+.ah-foot{position:relative;display:flex;align-items:center;gap:8px;margin:0;padding:10px 6px 6px 14px;border-top:1px solid rgba(196,178,255,.14)}
 .ah-all{flex:1;min-width:0;margin:0;font-size:12.5px;line-height:1.35;color:rgba(236,232,255,.62)}
-.ah-all b{color:#fff;font-weight:700}
-.ah-imp{flex:none;min-height:36px;padding:0 12px;border:none;border-radius:12px;background:rgba(255,255,255,.1);color:#E9E2FF;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;transition:background .18s}
-.ah-imp:active{background:rgba(255,255,255,.18)}
+.ah-all b{color:#fff;font-weight:600}
+.ah-imp{flex:none;min-height:36px;padding:0 12px;border:none;border-radius:12px;background:rgba(255,255,255,.1);color:#E9E2FF;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;transition:background .18s,transform .18s var(--ease)}
+.ah-imp:active{background:rgba(255,255,255,.2);transform:scale(.95)}
 
-/* ---------- Trouvé pour toi : carte claire, accent vert (gain) ---------- */
-.ah-gain{width:100%;margin-top:12px;border:none;text-align:left;display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(27,19,64,.05),0 12px 28px -22px rgba(27,19,64,.4);color:#1B1340;animation:ahIn .5s var(--ease) .06s both;transition:transform .18s var(--ease)}
-.ah-gain:active{transform:scale(.985)}
-.ag-i{flex:none;width:40px;height:40px;border-radius:12px;background:#DCFCEB;display:flex;align-items:center;justify-content:center}
-.ag-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.ag-t small{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#047857}
-.ag-t b{font-size:16.5px;font-weight:800;letter-spacing:-.015em}
-.ag-t b span{color:#047857;font-variant-numeric:tabular-nums}
-.ag-t em{font-style:normal;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Deux tuiles : la valeur (vert) et la prochaine date */
+.ah-tiles{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ah-tile{position:relative;min-width:0;border:none;text-align:left;border-radius:22px;padding:14px 14px 14px;background:var(--a-s1);box-shadow:var(--a-sh);color:var(--a-ink);display:flex;flex-direction:column;gap:2px;overflow:hidden;animation:ahIn .5s var(--ease) both;transition:transform .2s var(--ease)}
+.ah-tile:active{transform:scale(.97)}
+.ah-tile.t-gain{animation-delay:.06s}.ah-tile.t-due{animation-delay:.12s}
+.ah-tile small{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--a-mute);margin-bottom:6px}
+.ah-tile b{font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:34px;line-height:1;font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ah-tile em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--a-mute);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-gain{background:radial-gradient(120% 80% at 0% 0%,var(--a-green-bg),transparent 70%),var(--a-s1)}
+.t-gain small,.t-gain b{color:var(--a-green)}
+.t-due b{color:var(--a-ink)}
+.t-due b.ok{color:var(--a-green);height:34px;display:flex;align-items:center}
+.ah-track{position:relative;display:block;height:4px;margin:12px 4px 4px;border-radius:2px;background:var(--a-s2)}
+.ah-track i{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--a-calm);box-shadow:0 0 0 3px var(--a-s1);animation:ahDot .4s var(--spring) both;animation-delay:calc(.3s + var(--j,0) * .08s)}
+.ah-track i.u-red{background:var(--a-red)}.ah-track i.u-amber{background:var(--a-amber)}
+.ah-track i.now{left:0;width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--a-ink);box-shadow:none;animation:none}
 
-/* ---------- Résumé argent : une seule carte, deux colonnes ---------- */
-.ah-sum{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(27,19,64,.05),0 12px 28px -22px rgba(27,19,64,.4);animation:ahIn .5s var(--ease) .12s both}
-.ah-sum div{padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.ah-sum div+div{border-left:1px solid var(--line)}
-.ah-sum small{font-size:12.5px;font-weight:700;color:var(--mute)}
-.ah-sum b{font-size:21px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#1B1340;white-space:nowrap}
-.ah-sum b.pos{color:#047857}
-.ah-sum span{font-size:12px;color:#8E87A8;font-weight:600}
-
-/* ---------- Lignes de courrier ---------- */
-.acc .row{min-height:68px;padding:12px 14px;gap:12px}
-
-.acc .rt b{font-size:14.5px;font-weight:700;color:#1B1340}
-.acc .rt small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.acc .rt small em{font-style:normal;font-weight:700;color:#5B5578}
-.acc .row .pill,.acc .evrow .pill{height:24px;padding:0 8px;border-radius:8px;font-size:12px;font-variant-numeric:tabular-nums}
-
-/* ---------- Question : ligne discrète, plus de gros bloc sombre ---------- */
-.ah-ask{width:100%;margin-top:12px;border:none;text-align:left;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(27,19,64,.06);color:#1B1340;transition:background .18s}
-.ah-ask:active{background:#fff}
-.ah-ask .rt b{font-size:14px}
-
-/* ---------- Barre d'onglets : nette, bouton Scanner intégré ---------- */
-.acc .tabbar{height:80px;padding:6px 6px 16px;background:rgba(255,255,255,.92);border-top:1px solid rgba(27,19,64,.06);box-shadow:0 -10px 30px -24px rgba(27,19,64,.35)}
-.acc .tab{height:56px;gap:3px;color:#8E87A8;font-size:11px;font-weight:600;transition:color .2s var(--ease)}
-.acc .tab .tb-i{width:52px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;transition:background .25s var(--ease),transform .2s var(--ease)}
-.acc .tab.on{color:#5122EE;font-weight:800}
-.acc .tab.on .tb-i{background:#EFEAFF}
-.acc .tab:active .tb-i{transform:scale(.92)}
-.acc .fab{width:auto;height:56px;margin:0;border-radius:0;background:none;box-shadow:none;flex-direction:column;gap:3px;color:#5122EE;font-size:11px;font-weight:800}
-.acc .fab .fab-i{width:52px;height:34px;border-radius:12px;background:linear-gradient(135deg,#8B6BFF,#5122EE);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px -8px rgba(81,34,238,.9),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .18s var(--ease)}
-.acc .fab:active{transform:none}.acc .fab:active .fab-i{transform:scale(.92)}
+/* =========================================================
+   BARRE D'ONGLETS : flottante, verre, bouton Scanner intégré
+   ========================================================= */
+.acc .tabbar{left:10px;right:10px;bottom:10px;height:68px;padding:0 4px;border-radius:24px;border:none;background:var(--a-bar);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 0 0 1px var(--a-line),0 18px 36px -18px rgba(22,16,46,.45)}
+html.dark .acc .tabbar{box-shadow:0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.05),0 20px 40px -16px rgba(0,0,0,.8)}
+.acc .tabpad{padding-bottom:104px}
+.acc .tab{height:60px;gap:3px;color:var(--a-faint);font-size:11px;font-weight:600;transition:color .2s var(--ease)}
+.acc .tab .tb-i{width:48px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;transition:transform .2s var(--ease)}
+.acc .tab.on{color:var(--a-acc);font-weight:700}
+.acc .tab.on .tb-i{background:var(--a-acc-bg);animation:tbOn .35s var(--spring) both}
+.acc .tab:active .tb-i{transform:scale(.88)}
+.acc .fab{width:auto;height:60px;margin:0;border-radius:0;background:none;box-shadow:none;flex-direction:column;gap:3px;color:var(--a-ink);font-size:11px;font-weight:700}
+.acc .fab .fab-i{width:50px;height:34px;border-radius:12px;background:linear-gradient(135deg,#8B6BFF,#5122EE);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px -8px rgba(81,34,238,.9),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .18s var(--ease)}
+.acc .fab:active{transform:none}.acc .fab:active .fab-i{transform:scale(.9)}
 .acc.big .tab,.acc.big .fab{font-size:12px}
 
-/* ---------- Échéances ---------- */
-.acc-cal .cal-head{border-radius:0 0 28px 28px}
-.acc-cal .ch-t h1{font-size:26px}
-.acc-cal .evrow{border-radius:20px}
-.acc-cal .evrow .rt b{white-space:normal;line-height:1.25}
-.acc-cal .remind{margin-top:8px;padding:12px 14px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(27,19,64,.05)}
+/* =========================================================
+   ÉCHÉANCES : calendrier clair et léger + frise
+   ========================================================= */
+.ac-cal{padding:8px 10px 10px}
+.ac-cal .cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.ac-cal .cal-nav b{font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:16px;font-weight:700;letter-spacing:-.02em}
+.ac-cal .cal-nav b span{color:var(--a-faint);font-weight:600}
+.ac-cal .iconbtn.clear{width:40px;height:40px;color:var(--a-ink)}
+.ac-cal .iconbtn.clear:active{background:var(--a-s2)}
+.ac-cal .grid7{gap:2px}
+.ac-cal .wd{height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--a-faint)}
+.ac-cal .cd{height:36px;border-radius:12px;color:var(--a-ink);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;background:transparent}
+.ac-cal .cd.past{color:var(--a-faint);opacity:.55}
+.ac-cal .cd.today{background:var(--a-ink);color:var(--a-bg);font-weight:800}
+.ac-cal .cd.ev{font-weight:800}
+.ac-cal .cd.ev.u-red{background:var(--a-red-bg);color:var(--a-red)}
+.ac-cal .cd.ev.u-amber{background:var(--a-amber-bg);color:var(--a-amber)}
+.ac-cal .cd.ev.u-calm{background:var(--a-calm-bg);color:var(--a-calm)}
+.ac-cal .cd i{bottom:4px;width:4px;height:4px;margin-left:-2px;background:currentColor}
+.ac-cal .cd.sel{box-shadow:inset 0 0 0 2px var(--a-acc)}
+.ac-cal .cd:active{transform:scale(.88)}
+/* Frise des dates à venir */
+.ac-tl{list-style:none;margin:0;padding:0 0 0 0;position:relative;display:flex;flex-direction:column;gap:10px}
+.ac-tl li{animation:ahIn .4s var(--ease) both;animation-delay:calc(var(--i) * 60ms)}
+.ac-ev{width:100%;border:none;text-align:left;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border-radius:20px;background:var(--a-s1);box-shadow:var(--a-sh);color:var(--a-ink);transition:transform .2s var(--ease)}
+.ac-ev:active{transform:scale(.98)}
+.ac-d{flex:none;width:48px;height:52px;border-radius:14px;background:var(--a-s2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.ac-d b{font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:21px;line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ac-d small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--a-mute)}
+.ac-ev .rt b{white-space:normal;line-height:1.25}
+.ac-ev .rt em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--a-acc);margin-bottom:2px}
+.ac-ev.next{padding:16px 14px 16px 12px;box-shadow:var(--a-sh),inset 3px 0 0 var(--a-acc)}
+.ac-ev.next .ac-d{background:var(--a-acc-bg);color:var(--a-acc)}
+.ac-ev.next .ac-d small{color:var(--a-acc)}
+.ac-empty{display:flex;align-items:center;gap:10px;padding:18px 16px;border-radius:20px;border:1.5px dashed var(--a-line);color:var(--a-mute);font-size:14px}
+.acc-cal .remind{margin-top:16px;padding:12px 14px;display:flex;align-items:center;gap:12px}
 
-/* ---------- Profil ---------- */
-.acc-prof .me{margin-top:16px}
-.acc-prof .me b{font-size:16px}
-.ah-legal{margin:16px 4px 0;display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;color:#8E87A8}
+/* =========================================================
+   PROFIL
+   ========================================================= */
+.acc-prof .me{margin-top:16px;padding:16px;gap:14px;position:relative;overflow:hidden}
+.acc-prof .me::before{content:"";position:absolute;right:-40px;top:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(146,115,255,.18),transparent 65%);pointer-events:none}
+.acc-prof .avatar{position:relative;width:54px;height:54px;font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:18px;letter-spacing:-.02em;background:linear-gradient(140deg,#9C85FF,#5122EE);box-shadow:0 0 0 3px var(--a-s1),0 0 0 4.5px rgba(146,115,255,.45)}
+.acc-prof .me b{font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--a-ink)}
+.acc-prof .me small{color:var(--a-mute)}
+/* Ligne « Affichage » : contrôle segmenté sous le texte */
+.acc .theme-row{flex-wrap:wrap;row-gap:12px}
+.acc .theme-row .rt{flex:1 1 0}
+.seg3{flex:1 0 100%;position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:13px;background:var(--a-s2);box-shadow:inset 0 0 0 1px var(--a-line)}
+.seg3::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 3);border-radius:10px;background:var(--a-s1);box-shadow:0 1px 2px rgba(22,16,46,.1),0 4px 10px -6px rgba(22,16,46,.35);transform:translateX(calc(var(--i,0) * 100%));transition:transform .3s var(--ease)}
+html.dark .seg3::before{background:#2D2660;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 10px -6px rgba(0,0,0,.8)}
+.seg3[style*="--i:-1"]::before{opacity:0}
+.seg3 button{position:relative;z-index:1;height:36px;border:none;background:none;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--a-mute);transition:color .2s}
+.seg3 button.on{color:var(--a-ink);font-weight:700}
+.seg3 button:active{transform:scale(.95)}
+.ah-legal{margin:16px 4px 0;display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;color:var(--a-faint)}
 .ah-legal svg{flex:none;margin-top:2px}
 
-/* ---------- Bienvenue ---------- */
-.acc-wel .welcome{gap:12px}
-.acc-wel .welcome h1{letter-spacing:-.04em}
-.aw-kinds{margin:2px 0 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;font-size:12.5px;font-weight:700;color:rgba(236,232,255,.45)}
-.aw-kinds span{transition:color .3s var(--ease)}
-.aw-kinds span.on{color:#fff}
-.aw-kinds .aw-all{color:#C4B2FF}
-.aw-kinds i{width:3px;height:3px;border-radius:50%;background:rgba(236,232,255,.3)}
-.acc-wel .wl-imp{font-size:14px;color:#CFC2FF;min-height:40px}
-.acc-wel .trust{font-size:12px}
+/* =========================================================
+   BIENVENUE : moment signature « le courrier se déplie, se lit, se plie »
+   ========================================================= */
+.acc-wel{background:#0B0820;font-family:'Onest',system-ui,sans-serif}
+.aw-bg{position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(60% 38% at 88% 4%,rgba(124,77,255,.55),transparent 70%),radial-gradient(55% 30% at 6% 62%,rgba(91,46,255,.28),transparent 70%),radial-gradient(50% 24% at 70% 70%,rgba(62,240,176,.08),transparent 70%),linear-gradient(180deg,#140C3C,#0B0820 60%)}
+.aw-bg::after{content:"";position:absolute;inset:0;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.acc-wel>*{position:relative;z-index:1}
+.acc-wel .welcome{padding:60px 24px 0;align-items:flex-start;text-align:left;gap:12px}
+.acc-wel .welcome h1{margin:12px 0 0;font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:32px;line-height:1.04;font-weight:700;letter-spacing:-.045em;max-width:330px;font-variation-settings:"opsz" 72}
+.acc-wel .welcome h1 em{display:block;font-style:normal;background:linear-gradient(100deg,#D9CCFF 0%,#A68CFF 45%,#5EF2BE 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.acc-wel .lead{font-size:15px;line-height:1.45;color:rgba(236,232,255,.72);max-width:300px}
+.acc-wel .wm sup{font-size:11px;padding:2px 5px 1px;border-radius:6px;margin-top:0}
 
+/* Scène */
+.aw-stage{position:relative;flex:1 0 auto;min-height:262px;display:flex;flex-direction:column;align-items:center}
+.aw-tags{width:312px;display:flex;align-items:flex-start;gap:6px;margin-top:14px}
+.aw-tags span{flex:1;display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;color:rgba(236,232,255,.42);transition:color .3s var(--ease)}
+.aw-tags span i{display:block;height:2px;border-radius:1px;background:rgba(236,232,255,.16);overflow:hidden;position:relative}
+.aw-tags span i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+.aw-tags span.past i::after{transform:none;background:rgba(236,232,255,.5)}
+.aw-tags span.on{color:#fff}
+.aw-tags span.on i::after{animation:awBar var(--cyc) linear both}
+.aw-tags em{flex:none;font-style:normal;font-size:11px;font-weight:700;color:#A68CFF;padding-top:8px}
+.aw-scene{position:relative;width:320px;height:226px;margin-top:6px}
+.aw-glow{position:absolute;left:50%;top:50%;width:280px;height:280px;margin:-140px 0 0 -150px;border-radius:50%;background:radial-gradient(circle,rgba(146,115,255,.42),transparent 62%);transition:opacity .6s,transform .8s var(--ease)}
+.s-scan .aw-glow{transform:scale(1.08)}
+.aw-move{position:absolute;left:28px;top:6px;width:174px;height:213px}
+.aw-l{position:absolute;inset:0;transform:rotate(-4deg);transition:transform .7s var(--ease)}
+.s-fold .aw-l{transform:rotate(-2deg) scale(.96)}
+/* Les 3 volets */
+.aw-p{position:absolute;left:0;right:0;height:71px;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.7,0,.25,1)}
+.aw-p.p0{top:0;transform-origin:50% 100%;z-index:3}
+.aw-p.p1{top:71px;z-index:1}
+.aw-p.p2{top:142px;transform-origin:50% 0;z-index:2}
+.aw-f,.aw-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.aw-f{overflow:hidden;background:#FFFEFB}
+.aw-p.p0 .aw-f{border-radius:4px 4px 0 0}.aw-p.p2 .aw-f{border-radius:0 0 4px 4px}
+.aw-p.p1 .aw-f{box-shadow:inset 0 8px 8px -8px rgba(60,40,140,.14),inset 0 -8px 8px -8px rgba(60,40,140,.14)}
+.aw-b{transform:rotateX(180deg);background:linear-gradient(180deg,#E7E2F4,#F4F1FB);border-radius:4px}
+.aw-c{position:absolute;left:0;right:0;height:213px;padding:12px 13px;color:#2A2440}
+.p1 .aw-c{top:-71px}.p2 .aw-c{top:-142px}
+.aw-l::after{content:"";position:absolute;left:6px;right:6px;bottom:-6px;height:40px;z-index:-1;border-radius:50%;background:rgba(3,1,15,.7);filter:blur(14px);transition:transform .6s var(--ease),opacity .6s}
+.s-fold .aw-l::after{transform:translateY(-130px) scaleY(.6)}
+/* Contenu du courrier (décor, aria-hidden) */
+.aw-c .l-head{display:flex;gap:6px;align-items:center}.aw-c .l-head div{display:flex;flex-direction:column;line-height:1.15}.aw-c .l-head b{font-size:7.5px;color:#2747D9;font-weight:800}.aw-c .l-head span{font-size:6.5px;color:#7A7494}
+.aw-c .l-head .sender{font-size:5px!important;box-shadow:none!important}
+.aw-c .l-addr{margin:5px 0 0 auto;width:80px;font-size:6.3px;line-height:1.35;color:#5B5578;border:1px solid #E6E1F5;border-radius:3px;padding:3px 5px}
+.aw-c .l-obj{margin-top:8px;font-size:8.8px;font-weight:800;line-height:1.2}
+.aw-c p{margin:5px 0 0;font-size:7px;line-height:1.5;color:#4A4466}
+.aw-c mark{color:#1B1340;font-weight:800;padding:0 2px;border-radius:2px;background:linear-gradient(#FFE36B,#FFE36B) no-repeat 0 0/0% 100%;transition:background-size .45s var(--ease)}
+.s-scan .aw-c mark{background-size:100% 100%}
+.s-scan .aw-c p+p mark{transition-delay:.25s}
+.aw-c .l-table{margin-top:7px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:6.6px;color:#5B5578;border-top:1px solid #E6E1F5;border-bottom:1px solid #E6E1F5;padding:4px 0}.aw-c .l-table b{color:#1B1340;font-size:7.2px}
+.aw-c .l-lines{display:flex;flex-direction:column;gap:5px;margin-top:8px}.aw-c .l-lines i{height:3.5px;border-radius:2px;background:#E6E1F3}
+/* Rayon de lecture */
+.aw-beam{position:absolute;left:-6px;right:-6px;top:0;height:40px;z-index:5;pointer-events:none;opacity:0;background:linear-gradient(180deg,transparent,rgba(146,115,255,.3));border-bottom:2px solid #B69CFF;box-shadow:0 6px 16px -2px rgba(146,115,255,.7)}
+.s-scan:not(.s-fold) .aw-beam{animation:awBeam 1.1s cubic-bezier(.65,0,.35,1) both}
+/* Pliage */
+.s-fold .aw-p.p2{transform:perspective(1200px) rotateX(180deg)}
+.s-fold .aw-p.p0{transform:perspective(1200px) rotateX(-180deg);transition-delay:.2s}
+.aw-p.p0{transition-delay:0s}.aw-p.p2{transition-delay:.18s}
+.s-fold .aw-p.p2{transition-delay:0s}
+.s-first .aw-p,.s-in .aw-p{transition:none}
+/* « C'est plié » */
+.aw-done{position:absolute;left:50%;top:106px;z-index:6;transform:translate(-50%,-50%) scale(.6);opacity:0;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 6px;border-radius:20px;background:#fff;color:#0B0820;font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:16px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 14px 30px -10px rgba(0,0,0,.6),0 0 0 6px rgba(62,240,176,.14);transition:opacity .2s,transform .45s var(--spring)}
+.aw-done span{width:28px;height:28px;border-radius:50%;background:#3EF0B0;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(62,240,176,.7)}
+.s-done .aw-done{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.s-out .aw-move{animation:awOut .45s var(--ease) forwards}
+.s-in .aw-move{animation:awIn .45s var(--ease) both}
+.s-first .aw-move{animation:awIn .6s var(--ease) .1s both}
+/* Carte « En clair » */
+.aw-clear{position:absolute;right:0;top:92px;width:206px;z-index:7;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;color:#fff;background:rgba(32,20,86,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 24px 40px -16px rgba(0,0,0,.75),inset 0 0 0 1px rgba(196,178,255,.28),inset 0 1px 0 rgba(255,255,255,.12);opacity:0;transform:translateY(14px) scale(.94);transition:opacity .25s,transform .25s var(--ease)}
+.s-clear .aw-clear{opacity:1;transform:none;transition:opacity .3s,transform .55s var(--spring)}
+.aw-clear .t-top{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#C4B2FF;text-transform:uppercase}
+.aw-clear .spark{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#9273FF,#5122EE);display:flex;align-items:center;justify-content:center}
+.aw-clear .t-main{font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:16px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
+.aw-clear .t-main b{color:#FFE36B;font-weight:700;white-space:nowrap}
+.aw-clear .t-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:600;color:#DCD2FF}
+.aw-clear .t-row span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.aw-clear .t-row .ok{color:#5EF2BE}
+.s-clear .aw-clear .t-main,.s-clear .aw-clear .t-row{animation:ahIn .4s var(--ease) both}
+.s-clear .aw-clear .t-row{animation-delay:.12s}
+
+/* Appel à l'action : bouton blanc, très lisible sur le fond profond */
+.acc-wel .bottom-cta{padding:16px 20px 22px;gap:4px;background:linear-gradient(180deg,rgba(11,8,32,0),rgba(11,8,32,.92) 32%)}
+.aw-cta.btn{background:#fff;color:#16102E;font-weight:700;box-shadow:0 18px 36px -16px rgba(146,115,255,.75),inset 0 -2px 0 rgba(22,16,46,.08);gap:12px}
+.aw-cta.btn:active{transform:scale(.97);box-shadow:0 10px 22px -12px rgba(146,115,255,.75)}
+.aw-cta-i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#8B6BFF,#5122EE);display:flex;align-items:center;justify-content:center}
+.acc-wel .wl-imp{font-size:14px;color:#CFC2FF;min-height:44px}
+.acc-wel .trust{font-size:12px;color:rgba(236,232,255,.55)}
+.acc-wel .trust svg{color:#5EF2BE}
+
+/* ---------- Animations ---------- */
 @keyframes ahIn{from{opacity:0;transform:translateY(8px)}}
-@keyframes ahRing{0%{opacity:.9;transform:scale(.94)}70%,100%{opacity:0;transform:scale(1.12)}}
-@media (prefers-reduced-motion:reduce){.ah-ic::after{animation:none;opacity:0}.ah-scan,.ah-gain,.ah-sum{animation:none}}
+@keyframes ahSweep{from{top:8px}to{top:82px}}
+@keyframes ahBreathe{50%{transform:scale(1.04)}}
+@keyframes ahDot{from{transform:scale(0)}}
+@keyframes tbOn{from{transform:scale(.6);opacity:.4}}
+@keyframes awBar{to{transform:scaleX(1)}}
+@keyframes awBeam{0%{top:-10px;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:190px;opacity:0}}
+@keyframes awOut{to{opacity:0;transform:translate(-30px,-26px) rotate(-8deg) scale(.86)}}
+@keyframes awIn{from{opacity:0;transform:translateY(26px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){
+  .ah-sl,.ah-cn,.aw-tags span.on i::after{animation:none}
+  .aw-p,.aw-clear,.aw-done{transition-duration:.01s!important}
+  .s-out .aw-move,.s-in .aw-move,.s-first .aw-move,.s-scan .aw-beam{animation:none!important}
+  .ah-scan,.ah-tile,.ac-tl li{animation:none}
+}
 
-/* Petits écrans (360×592) */
+/* ---------- Petits écrans (360×592) ---------- */
 @media (max-height:640px){
   .acc .homebar{padding-top:42px;min-height:84px}
   .ah-date{margin-top:12px}
   .ah-sub{margin-bottom:12px}
-  .ah-go{padding:10px 10px 10px}
-  .ah-ic{width:46px;height:46px;border-radius:14px}
-  .ah-t b{font-size:17px}
+  .acc-home .ah-h1{font-size:28px}
+  .ah-go{min-height:132px;padding:14px 12px 12px}
+  .ah-doc{transform:rotate(6deg) scale(.86);transform-origin:100% 0}
+  .acc-wel .welcome{padding-top:50px;gap:10px}
+  .acc-wel .welcome h1{font-size:28px;margin-top:8px}
+  .acc-wel .lead{font-size:14px}
+  .aw-stage{min-height:226px}
+  .aw-scene{transform:scale(.86);transform-origin:50% 0;margin-bottom:-32px}
+  .aw-tags{margin-top:10px}
 }
 @media (max-width:370px){
-  .ah-sum b{font-size:19px}
-  .ah-sum div{padding:12px 14px}
+  .ah-tile b{font-size:30px}
+  .ah-t{max-width:60%}
+  .ah-t b{font-size:20px}
+  .aw-tags{width:300px}
 }
 
-/* Logo : la pastille « IA » reste lisible (≥ 11 px) même quand le logo est petit */
-.acc .homebar .wm sup,.acc-wel .wm sup{font-size:11px;padding:2px 5px 1px;border-radius:6px;margin-top:0}
-.acc .row .sender,.acc .evrow .sender{font-size:11px!important;letter-spacing:0}
-.acc .fab{color:#1B1340}
-.acc-wel .welcome{padding-top:60px}
-@media (max-height:640px){.acc-wel .welcome{padding-top:52px}}
+/* ---------- Finitions ---------- */
+/* Logo : la pastille « IA » reste lisible (≥ 11 px) */
+.acc .homebar .wm sup{font-size:11px;padding:2px 5px 1px;border-radius:6px;margin-top:0}
+/* Le contenu s'efface en douceur sous l'en-tête et derrière la barre flottante */
+.acc .scroll{-webkit-mask-image:linear-gradient(180deg,transparent,#000 14px);mask-image:linear-gradient(180deg,transparent,#000 14px)}
+.acc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:96px;z-index:4;pointer-events:none;background:linear-gradient(180deg,transparent,var(--a-bg) 70%)}
 
 /* dossier.css */
 /* ==========================================================================
@@ -2478,61 +2672,72 @@ const HERO = [
     clear: 'L\'État te rembourse <b>214 €</b>', a: ['check', 'Rien à faire'], ok: 'Vérifié' }
 ];
 const heroLetter = d => `
-    <div class="crease c1"></div><div class="crease c2"></div>
     <div class="l-head">${sender(d.k, 22)}<div><b>${d.from}</b><span>${d.ref}</span></div></div>
     <div class="l-addr">Mme Inès MOREAU<br>12 rue des Tanneurs<br>69001 LYON</div>
     <div class="l-obj">${d.obj}</div>
     <p>${d.p}</p><p>${d.p2}</p>
     <div class="l-table">${d.t.map(r => `<span>${r[0]}</span><b>${r[1]}</b>`).join('')}</div>
-    <div class="l-lines"><i></i><i></i><i style="width:62%"></i></div>
-    <div class="beam"></div>`;
+    <div class="l-lines"><i></i><i></i><i style="width:62%"></i></div>`;
+/* La lettre est découpée en 3 volets (pliage) : chaque volet montre son tiers du même courrier. */
+const heroPaper = d => [0, 1, 2].map(i => `<div class="aw-p p${i}"><div class="aw-f"><div class="aw-c">${heroLetter(d)}</div></div><div class="aw-b"></div></div>`).join('');
 const heroClear = d => `
-    <div class="t-top"><span class="spark">${I('sparkles', 14, '#fff', 2.2)}</span>En clair</div>
+    <div class="t-top"><span class="spark">${I('sparkles', 13, '#fff', 2.2)}</span>En clair</div>
     <div class="t-main">${d.clear}</div>
-    <div class="t-row"><span>${I(d.a[0], 14, '#C4B2FF', 2)}${d.a[1]}</span><span class="ok">${I('check', 13, '#34D399', 3)}${d.ok}</span></div>`;
-const heroIllu = () => `
-<div class="hero-illu" aria-hidden="true"><div class="illu-in">
-  <div class="halo"></div>
-  <div class="envelope"><div class="env-flap"></div><div class="env-stamp">${I('mail', 14, '#5122EE', 2)}</div></div>
-  <div class="letter">${heroLetter(HERO[0])}</div>
-  <div class="translate glass">${heroClear(HERO[0])}</div>
-  <div class="hero-dots">${HERO.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
-</div></div>`;
+    <div class="t-row"><span>${I(d.a[0], 14, 'currentColor', 2)}${d.a[1]}</span><span class="ok">${I('check', 13, 'currentColor', 3)}${d.ok}</span></div>`;
 const KINDS = ['Aides', 'Loyer', 'Énergie', 'Impôts']; // même ordre que HERO
+const HERO_T = 6800; // durée d'un cycle (ms)
+const heroIllu = () => `
+<div class="hero-illu aw-stage s-fold" style="--cyc:${HERO_T}ms" role="img" aria-label="Exemple : un courrier est lu, expliqué en clair, puis plié. Marche pour les aides, le loyer, l'énergie, les impôts et tout le reste.">
+  <div class="aw-tags" aria-hidden="true">${KINDS.map(k => `<span><i></i>${k}</span>`).join('')}<em>+ tout le reste</em></div>
+  <div class="aw-scene" aria-hidden="true">
+    <div class="aw-glow"></div>
+    <div class="aw-move">
+      <div class="aw-l">${heroPaper(HERO[0])}<div class="aw-beam"></div></div>
+      <div class="aw-done"><span>${I('check', 16, '#0B0820', 3.2)}</span>C'est plié</div>
+    </div>
+    <div class="aw-clear">${heroClear(HERO[0])}</div>
+  </div>
+</div>`;
+/* Moment signature : le courrier se déplie, il est lu (rayon), traduit « en clair », puis se replie : c'est plié. */
 function heroCycle() {
-  const sc = app.querySelector('.screen:last-child'), L = sc && sc.querySelector('.hero-illu .letter'); if (!L) return;
-  const T = sc.querySelector('.hero-illu .translate'), dots = sc.querySelectorAll('.hero-dots i'); let i = 0;
-  const step = () => {
-    if (!L.isConnected) return;
-    i = (i + 1) % HERO.length;
-    L.classList.add('out'); T.classList.add('out');
-    timers.push(setTimeout(() => {
-      L.innerHTML = heroLetter(HERO[i]); T.innerHTML = heroClear(HERO[i]);
-      dots.forEach((d, j) => d.classList.toggle('on', j === i));
-      sc.querySelectorAll('.aw-kinds span:not(.aw-all)').forEach((k, j) => k.classList.toggle('on', j === i));
-      L.classList.remove('out'); T.classList.remove('out'); L.classList.add('in'); T.classList.add('in');
-      timers.push(setTimeout(() => { L.classList.remove('in'); T.classList.remove('in'); }, 700));
-      timers.push(setTimeout(step, 3600));
-    }, 420));
+  const sc = app.querySelector('.screen:last-child'), st = sc && sc.querySelector('.aw-stage'); if (!st) return;
+  const L = st.querySelector('.aw-l'), T = st.querySelector('.aw-clear'), tags = st.querySelectorAll('.aw-tags span');
+  const at = (ms, f) => timers.push(setTimeout(() => { if (st.isConnected) f(); }, ms));
+  const set = (...c) => { st.className = 'hero-illu aw-stage ' + c.join(' '); };
+  let i = 0;
+  const play = first => {
+    tags.forEach((t, j) => { t.classList.toggle('on', j === i); t.classList.toggle('past', j < i); });
+    set(first ? 's-fold s-first' : 's-fold s-in');
+    at(first ? 450 : 380, () => set('s-open'));
+    at(1150, () => set('s-open', 's-scan'));
+    at(1900, () => set('s-open', 's-scan', 's-clear'));
+    at(4700, () => set('s-scan', 's-fold'));
+    at(5450, () => set('s-scan', 's-fold', 's-done'));
+    at(6350, () => set('s-fold', 's-done', 's-out'));
+    at(HERO_T, () => {
+      i = (i + 1) % HERO.length;
+      L.innerHTML = heroPaper(HERO[i]) + '<div class="aw-beam"></div>'; T.innerHTML = heroClear(HERO[i]);
+      play(false);
+    });
   };
-  timers.push(setTimeout(step, 3800));
+  play(true);
 }
 
 /* ---------- Écrans ---------- */
 const V = {};
 V.bienvenue = () => `
 <section class="screen dark home-screen acc-wel">
+  <div class="aw-bg" aria-hidden="true"></div>
   <div class="welcome">
-    <div class="logo">${logo(26)}</div>
-    <h1>Tes courriers administratifs, <em class="gt">enfin compris.</em></h1>
+    <div class="logo">${logo(24)}</div>
+    <h1>Tes courriers administratifs, <em>enfin compris.</em></h1>
     <p class="lead">Une photo suffit. Je t'explique, je vérifie, et je prépare ta réponse.</p>
-    <p class="aw-kinds" aria-label="Pour tous les courriers : aides, loyer, énergie, impôts, et tous les autres">${KINDS.map((k, i) => `<span class="${i ? '' : 'on'}" aria-hidden="true">${k}</span>`).join('<i aria-hidden="true"></i>')}<i aria-hidden="true"></i><span class="aw-all" aria-hidden="true">tout le reste</span></p>
   </div>
   ${heroIllu()}
   <div class="bottom-cta">
-    <button class="btn" data-go="scan">${I('camera', 20, '#fff')}Scanner mon premier courrier</button>
+    <button class="btn aw-cta" data-go="scan"><span class="aw-cta-i">${I('camera', 19, '#fff', 2.2)}</span>Scanner mon premier courrier</button>
     <button class="linkbtn ondark wl-imp" data-act="importpick">${I('file-up', 17, 'currentColor')}Importer un PDF ou des photos</button>
-    <div class="trust">${I('shield-check', 14, '#A78BFA')}Rien n'est envoyé sans ton accord</div>
+    <div class="trust">${I('shield-check', 14, 'currentColor')}Rien n'est envoyé sans ton accord</div>
   </div>
 </section>`;
 
@@ -3173,14 +3378,16 @@ function docRow(id) {
   if (S.sent[id]) badge = `<span class="pill green">${S.sent[id]}</span>`;
   else if (id === 'recouv') badge = `<span class="pill green">−69 €</span>`;
   else if (d.sens === 'recevoir') badge = `<span class="pill green">+${fmtE(d.amount)}</span>`;
-  else { const n = daysLeft(d.deadline), u = urg(n); badge = `<span class="pill" style="background:${u.bg};color:${u.fg}">J-${n}</span>`; }
+  else { const n = daysLeft(d.deadline); badge = `<span class="pill ${n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm'}">J-${n}</span>`; }
   const sub = S.sent[id] ? 'Réglé le 5 déc.' : id === 'recouv' ? '261,40 € réclamés' : d.sens === 'recevoir' ? 'Remboursement' : `${d.sens === 'payer' ? fmtE(d.amount) + ' · ' : ''}avant le ${fmtS(d.deadline)}`;
   return `<button class="row" data-open="${id}">${sender(d.kind, 42)}<span class="rt"><b>${d.short}</b><small><em>${d.org}</em> · ${sub}</small></span>${badge}</button>`;
 }
+const urgC = n => n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm';
 V.accueil = () => {
   const open = ['caf', 'amende', 'recouv'].filter(k => !S.sent[k]);
-  const toPay = open.reduce((a, k) => a + (DOCS[k].due || DOCS[k].amount), 0);
   const actions = open.length, rc = !!S.sent.recouv;
+  const up = EVENTS.filter(e => !S.sent[e.doc] && e.date >= TODAY);
+  const nx = up[0], n = nx ? daysLeft(nx.date) : 0, SPAN = 90;
   return `
 <section class="screen light acc acc-home">
   <header class="homebar">${logo(22, '#1B1340')}<button class="iconbtn" data-act="toast" data-msg="Aucune nouvelle notification" aria-label="Notifications">${I('bell', 19, 'currentColor', 1.9)}</button></header>
@@ -3190,29 +3397,28 @@ V.accueil = () => {
     <p class="ah-sub">${actions ? `${actions === 1 ? 'Un courrier attend' : actions + ' courriers attendent'} une action.` : 'Tout est à jour. Bravo !'}</p>
     <div class="ah-scan">
       <button class="ah-go" data-go="scan">
-        <span class="ah-ic">${I('scan-line', 24, '#fff', 2)}</span>
+        <span class="ah-doc" aria-hidden="true"><span class="ah-sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="ah-cn"></span><span class="ah-sl"></span></span>
         <span class="ah-t"><b>Scanner un courrier</b><small>Une photo, et c'est plié.</small></span>
-        <span class="ah-arr">${I('arrow-right', 18, '#fff', 2.4)}</span>
+        <span class="ah-cta">${I('camera', 17, 'currentColor', 2.2)}Ouvrir l'appareil</span>
       </button>
       <div class="ah-foot"><p class="ah-all">Impôts, loyer, banque, santé… <b>tous tes courriers.</b></p>
       <button class="ah-imp" data-act="importpick">${I('file-up', 15, 'currentColor', 2.2)}PDF</button></div>
     </div>
-    <button class="ah-gain" data-open="recouv">
-      <span class="ag-i">${I('sparkles', 18, '#047857', 2.2)}</span>
-      <span class="ag-t"><small>Trouvé pour toi</small><b><span data-count="69">69 €</span> ${rc ? 'économisés' : 'à ne pas payer'}</b><em>Frais interdits sur ta lettre Arvel</em></span>
-      ${I('chevron-right', 18, '#A79FC4', 2.2)}
-    </button>
-    <div class="ah-sum">
-      <div><small>À régler</small><b>${fmtE(toPay)}</b><span>${actions} courrier${actions > 1 ? 's' : ''}</span></div>
-      <div><small>À recevoir</small><b class="pos">+${fmtE(DOCS.impots.amount)}</b><span>Impôts</span></div>
+    <div class="ah-tiles">
+      <button class="ah-tile t-gain" data-open="recouv">
+        <small>${I('sparkles', 14, 'currentColor', 2.2)}Trouvé pour toi</small>
+        <b><span data-count="69">69 €</span></b>
+        <em>${rc ? 'économisés' : 'à ne pas payer'}</em>
+      </button>
+      <button class="ah-tile t-due" data-tab="calendrier">
+        <small>${I('calendar-days', 14, 'currentColor', 2.2)}Prochaine date</small>
+        ${nx ? `<b>J-${n}</b><em>${DOCS[nx.doc].org} · ${nx.amount}</em>
+        <span class="ah-track" aria-hidden="true"><i class="now"></i>${up.filter(e => daysLeft(e.date) <= SPAN).map((e, j) => `<i class="${urgC(daysLeft(e.date))}" style="left:${(daysLeft(e.date) / SPAN * 100).toFixed(1)}%;--j:${j}"></i>`).join('')}</span>`
+        : `<b class="ok">${I('check', 26, 'currentColor', 3)}</b><em>Rien à surveiller</em>`}
+      </button>
     </div>
     <div class="sec"><h2>Mes courriers</h2><button class="lnk" data-tab="historique">Tout voir</button></div>
     <div class="card list">${['recouv', 'amende', 'caf', 'impots'].map(docRow).join('')}</div>
-    <button class="ah-ask" data-act="toast" data-msg="Démo : l'assistant arrive bientôt">
-      <span class="fi violet">${I('message-circle', 18, '#6A3DFF', 2.1)}</span>
-      <span class="rt"><b>Une question sur un courrier ?</b><small>Pose-la comme à un ami.</small></span>
-      ${I('chevron-right', 18, '#A79FC4', 2.2)}
-    </button>
   </div>
   ${tabbar('accueil')}
 </section>`;
@@ -3226,29 +3432,31 @@ V.calendrier = () => {
   for (let d = 1; d <= nd; d++) {
     const date = new Date(y, m, d);
     const ev = EVENTS.filter(e => +e.date === +date && !S.sent[e.doc]);
-    const isT = +date === +TODAY, sel = S.selDay === d;
-    cells.push(`<button class="cd ${isT ? 'today' : ''} ${ev.length ? 'ev ' + ev[0].doc : ''} ${sel ? 'sel' : ''}" data-day="${d}" aria-label="${d} ${MOIS_L[m]}${ev.length ? ', ' + ev.length + ' échéance' : ''}">${d}${ev.length ? '<i></i>' : ''}</button>`);
+    const isT = +date === +TODAY, sel = S.selDay === d, past = date < TODAY;
+    cells.push(`<button class="cd ${isT ? 'today' : ''} ${past ? 'past' : ''} ${ev.length ? 'ev ' + urgC(daysLeft(date)) : ''} ${sel ? 'sel' : ''}" data-day="${d}" aria-label="${d} ${MOIS_L[m]}${ev.length ? ', ' + ev.length + ' échéance' : ''}">${d}${ev.length ? '<i></i>' : ''}</button>`);
   }
-  const list = EVENTS.filter(e => !S.sent[e.doc] && (S.selDay ? e.date.getFullYear() === y && e.date.getMonth() === m && e.date.getDate() === S.selDay : e.date >= TODAY));
+  const all = EVENTS.filter(e => !S.sent[e.doc]);
+  const list = all.filter(e => S.selDay ? e.date.getFullYear() === y && e.date.getMonth() === m && e.date.getDate() === S.selDay : e.date >= TODAY);
+  const ev = (e, i) => { const n = daysLeft(e.date), nx = i === 0 && !S.selDay; return `<li style="--i:${i}"><button class="ac-ev ${nx ? 'next' : ''}" data-open="${e.doc}">
+      <span class="ac-d"><b>${e.date.getDate()}</b><small>${MOIS[e.date.getMonth()]}</small></span>
+      <span class="rt">${nx ? '<em>Prochaine échéance</em>' : ''}<b>${e.label}</b><small>${DOCS[e.doc].org} · ${e.amount}</small></span>
+      <span class="pill ${urgC(n)}">J-${n}</span></button></li>`; };
   return `
 <section class="screen light acc acc-cal">
-  <div class="scroll">
-  <div class="cal-head dark-bg">
-    <div class="ch-t"><h1>Mes échéances</h1><p>${EVENTS.filter(e => !S.sent[e.doc]).length} dates à ne pas rater</p></div>
-    <div class="cal glass">
-      <div class="cal-nav"><button class="iconbtn clear" data-cal="-1" aria-label="Mois précédent">${I('chevron-left', 20, '#fff')}</button><b>${MOIS_L[m]} ${y}</b><button class="iconbtn clear" data-cal="1" aria-label="Mois suivant">${I('chevron-right', 20, '#fff')}</button></div>
+  <header class="homebar"><h1 class="ah-h1">Mes échéances</h1><span></span></header>
+  <div class="scroll pad tabpad">
+    <p class="ah-sub">${all.length ? `${all.length} date${all.length > 1 ? 's' : ''} à ne pas rater.` : 'Aucune date à surveiller.'}</p>
+    <div class="card ac-cal">
+      <div class="cal-nav"><button class="iconbtn clear" data-cal="-1" aria-label="Mois précédent">${I('chevron-left', 20, 'currentColor', 2.2)}</button><b>${MOIS_L[m]} <span>${y}</span></b><button class="iconbtn clear" data-cal="1" aria-label="Mois suivant">${I('chevron-right', 20, 'currentColor', 2.2)}</button></div>
       <div class="grid7">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="wd">${x}</span>`).join('')}${cells.join('')}</div>
     </div>
-  </div>
-  <div class="pad tabpad cal-list">
     <div class="sec"><h2>${S.selDay ? `Le ${S.selDay} ${MOIS_L[m].toLowerCase()}` : 'À venir'}</h2>${S.selDay ? '<button class="lnk" data-day="0">Tout afficher</button>' : ''}</div>
-    ${list.length ? list.map(e => { const n = daysLeft(e.date), u = urg(n); return `<button class="card evrow" data-open="${e.doc}">${sender(DOCS[e.doc].kind, 42)}<span class="rt"><b>${e.label}</b><small>${fmtD(e.date)} · ${e.amount}</small></span><span class="pill" style="background:${u.bg};color:${u.fg}">J-${n}</span></button>`; }).join('') : `<div class="empty">${I('calendar-days', 22, '#A79FC4')}Rien ce jour-là.</div>`}
-    <div class="remind">
-      <span class="fi violet">${I('bell-ring', 18, '#6A3DFF')}</span>
+    ${list.length ? `<ol class="ac-tl">${list.map(ev).join('')}</ol>` : `<div class="ac-empty">${I('calendar-days', 20, 'currentColor', 2)}<span>Rien ce jour-là.</span></div>`}
+    <div class="card remind">
+      <span class="fi violet">${I('bell-ring', 18, 'currentColor', 2)}</span>
       <span class="rt"><b>Rappels</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span>
       <button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button>
     </div>
-  </div>
   </div>
   ${tabbar('calendrier')}
 </section>`;
@@ -3278,10 +3486,10 @@ V.profil = () => `
     <div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration (fictif)</small></div></div>
     <div class="sec"><h2>Réglages</h2></div>
     <div class="card list">
-      <div class="row static"><span class="fi violet">${I('type', 18, '#6A3DFF')}</span><span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
-      <div class="row static"><span class="fi violet">${I('bell-ring', 18, '#6A3DFF')}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
-      <div class="row static theme-row"><span class="fi violet">${I('moon', 18, '#6A3DFF')}</span><span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
-      <button class="row" data-act="restart"><span class="fi violet">${I('undo-2', 18, '#6A3DFF')}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, '#A79FC4')}</button>
+      <div class="row static theme-row"><span class="fi violet">${I('moon', 18, 'currentColor', 2)}</span><span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage" style="--i:${['auto', 'light', 'dark'].indexOf(S.theme)}">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
+      <div class="row static"><span class="fi violet">${I('type', 18, 'currentColor', 2)}</span><span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
+      <div class="row static"><span class="fi violet">${I('bell-ring', 18, 'currentColor', 2)}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
+      <button class="row" data-act="restart"><span class="fi violet">${I('undo-2', 18, 'currentColor', 2)}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>
     </div>
     <p class="ah-legal">${I('info', 14, 'currentColor', 2)}<span>C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</span></p>
   </div>
