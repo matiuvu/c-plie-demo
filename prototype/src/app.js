@@ -180,18 +180,23 @@ function heroCycle() {
 /* ---------- Écrans ---------- */
 const V = {};
 V.bienvenue = () => `
-<section class="screen dark home-screen acc-wel">
+<section class="screen dark home-screen acc-wel cv-wel">
   <div class="aw-bg" aria-hidden="true"></div>
   <div class="welcome">
     <div class="logo">${logo(24)}</div>
-    <h1>Tes courriers administratifs, <em>enfin compris.</em></h1>
-    <p class="lead">Une photo suffit. Je t'explique, je vérifie, et je prépare ta réponse.</p>
+    <h1>Ta paperasse, <em>enfin pliée.</em></h1>
+    <p class="lead">Photographie n'importe quel courrier. Je t'explique, je repère les pièges et je prépare ta réponse.</p>
   </div>
   ${heroIllu()}
+  <ol class="cv-steps" aria-label="Comment ça marche">
+    <li class="c1"><i>${I('camera', 13, 'currentColor', 2.4)}</i><span>Une photo</span></li>
+    <li class="c2"><i>${I('sparkles', 13, 'currentColor', 2.4)}</i><span>Expliqué</span></li>
+    <li class="c3"><i>${I('check', 13, 'currentColor', 3)}</i><span>Réponse prête</span></li>
+  </ol>
   <div class="bottom-cta">
     <button class="btn aw-cta" data-go="scan"><span class="aw-cta-i">${I('camera', 19, '#fff', 2.2)}</span>Scanner mon premier courrier</button>
-    <button class="linkbtn ondark wl-imp" data-act="importpick">${I('file-up', 17, 'currentColor')}Importer un PDF ou des photos</button>
-    <div class="trust">${I('shield-check', 14, 'currentColor')}Rien n'est envoyé sans ton accord</div>
+    <button class="linkbtn ondark wl-imp cv-ex" data-act="importdemo"><span class="cv-play">${I('play', 11, 'currentColor', 2.6)}</span>Voir un exemple</button>
+    <div class="trust">${I('gift', 14, 'currentColor', 2.2)}Analyse gratuite · 1er courrier réglé offert</div>
   </div>
 </section>`;
 
@@ -475,26 +480,97 @@ function findCard(k) {
   </div>`;
 }
 const unlocked = () => S.premium || S.freeUsed === S.doc;
+/* ---------- Conversion : paywall honnête + célébration ----------
+   Contexte : S.after === 'dossier' → vrai courrier (V.reel) ; 'stay' → depuis le profil ; sinon courriers de démo. */
+const PW = {
+  fr: { roiL: 'rentabilisé', demo: 'Démo : aucun paiement réel', ready: 'Ta solution est prête', ev: 'évités sur ce courrier', rec: 'à récupérer', eco: 'économisés', time: 'de paperasse en moins', forP: p => `pour ${p}`, free0: 'offert', giftT: 'Ton 1er courrier est offert', giftS: 'Lettre, e-mail et étapes : tout est débloqué, sans payer.', useFree: 'Débloquer gratuitement', after: 'Ensuite : 1,99 € par courrier ou 4,99 €/mois.', goPrem: 'Passer à Premium · 4,99 €/mois', exNote: 'Exemple fictif : ton courrier offert reste disponible.', m: 'Premium', mS: 'Tous tes courriers', u: 'Ce courrier', uS: 'Paiement unique', reco: 'Recommandé', month: '/mois', incM: ['Solutions et lettres pour tous tes courriers', 'Rappels avant chaque date limite', 'Je vérifie chaque nouveau courrier'], incU: ['La solution de ce courrier', 'Lettre et e-mail prêts à envoyer', 'Les étapes, dans l\'ordre'], payM: 'Passer à Premium · 4,99 €/mois', payU: 'Débloquer ce courrier · 1,99 €', foot: 'Sans engagement. Tu arrêtes quand tu veux, depuis ton profil.', premT: 'C-Plié Premium', premS: 'Tous tes courriers réglés, sans stress.', plie: 'C\'est plié !', unl: 'Ta solution est débloquée', welP: 'Bienvenue dans Premium', won: 'de gagnés', remind: 'Rappels activés', skip: 'Touche pour continuer' },
+  en: { roiL: 'paid back', demo: 'Demo: no real payment', ready: 'Your solution is ready', ev: 'saved on this letter', rec: 'to get back', eco: 'saved', time: 'of paperwork saved', forP: p => `for ${p}`, free0: 'free', giftT: 'Your 1st letter is free', giftS: 'Letter, e-mail and steps: all unlocked, no payment.', useFree: 'Unlock for free', after: 'After that: €1.99 per letter or €4.99/month.', goPrem: 'Go Premium · €4.99/month', exNote: 'Fictional example: your free letter stays available.', m: 'Premium', mS: 'All your letters', u: 'This letter', uS: 'One-off payment', reco: 'Recommended', month: '/month', incM: ['Solutions and letters for all your mail', 'Reminders before every deadline', 'I check every new letter'], incU: ['The solution for this letter', 'Letter and e-mail ready to send', 'The steps, in order'], payM: 'Go Premium · €4.99/month', payU: 'Unlock this letter · €1.99', foot: 'No commitment. Stop anytime from your profile.', premT: 'C-Plié Premium', premS: 'All your mail sorted, stress-free.', plie: 'Sorted!', unl: 'Your solution is unlocked', welP: 'Welcome to Premium', won: 'saved', remind: 'Reminders on', skip: 'Tap to continue' },
+  ar: { roiL: 'مُسترجَع', demo: 'نسخة تجريبية: لا دفع حقيقي', ready: 'حلّك جاهز', ev: 'تتجنّبها في هذه الرسالة', rec: 'تسترجعها', eco: 'توفّرها', time: 'من الأوراق أقل', forP: p => `مقابل ${p}`, free0: 'مجانًا', giftT: 'رسالتك الأولى مجانية', giftS: 'الرسالة والبريد والخطوات: كل شيء مفتوح بلا دفع.', useFree: 'افتح مجانًا', after: 'بعدها: 1,99 € للرسالة أو 4,99 € شهريًا.', goPrem: 'اشترك في Premium · ‎4,99 € شهريًا', exNote: 'مثال وهمي: رسالتك المجانية تبقى متاحة.', m: 'Premium', mS: 'كل رسائلك', u: 'هذه الرسالة', uS: 'دفعة واحدة', reco: 'مُوصى به', month: ' شهريًا', incM: ['حلول ورسائل لكل بريدك', 'تذكير قبل كل موعد نهائي', 'أتحقق من كل رسالة جديدة'], incU: ['حل هذه الرسالة', 'رسالة وبريد جاهزان للإرسال', 'الخطوات بالترتيب'], payM: 'اشترك في Premium · ‎4,99 € شهريًا', payU: 'افتح هذه الرسالة · ‎1,99 €', foot: 'بلا التزام. توقّف متى شئت من ملفك.', premT: 'C-Plié Premium', premS: 'كل بريدك مُنجَز، بلا توتر.', plie: 'تمّ!', unl: 'تم فتح حلّك', welP: 'مرحبًا بك في Premium', won: 'ربحتها', remind: 'التذكيرات مفعّلة', skip: 'المس للمتابعة' },
+  es: { roiL: 'amortizado', demo: 'Demo: ningún pago real', ready: 'Tu solución está lista', ev: 'evitados en esta carta', rec: 'por recuperar', eco: 'ahorrados', time: 'de papeleo menos', forP: p => `por ${p}`, free0: 'gratis', giftT: 'Tu 1.ª carta es gratis', giftS: 'Carta, e-mail y pasos: todo desbloqueado, sin pagar.', useFree: 'Desbloquear gratis', after: 'Después: 1,99 € por carta o 4,99 €/mes.', goPrem: 'Pasar a Premium · 4,99 €/mes', exNote: 'Ejemplo ficticio: tu carta gratis sigue disponible.', m: 'Premium', mS: 'Todas tus cartas', u: 'Esta carta', uS: 'Pago único', reco: 'Recomendado', month: '/mes', incM: ['Soluciones y cartas para todo tu correo', 'Recordatorios antes de cada plazo', 'Reviso cada carta nueva'], incU: ['La solución de esta carta', 'Carta y e-mail listos para enviar', 'Los pasos, en orden'], payM: 'Pasar a Premium · 4,99 €/mes', payU: 'Desbloquear esta carta · 1,99 €', foot: 'Sin compromiso. Paras cuando quieras, desde tu perfil.', premT: 'C-Plié Premium', premS: 'Todo tu correo resuelto, sin estrés.', plie: '¡Listo!', unl: 'Tu solución está desbloqueada', welP: 'Bienvenido a Premium', won: 'ganados', remind: 'Recordatorios activados', skip: 'Toca para seguir' }
+};
+const pwCtx = () => S.after === 'dossier' && S.real && S.real.data ? 'real' : S.after === 'stay' ? 'profil' : 'doc';
+const pwLang = () => { const c = pwCtx() === 'real' ? S.real.lang : 'fr'; return PW[c] ? c : 'fr'; };
+const pwT = k => PW[pwLang()][k] ?? PW.fr[k];
+const freeLeft = () => !S.freeUsed;
+/* Le gain de CE courrier : uniquement ce que l'analyse a trouvé (jamais inventé) */
+function pwGain() {
+  const c = pwCtx();
+  if (c === 'real') { const { G, g, t } = gainOf(S.real.data); return { g, t, sens: G.sens }; }
+  if (c === 'doc' && (S.doc === 'recouv' || S.doc === 'amende')) return { g: FIND[S.doc].big, t: 0, sens: 'evite' };
+  return { g: 0, t: 0 };
+}
+const pwEur = g => g.toLocaleString('fr-FR', { minimumFractionDigits: g % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
 function paywall() {
-  const f = FIND[S.doc] || FIND.caf, rc = S.doc === 'recouv', plan = S.plan || 'm';
-  return `<div class="pw">
-    <div class="pw-demo">${I('sparkles', 15, 'currentColor', 2.4)}<span><b>Démo gratuite</b> · aucun paiement. Touche un bouton violet pour tout débloquer.</span></div>
-    <div class="pw-hero"><span class="pw-crown">${I('crown', 26, '#1B1340', 2.2)}</span><div><small>C-Plié Premium</small><h3>Règle tes courriers sans stress</h3></div></div>
-    ${rc ? `<div class="pw-roi"><div class="pr-row"><span>Ce que je t'ai trouvé</span><i><u style="--w:100%"></u></i><b>69 €</b></div><div class="pr-row me"><span>Premium, par mois</span><i><u style="--w:7%"></u></i><b>4,99 €</b></div></div>` : ''}
-    <ul class="pw-feat">
-      <li>${I('file-text', 17, '#6A3DFF', 2.2)}<span><b>Ta lettre prête à envoyer</b><small>Avec la bonne loi et tes références</small></span></li>
-      <li>${I('shield-check', 17, '#6A3DFF', 2.2)}<span><b>Je vérifie chaque courrier</b><small>Erreurs, frais illégaux, délais</small></span></li>
-      <li>${I('bell-ring', 17, '#6A3DFF', 2.2)}<span><b>Rappels avant chaque date limite</b><small>Fini les majorations</small></span></li>
-      <li>${I('sparkles', 17, '#6A3DFF', 2.2)}<span><b>Courriers illimités</b><small>Caf, impôts, amendes, dettes…</small></span></li>
-    </ul>
-    <div class="pw-plans" role="radiogroup" aria-label="Formule">
-      <button role="radio" aria-checked="${plan === 'm'}" class="pw-plan ${plan === 'm' ? 'on' : ''}" data-act="plan" data-p="m"><span class="pp-badge">Le plus choisi</span><b>Mensuel</b><span class="pp-price">4,99 €<small>/mois</small></span><small>Sans engagement</small></button>
-      <button role="radio" aria-checked="${plan === 'u'}" class="pw-plan ${plan === 'u' ? 'on' : ''}" data-act="plan" data-p="u"><b>Ce courrier</b><span class="pp-price">1,99 €</span><small>Paiement unique</small></button>
-    </div>
-    <button class="btn" data-act="subscribe">${plan === 'm' ? 'Passer à Premium · 4,99 €/mois' : 'Débloquer ce courrier · 1,99 €'}</button>
-    ${S.freeUsed ? '' : `<button class="btn ghost" data-act="usefree">${I('sparkles', 17, 'currentColor', 2.2)}Utiliser mon 1er courrier offert</button>`}
-    <p class="small pw-note">Résiliable à tout moment.</p>
+  const c = pwCtx(), lg = pwLang(), L = langOf(lg), T = pwT, free = freeLeft() && c !== 'profil', demoEx = c === 'real' && S.real.demo;
+  if (c === 'profil' || free) S.plan = 'm';
+  const plan = S.plan || 'm', { g, t, sens } = pwGain();
+  const what = sens === 'recupere' ? T('rec') : sens === 'economise' ? T('eco') : T('ev');
+  const roi = g >= 4 ? Math.floor(g / 1.99) : 0;
+  const hero = c === 'profil' ? `<div class="cv-hd"><span class="cv-seal">${I('crown', 22, '#1B1340', 2.2)}</span><div><h3>${T('premT')}</h3><p>${T('premS')}</p></div></div>`
+    : g ? `<div class="cv-win"><small class="cv-k">${T('ready')}</small><div class="cv-big" dir="ltr"><b data-cvc="${g}">${pwEur(g)}</b></div><p class="cv-what">${what} <span class="cv-for">${T('forP')(free ? `<em dir="ltr">0 €</em>` : plan === 'm' ? '4,99 €' : '1,99 €')}</span></p>${!free && plan === 'u' && roi >= 2 ? `<span class="cv-roi">${T('roiL')} <b dir="ltr">×${roi}</b></span>` : ''}</div>`
+    : `<div class="cv-win"><small class="cv-k">${T('ready')}</small>${t ? `<div class="cv-big t" dir="ltr"><b>≈ ${dur(t)}</b></div><p class="cv-what">${T('time')}</p>` : ''}</div>`;
+  const inc = (plan === 'm' || free ? T('incM') : T('incU'));
+  const list = l => `<ul class="cv-inc">${l.map((x, i) => `<li style="--i:${i}"><i>${I('check', 12, 'currentColor', 3.2)}</i>${x}</li>`).join('')}</ul>`;
+  const plans = `<div class="pw-plans cv-plans" role="radiogroup" aria-label="Formule">
+      <button role="radio" aria-checked="${plan === 'm'}" class="pw-plan ${plan === 'm' ? 'on' : ''}" data-act="plan" data-p="m"><span class="pp-badge">${T('reco')}</span><b>${T('m')}</b><span class="pp-price" dir="ltr">4,99 €<small>${T('month')}</small></span><small>${T('mS')}</small><i class="cv-rd"></i></button>
+      <button role="radio" aria-checked="${plan === 'u'}" class="pw-plan ${plan === 'u' ? 'on' : ''}" data-act="plan" data-p="u"><b>${T('u')}</b><span class="pp-price" dir="ltr">1,99 €</span><small>${T('uS')}</small><i class="cv-rd"></i></button>
+    </div>`;
+  const body = free ? `
+    <div class="cv-gift"><span class="cv-gi">${I('gift', 20, 'currentColor', 2.2)}</span><div><b>${T('giftT')}</b><small>${T('giftS')}</small></div></div>
+    ${list(T('incU'))}
+    <button class="btn cv-pay" data-act="usefree">${I('gift', 19, 'currentColor', 2.4)}${T('useFree')}</button>
+    <p class="cv-after">${demoEx ? T('exNote') + ' ' : ''}${T('after')}</p>
+    <button class="linkbtn cv-alt" data-act="subscribe">${T('goPrem')}${I('arrow-right', 15, 'currentColor', 2.4)}</button>`
+    : `${c === 'profil' ? '' : plans}
+    ${list(inc)}
+    <button class="btn cv-pay" data-act="subscribe">${plan === 'm' ? T('payM') : T('payU')}</button>
+    <p class="cv-after">${T('foot')}</p>`;
+  return `<div class="pw cv-pw ${free ? 'is-free' : ''}" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${lg}">
+    <div class="cv-demo"><i></i>${T('demo')}</div>
+    ${hero}
+    ${body}
   </div>`;
+}
+/* Gains repérés sur les courriers débloqués (estimations de l'analyse, rien d'inventé) */
+function cvLog() {
+  const c = pwCtx(), { g, t } = pwGain(), key = c === 'real' ? S.real : S.doc;
+  S.gains = S.gains || []; if (!g && !t) return g;
+  if (!S.gains.some(x => x.key === key)) S.gains.push({ key, g, t });
+  return g;
+}
+/* Moment de célébration : sceau qui se dessine, éclats, montant gagné. Toucher = passer. */
+function cvCelebrate(o, then) {
+  const T = pwT, host = document.getElementById('app'); let done = false;
+  const el = document.createElement('div');
+  el.className = 'cv-cel'; el.setAttribute('role', 'status'); el.dir = langOf(pwLang())[3] ? 'rtl' : 'ltr';
+  el.innerHTML = `<div class="cv-cel-in">
+      <span class="cv-ring" aria-hidden="true"></span><span class="cv-ring r2" aria-hidden="true"></span>
+      <span class="cv-burst" aria-hidden="true">${Array.from({ length: 16 }, (_, k) => `<i style="--a:${k * 22.5}deg;--d:${92 + (k % 3) * 26}px;--c:${['#8B6BFF', '#3EF0B0', '#FFD35C', '#fff'][k % 4]}"></i>`).join('')}</span>
+      <svg class="cv-check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M19 33.5l9 9 17-19"/></svg>
+      ${o.prem ? `<span class="cv-pbadge">${I('crown', 13, 'currentColor', 2.4)}${T('welP')}</span>` : ''}
+      <b class="cv-ct">${o.title || T('plie')}</b>
+      <span class="cv-cs">${o.sub || T('unl')}</span>
+      ${o.g ? `<span class="cv-cg" dir="ltr"><em>+${pwEur(o.g)}</em> ${T('won')}</span>` : ''}
+    </div><span class="cv-skip">${T('skip')}</span>`;
+  const end = () => { if (done) return; done = true; el.classList.add('bye'); then && then(); setTimeout(() => el.remove(), 420); };
+  el.addEventListener('click', end);
+  host.appendChild(el);
+  setTimeout(end, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1200 : 2300);
+}
+/* Après paiement / courrier offert : où aller */
+function cvUnlocked(how) {
+  const c = pwCtx(), g = cvLog(), prem = how === 'm';
+  if (c === 'real') { S.real.paid = true; if (how === 'free' && !S.real.demo) S.freeUsed = 'reel'; }
+  else if (how !== 'm' && c === 'doc') S.freeUsed = S.doc;
+  if (prem) S.premium = true;
+  closeSheet();
+  const amende = c === 'doc' && S.doc === 'amende';
+  if (amende) S.reminders = true;
+  cvCelebrate({ prem, g: c === 'profil' ? 0 : g, sub: amende ? pwT('remind') : c === 'profil' ? pwT('premS') : null }, () => {
+    if (c === 'real') return openDossier();
+    if (c === 'profil' || amende) return rerender();
+    go(S.after || 'solutions');
+  });
 }
 function resultCAF() {
   const d = DOCS.caf, n = daysLeft(d.deadline), u = urg(n);
@@ -933,11 +1009,29 @@ V.historique = () => {
 </section>`;
 };
 
+/* Bloc Premium du profil : état gratuit / premium, gains repérés (seulement ceux de tes courriers débloqués) */
+function premBlock() {
+  const G = S.gains || [], g = G.reduce((a, x) => a + (x.g || 0), 0), t = G.reduce((a, x) => a + (x.t || 0), 0);
+  const won = G.length ? `<div class="cv-pf-won"><div><small>Repéré pour toi</small><b dir="ltr">${g ? pwEur(Math.round(g * 100) / 100) : '≈ ' + dur(t)}</b></div><span>${G.length} courrier${G.length > 1 ? 's' : ''} débloqué${G.length > 1 ? 's' : ''}<em>estimation de l'analyse</em></span></div>` : '';
+  if (S.premium) return `<div class="cv-pf on">
+      <div class="cv-pf-top"><span class="cv-pf-ic">${I('crown', 18, '#1B1340', 2.2)}</span><div><small>Ton offre</small><b>Premium</b></div><span class="cv-pf-st"><i></i>Actif</span></div>
+      <p class="cv-pf-p">Solutions, lettres et rappels pour tous tes courriers. 4,99&nbsp;€/mois, sans engagement.</p>
+      ${won}
+      <div class="cv-pf-foot"><span>Démo : aucun paiement réel</span><button class="cv-pf-off" data-act="unsub">Arrêter Premium</button></div>
+    </div>`;
+  return `<div class="cv-pf">
+      <div class="cv-pf-top"><span class="cv-pf-ic free">${I('sparkles', 18, 'currentColor', 2.2)}</span><div><small>Ton offre</small><b>Gratuit</b></div><span class="cv-pf-st ${S.freeUsed ? 'used' : ''}">${I('gift', 13, 'currentColor', 2.4)}${S.freeUsed ? 'Offert utilisé' : '1 courrier offert'}</span></div>
+      <p class="cv-pf-p">L'analyse de tes courriers est gratuite. Les solutions clé en main : 1,99&nbsp;€ par courrier ou 4,99&nbsp;€/mois.</p>
+      ${won}
+      <button class="btn cv-pf-go" data-act="paywall" data-from="profil">${I('crown', 17, 'currentColor', 2.2)}Découvrir Premium</button>
+    </div>`;
+}
 V.profil = () => `
 <section class="screen light acc acc-prof">
   <header class="homebar"><h1 class="ah-h1">Profil</h1><span></span></header>
   <div class="scroll pad tabpad">
     <div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration (fictif)</small></div></div>
+    ${premBlock()}
     <div class="sec"><h2>Réglages</h2></div>
     <div class="card list">
       <div class="row static theme-row"><span class="fi violet">${I('moon', 18, 'currentColor', 2)}</span><span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage" style="--i:${['auto', 'light', 'dark'].indexOf(S.theme)}">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
@@ -2310,7 +2404,11 @@ app.addEventListener('click', e => {
     }
     case 'bancrun': return bancRun();
     case 'bancopen': { const it = S.banc[+ds.i]; if (!it || !it.data) return; S.real = { pages: it.pages, lang: 'fr', data: it.data, bench: it.id, rec: it.rec }; return go('reel', 1); }
-    case 'regler': return openDossier();
+    case 'regler': { // 1er courrier offert, puis paywall (sauf banc d'essai ou solution déjà débloquée)
+      const R = S.real;
+      if (R && R.data && R.data.courrier !== false && !R.bench && !R.dossier && !R.paid && !S.premium) { S.after = 'dossier'; return sheet(paywall()); }
+      return openDossier();
+    }
     case 'dans': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; return answer(ds.v === '?' ? dui(1) : D.cur.choix[+ds.i]); }
     case 'dfree': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; sheet(`<div class="ds-fq"><span class="ds-ava">${brandIcon(24)}</span><small>${duk('asks')}</small></div><h3>${esc(D.cur.question)}</h3><p>${duk('freeP')}</p><div class="ds-fw"><textarea class="ds-free" data-dfree rows="4" maxlength="400" dir="auto" placeholder="${esc(duk('freePh'))}"></textarea><button class="ds-mic big" data-act="dmicfree" aria-label="${gui('speak')}">${I('mic', 22, 'currentColor', 2.2)}</button></div><p class="ds-fp">${I('mic', 13, 'currentColor', 2.4)} ${gui('voice')}</p><button class="btn" data-act="dfreego">${I('send', 18, '#fff')}${duk('freeSend')}</button>`); setTimeout(() => { const t = document.querySelector('[data-dfree]'); t && t.focus(); }, 350); return; }
     case 'dvoice': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; b.dataset.act = 'dfree'; b.click(); b.dataset.act = 'dvoice'; setTimeout(() => { const m = document.querySelector('[data-act="dmicfree"]'); m && m.click(); }, 380); return; }
@@ -2385,10 +2483,11 @@ app.addEventListener('click', e => {
     case 'importdemo': {
       closeSheet(); return setTimeout(startDemoReal, 250);
     }
-    case 'paywall': S.after = S.doc === 'amende' ? null : 'solutions'; return sheet(paywall());
-    case 'plan': S.plan = ds.p; return sheet(paywall());
-    case 'subscribe': { const m = (S.plan || 'm') === 'm'; if (m) S.premium = true; else S.freeUsed = S.doc; closeSheet(); toast(m ? 'Premium activé (démo)' : 'Courrier débloqué (démo)'); if (S.doc === 'amende') { S.reminders = true; return; } return setTimeout(() => go(S.after || 'solutions'), 350); }
-    case 'usefree': S.freeUsed = S.doc; closeSheet(); toast('Ton courrier offert est utilisé'); if (S.doc === 'amende') return; return setTimeout(() => go(S.after || 'solutions'), 350);
+    case 'paywall': S.after = ds.from === 'profil' ? 'stay' : S.doc === 'amende' ? null : 'solutions'; return sheet(paywall());
+    case 'plan': { S.plan = ds.p; const c = document.querySelector('#sheet .sheet-card'); if (!c) return sheet(paywall()); c.innerHTML = paywall(); c.firstElementChild.classList.add('cv-still'); return; }
+    case 'subscribe': return cvUnlocked((S.plan || 'm') === 'm' ? 'm' : 'u');
+    case 'usefree': return cvUnlocked('free');
+    case 'unsub': S.premium = false; toast('Premium arrêté (démo, rien n\'était payé)'); return rerender();
     case 'attdel': { const key = S.doc + S.sol + ds.k; (S.att[key] || []).splice(+ds.i, 1); return rerender(); }
     case 'share': {
       const files = needs().flatMap(n => attOf(n.k));
@@ -2415,7 +2514,7 @@ app.addEventListener('click', e => {
     case 'close': return closeSheet();
     case 'remind': S.reminders = !S.reminders; toast(S.reminders ? 'Rappels activés : 7 jours avant et la veille' : 'Rappels désactivés', S.reminders); return rerender();
     case 'big': S.big = !S.big; return rerender();
-    case 'restart': Object.assign(S, { stack: [], sent: {}, premium: false, freeUsed: null, plan: 'm', sol: 0, months: 6, doc: 'caf', scanDoc: 'caf', selDay: null, calY: 2026, calM: 11 }); S.screen = 'bienvenue'; return render(0);
+    case 'restart': Object.assign(S, { stack: [], sent: {}, premium: false, freeUsed: null, gains: [], plan: 'm', sol: 0, months: 6, doc: 'caf', scanDoc: 'caf', selDay: null, calY: 2026, calM: 11 }); S.screen = 'bienvenue'; return render(0);
   }
 });
 document.getElementById('sheet').addEventListener('click', e => {
