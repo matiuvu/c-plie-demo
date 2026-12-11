@@ -1,0 +1,8 @@
+/* Zone i18n : réglages pour les langues autres que le français (RTL, écritures non latines). Aucun effet en français. */
+/* Scanner en arabe, ourdou, persan, dari, pachto : titre et étapes à droite */
+.rx-screen .an-head[dir=rtl]{text-align:right}
+.rx-screen .an-head[dir=rtl] .rx-eye .as{left:auto;right:0}
+.rx-screen .an-head[dir=rtl] .an-status.id::before{margin:0 0 0 10px}
+/* Écritures cursives ou à signes combinés : pas d'espacement négatif ni de capitales forcées (lettres collées, signes coupés) */
+:is(:lang(ar),:lang(fa),:lang(prs),:lang(ps),:lang(ur),:lang(hi),:lang(pa),:lang(bn),:lang(ta),:lang(si),:lang(am),:lang(ti),:lang(ka),:lang(hy),:lang(zh)) :is(h1,h2,h3,b,small,em,span,.an-status){letter-spacing:0!important}
+:is(:lang(ar),:lang(fa),:lang(prs),:lang(ps),:lang(ur),:lang(hi),:lang(pa),:lang(bn),:lang(ta),:lang(si)) :is(h1,h2,h3,.an-status){line-height:1.35}

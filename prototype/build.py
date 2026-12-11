@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 icons = json.loads((SRC / 'icons.json').read_text())
 prompts = (SRC / 'prompts.js').read_text()
 js = (SRC / 'app.js').read_text().replace('__ICONS__', json.dumps(icons)).replace('/*PROMPTS*/', prompts)
+# Traductions de l'interface (41 langues), injectées juste après les dictionnaires de app.js
+js = js.replace('/*I18N*/', (SRC / 'i18n.js').read_text() if (SRC / 'i18n.js').exists() else '')
 
 import base64
 FONTS = ROOT / 'brand' / 'fonts'
