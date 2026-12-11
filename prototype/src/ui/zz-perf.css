@@ -1,0 +1,27 @@
+/* zz-perf.css — performance des animations, SANS changer le rendu.
+   Chargé en dernier. Chaque règle remplace une animation qui obligeait le téléphone à
+   recalculer la mise en page ou à repeindre à chaque image (top, left, box-shadow,
+   background-position) par la même animation en transform/opacity, que la carte
+   graphique joue seule. Même trajectoire, même durée, même courbe. */
+
+/* Point orange du badge « DÉMO » (sur tous les écrans, en boucle, sous un flou d'arrière-plan) :
+   l'anneau n'est plus un box-shadow animé mais un disque qui grandit (rayon 5,5 → 7,5 px ; boîte de 16 px alignée sur les pixels) et pâlit (0,2 → 0,06). */
+.demo::before{animation:none;box-shadow:none}
+.demo::after{content:'';position:absolute;left:3px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;
+  background:rgba(245,158,11,.2);transform:scale(.6875);animation:demoRing 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes demoRing{50%{transform:scale(.9375);opacity:.3}}
+
+/* Accueil : faisceau du scanner (top:8px → 82px) */
+@keyframes ahSweep{from{transform:translateY(0)}to{transform:translateY(74px)}}
+/* Accueil : faisceau de l'illustration (top:-10px → 190px) */
+@keyframes awBeam{0%{transform:translateY(-10px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(190px);opacity:0}}
+
+/* Carte du gain : reflet (left:-70% → 130% du parent ; le reflet fait 60 % de large → 200/60 = 333,33 % de sa largeur) */
+@keyframes rwSheen{from{transform:translateX(0) skewX(-14deg)}to{transform:translateX(333.3333%) skewX(-14deg)}}
+
+/* Bouton « Régler » : reflet en boucle. Avant : background-position -200% → 200% sur une image 2× plus large.
+   Maintenant : un calque 2× plus large qui glisse de +100 % à -100 % de sa largeur (mêmes positions). */
+.rl-screen .rl-cta::after{right:auto;width:200%;background-size:100% 100%;background-position:0 0;transform:translateX(100%)}
+@keyframes rlShine{0%{transform:translateX(100%)}40%,100%{transform:translateX(-100%)}}
+
+@media (prefers-reduced-motion:reduce){.demo::after{animation:none}}
