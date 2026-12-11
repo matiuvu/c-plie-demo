@@ -4984,13 +4984,25 @@ async function translateData(src, lang, signal) { // traduit seulement les texte
   if (t && typeof t === 'object') TR_KEYS.forEach(k => { if (t[k] == null || d[k] == null) return; if (k === 'gain' && typeof d.gain === 'object') { if (t.gain && t.gain.phrase) d.gain.phrase = t.gain.phrase; } else if (Array.isArray(d[k]) && (!Array.isArray(t[k]) || t[k].length !== d[k].length)) return; else d[k] = t[k]; });
   return d;
 }
+/* Démo du site public (sans moteur IA) : un courrier FICTIF et une analyse écrite à l'avance, pour vivre le vrai parcours */
+const DEMO_IMG = 'demo/courrier-fictif.jpg';
+const DEMO_A = { courrier: true, demo: true, organisme: 'Arvel Recouvrement (fictif)', type: 'Mise en demeure', titre: 'On te réclame 289 € pour une box internet', en_clair: 'Une société de recouvrement réclame une facture Lumio Télécom impayée de 220 €, plus 69 € de frais.', sens: 'payer', montant: '289,00 €', date_limite: '18 décembre 2026, délai commercial seulement', gain: { euros: 69, sens: 'evite', temps: 75, complexite: 3, phrase: 'Les 69 € de frais ne sont pas dus : tu peux refuser de les payer.' }, zones: [{ quoi: 'organisme', page: 1, x: 31, y: 9 }, { quoi: 'montant', page: 1, x: 84, y: 55 }, { quoi: 'date', page: 1, x: 40, y: 58 }, { quoi: 'danger', page: 1, x: 50, y: 52.5 }, { quoi: 'reference', page: 1, x: 24, y: 32 }], date_note: null, urgence: 'moyenne', risque: 'Sans réponse, ils peuvent saisir un juge. Mais les 69 € de frais ne sont pas dus.', options: [{ titre: 'Contester les 69 € de frais', quand: 'Toujours' }, { titre: 'Payer seulement 220 €', quand: 'Si la facture est juste' }], a_verifier: ['Les frais de recouvrement de 69 € : sans décision de justice, ils restent à la charge du créancier.', 'La facture date de mars 2025 : vérifie que tu ne l\'as pas déjà payée.'], references: [{ nom: 'Dossier', valeur: 'ARV-55120' }], extraits: ['Arvel Recouvrement, 12 rue des Lilas, 69003 Lyon', 'Dossier n° ARV-55120 — Créancier : Lumio Télécom', 'Facture Lumio Télécom du 14/03/2025 : 220,00 €', 'Frais de recouvrement : 69,00 €', 'Total à payer : 289,00 €', 'Sans paiement avant le 18 décembre 2026'], premiere_question: { question: 'As-tu déjà payé tout ou partie de cette facture Lumio ?', pourquoi: 'Si tu as déjà payé, la lettre demandera l\'arrêt des poursuites.', choix: ['Non, rien payé', 'Oui, en partie', 'Oui, tout payé'] } };
+const DEMO_Q2 = { etape: 'question', question: 'La somme de 220 € te semble-t-elle juste ?', pourquoi: 'Si la facture est fausse, on la conteste aussi.', choix: ['Oui, c\'est juste', 'Non, c\'est trop', 'Je ne me souviens plus'] };
+const DEMO_SOL = { etape: 'solution', verdict: 'Ne paie pas les 69 € : conteste-les par e-mail', pourquoi: 'Sans décision de justice, les frais de recouvrement sont à la charge du créancier. Tu dois seulement la facture de 220 €.', gain: '69 € de frais en moins', gain_euros: 69, gain_sens: 'evite', complexite: 3, temps_gagne: 75, a_payer: '220,00 €', a_payer_quand: 'en une fois, par virement', date_limite: 'ven. 18 déc. 2026', date_conseil: 'Envoie ta réponse avant le 15 : les fêtes ralentissent tout.', etapes: [{ titre: 'Envoie la lettre par e-mail', detail: 'Touche « E-mail » plus bas : tout est déjà rempli. Relis et envoie.', quand: 'Aujourd\'hui', type: 'envoyer', lien: null }, { titre: 'Paie 220 € à Lumio Télécom, pas plus', detail: 'Par virement, avec la référence ARV-55120 dans le libellé.', quand: 'Avant le 18 décembre', type: 'payer', lien: null }, { titre: 'Garde les preuves', detail: 'Capture du virement et de l\'e-mail envoyé.', quand: 'Après l\'envoi', type: 'documents', lien: null }], documents: [{ nom: 'Copie de la facture Lumio', detail: 'Dans ton espace client Lumio', obligatoire: false }], message: { canal_conseille: 'email', canal_pourquoi: 'Un e-mail suffit ici : aucun délai légal, et il te sert de preuve.', destinataire: 'Arvel Recouvrement, service recouvrement', email: 'contact@arvel.example', adresse_postale: '12 rue des Lilas\n69003 Lyon', expediteur: 'Inès Moreau\n8 allée des Tilleuls\n31000 Toulouse', ville: 'Toulouse', objet: 'Dossier ARV-55120 : contestation des frais de recouvrement', corps: 'Madame, Monsieur,\n\nJe fais suite à votre courrier du 2 décembre 2026 concernant le dossier ARV-55120.\n\nJe conteste les 69,00 € de frais de recouvrement. Selon l\'article L111-8 du code des procédures civiles d\'exécution, sans titre exécutoire, ces frais restent à la charge du créancier.\n\nJe règle la somme de 220,00 € par virement le [date du virement].\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Ton prénom et nom]', champs: [{ cle: '[date du virement]', aide: 'Le jour où tu feras le virement de 220 €', exemple: '15 décembre 2026' }, { cle: '[Ton prénom et nom]', aide: 'Ton prénom et ton nom', exemple: 'Inès Moreau' }] }, apres: 'Arvel doit te répondre. S\'ils maintiennent les frais, reviens : on prépare la suite.', prudence: 'Si tu reçois une convocation au tribunal, appelle le 3039 (numéro national d\'accès au droit).' };
+const demoWait = (ms, signal, v) => new Promise((ok, ko) => { const t = setTimeout(() => ok(JSON.parse(JSON.stringify(v))), ms); signal && signal.addEventListener('abort', () => { clearTimeout(t); ko({ code: 'cancelled' }); }); });
+async function startDemoReal() {
+  let blob; try { blob = await (await fetch(DEMO_IMG)).blob(); } catch (e) { return toast('Exemple indisponible. Vérifie ta connexion.', false); }
+  S.real = { pages: [{ blob, url: URL.createObjectURL(blob) }], lang: 'fr', data: null, demo: true };
+  camStop(); go('lecture', 1); runReal();
+}
 async function runReal() {
   const R = S.real; if (!R) return;
   R.ctl && R.ctl.abort(); R.ctl = new AbortController(); R.data = null; R.err = null; if (R.dossier && R.dossier.ctl) R.dossier.ctl.abort(); R.dossier = null;
   try {
     // Même courrier déjà analysé (dans cette session) : on traduit l'analyse au lieu de la refaire → mêmes résultats, plus vite
-    const key = await pagesKey(R.pages), hit = key && ACACHE.get(key); let d;
-    if (hit && hit.lang === R.lang) d = JSON.parse(JSON.stringify(hit.data));
+    const key = R.demo ? null : await pagesKey(R.pages), hit = key && ACACHE.get(key); let d;
+    if (R.demo) d = await demoWait(6500, R.ctl.signal, DEMO_A);
+    else if (hit && hit.lang === R.lang) d = JSON.parse(JSON.stringify(hit.data));
     else if (hit && SAMPLE) d = await translateData(hit.data, R.lang, R.ctl.signal);
     else {
       d = SAMPLE_IMG ? await SAMPLE.json(realPrompt(langOf(R.lang)[2], R.pages.length), { images: R.pages.map(p => p.blob), modelTier: 'complex', signal: R.ctl.signal }) : await engineJSON(R.lang, R.pages, R.ctl.signal);
@@ -5129,7 +5141,7 @@ V.reel = () => {
 <section class="screen light rl-screen ${first ? 'rl-in' : ''} ${rv ? 'rl-rv' : ''}">
   ${hdr(R.bench ? esc(R.bench) : esc(rui('title')), true, langs)}
   <div class="scroll pad">
-    <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"><div class="rl-meta">${I('badge-check', 14, 'currentColor', 2.4)}${rui('real')}${pg ? ` · ${pg} ${rui('pages')}` : ''}</div>${body}</div>
+    <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"><div class="rl-meta">${I('badge-check', 14, 'currentColor', 2.4)}${S.real && S.real.demo ? 'Exemple fictif' : rui('real')}${pg ? ` · ${pg} ${rui('pages')}` : ''}</div>${body}</div>
     <p class="rl-legal">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. Ta photo n'est pas gardée par C-Plié.</p>
   </div>
   <div class="dock" dir="${L[3] ? 'rtl' : 'ltr'}">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : !locked ? `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${dui(8)}${I('arrow-right', 18, '#fff', 2.4)}</button>` : `<button class="btn ds-go rl-cta" data-act="regler"><span class="rc-t"><b>${gui('cta')}</b><small>${I('gift', 13, 'currentColor', 2.4)}${gui('free')}</small></span><i class="rc-go">${I('arrow-right', 18, 'currentColor', 2.6)}</i></button>`}</div>
@@ -5162,7 +5174,7 @@ V.lecture = () => {
       ${P.length > 1 ? `<span class="rx-pgn" data-lpg>1 / ${P.length}</span>` : ''}
     </div></div>
   </div>
-  <div class="rx-foot"><p class="rx-priv">${I('shield-check', 13, 'currentColor', 2.4)}<span>${P.length > 1 ? 'Tes pages sont envoyées' : 'Ta photo est envoyée'} ${SAMPLE_IMG ? 'à Claude avec ton compte' : 'à l\'IA de C-Plié'}, seulement pour cette analyse. Rien n'est gardé.</span></p></div>
+  <div class="rx-foot"><p class="rx-priv">${I('shield-check', 13, 'currentColor', 2.4)}<span>${S.real && S.real.demo ? 'Exemple fictif : courrier inventé, analyse préparée à l\'avance. Avec tes propres courriers, c\'est l\'IA qui lit.' : `${P.length > 1 ? 'Tes pages sont envoyées' : 'Ta photo est envoyée'} ${SAMPLE_IMG ? 'à Claude avec ton compte' : 'à l\'IA de C-Plié'}, seulement pour cette analyse. Rien n'est gardé.`}</span></p></div>
 </section>`;
 };
 /* Passe d'une position en % de la photo à une position en % de la feuille recadrée */
@@ -5363,6 +5375,7 @@ function mensHTML(m) {
   <button class="btn ds-mok" data-act="dmens">${I('check', 19, '#fff', 2.6)}${duk('pick')}</button>`;
 }
 async function stepJSON(R, signal) {
+  if (R.demo) return demoWait(2600, signal, R.dossier.qa.length < 2 ? DEMO_Q2 : DEMO_SOL);
   if (SAMPLE) return SAMPLE.json(stepPrompt(R, langOf(R.lang)[2]), { modelTier: 'complex', signal });
   const base = { ...R.data }; delete base.premiere_question;
   let r;
@@ -5958,8 +5971,7 @@ app.addEventListener('click', e => {
         </div>`);
     }
     case 'importdemo': {
-      closeSheet(); S.doc = S.scanDoc = 'caf'; S.fileName = { caf: 'courrier_caf.pdf', amende: 'avis_contravention.pdf', recouv: 'mise_en_demeure.pdf' }[S.scanDoc];
-      return setTimeout(() => go('analyse', 1), 250);
+      closeSheet(); return setTimeout(startDemoReal, 250);
     }
     case 'paywall': S.after = S.doc === 'amende' ? null : 'solutions'; return sheet(paywall());
     case 'plan': S.plan = ds.p; return sheet(paywall());
