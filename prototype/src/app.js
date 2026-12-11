@@ -1514,28 +1514,28 @@ V.lecture = () => {
   const P = S.real ? S.real.pages : [];
   return `
 <section class="screen dark an-screen rx-screen">
-  <button class="iconbtn rx-x" data-act="realstop" aria-label="Annuler">${I('x', 20, '#fff', 2.2)}</button>
-  <div class="an-head"><h1>Analyse en cours</h1>
-    <div class="an-steps">${AN_STEPS.map((t, i) => `<span class="as ${i ? '' : 'on'}" data-s="${i}"><i>${I('check', 10, '#fff', 3.4)}</i>${t}</span>`).join('')}</div>
-    <div class="an-prog"><i></i><b class="an-pct">0 %</b></div>
-    <p class="an-status" aria-live="polite">Je cadre ton courrier…</p></div>
+  <div class="rx-top">
+    <button class="iconbtn rx-x" data-act="realstop" aria-label="Annuler">${I('x', 19, '#fff', 2.2)}</button>
+    <div class="an-prog" aria-hidden="true"><i></i></div>
+    <b class="an-pct">0 %</b>
+  </div>
+  <div class="an-head">
+    <div class="an-steps rx-eye">${[...AN_STEPS, ''].map((t, i) => `<span class="as ${i ? '' : 'on'}" data-s="${i}"><em>${i < AN_STEPS.length ? `${i + 1}/${AN_STEPS.length}` : I('check', 11, 'currentColor', 3.2)}</em><span>${t}</span></span>`).join('')}</div>
+    <h1 class="an-status" aria-live="polite">Je cadre ton courrier…</h1>
+  </div>
   <div class="hx rx lock">
     <div class="hx-floor"></div><div class="hx-halo"></div>
-    ${Array.from({ length: 14 }, (_, i) => `<i class="hx-dot" style="--x:${(i * 37) % 100}%;--d:${(i % 7) * .35}s;--s:${2 + (i % 4)}px"></i>`).join('')}
-    <div class="hx-orbit"><i></i><i></i></div>
+    ${Array.from({ length: 10 }, (_, i) => `<i class="hx-dot" style="--x:${(i * 37) % 100}%;--d:${(i % 7) * .45}s;--s:${2 + (i % 3)}px"></i>`).join('')}
     <div class="hx-sc"><div class="hx-doc">
-      <div class="hx-paper rx-paper">${P.map((p, i) => `<div class="rx-pg ${i ? '' : 'on'}" data-pg="${i}"><img src="${p.url}" alt="Page ${i + 1} de ton courrier"><div class="rx-marks"></div></div>`).join('')}</div>
+      <div class="hx-paper rx-paper">${P.map((p, i) => `<div class="rx-pg ${i ? '' : 'on'}" data-pg="${i}"><img src="${p.url}" alt="Page ${i + 1} de ton courrier"><div class="rx-marks"></div></div>`).join('')}<i class="rx-spot"></i><i class="rx-sweep"></i></div>
       <div class="hx-holo"></div>
       <div class="hx-laser"></div>
       <span class="hx-c c1"></span><span class="hx-c c2"></span><span class="hx-c c3"></span><span class="hx-c c4"></span>
-      <div class="hx-ok">${I('check', 26, '#fff', 3)}</div>
+      <div class="hx-ok">${I('check', 24, '#fff', 3.2)}</div>
       ${P.length > 1 ? `<span class="rx-pgn" data-lpg>1 / ${P.length}</span>` : ''}
     </div></div>
-    <div class="hx-id"></div>
-    <div class="hx-verify"></div>
   </div>
-  <svg class="hx-beams" aria-hidden="true"></svg>
-  <div class="hx-chips"><p class="rx-priv">${I('shield-check', 13, '#8EF0C4', 2.4)}${P.length > 1 ? 'Tes pages sont envoyées' : 'Ta photo est envoyée'} ${SAMPLE_IMG ? 'à Claude avec ton compte' : 'à l\'IA de C-Plié'}, seulement pour cette analyse. Rien n'est gardé.</p></div>
+  <div class="rx-foot"><p class="rx-priv">${I('shield-check', 13, 'currentColor', 2.4)}<span>${P.length > 1 ? 'Tes pages sont envoyées' : 'Ta photo est envoyée'} ${SAMPLE_IMG ? 'à Claude avec ton compte' : 'à l\'IA de C-Plié'}, seulement pour cette analyse. Rien n'est gardé.</span></p></div>
 </section>`;
 };
 /* Passe d'une position en % de la photo à une position en % de la feuille recadrée */
@@ -1584,7 +1584,7 @@ function lectureAnim() {
     let w = 230, h = 296;
     if (img && img.naturalWidth) { const a = img.naturalWidth * c.w / (img.naturalHeight * c.h); w = h * a; if (w > 250) { w = 250; h = w / a; } w = Math.max(170, w); }
     doc.style.setProperty('--w', w.toFixed(0) + 'px'); doc.style.setProperty('--h', h.toFixed(0) + 'px');
-    const k = Math.max(.5, Math.min(1.15, (hx.clientHeight - 30) / (h + 34), (hx.clientWidth - 60) / (w + 34)));
+    const k = X.k = Math.max(.5, Math.min(1.3, (hx.clientHeight - 28) / (h + 30), (hx.clientWidth - 56) / (w + 30)));
     sc.querySelector('.hx-sc').style.setProperty('--k', k.toFixed(3));
   };
   pgs.forEach((pg, i) => { const img = pg.querySelector('img'), go = () => { X.bands[i] = textBands(img); const c = X.bands[i].crop; if (c.w < 100 || c.h < 100) img.style.cssText = `position:absolute;max-width:none;width:${(10000 / c.w).toFixed(2)}%;height:${(10000 / c.h).toFixed(2)}%;left:${(-c.l / c.w * 100).toFixed(2)}%;top:${(-c.t / c.h * 100).toFixed(2)}%`; pg.querySelector('.rx-marks').innerHTML = X.bands[i].map((b, k) => `<i class="rx-ln" data-k="${k}" style="top:${b.t.toFixed(2)}%;height:${b.h.toFixed(2)}%;left:${b.l.toFixed(2)}%;width:${b.w.toFixed(2)}%"></i>`).join(''); if (!i) fit(); }; img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true }); });
@@ -1612,66 +1612,100 @@ function lectureAnim() {
 /* Change la phrase d'état ; petite transition seulement quand la phrase change (pas pour le compteur de lignes) */
 function rxSay(st, t) { if (!st || st.textContent === t) return; const k = s => s.replace(/\d+/g, ''); const sw = k(st.textContent) !== k(t); st.textContent = t; if (sw) { st.classList.remove('sw'); void st.offsetWidth; st.classList.add('sw'); } }
 const ZCOL = { organisme: 'v', montant: 'r', date: 'y', reference: 'b', danger: 'r' };
-function lectureDone(R) { // l'IA a répondu : on surligne ce qu'elle a trouvé, en couleurs, puis le résultat
+/* Textes trouvés par l'IA, mis en forme pour l'étiquette : MAJUSCULES adoucies, partie principale + précision */
+function rxNice(v) {
+  v = String(v || '').replace(/\s+/g, ' ').trim(); if (!v) return ['', ''];
+  const SMALL = /^(de|du|des|la|le|les|et|à|au|aux|en|sur|pour|d|l)$/i;
+  const soft = t => { const L = t.replace(/[^\p{L}]/gu, ''); if (L.length < 5 || L !== L.toUpperCase()) return t; return t.split(/(\s+|-|['’])/).map((w, i) => !/\p{L}/u.test(w) ? w : w.length <= 3 && !SMALL.test(w) ? w : i && SMALL.test(w) ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase()).join(''); };
+  const m = v.match(/^(.{4,}?)(?:\s+[—–-]\s+|\s*,\s+|\s*;\s*|\s+(?=\())(.+)$/);
+  let a = soft(m ? m[1] : v), b = m ? soft(m[2]) : '';
+  a = a.charAt(0).toUpperCase() + a.slice(1);
+  return [a, b];
+}
+function lectureDone(R) { // l'IA a répondu : la caméra passe d'un élément trouvé à l'autre, sur la feuille, puis vérifie et conclut
   const sc = app.querySelector('.screen:last-child'), d = R.data || {};
   const go2 = () => { if (S.real !== R || S.screen !== 'lecture') return; S.stack = S.stack.filter(x => x !== 'lecture'); S.screen = 'reel'; render(1); };
   if (!sc || !sc.classList.contains('rx-screen') || !sc._rx) return go2();
-  sc.classList.add('got'); const X = sc._rx, hx = sc.querySelector('.hx'), st = sc.querySelector('.an-status'), beams = sc.querySelector('.hx-beams');
+  sc.classList.add('got'); const X = sc._rx, hx = sc.querySelector('.hx'), st = sc.querySelector('.an-status'), doc = sc.querySelector('.hx-doc'), spot = sc.querySelector('.rx-spot');
   const bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct'), pgs = [...sc.querySelectorAll('.rx-pg')], lp = sc.querySelector('[data-lpg]');
   const at = (ms, f) => timers.push(setTimeout(() => { if (S.real === R && S.screen === 'lecture') f(); }, ms));
   const prog = (to, dur) => { const from = X.pv, t0 = performance.now(); const f = t => { if (!bar.isConnected) return; const p = Math.min(1, (t - t0) / dur); X.pv = from + (to - from) * p; bar.style.width = X.pv + '%'; pct.textContent = Math.round(X.pv) + ' %'; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
   const step = k => sc.querySelectorAll('.as').forEach((e, i) => { e.classList.toggle('on', i === k); e.classList.toggle('ok', i < k); });
   sc.addEventListener('click', e => { if (!e.target.closest('[data-act]')) go2(); });
   hx.classList.remove('scan'); hx.classList.add('read'); sc.querySelectorAll('.rx-ln').forEach(e => e.classList.add('rd'));
-  if (d.courrier === false) { step(4); prog(100, 400); st.textContent = 'C\'est lu.'; return at(800, go2); }
+  // La feuille se pose à plat : on fige l'animation de flottement là où elle en est, puis la « caméra » prend le relais
+  const tr = getComputedStyle(doc).transform; doc.style.animation = 'none'; doc.style.transform = tr === 'none' ? '' : tr; void doc.offsetWidth;
+  doc.classList.add('cam'); doc.style.transform = 'translate3d(0,0,0) scale(1)';
+  if (d.courrier === false) { step(4); prog(100, 400); rxSay(st, 'C\'est lu.'); return at(800, go2); }
   const A = v => Array.isArray(v) ? v.filter(Boolean) : [], ref = A(d.references)[0], bad = A(d.a_verifier);
-  const short = (v, n) => { v = String(v || '').trim(); return v.length > n ? v.split(/[,;(]/)[0].trim() : v; };
-  const chips = [['organisme', 'Expéditeur', d.organisme, 'v'], ['montant', d.sens === 'recevoir' ? 'Tu vas recevoir' : d.sens === 'payer' ? 'À payer' : 'Montant', d.montant, d.sens === 'recevoir' ? 'g' : 'r'], ['date', 'Date limite', d.date_limite && short(d.date_limite, 18), 'y'], bad.length ? ['danger', 'À vérifier', bad.length > 1 || String(bad[0]).length > 22 ? `${bad.length} point${bad.length > 1 ? 's' : ''} suspect${bad.length > 1 ? 's' : ''}` : bad[0], 'r'] : ['reference', ref ? String(ref.nom || 'Référence') : 'Référence', ref && ref.valeur, 'b']].filter(c => c[2]).slice(0, 4);
-  sc.querySelector('.hx-chips').innerHTML = chips.map((c, i) => `<div class="hx-chip ${c[3]}" data-c="${i}"><small><i></i>${esc(c[1])}</small><b data-final="${esc(String(c[2]))}">${esc(String(c[2]))}</b></div>`).join('');
-  const org = String(d.organisme || ''), col = ORGC[[...org].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
-  sc.querySelector('.hx-id').innerHTML = `<span class="rl-av" style="background:${col}">${esc(org.trim().charAt(0).toUpperCase() || '?')}</span><span><small>Document reconnu</small><b>${esc(org.slice(0, 34))}</b><em>${esc(String(d.type || '').slice(0, 40))}</em></span>${I('circle-check', 18, '#34D399', 2.4)}`;
-  const Z = A(d.zones).filter(z => ZCOL[z.quoi] && isFinite(+z.y));
-  sc.classList.add('chipsin'); setTimeout(() => X.fit && X.fit(), 30);
+  const items = [
+    ['organisme', 'Expéditeur', 'building-2', d.organisme, 'v'],
+    ['montant', d.sens === 'recevoir' ? 'Tu vas recevoir' : d.sens === 'payer' ? 'À payer' : 'Montant', 'euro', d.montant, d.sens === 'recevoir' ? 'g' : 'r'],
+    ['date', 'Date limite', 'calendar-days', d.date_limite, 'y'],
+    bad.length ? ['danger', 'À vérifier', 'triangle-alert', bad.length > 1 ? `${bad.length} points suspects, ${bad[0]}` : bad[0], 'r'] : ['reference', ref ? String(ref.nom || 'Référence') : 'Référence', 'file-text', ref && ref.valeur, 'b']
+  ].filter(c => c[3] && String(c[3]).trim()).slice(0, 4).map(([q, lab, ic, v, c]) => ({ q, lab, ic, v: rxNice(v), c }));
+  const Z = A(d.zones).filter(z => ZCOL[z.quoi] && isFinite(+z.y)), taken = new Set();
   const mark = (z, cls) => { // la bande de texte la plus proche de la position donnée par l'IA
     const p = Math.max(0, Math.min(pgs.length - 1, (+z.page || 1) - 1)), B = X.bands[p] || [], c = (B.crop) || { t: 0, l: 0, h: 100, w: 100 };
     const y = (+z.y - c.t) / c.h * 100, x = isFinite(+z.x) ? (+z.x - c.l) / c.w * 100 : 50;
-    let b = null, best = 7; B.forEach(c => { const dy = Math.abs(c.t + c.h / 2 - y); if (dy < best) { best = dy; b = c; } });
+    let b = null, best = 7; B.forEach((c, i) => { const dy = Math.abs(c.t + c.h / 2 - y) + (taken.has(p + ':' + i) ? 3.5 : 0); if (dy < best) { best = dy; b = c; b.i = i; } }); // une ligne déjà prise passe après une voisine libre
+    b && taken.add(p + ':' + b.i);
     const box = b ? { t: b.t - .6, h: b.h + 1.2, l: Math.max(0, b.l - 1.5), w: Math.min(100, b.w + 3) } : { t: y - 2, h: 4, l: Math.max(2, x - 22), w: 44 };
+    box.w = Math.min(box.w, 100 - box.l);
     if (pgs.length > 1 && !pgs[p].classList.contains('on')) { pgs.forEach(e => e.classList.remove('on')); pgs[p].classList.add('on'); lp && (lp.textContent = `${p + 1} / ${pgs.length}`); }
     const el = document.createElement('i'); el.className = 'rx-hl ' + cls; el.style.cssText = `top:${box.t}%;height:${box.h}%;left:${box.l}%;width:${box.w}%`;
-    pgs[p].querySelector('.rx-marks').appendChild(el); return el;
+    pgs[p].querySelector('.rx-marks').appendChild(el); return { el, box, p };
   };
-  const beam = (from, k) => {
-    const ch = sc.querySelector(`[data-c="${k}"]`); if (!from || !ch) return;
-    const Rc = sc.getBoundingClientRect(), a = from.getBoundingClientRect(), c = ch.getBoundingClientRect();
-    const x1 = a.left + a.width / 2 - Rc.left, y1 = a.top + a.height / 2 - Rc.top, x2 = c.left + c.width / 2 - Rc.left, y2 = c.top + 4 - Rc.top;
-    const colr = { r: '#FF5C7A', y: '#FFD23F', v: '#C4B2FF', b: '#6CB6FF', g: '#34D399' }[ch.classList[1]] || '#C4B2FF';
-    const dp = `M${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${(y1 + 60).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - 70).toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'bm');
-    g.innerHTML = `<path d="${dp}" stroke="${colr}" stroke-width="5" fill="none" opacity=".35" filter="blur(3px)" pathLength="100" class="bm-p"/><path d="${dp}" stroke="${colr}" stroke-width="1.8" fill="none" pathLength="100" class="bm-p"/><circle r="4" fill="#fff" style="filter:drop-shadow(0 0 6px ${colr})"><animateMotion dur=".55s" fill="freeze" path="${dp}"/></circle><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="5" fill="none" stroke="${colr}" stroke-width="2" class="bm-o"/>`;
-    beams.appendChild(g); setTimeout(() => g.remove(), 1500);
+  // La caméra : centre la ligne trouvée un peu au-dessus du milieu, zoomée pour être lisible ; renvoie sa position à l'écran
+  const cam = box => {
+    const w = doc.offsetWidth, h = doc.offsetHeight, k = X.k || 1, H = hx.clientHeight, Wd = hx.clientWidth;
+    if (!box) { doc.style.transform = 'translate3d(0,0,0) scale(1)'; spot.classList.remove('on'); sc.classList.remove('zoom'); return null; }
+    const s = Math.max(1.5, Math.min(2.1, Wd * .82 / Math.max(1, box.w / 100 * w * k), H * .09 / Math.max(1, box.h / 100 * h * k) * 2.2));
+    const cx = (box.l + box.w / 2) / 100 * w, cy = (box.t + box.h / 2) / 100 * h, dy = -H * .16;
+    doc.style.transform = `translate3d(${(-s * (cx - w / 2)).toFixed(1)}px,${(dy / k - s * (cy - h / 2)).toFixed(1)}px,0) scale(${s.toFixed(3)})`;
+    spot.style.cssText = `top:${box.t}%;height:${box.h}%;left:${box.l}%;width:${box.w}%`; spot.classList.add('on'); sc.classList.add('zoom');
+    const half = box.h / 100 * h * s * k / 2; return { y1: H / 2 + dy - half, y2: H / 2 + dy + half };
   };
-  const GL = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789€#%';
-  const scramble = el => { const fin = el.dataset.final; if (!/\d/.test(fin) || fin.length > 24) return; const t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 650); el.textContent = p >= 1 ? fin : fin.split('').map((c, i) => c === ' ' || i < fin.length * p ? c : GL[Math.floor(Math.random() * GL.length)]).join(''); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
-  const ID = 250, EX = 1250, HIT = 640, VER = EX + chips.length * HIT + 250, TH = VER + 3 * 430 + 350, DONE = TH + 650;
-  rxSay(st, 'C\'est lu ! J\'identifie le courrier…'); step(1); prog(92, 400);
-  at(ID, () => { hx.classList.add('idd'); });
-  at(EX, () => { hx.classList.remove('idd'); prog(96, chips.length * HIT); });
-  const used = new Set();
-  chips.forEach((c, k) => at(EX + 120 + k * HIT, () => {
-    rxSay(st, { organisme: 'Je repère l\'expéditeur…', montant: 'Je repère le montant…', date: 'Je repère la date limite…', danger: 'Je repère ce qui cloche…', reference: 'Je repère la référence…' }[c[0]]);
-    const z = Z.find((z, i) => !used.has(i) && z.quoi === c[0] && used.add(i)); const el = z ? mark(z, c[3]) : null;
-    beam(el || sc.querySelector('.hx-doc'), k);
-    setTimeout(() => { const ch = sc.querySelector(`[data-c="${k}"]`); if (ch) { ch.classList.add('in'); scramble(ch.querySelector('b')); } }, 420);
+  const call = (it, pos) => { // l'étiquette, posée sur la feuille juste sous (ou sur) la ligne trouvée
+    hx.querySelectorAll('.rx-call').forEach(o => { o.classList.add('out'); setTimeout(() => o.remove(), 320); });
+    if (!it) return;
+    const el = document.createElement('div'); el.className = `rx-call ${it.c}`;
+    el.innerHTML = `<span class="rc-ic">${I(it.ic, 17, 'currentColor', 2.2)}</span><span class="rc-tx"><small>${esc(it.lab)}</small><b data-final="${esc(it.v[0])}">${esc(it.v[0])}</b>${it.v[1] ? `<em>${esc(it.v[1])}</em>` : ''}</span>`;
+    hx.appendChild(el);
+    const H = hx.clientHeight, ch = el.offsetHeight; let y = pos ? pos.y2 + 14 : H * .62 - ch / 2, up = false;
+    if (pos && y + ch > H - 6) { y = pos.y1 - 14 - ch; up = true; }
+    el.style.top = Math.max(4, y).toFixed(0) + 'px'; el.classList.toggle('up', up);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+    return el;
+  };
+  const GL = '0123456789';
+  const scramble = el => { const fin = el.dataset.final; if (!/\d/.test(fin) || fin.length > 24) return; const t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 520); el.textContent = p >= 1 ? fin : fin.split('').map((c, i) => !/\d/.test(c) || i < fin.length * p ? c : GL[Math.floor(Math.random() * 10)]).join(''); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const n = items.length, HIT = 1100, F0 = 700, OUT = F0 + n * HIT, VER = OUT + 420, VD = 1150, TH = VER + VD + 200, DONE = TH + 520;
+  step(1); prog(92, 500);
+  rxSay(st, d.type ? rxNice(d.type)[0].slice(0, 46) : 'C\'est lu !'); st.classList.add('id');
+  at(F0 - 60, () => st.classList.remove('id'));
+  const found = [], used = new Set();
+  items.forEach((it, k) => at(F0 + k * HIT, () => {
+    rxSay(st, { organisme: 'Qui t\'écrit', montant: d.sens === 'recevoir' ? 'Ce que tu vas recevoir' : 'Combien on te demande', date: 'Avant quand', danger: 'Ce qui cloche', reference: 'Ta référence' }[it.q]);
+    prog(92 + (k + 1) / n * 5, HIT); call(null);
+    const z = Z.find((z, i) => !used.has(i) && z.quoi === it.q && used.add(i)), m = z ? mark(z, it.c) : null;
+    if (m) found.push({ ...m, warn: it.q === 'danger' });
+    const pos = cam(m && m.box);
+    timers.push(setTimeout(() => { if (!sc.isConnected) return; const el = call(it, pos); el && scramble(el.querySelector('b')); navigator.vibrate && navigator.vibrate(8); }, 330));
   }));
-  at(EX + chips.length * HIT, () => Z.forEach((z, i) => { if (!used.has(i)) mark(z, ZCOL[z.quoi]); }));
-  const checks = [['Montants et calculs vérifiés', 0], ['Délais comparés aux règles officielles', 0], bad.length ? [`${bad.length} point${bad.length > 1 ? 's' : ''} suspect${bad.length > 1 ? 's' : ''} repéré${bad.length > 1 ? 's' : ''}`, 1] : ['Aucun piège repéré', 0]];
-  sc.querySelector('.hx-verify').innerHTML = checks.map(([t, w], i) => `<div class="hv ${w ? 'warn' : ''}" data-v="${i}"><span class="hv-i"><em></em>${I(w ? 'triangle-alert' : 'check', 12, '#fff', 3.2)}</span>${esc(t)}</div>`).join('');
-  at(VER, () => { hx.classList.add('verify'); step(2); rxSay(st, 'Je vérifie avec les règles officielles…'); prog(99, 3 * 430); });
-  [0, 1, 2].forEach(k => { at(VER + 100 + k * 430, () => sc.querySelector(`[data-v="${k}"]`).classList.add('in')); at(VER + 100 + k * 430 + 330, () => sc.querySelector(`[data-v="${k}"]`).classList.add('ok')); });
-  at(TH, () => { hx.classList.remove('verify'); hx.classList.add('think'); step(3); rxSay(st, 'Je prépare tes solutions…'); prog(100, 500); });
-  at(DONE, () => { hx.classList.remove('think'); hx.classList.add('done'); sc.classList.add('fin'); step(4); const h1 = sc.querySelector('.an-head h1'); if (h1) h1.textContent = 'C\'est plié'; rxSay(st, `${chips.length} éléments clés trouvés`); navigator.vibrate && navigator.vibrate(18); });
-  at(DONE + 1100, go2);
+  at(OUT, () => { call(null); cam(null); Z.forEach((z, i) => { if (!used.has(i)) { const m = mark(z, ZCOL[z.quoi]); found.push({ ...m, warn: z.quoi === 'danger' }); } }); });
+  // Vérification : un balayage passe sur la feuille, chaque élément trouvé reçoit son sceau
+  const checks = ['Montants et calculs vérifiés', 'Délais comparés aux règles', bad.length ? `${bad.length} point${bad.length > 1 ? 's' : ''} suspect${bad.length > 1 ? 's' : ''} repéré${bad.length > 1 ? 's' : ''}` : 'Aucun piège repéré'];
+  at(VER, () => { step(2); sc.classList.add('vfy'); prog(99, VD); rxSay(st, 'Je vérifie avec les règles'); });
+  checks.forEach((t, i) => at(VER + 260 + i * 300, () => rxSay(st, t)));
+  at(VER, () => found.forEach(f => { const y = Math.max(0, Math.min(100, f.box.t + f.box.h / 2)); timers.push(setTimeout(() => { if (!sc.isConnected) return; const pin = document.createElement('i'); pin.className = 'rx-pin ' + (f.warn ? 'w' : 'ok'); pin.style.cssText = `top:${(f.box.t + f.box.h / 2).toFixed(2)}%;left:${Math.min(96, f.box.l + f.box.w).toFixed(2)}%`; pin.innerHTML = f.warn ? '!' : I('check', 10, '#fff', 3.6); pgs[f.p].querySelector('.rx-marks').appendChild(pin); }, 60 + y / 100 * (VD - 250))); }));
+  at(TH, () => { sc.classList.remove('vfy'); step(3); sc.classList.add('thk'); rxSay(st, 'Je prépare tes solutions…'); prog(100, 500); });
+  at(DONE, () => {
+    sc.classList.remove('thk'); hx.classList.add('done'); sc.classList.add('fin'); step(4);
+    const last = sc.querySelector('.as[data-s="4"] span'); if (last) last.innerHTML = `${n} élément${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}<span class="rx-dots">${items.map(it => `<i class="${it.c}"></i>`).join('')}</span>`;
+    rxSay(st, 'C\'est plié.'); navigator.vibrate && navigator.vibrate([12, 60, 18]);
+  });
+  at(DONE + 1250, go2);
 }
 
 /* ---------- Régler ce courrier : questions sur la situation, puis la solution clé en main ---------- */
