@@ -23,7 +23,14 @@ icons = json.loads((SRC / 'icons.json').read_text())
 prompts = (SRC / 'prompts.js').read_text()
 js = (SRC / 'app.js').read_text().replace('__ICONS__', json.dumps(icons)).replace('/*PROMPTS*/', prompts)
 
-css = (SRC / 'style.css').read_text()
+import base64
+FONTS = ROOT / 'brand' / 'fonts'
+fontcss = ''.join(
+    "@font-face{font-family:'%s';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:%s;font-display:swap}\n"
+    % (fam, base64.b64encode((FONTS / f).read_bytes()).decode(), w)
+    for fam, f, w in [('Bricolage Grotesque', 'bricolage-grotesque-latin-wght-normal.woff2', '200 800'),
+                      ('Onest', 'onest-latin-wght-normal.woff2', '100 900')] if (FONTS / f).exists())
+css = fontcss + (SRC / 'style.css').read_text()
 pc = (SRC / 'paper.css').read_text()
 pc = re.sub(r'(-?\d*\.?\d+)px', lambda m: ('%g' % round(float(m.group(1)) * 3, 2)) + 'px', pc)
 # Retouches design par zone d'écran (un fichier par zone, chargé après style.css)

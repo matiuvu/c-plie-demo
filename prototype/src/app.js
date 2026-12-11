@@ -928,6 +928,7 @@ V.profil = () => `
     <div class="card list">
       <div class="row static"><span class="fi violet">${I('type', 18, '#6A3DFF')}</span><span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
       <div class="row static"><span class="fi violet">${I('bell-ring', 18, '#6A3DFF')}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
+      <div class="row static theme-row"><span class="fi violet">${I('moon', 18, '#6A3DFF')}</span><span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
       <button class="row" data-act="restart"><span class="fi violet">${I('undo-2', 18, '#6A3DFF')}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, '#A79FC4')}</button>
     </div>
     <p class="ah-legal">${I('info', 14, 'currentColor', 2)}<span>C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</span></p>
@@ -1343,10 +1344,10 @@ if (window.claude && claude.use) claude.use('sample').then(async s => {
   if (!s) return; SAMPLE = s;
   const l = await s.limits().catch(() => null); SAMPLE_IMG = !!(l && l.images); SAMPLE_MAX = (l && l.images && l.images.maxCount) || 0;
 }).catch(() => {});
-const LANGS = [['fr', 'Français', 'français'], ['ar', 'العربية', 'arabe', 1], ['en', 'English', 'anglais'], ['es', 'Español', 'espagnol'], ['pt', 'Português', 'portugais'], ['tr', 'Türkçe', 'turc'], ['ro', 'Română', 'roumain'], ['uk', 'Українська', 'ukrainien'], ['ru', 'Русский', 'russe'], ['zh', '中文', 'chinois simplifié'], ['fa', 'دری', 'dari', 1], ['ps', 'پښتو', 'pachto', 1]];
-const FLAG = { fr: '🇫🇷', ar: '<b class="fl-ar">ع</b>', en: '🇬🇧', es: '🇪🇸', pt: '🇵🇹', tr: '🇹🇷', ro: '🇷🇴', uk: '🇺🇦', ru: '🇷🇺', zh: '🇨🇳', fa: '🇦🇫', ps: '🇦🇫' };
+const LANGS = [['fr', 'Français', 'français'], ['ar', 'العربية', 'arabe', 1], ['en', 'English', 'anglais'], ['es', 'Español', 'espagnol'], ['pt', 'Português', 'portugais'], ['tr', 'Türkçe', 'turc'], ['it', 'Italiano', 'italien'], ['de', 'Deutsch', 'allemand'], ['pl', 'Polski', 'polonais'], ['ro', 'Română', 'roumain'], ['uk', 'Українська', 'ukrainien'], ['ru', 'Русский', 'russe'], ['bg', 'Български', 'bulgare'], ['sr', 'Srpski', 'serbe'], ['sq', 'Shqip', 'albanais'], ['ka', 'ქართული', 'géorgien'], ['hy', 'Հայերեն', 'arménien'], ['kab', 'Taqbaylit', 'kabyle'], ['ku', 'Kurdî', 'kurde (kurmandji)'], ['fa', 'فارسی', 'persan', 1], ['prs', 'دری', 'dari', 1], ['ps', 'پښتو', 'pachto', 1], ['ur', 'اردو', 'ourdou', 1], ['hi', 'हिन्दी', 'hindi'], ['pa', 'ਪੰਜਾਬੀ', 'pendjabi'], ['bn', 'বাংলা', 'bengali'], ['ta', 'தமிழ்', 'tamoul'], ['si', 'සිංහල', 'cingalais'], ['zh', '中文', 'chinois simplifié'], ['vi', 'Tiếng Việt', 'vietnamien'], ['tl', 'Tagalog', 'tagalog'], ['wo', 'Wolof', 'wolof'], ['ff', 'Pulaar', 'peul'], ['bm', 'Bamanankan', 'bambara'], ['snk', 'Soninkanxaane', 'soninké'], ['ln', 'Lingála', 'lingala'], ['sw', 'Kiswahili', 'swahili'], ['so', 'Soomaali', 'somali'], ['ti', 'ትግርኛ', 'tigrigna'], ['am', 'አማርኛ', 'amharique'], ['ht', 'Kreyòl ayisyen', 'créole haïtien']];
+const FLAG = { fr: '🇫🇷', ar: '<b class="fl-ar">ع</b>', en: '🇬🇧', es: '🇪🇸', pt: '🇵🇹', tr: '🇹🇷', it: '🇮🇹', de: '🇩🇪', pl: '🇵🇱', ro: '🇷🇴', uk: '🇺🇦', ru: '🇷🇺', bg: '🇧🇬', sr: '🇷🇸', sq: '🇦🇱', ka: '🇬🇪', hy: '🇦🇲', kab: '<b class="fl-ar">ⵣ</b>', ku: '<b class="fl-ar">Ku</b>', fa: '🇮🇷', prs: '🇦🇫', ps: '🇦🇫', ur: '🇵🇰', hi: '🇮🇳', pa: '<b class="fl-ar">ਪ</b>', bn: '🇧🇩', ta: '<b class="fl-ar">த</b>', si: '🇱🇰', zh: '🇨🇳', vi: '🇻🇳', tl: '🇵🇭', wo: '🇸🇳', ff: '<b class="fl-ar">Ff</b>', bm: '🇲🇱', snk: '<b class="fl-ar">Sn</b>', ln: '🇨🇩', sw: '<b class="fl-ar">Sw</b>', so: '🇸🇴', ti: '🇪🇷', am: '🇪🇹', ht: '🇭🇹' };
 const langOf = c => LANGS.find(l => l[0] === c) || LANGS[0];
-const phoneLang = () => { const c = (navigator.language || 'fr').slice(0, 2); return LANGS.some(l => l[0] === c) ? c : 'fr'; };
+const phoneLang = () => { const c = (navigator.language || 'fr').toLowerCase().replace(/^fa-af.*/, 'prs').split('-')[0]; return LANGS.some(l => l[0] === c) ? c : 'fr'; };
 const UI = { // petits textes de l'écran résultat, traduits ; le reste vient de l'IA dans la langue choisie
   fr: ['En clair', 'Si tu ne fais rien', 'Ce que tu peux faire', 'À vérifier', 'Références', 'Tu dois payer', 'Tu vas recevoir', 'Montant', 'Date limite', 'Scanner un autre courrier'],
   en: ['In plain words', 'If you do nothing', 'What you can do', 'To check', 'References', 'You must pay', 'You will receive', 'Amount', 'Deadline', 'Scan another letter'],
@@ -1368,11 +1369,31 @@ function startReal() {
   S.real = { pages: S.pages.slice(), lang: (S.real && S.real.lang) || phoneLang(), data: null };
   camStop(); go('lecture', 1); runReal();
 }
+const ACACHE = new Map(); // en mémoire seulement : rien n'est gardé après fermeture
+async function pagesKey(pages) {
+  try { const bufs = await Promise.all(pages.map(p => p.blob.arrayBuffer())), all = new Uint8Array(bufs.reduce((a, b) => a + b.byteLength, 0)); let o = 0; bufs.forEach(b => { all.set(new Uint8Array(b), o); o += b.byteLength; });
+    const h = await crypto.subtle.digest('SHA-256', all); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return null; }
+}
+const TR_KEYS = ['organisme', 'type', 'titre', 'en_clair', 'date_limite', 'date_note', 'risque', 'options', 'a_verifier', 'references', 'premiere_question', 'confiance_note', 'gain'];
+async function translateData(src, lang, signal) { // traduit seulement les textes ; chiffres, zones, extraits et radar restent identiques
+  const part = {}; TR_KEYS.forEach(k => { if (src[k] != null) part[k] = src[k]; });
+  const t = await SAMPLE.json(`Traduis en ${langOf(lang)[2]} toutes les valeurs de texte de cet objet JSON, avec des mots simples (tutoiement si la langue le permet). Garde exactement la même structure, les mêmes clés et le même nombre d'éléments dans chaque liste. Ne traduis pas : les montants, les dates écrites en chiffres, les noms propres, les références, les numéros, les nombres, et les valeurs "haute", "moyenne", "basse", "evite", "recupere", "economise". Réponds UNIQUEMENT avec le JSON.\n${JSON.stringify(part)}`, { signal });
+  const d = JSON.parse(JSON.stringify(src));
+  if (t && typeof t === 'object') TR_KEYS.forEach(k => { if (t[k] == null || d[k] == null) return; if (k === 'gain' && typeof d.gain === 'object') { if (t.gain && t.gain.phrase) d.gain.phrase = t.gain.phrase; } else if (Array.isArray(d[k]) && (!Array.isArray(t[k]) || t[k].length !== d[k].length)) return; else d[k] = t[k]; });
+  return d;
+}
 async function runReal() {
   const R = S.real; if (!R) return;
   R.ctl && R.ctl.abort(); R.ctl = new AbortController(); R.data = null; R.err = null; if (R.dossier && R.dossier.ctl) R.dossier.ctl.abort(); R.dossier = null;
   try {
-    const d = SAMPLE_IMG ? await SAMPLE.json(realPrompt(langOf(R.lang)[2], R.pages.length), { images: R.pages.map(p => p.blob), modelTier: 'complex', signal: R.ctl.signal }) : await engineJSON(R.lang, R.pages, R.ctl.signal);
+    // Même courrier déjà analysé (dans cette session) : on traduit l'analyse au lieu de la refaire → mêmes résultats, plus vite
+    const key = await pagesKey(R.pages), hit = key && ACACHE.get(key); let d;
+    if (hit && hit.lang === R.lang) d = JSON.parse(JSON.stringify(hit.data));
+    else if (hit && SAMPLE) d = await translateData(hit.data, R.lang, R.ctl.signal);
+    else {
+      d = SAMPLE_IMG ? await SAMPLE.json(realPrompt(langOf(R.lang)[2], R.pages.length), { images: R.pages.map(p => p.blob), modelTier: 'complex', signal: R.ctl.signal }) : await engineJSON(R.lang, R.pages, R.ctl.signal);
+      if (key && d && typeof d === 'object') ACACHE.set(key, { lang: R.lang, data: JSON.parse(JSON.stringify(d)) });
+    }
     if (S.real !== R) return;
     R.data = d && typeof d === 'object' ? d : { courrier: false, en_clair: String(d) };
     if (S.screen === 'lecture') lectureDone(R); else if (S.screen === 'reel') rerender();
@@ -1390,7 +1411,7 @@ const GUI = { // textes fixes : gain, voix, cases à remplir
 };
 const gui = k => (GUI[S.real && S.real.lang] || GUI.fr)[k] ?? GUI.fr[k];
 /* Voix : lire à voix haute (dans la langue choisie) et dicter une réponse */
-const BCP = { fr: 'fr-FR', ar: 'ar-SA', en: 'en-GB', es: 'es-ES', pt: 'pt-PT', tr: 'tr-TR', ro: 'ro-RO', uk: 'uk-UA', ru: 'ru-RU', zh: 'zh-CN', fa: 'fa-IR', ps: 'ps-AF' };
+const BCP = { fr: 'fr-FR', ar: 'ar-SA', en: 'en-GB', es: 'es-ES', pt: 'pt-PT', tr: 'tr-TR', it: 'it-IT', de: 'de-DE', pl: 'pl-PL', ro: 'ro-RO', uk: 'uk-UA', ru: 'ru-RU', bg: 'bg-BG', sr: 'sr-RS', sq: 'sq-AL', ka: 'ka-GE', hy: 'hy-AM', kab: 'kab-DZ', ku: 'ku-TR', fa: 'fa-IR', prs: 'fa-AF', ps: 'ps-AF', ur: 'ur-PK', hi: 'hi-IN', pa: 'pa-IN', bn: 'bn-BD', ta: 'ta-IN', si: 'si-LK', zh: 'zh-CN', vi: 'vi-VN', tl: 'fil-PH', wo: 'wo-SN', ff: 'ff-SN', bm: 'bm-ML', snk: 'fr-FR', ln: 'ln-CD', sw: 'sw-KE', so: 'so-SO', ti: 'ti-ER', am: 'am-ET', ht: 'ht-HT' };
 let sayBtn = null;
 function sayStop() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} if (sayBtn) { sayBtn.classList.remove('on'); sayBtn = null; } }
 function say(text, lang, btn) {
@@ -1979,6 +2000,11 @@ async function bancRun() {
 
 /* ---------- Moteur de navigation ---------- */
 const app = document.getElementById('app');
+/* Mode sombre : Auto (comme le téléphone), Clair ou Sombre ; le choix est gardé sur l'appareil */
+S.theme = (() => { try { return localStorage.getItem('cplie-theme') || 'auto'; } catch (e) { return 'auto'; } })();
+const DARKQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme() { const d = S.theme === 'dark' || (S.theme === 'auto' && DARKQ && DARKQ.matches); document.documentElement.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#0B0820' : '#F5F2FF'; }
+applyTheme(); DARKQ && DARKQ.addEventListener && DARKQ.addEventListener('change', applyTheme);
 const ORDER = ['bienvenue', 'scan', 'analyse', 'resultat', 'solutions', 'reponse', 'regle'];
 function render(dir = 0) {
   const old = app.querySelector('.screen');
@@ -2179,6 +2205,7 @@ app.addEventListener('click', e => {
     case 'dshare': return dShare();
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
     case 'langpick': return sheet(`<div class="lp-h">${I('languages', 20, 'currentColor', 2.2)}<h3>${RUI.fr.langT}</h3></div><p>${RUI.fr.langP}</p><div class="lang-grid lp-grid">${LANGS.map(l => `<button class="${S.real && l[0] === S.real.lang ? 'on' : ''}" data-act="reallang" data-l="${l[0]}"><span class="fl">${FLAG[l[0]]}</span><span class="lp-n"><b dir="auto">${l[1]}</b><small>${l[2]}</small></span><i class="lp-ok">${I('check', 13, '#fff', 3)}</i></button>`).join('')}</div>`);
+    case 'theme': S.theme = ds.v; try { localStorage.setItem('cplie-theme', ds.v); } catch (e) {} applyTheme(); return rerender();
     case 'reallang': { closeSheet(); if (!S.real || ds.l === S.real.lang) return; S.real.bench = null; S.real.lang = ds.l; S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'lecture'; render(0); return runReal(); }
     case 'paysheet': return sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Payer 45 € en 2 minutes</h3><p>Copie le numéro, ouvre le site officiel et colle-le. Reviens ici pour copier la clé.</p>${telepayBox(true)}${offBtn('payAmende', 'payopen')}<p class="small">Payer, c'est reconnaître l'infraction : tu ne pourras plus contester ensuite.</p><button class="btn ghost" data-act="close">Plus tard</button>`);
     case 'payopen': { try { navigator.clipboard && navigator.clipboard.writeText(TELEPAY.num); } catch (e) {} setTimeout(() => sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Tu as payé ?</h3><p>Le numéro est déjà copié : colle-le dans la 1<sup>re</sup> case. Pour la 2<sup>e</sup> case, reviens copier la clé ou tape-la, c'est juste 2 chiffres.</p>${telepayBox(true)}<button class="btn" data-act="paid">Oui, j'ai payé 45 €</button><button class="btn ghost" data-act="close">Pas encore</button>`), 400); return; }
