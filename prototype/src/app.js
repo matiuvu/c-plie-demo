@@ -126,61 +126,72 @@ const HERO = [
     clear: 'L\'État te rembourse <b>214 €</b>', a: ['check', 'Rien à faire'], ok: 'Vérifié' }
 ];
 const heroLetter = d => `
-    <div class="crease c1"></div><div class="crease c2"></div>
     <div class="l-head">${sender(d.k, 22)}<div><b>${d.from}</b><span>${d.ref}</span></div></div>
     <div class="l-addr">Mme Inès MOREAU<br>12 rue des Tanneurs<br>69001 LYON</div>
     <div class="l-obj">${d.obj}</div>
     <p>${d.p}</p><p>${d.p2}</p>
     <div class="l-table">${d.t.map(r => `<span>${r[0]}</span><b>${r[1]}</b>`).join('')}</div>
-    <div class="l-lines"><i></i><i></i><i style="width:62%"></i></div>
-    <div class="beam"></div>`;
+    <div class="l-lines"><i></i><i></i><i style="width:62%"></i></div>`;
+/* La lettre est découpée en 3 volets (pliage) : chaque volet montre son tiers du même courrier. */
+const heroPaper = d => [0, 1, 2].map(i => `<div class="aw-p p${i}"><div class="aw-f"><div class="aw-c">${heroLetter(d)}</div></div><div class="aw-b"></div></div>`).join('');
 const heroClear = d => `
-    <div class="t-top"><span class="spark">${I('sparkles', 14, '#fff', 2.2)}</span>En clair</div>
+    <div class="t-top"><span class="spark">${I('sparkles', 13, '#fff', 2.2)}</span>En clair</div>
     <div class="t-main">${d.clear}</div>
-    <div class="t-row"><span>${I(d.a[0], 14, '#C4B2FF', 2)}${d.a[1]}</span><span class="ok">${I('check', 13, '#34D399', 3)}${d.ok}</span></div>`;
-const heroIllu = () => `
-<div class="hero-illu" aria-hidden="true"><div class="illu-in">
-  <div class="halo"></div>
-  <div class="envelope"><div class="env-flap"></div><div class="env-stamp">${I('mail', 14, '#5122EE', 2)}</div></div>
-  <div class="letter">${heroLetter(HERO[0])}</div>
-  <div class="translate glass">${heroClear(HERO[0])}</div>
-  <div class="hero-dots">${HERO.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
-</div></div>`;
+    <div class="t-row"><span>${I(d.a[0], 14, 'currentColor', 2)}${d.a[1]}</span><span class="ok">${I('check', 13, 'currentColor', 3)}${d.ok}</span></div>`;
 const KINDS = ['Aides', 'Loyer', 'Énergie', 'Impôts']; // même ordre que HERO
+const HERO_T = 6800; // durée d'un cycle (ms)
+const heroIllu = () => `
+<div class="hero-illu aw-stage s-fold" style="--cyc:${HERO_T}ms" role="img" aria-label="Exemple : un courrier est lu, expliqué en clair, puis plié. Marche pour les aides, le loyer, l'énergie, les impôts et tout le reste.">
+  <div class="aw-tags" aria-hidden="true">${KINDS.map(k => `<span><i></i>${k}</span>`).join('')}<em>+ tout le reste</em></div>
+  <div class="aw-scene" aria-hidden="true">
+    <div class="aw-glow"></div>
+    <div class="aw-move">
+      <div class="aw-l">${heroPaper(HERO[0])}<div class="aw-beam"></div></div>
+      <div class="aw-done"><span>${I('check', 16, '#0B0820', 3.2)}</span>C'est plié</div>
+    </div>
+    <div class="aw-clear">${heroClear(HERO[0])}</div>
+  </div>
+</div>`;
+/* Moment signature : le courrier se déplie, il est lu (rayon), traduit « en clair », puis se replie : c'est plié. */
 function heroCycle() {
-  const sc = app.querySelector('.screen:last-child'), L = sc && sc.querySelector('.hero-illu .letter'); if (!L) return;
-  const T = sc.querySelector('.hero-illu .translate'), dots = sc.querySelectorAll('.hero-dots i'); let i = 0;
-  const step = () => {
-    if (!L.isConnected) return;
-    i = (i + 1) % HERO.length;
-    L.classList.add('out'); T.classList.add('out');
-    timers.push(setTimeout(() => {
-      L.innerHTML = heroLetter(HERO[i]); T.innerHTML = heroClear(HERO[i]);
-      dots.forEach((d, j) => d.classList.toggle('on', j === i));
-      sc.querySelectorAll('.aw-kinds span:not(.aw-all)').forEach((k, j) => k.classList.toggle('on', j === i));
-      L.classList.remove('out'); T.classList.remove('out'); L.classList.add('in'); T.classList.add('in');
-      timers.push(setTimeout(() => { L.classList.remove('in'); T.classList.remove('in'); }, 700));
-      timers.push(setTimeout(step, 3600));
-    }, 420));
+  const sc = app.querySelector('.screen:last-child'), st = sc && sc.querySelector('.aw-stage'); if (!st) return;
+  const L = st.querySelector('.aw-l'), T = st.querySelector('.aw-clear'), tags = st.querySelectorAll('.aw-tags span');
+  const at = (ms, f) => timers.push(setTimeout(() => { if (st.isConnected) f(); }, ms));
+  const set = (...c) => { st.className = 'hero-illu aw-stage ' + c.join(' '); };
+  let i = 0;
+  const play = first => {
+    tags.forEach((t, j) => { t.classList.toggle('on', j === i); t.classList.toggle('past', j < i); });
+    set(first ? 's-fold s-first' : 's-fold s-in');
+    at(first ? 450 : 380, () => set('s-open'));
+    at(1150, () => set('s-open', 's-scan'));
+    at(1900, () => set('s-open', 's-scan', 's-clear'));
+    at(4700, () => set('s-scan', 's-fold'));
+    at(5450, () => set('s-scan', 's-fold', 's-done'));
+    at(6350, () => set('s-fold', 's-done', 's-out'));
+    at(HERO_T, () => {
+      i = (i + 1) % HERO.length;
+      L.innerHTML = heroPaper(HERO[i]) + '<div class="aw-beam"></div>'; T.innerHTML = heroClear(HERO[i]);
+      play(false);
+    });
   };
-  timers.push(setTimeout(step, 3800));
+  play(true);
 }
 
 /* ---------- Écrans ---------- */
 const V = {};
 V.bienvenue = () => `
 <section class="screen dark home-screen acc-wel">
+  <div class="aw-bg" aria-hidden="true"></div>
   <div class="welcome">
-    <div class="logo">${logo(26)}</div>
-    <h1>Tes courriers administratifs, <em class="gt">enfin compris.</em></h1>
+    <div class="logo">${logo(24)}</div>
+    <h1>Tes courriers administratifs, <em>enfin compris.</em></h1>
     <p class="lead">Une photo suffit. Je t'explique, je vérifie, et je prépare ta réponse.</p>
-    <p class="aw-kinds" aria-label="Pour tous les courriers : aides, loyer, énergie, impôts, et tous les autres">${KINDS.map((k, i) => `<span class="${i ? '' : 'on'}" aria-hidden="true">${k}</span>`).join('<i aria-hidden="true"></i>')}<i aria-hidden="true"></i><span class="aw-all" aria-hidden="true">tout le reste</span></p>
   </div>
   ${heroIllu()}
   <div class="bottom-cta">
-    <button class="btn" data-go="scan">${I('camera', 20, '#fff')}Scanner mon premier courrier</button>
+    <button class="btn aw-cta" data-go="scan"><span class="aw-cta-i">${I('camera', 19, '#fff', 2.2)}</span>Scanner mon premier courrier</button>
     <button class="linkbtn ondark wl-imp" data-act="importpick">${I('file-up', 17, 'currentColor')}Importer un PDF ou des photos</button>
-    <div class="trust">${I('shield-check', 14, '#A78BFA')}Rien n'est envoyé sans ton accord</div>
+    <div class="trust">${I('shield-check', 14, 'currentColor')}Rien n'est envoyé sans ton accord</div>
   </div>
 </section>`;
 
@@ -821,14 +832,16 @@ function docRow(id) {
   if (S.sent[id]) badge = `<span class="pill green">${S.sent[id]}</span>`;
   else if (id === 'recouv') badge = `<span class="pill green">−69 €</span>`;
   else if (d.sens === 'recevoir') badge = `<span class="pill green">+${fmtE(d.amount)}</span>`;
-  else { const n = daysLeft(d.deadline), u = urg(n); badge = `<span class="pill" style="background:${u.bg};color:${u.fg}">J-${n}</span>`; }
+  else { const n = daysLeft(d.deadline); badge = `<span class="pill ${n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm'}">J-${n}</span>`; }
   const sub = S.sent[id] ? 'Réglé le 5 déc.' : id === 'recouv' ? '261,40 € réclamés' : d.sens === 'recevoir' ? 'Remboursement' : `${d.sens === 'payer' ? fmtE(d.amount) + ' · ' : ''}avant le ${fmtS(d.deadline)}`;
   return `<button class="row" data-open="${id}">${sender(d.kind, 42)}<span class="rt"><b>${d.short}</b><small><em>${d.org}</em> · ${sub}</small></span>${badge}</button>`;
 }
+const urgC = n => n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm';
 V.accueil = () => {
   const open = ['caf', 'amende', 'recouv'].filter(k => !S.sent[k]);
-  const toPay = open.reduce((a, k) => a + (DOCS[k].due || DOCS[k].amount), 0);
   const actions = open.length, rc = !!S.sent.recouv;
+  const up = EVENTS.filter(e => !S.sent[e.doc] && e.date >= TODAY);
+  const nx = up[0], n = nx ? daysLeft(nx.date) : 0, SPAN = 90;
   return `
 <section class="screen light acc acc-home">
   <header class="homebar">${logo(22, '#1B1340')}<button class="iconbtn" data-act="toast" data-msg="Aucune nouvelle notification" aria-label="Notifications">${I('bell', 19, 'currentColor', 1.9)}</button></header>
@@ -838,29 +851,28 @@ V.accueil = () => {
     <p class="ah-sub">${actions ? `${actions === 1 ? 'Un courrier attend' : actions + ' courriers attendent'} une action.` : 'Tout est à jour. Bravo !'}</p>
     <div class="ah-scan">
       <button class="ah-go" data-go="scan">
-        <span class="ah-ic">${I('scan-line', 24, '#fff', 2)}</span>
+        <span class="ah-doc" aria-hidden="true"><span class="ah-sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="ah-cn"></span><span class="ah-sl"></span></span>
         <span class="ah-t"><b>Scanner un courrier</b><small>Une photo, et c'est plié.</small></span>
-        <span class="ah-arr">${I('arrow-right', 18, '#fff', 2.4)}</span>
+        <span class="ah-cta">${I('camera', 17, 'currentColor', 2.2)}Ouvrir l'appareil</span>
       </button>
       <div class="ah-foot"><p class="ah-all">Impôts, loyer, banque, santé… <b>tous tes courriers.</b></p>
       <button class="ah-imp" data-act="importpick">${I('file-up', 15, 'currentColor', 2.2)}PDF</button></div>
     </div>
-    <button class="ah-gain" data-open="recouv">
-      <span class="ag-i">${I('sparkles', 18, '#047857', 2.2)}</span>
-      <span class="ag-t"><small>Trouvé pour toi</small><b><span data-count="69">69 €</span> ${rc ? 'économisés' : 'à ne pas payer'}</b><em>Frais interdits sur ta lettre Arvel</em></span>
-      ${I('chevron-right', 18, '#A79FC4', 2.2)}
-    </button>
-    <div class="ah-sum">
-      <div><small>À régler</small><b>${fmtE(toPay)}</b><span>${actions} courrier${actions > 1 ? 's' : ''}</span></div>
-      <div><small>À recevoir</small><b class="pos">+${fmtE(DOCS.impots.amount)}</b><span>Impôts</span></div>
+    <div class="ah-tiles">
+      <button class="ah-tile t-gain" data-open="recouv">
+        <small>${I('sparkles', 14, 'currentColor', 2.2)}Trouvé pour toi</small>
+        <b><span data-count="69">69 €</span></b>
+        <em>${rc ? 'économisés' : 'à ne pas payer'}</em>
+      </button>
+      <button class="ah-tile t-due" data-tab="calendrier">
+        <small>${I('calendar-days', 14, 'currentColor', 2.2)}Prochaine date</small>
+        ${nx ? `<b>J-${n}</b><em>${DOCS[nx.doc].org} · ${nx.amount}</em>
+        <span class="ah-track" aria-hidden="true"><i class="now"></i>${up.filter(e => daysLeft(e.date) <= SPAN).map((e, j) => `<i class="${urgC(daysLeft(e.date))}" style="left:${(daysLeft(e.date) / SPAN * 100).toFixed(1)}%;--j:${j}"></i>`).join('')}</span>`
+        : `<b class="ok">${I('check', 26, 'currentColor', 3)}</b><em>Rien à surveiller</em>`}
+      </button>
     </div>
     <div class="sec"><h2>Mes courriers</h2><button class="lnk" data-tab="historique">Tout voir</button></div>
     <div class="card list">${['recouv', 'amende', 'caf', 'impots'].map(docRow).join('')}</div>
-    <button class="ah-ask" data-act="toast" data-msg="Démo : l'assistant arrive bientôt">
-      <span class="fi violet">${I('message-circle', 18, '#6A3DFF', 2.1)}</span>
-      <span class="rt"><b>Une question sur un courrier ?</b><small>Pose-la comme à un ami.</small></span>
-      ${I('chevron-right', 18, '#A79FC4', 2.2)}
-    </button>
   </div>
   ${tabbar('accueil')}
 </section>`;
@@ -874,29 +886,31 @@ V.calendrier = () => {
   for (let d = 1; d <= nd; d++) {
     const date = new Date(y, m, d);
     const ev = EVENTS.filter(e => +e.date === +date && !S.sent[e.doc]);
-    const isT = +date === +TODAY, sel = S.selDay === d;
-    cells.push(`<button class="cd ${isT ? 'today' : ''} ${ev.length ? 'ev ' + ev[0].doc : ''} ${sel ? 'sel' : ''}" data-day="${d}" aria-label="${d} ${MOIS_L[m]}${ev.length ? ', ' + ev.length + ' échéance' : ''}">${d}${ev.length ? '<i></i>' : ''}</button>`);
+    const isT = +date === +TODAY, sel = S.selDay === d, past = date < TODAY;
+    cells.push(`<button class="cd ${isT ? 'today' : ''} ${past ? 'past' : ''} ${ev.length ? 'ev ' + urgC(daysLeft(date)) : ''} ${sel ? 'sel' : ''}" data-day="${d}" aria-label="${d} ${MOIS_L[m]}${ev.length ? ', ' + ev.length + ' échéance' : ''}">${d}${ev.length ? '<i></i>' : ''}</button>`);
   }
-  const list = EVENTS.filter(e => !S.sent[e.doc] && (S.selDay ? e.date.getFullYear() === y && e.date.getMonth() === m && e.date.getDate() === S.selDay : e.date >= TODAY));
+  const all = EVENTS.filter(e => !S.sent[e.doc]);
+  const list = all.filter(e => S.selDay ? e.date.getFullYear() === y && e.date.getMonth() === m && e.date.getDate() === S.selDay : e.date >= TODAY);
+  const ev = (e, i) => { const n = daysLeft(e.date), nx = i === 0 && !S.selDay; return `<li style="--i:${i}"><button class="ac-ev ${nx ? 'next' : ''}" data-open="${e.doc}">
+      <span class="ac-d"><b>${e.date.getDate()}</b><small>${MOIS[e.date.getMonth()]}</small></span>
+      <span class="rt">${nx ? '<em>Prochaine échéance</em>' : ''}<b>${e.label}</b><small>${DOCS[e.doc].org} · ${e.amount}</small></span>
+      <span class="pill ${urgC(n)}">J-${n}</span></button></li>`; };
   return `
 <section class="screen light acc acc-cal">
-  <div class="scroll">
-  <div class="cal-head dark-bg">
-    <div class="ch-t"><h1>Mes échéances</h1><p>${EVENTS.filter(e => !S.sent[e.doc]).length} dates à ne pas rater</p></div>
-    <div class="cal glass">
-      <div class="cal-nav"><button class="iconbtn clear" data-cal="-1" aria-label="Mois précédent">${I('chevron-left', 20, '#fff')}</button><b>${MOIS_L[m]} ${y}</b><button class="iconbtn clear" data-cal="1" aria-label="Mois suivant">${I('chevron-right', 20, '#fff')}</button></div>
+  <header class="homebar"><h1 class="ah-h1">Mes échéances</h1><span></span></header>
+  <div class="scroll pad tabpad">
+    <p class="ah-sub">${all.length ? `${all.length} date${all.length > 1 ? 's' : ''} à ne pas rater.` : 'Aucune date à surveiller.'}</p>
+    <div class="card ac-cal">
+      <div class="cal-nav"><button class="iconbtn clear" data-cal="-1" aria-label="Mois précédent">${I('chevron-left', 20, 'currentColor', 2.2)}</button><b>${MOIS_L[m]} <span>${y}</span></b><button class="iconbtn clear" data-cal="1" aria-label="Mois suivant">${I('chevron-right', 20, 'currentColor', 2.2)}</button></div>
       <div class="grid7">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="wd">${x}</span>`).join('')}${cells.join('')}</div>
     </div>
-  </div>
-  <div class="pad tabpad cal-list">
     <div class="sec"><h2>${S.selDay ? `Le ${S.selDay} ${MOIS_L[m].toLowerCase()}` : 'À venir'}</h2>${S.selDay ? '<button class="lnk" data-day="0">Tout afficher</button>' : ''}</div>
-    ${list.length ? list.map(e => { const n = daysLeft(e.date), u = urg(n); return `<button class="card evrow" data-open="${e.doc}">${sender(DOCS[e.doc].kind, 42)}<span class="rt"><b>${e.label}</b><small>${fmtD(e.date)} · ${e.amount}</small></span><span class="pill" style="background:${u.bg};color:${u.fg}">J-${n}</span></button>`; }).join('') : `<div class="empty">${I('calendar-days', 22, '#A79FC4')}Rien ce jour-là.</div>`}
-    <div class="remind">
-      <span class="fi violet">${I('bell-ring', 18, '#6A3DFF')}</span>
+    ${list.length ? `<ol class="ac-tl">${list.map(ev).join('')}</ol>` : `<div class="ac-empty">${I('calendar-days', 20, 'currentColor', 2)}<span>Rien ce jour-là.</span></div>`}
+    <div class="card remind">
+      <span class="fi violet">${I('bell-ring', 18, 'currentColor', 2)}</span>
       <span class="rt"><b>Rappels</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span>
       <button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button>
     </div>
-  </div>
   </div>
   ${tabbar('calendrier')}
 </section>`;
@@ -926,10 +940,10 @@ V.profil = () => `
     <div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration (fictif)</small></div></div>
     <div class="sec"><h2>Réglages</h2></div>
     <div class="card list">
-      <div class="row static"><span class="fi violet">${I('type', 18, '#6A3DFF')}</span><span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
-      <div class="row static"><span class="fi violet">${I('bell-ring', 18, '#6A3DFF')}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
-      <div class="row static theme-row"><span class="fi violet">${I('moon', 18, '#6A3DFF')}</span><span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
-      <button class="row" data-act="restart"><span class="fi violet">${I('undo-2', 18, '#6A3DFF')}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, '#A79FC4')}</button>
+      <div class="row static theme-row"><span class="fi violet">${I('moon', 18, 'currentColor', 2)}</span><span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage" style="--i:${['auto', 'light', 'dark'].indexOf(S.theme)}">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
+      <div class="row static"><span class="fi violet">${I('type', 18, 'currentColor', 2)}</span><span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
+      <div class="row static"><span class="fi violet">${I('bell-ring', 18, 'currentColor', 2)}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
+      <button class="row" data-act="restart"><span class="fi violet">${I('undo-2', 18, 'currentColor', 2)}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>
     </div>
     <p class="ah-legal">${I('info', 14, 'currentColor', 2)}<span>C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</span></p>
   </div>
