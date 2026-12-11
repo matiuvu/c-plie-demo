@@ -1736,7 +1736,7 @@ async function runReal() {
     if (S.screen === 'lecture') lectureDone(R); else if (S.screen === 'reel') rerender();
   } catch (e) {
     if (S.real !== R || (e && e.code) === 'cancelled') return;
-    const msg = { not_granted: 'Tu as refusé l\'accès à Claude : l\'analyse réelle est désactivée.', rate_limited: 'Limite d\'utilisation atteinte : réessaie un peu plus tard.', image_rejected: 'Une des pages n\'est pas lisible. Retire-la ou reprends-la en photo.', refused: 'L\'IA n\'a pas pu analyser cette image.', invalid_json: 'La réponse était incomplète. Réessaie.', network: 'Pas de connexion internet. Réessaie.', too_big: 'Les pages sont trop lourdes. Retires-en quelques-unes.' }[e && e.code] || 'L\'analyse n\'a pas pu se faire. Réessaie.';
+    const msg = gui('err')[e && e.code] || gui('err').def;
     if (S.screen === 'lecture') back(); toast(msg);
   }
 }
@@ -1874,23 +1874,23 @@ V.reel = () => {
 };
 const LECT = ['Je repère les montants et les dates…', 'Je cherche ce qui cloche…', 'Je compare avec les règles…', 'Je prépare tes options…', 'Encore un instant, je relis tout…'];
 V.lecture = () => {
-  const P = S.real ? S.real.pages : [];
+  const P = S.real ? S.real.pages : [], L = langOf(S.real && S.real.lang), lg = `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"`;
   return `
 <section class="screen dark an-screen rx-screen">
   <div class="rx-top">
-    <button class="iconbtn rx-x" data-act="realstop" aria-label="Annuler">${I('x', 19, '#fff', 2.2)}</button>
+    <button class="iconbtn rx-x" data-act="realstop" aria-label="${gui('cancel')}">${I('x', 19, '#fff', 2.2)}</button>
     <div class="an-prog" aria-hidden="true"><i></i></div>
     <b class="an-pct">0 %</b>
   </div>
-  <div class="an-head">
-    <div class="an-steps rx-eye">${[...AN_STEPS, ''].map((t, i) => `<span class="as ${i ? '' : 'on'}" data-s="${i}"><em>${i < AN_STEPS.length ? `${i + 1}/${AN_STEPS.length}` : I('check', 11, 'currentColor', 3.2)}</em><span>${t}</span></span>`).join('')}</div>
-    <h1 class="an-status" aria-live="polite">Je cadre ton courrier…</h1>
+  <div class="an-head" ${lg}>
+    <div class="an-steps rx-eye">${[...gui('steps'), ''].map((t, i) => `<span class="as ${i ? '' : 'on'}" data-s="${i}"><em>${i < AN_STEPS.length ? `${i + 1}/${AN_STEPS.length}` : I('check', 11, 'currentColor', 3.2)}</em><span>${t}</span></span>`).join('')}</div>
+    <h1 class="an-status" aria-live="polite">${gui('frame')}</h1>
   </div>
   <div class="hx rx lock">
     <div class="hx-floor"></div><div class="hx-halo"></div>
     ${Array.from({ length: 10 }, (_, i) => `<i class="hx-dot" style="--x:${(i * 37) % 100}%;--d:${(i % 7) * .45}s;--s:${2 + (i % 3)}px"></i>`).join('')}
     <div class="hx-sc"><div class="hx-doc">
-      <div class="hx-paper rx-paper">${P.map((p, i) => `<div class="rx-pg ${i ? '' : 'on'}" data-pg="${i}"><img src="${p.url}" alt="Page ${i + 1} de ton courrier"><div class="rx-marks"></div></div>`).join('')}<i class="rx-spot"></i><i class="rx-sweep"></i></div>
+      <div class="hx-paper rx-paper">${P.map((p, i) => `<div class="rx-pg ${i ? '' : 'on'}" data-pg="${i}"><img src="${p.url}" alt="${esc(gui('page')(i + 1))}"><div class="rx-marks"></div></div>`).join('')}<i class="rx-spot"></i><i class="rx-sweep"></i></div>
       <div class="hx-holo"></div>
       <div class="hx-laser"></div>
       <span class="hx-c c1"></span><span class="hx-c c2"></span><span class="hx-c c3"></span><span class="hx-c c4"></span>
@@ -1898,7 +1898,7 @@ V.lecture = () => {
       ${P.length > 1 ? `<span class="rx-pgn" data-lpg>1 / ${P.length}</span>` : ''}
     </div></div>
   </div>
-  <div class="rx-foot"><p class="rx-priv">${I('shield-check', 13, 'currentColor', 2.4)}<span>${S.real && S.real.demo ? 'Exemple fictif : courrier inventé, analyse préparée à l\'avance. Avec tes propres courriers, c\'est l\'IA qui lit.' : `${P.length > 1 ? 'Tes pages sont envoyées' : 'Ta photo est envoyée'} ${SAMPLE_IMG ? 'à Claude avec ton compte' : 'à l\'IA de C-Plié'}, seulement pour cette analyse. Rien n'est gardé.`}</span></p></div>
+  <div class="rx-foot"><p class="rx-priv" ${lg}>${I('shield-check', 13, 'currentColor', 2.4)}<span>${S.real && S.real.demo ? gui('privDemo') : gui('priv')(P.length > 1, SAMPLE_IMG)}</span></p></div>
 </section>`;
 };
 /* Passe d'une position en % de la photo à une position en % de la feuille recadrée */
@@ -1952,9 +1952,9 @@ function lectureAnim() {
   };
   pgs.forEach((pg, i) => { const img = pg.querySelector('img'), go = () => { X.bands[i] = textBands(img); const c = X.bands[i].crop; if (c.w < 100 || c.h < 100) img.style.cssText = `position:absolute;max-width:none;width:${(10000 / c.w).toFixed(2)}%;height:${(10000 / c.h).toFixed(2)}%;left:${(-c.l / c.w * 100).toFixed(2)}%;top:${(-c.t / c.h * 100).toFixed(2)}%`; pg.querySelector('.rx-marks').innerHTML = X.bands[i].map((b, k) => `<i class="rx-ln" data-k="${k}" style="top:${b.t.toFixed(2)}%;height:${b.h.toFixed(2)}%;left:${b.l.toFixed(2)}%;width:${b.w.toFixed(2)}%"></i>`).join(''); if (!i) fit(); }; img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true }); });
   fit();
-  st.textContent = 'Je cadre ton courrier…';
+  st.textContent = gui('frame'); fitSay(st);
   timers.push(setTimeout(() => { if (!sc.classList.contains('got')) hx.classList.add('scan'); }, 500));
-  let msg = -1; const tick = () => { if (!st.isConnected || sc.classList.contains('got')) return; msg = Math.min(msg + 1, LECT.length - 1); X.msg = LECT[msg]; timers.push(setTimeout(tick, 3400)); };
+  let msg = -1; const tick = () => { if (!st.isConnected || sc.classList.contains('got')) return; const LT = gui('lect'); msg = Math.min(msg + 1, LT.length - 1); X.msg = LT[msg]; timers.push(setTimeout(tick, 3400)); };
   timers.push(setTimeout(tick, 6500));
   const P = 2100; let lastHalf = 0;
   const f = now => {
@@ -1966,14 +1966,14 @@ function lectureAnim() {
       const B = X.bands[X.pg] || [], marks = pgs[X.pg].querySelectorAll('.rx-ln');
       B.forEach((b, k) => { if (b.t + b.h / 2 <= y * 100 && marks[k] && !marks[k].classList.contains('rd')) { marks[k].classList.add('rd'); if (!X.done1) X.lines++; } });
       if (half !== lastHalf) { lastHalf = half; if (half % 2 === 0 && pgs.length > 1) { pgs[X.pg].classList.remove('on'); X.pg = (X.pg + 1) % pgs.length; pgs[X.pg].classList.add('on'); lp.textContent = `${X.pg + 1} / ${pgs.length}`; if (!X.pg) X.done1 = true; } else if (pgs.length === 1 && half >= 1) X.done1 = true; if (half === 1) { sc.querySelectorAll('.as')[0].classList.replace('on', 'ok'); sc.querySelectorAll('.as')[1].classList.add('on'); } }
-      rxSay(st, X.msg || (X.lines ? `Je lis ton courrier… ${X.lines} lignes` : 'Je lis ton courrier…'));
+      rxSay(st, X.msg || (X.lines ? gui('lines')(X.lines) : gui('reading')));
     }
     requestAnimationFrame(f);
   };
   requestAnimationFrame(f);
 }
 /* Change la phrase d'état ; petite transition seulement quand la phrase change (pas pour le compteur de lignes) */
-function rxSay(st, t) { if (!st || st.textContent === t) return; const k = s => s.replace(/\d+/g, ''); const sw = k(st.textContent) !== k(t); st.textContent = t; if (sw) { st.classList.remove('sw'); void st.offsetWidth; st.classList.add('sw'); } }
+function rxSay(st, t) { if (!st || st.textContent === t) return; const k = s => s.replace(/\d+/g, ''); const sw = k(st.textContent) !== k(t); st.textContent = t; fitSay(st); if (sw) { st.classList.remove('sw'); void st.offsetWidth; st.classList.add('sw'); } }
 const ZCOL = { organisme: 'v', montant: 'r', date: 'y', reference: 'b', danger: 'r' };
 /* Textes trouvés par l'IA, mis en forme pour l'étiquette : MAJUSCULES adoucies, partie principale + précision */
 function rxNice(v) {
@@ -1999,13 +1999,13 @@ function lectureDone(R) { // l'IA a répondu : la caméra passe d'un élément t
   // La feuille se pose à plat : on fige l'animation de flottement là où elle en est, puis la « caméra » prend le relais
   const tr = getComputedStyle(doc).transform; doc.style.animation = 'none'; doc.style.transform = tr === 'none' ? '' : tr; void doc.offsetWidth;
   doc.classList.add('cam'); doc.style.transform = 'translate3d(0,0,0) scale(1)';
-  if (d.courrier === false) { step(4); prog(100, 400); rxSay(st, 'C\'est lu.'); return at(800, go2); }
+  if (d.courrier === false) { step(4); prog(100, 400); rxSay(st, gui('readEnd')); return at(800, go2); }
   const A = v => Array.isArray(v) ? v.filter(Boolean) : [], ref = A(d.references)[0], bad = A(d.a_verifier);
   const items = [
-    ['organisme', 'Expéditeur', 'building-2', d.organisme, 'v'],
-    ['montant', d.sens === 'recevoir' ? 'Tu vas recevoir' : d.sens === 'payer' ? 'À payer' : 'Montant', 'euro', d.montant, d.sens === 'recevoir' ? 'g' : 'r'],
-    ['date', 'Date limite', 'calendar-days', d.date_limite, 'y'],
-    bad.length ? ['danger', 'À vérifier', 'triangle-alert', bad.length > 1 ? `${bad.length} points suspects, ${bad[0]}` : bad[0], 'r'] : ['reference', ref ? String(ref.nom || 'Référence') : 'Référence', 'file-text', ref && ref.valeur, 'b']
+    ['organisme', gui('sender'), 'building-2', d.organisme, 'v'],
+    ['montant', d.sens === 'recevoir' ? gui('toGet') : d.sens === 'payer' ? gui('toPay') : gui('amount'), 'euro', d.montant, d.sens === 'recevoir' ? 'g' : 'r'],
+    ['date', gui('deadline'), 'calendar-days', d.date_limite, 'y'],
+    bad.length ? ['danger', gui('check'), 'triangle-alert', bad.length > 1 ? gui('susp')(bad.length, bad[0]) : bad[0], 'r'] : ['reference', ref ? String(ref.nom || gui('ref')) : gui('ref'), 'file-text', ref && ref.valeur, 'b']
   ].filter(c => c[3] && String(c[3]).trim()).slice(0, 4).map(([q, lab, ic, v, c]) => ({ q, lab, ic, v: rxNice(v), c }));
   const Z = A(d.zones).filter(z => ZCOL[z.quoi] && isFinite(+z.y)), taken = new Set();
   const mark = (z, cls) => { // la bande de texte la plus proche de la position donnée par l'IA
@@ -2045,11 +2045,11 @@ function lectureDone(R) { // l'IA a répondu : la caméra passe d'un élément t
   const scramble = el => { const fin = el.dataset.final; if (!/\d/.test(fin) || fin.length > 24) return; const t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 520); el.textContent = p >= 1 ? fin : fin.split('').map((c, i) => !/\d/.test(c) || i < fin.length * p ? c : GL[Math.floor(Math.random() * 10)]).join(''); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
   const n = items.length, HIT = 1100, F0 = 700, OUT = F0 + n * HIT, VER = OUT + 420, VD = 1150, TH = VER + VD + 200, DONE = TH + 520;
   step(1); prog(92, 500);
-  rxSay(st, d.type ? rxNice(d.type)[0].slice(0, 46) : 'C\'est lu !'); st.classList.add('id');
+  rxSay(st, d.type ? rxNice(d.type)[0].slice(0, 46) : gui('readOk')); st.classList.add('id');
   at(F0 - 60, () => st.classList.remove('id'));
   const found = [], used = new Set();
   items.forEach((it, k) => at(F0 + k * HIT, () => {
-    rxSay(st, { organisme: 'Qui t\'écrit', montant: d.sens === 'recevoir' ? 'Ce que tu vas recevoir' : 'Combien on te demande', date: 'Avant quand', danger: 'Ce qui cloche', reference: 'Ta référence' }[it.q]);
+    rxSay(st, { organisme: gui('qOrg'), montant: d.sens === 'recevoir' ? gui('qGet') : gui('qPay'), date: gui('qDate'), danger: gui('qBad'), reference: gui('qRef') }[it.q]);
     prog(92 + (k + 1) / n * 5, HIT); call(null);
     const z = Z.find((z, i) => !used.has(i) && z.quoi === it.q && used.add(i)), m = z ? mark(z, it.c) : null;
     if (m) found.push({ ...m, warn: it.q === 'danger' });
@@ -2058,15 +2058,15 @@ function lectureDone(R) { // l'IA a répondu : la caméra passe d'un élément t
   }));
   at(OUT, () => { call(null); cam(null); Z.forEach((z, i) => { if (!used.has(i)) { const m = mark(z, ZCOL[z.quoi]); found.push({ ...m, warn: z.quoi === 'danger' }); } }); });
   // Vérification : un balayage passe sur la feuille, chaque élément trouvé reçoit son sceau
-  const checks = ['Montants et calculs vérifiés', 'Délais comparés aux règles', bad.length ? `${bad.length} point${bad.length > 1 ? 's' : ''} suspect${bad.length > 1 ? 's' : ''} repéré${bad.length > 1 ? 's' : ''}` : 'Aucun piège repéré'];
-  at(VER, () => { step(2); sc.classList.add('vfy'); prog(99, VD); rxSay(st, 'Je vérifie avec les règles'); });
+  const checks = [...gui('chk'), bad.length ? gui('suspN')(bad.length) : gui('noTrap')];
+  at(VER, () => { step(2); sc.classList.add('vfy'); prog(99, VD); rxSay(st, gui('verify')); });
   checks.forEach((t, i) => at(VER + 260 + i * 300, () => rxSay(st, t)));
   at(VER, () => found.forEach(f => { const y = Math.max(0, Math.min(100, f.box.t + f.box.h / 2)); timers.push(setTimeout(() => { if (!sc.isConnected) return; const pin = document.createElement('i'); pin.className = 'rx-pin ' + (f.warn ? 'w' : 'ok'); pin.style.cssText = `top:${(f.box.t + f.box.h / 2).toFixed(2)}%;left:${Math.min(96, f.box.l + f.box.w).toFixed(2)}%`; pin.innerHTML = f.warn ? '!' : I('check', 10, '#fff', 3.6); pgs[f.p].querySelector('.rx-marks').appendChild(pin); }, 60 + y / 100 * (VD - 250))); }));
-  at(TH, () => { sc.classList.remove('vfy'); step(3); sc.classList.add('thk'); rxSay(st, 'Je prépare tes solutions…'); prog(100, 500); });
+  at(TH, () => { sc.classList.remove('vfy'); step(3); sc.classList.add('thk'); rxSay(st, gui('prep')); prog(100, 500); });
   at(DONE, () => {
     sc.classList.remove('thk'); hx.classList.add('done'); sc.classList.add('fin'); step(4);
-    const last = sc.querySelector('.as[data-s="4"] span'); if (last) last.innerHTML = `${n} élément${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}<span class="rx-dots">${items.map(it => `<i class="${it.c}"></i>`).join('')}</span>`;
-    rxSay(st, 'C\'est plié.'); navigator.vibrate && navigator.vibrate([12, 60, 18]);
+    const last = sc.querySelector('.as[data-s="4"] span'); if (last) last.innerHTML = `${esc(gui('found')(n))}<span class="rx-dots">${items.map(it => `<i class="${it.c}"></i>`).join('')}</span>`;
+    rxSay(st, gui('plie')); navigator.vibrate && navigator.vibrate([12, 60, 18]);
   });
   at(DONE + 1250, go2);
 }
@@ -2087,6 +2087,7 @@ const DUK = { // autres textes fixes de cet écran (mensualités, réflexion, le
   es: { perMonth: 'al mes', months: 'meses', last: 'la última:', total: 'total:', pick: 'Elijo este ritmo', nb: 'Número de mensualidades', oops: 'Uy', retry: 'Reintentar', online: 'Mensaje en línea', reco: 'Carta certificada', noPost: 'Dirección postal no indicada: mira en la carta o en su web', inbox: 'En la mensajería de tu espacio en línea: copia este mensaje', noMail: 'No hay e-mail en la carta: tu correo se abre ya escrito, solo falta añadir la dirección (búscala en su web oficial)', copyObj: 'Copiar el asunto', tapEdit: 'Toca el texto para cambiarlo si hace falta.', noPrinter: '¿Sin impresora? La Poste puede imprimir y enviar tu carta certificada por ti: en laposte.fr busca «lettre recommandée en ligne» y pega el texto.', legal: 'Información general y ayuda para redactar generadas por una IA, no es asesoramiento jurídico. Relee la carta antes de enviarla: decides tú.', ifHave: 'si la tienes', print: 'Imprimir', dlPdf: 'Descargar mi carta (PDF)', copyMsg: 'Copiar mi mensaje', sendMail: 'Enviar mi e-mail', holesT: n => `Queda${n > 1 ? 'n' : ''} ${n} casilla${n > 1 ? 's' : ''} por rellenar`, holesP: 'Sin ellas, tu carta saldría con [corchetes].', holesGo: 'Las completo', holesAny: 'Seguir de todos modos', freeP: 'Escribe tu respuesta con tus palabras.', freePh: 'Ej.: ya pagué el 3 de marzo, por transferencia', freeSend: 'Enviar mi respuesta', freeEmpty: 'Escribe primero tu respuesta', think: ['Releo tu carta con tus respuestas…', 'Compruebo los plazos y los importes…', 'Busco la opción que mejor te protege…', 'Redacto tu carta…', 'Lo reviso todo una última vez…'], asks: 'C-Plié te pregunta', paper: 'Carta', mail: 'Mensaje' }
 };
 const duk = k => { const t = DUK[S.real && S.real.lang] || DUK.fr; return t[k] ?? DUK.fr[k]; };
+/*I18N*/
 const okM = m => { if (!m || typeof m !== 'object') return null; const montant = parseFloat(String(m.montant).replace(/\s/g, '').replace(',', '.')), min = Math.max(2, Math.round(+m.min || 2)), max = Math.min(84, Math.round(+m.max || 0)); return montant > 0 && max >= min ? { montant, min, max, v: Math.min(max, Math.max(min, Math.round(+m.conseil || Math.min(6, max)))) } : null; };
 const okQ = q => { if (!q || typeof q !== 'object' || !q.question) return null; const m = okM(q.mensualites), choix = Array.isArray(q.choix) ? q.choix.slice(0, 5).map(String) : []; return choix.length || m ? { question: String(q.question), pourquoi: String(q.pourquoi || ''), choix, mens: m } : null; };
 const eur = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
@@ -2127,7 +2128,7 @@ async function nextStep() {
     else throw { code: 'invalid_json' };
   } catch (e) {
     if (S.real !== R || R.dossier !== D || (e && e.code) === 'cancelled') return;
-    D.err = { rate_limited: 'Limite d\'utilisation atteinte : réessaie un peu plus tard.', network: 'Pas de connexion internet.', not_granted: 'Tu as refusé l\'accès à Claude.' }[e && e.code] || 'Je n\'ai pas pu terminer. Réessaie.';
+    D.err = { rate_limited: duk('errRate'), network: duk('errNet'), not_granted: duk('errDenied') }[e && e.code] || duk('errGen');
   }
   D.busy = false; saveDossier(R); dosSave(R);
   if (S.screen === 'dossier') { rerender(); const sc = app.querySelector('.screen:last-child .scroll'); if (sc) sc.scrollTop = 0; }
@@ -2237,10 +2238,10 @@ let DL = null; // téléchargement dans le lien Claude (sur le vrai site : lien 
 if (window.claude && claude.use) claude.use('downloads').then(d => { DL = d; }).catch(() => {});
 async function dPdf(mode) {
   const m = S.real.dossier.sol.message, blob = letterPDF(letterFull(m)), name = pdfName(m);
-  if (mode === 'share') { const f = new File([blob], name, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: m.objet || 'Ma lettre' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } }
-  if (DL) { try { const r = await DL.save({ filename: name, data: blob }); if (r && r.status === 'saved') toast('PDF enregistré'); } catch (e) { const c = e && e.code; if (c === 'host_unavailable') toast('Ouvre le lien dans ton navigateur pour enregistrer le PDF', false); else if (c !== 'declined') toast('Enregistrement impossible ici : utilise Partager', false); } return; }
+  if (mode === 'share') { const f = new File([blob], name, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: m.objet || duk('myLetter') }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } }
+  if (DL) { try { const r = await DL.save({ filename: name, data: blob }); if (r && r.status === 'saved') toast(duk('pdfSaved')); } catch (e) { const c = e && e.code; if (c === 'host_unavailable') toast(duk('pdfBrowser'), false); else if (c !== 'declined') toast(duk('pdfNo'), false); } return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('PDF prêt : regarde dans tes téléchargements');
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast(duk('pdfReady'));
 }
 function dPrint() {
   const m = S.real.dossier.sol.message; let z = document.getElementById('printzone');
@@ -2378,8 +2379,8 @@ function dossierAnim() {
 }
 async function dShare() {
   const m = S.real.dossier.sol.message, txt = msgText(m);
-  if (navigator.share) { try { await navigator.share({ title: m.objet || 'Ma lettre', text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(txt); toast('Lettre copiée : colle-la où tu veux'); } catch (e) { toast('Copie impossible ici : sélectionne le texte', false); }
+  if (navigator.share) { try { await navigator.share({ title: m.objet || duk('myLetter'), text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(txt); toast(duk('copiedAny')); } catch (e) { toast(duk('noCopy'), false); }
 }
 
 /* ---------- Banc d'essai : l'appli passe elle-même les courriers de test, et enregistre ses réponses ---------- */
@@ -2645,14 +2646,14 @@ app.addEventListener('click', e => {
     case 'dmens': { const D = S.real && S.real.dossier, m = D && D.cur && D.cur.mens; if (!m) return; const [each, last] = mensTxt(m, m.v); return answer(`Je choisis de payer ${eur(m.montant)} en ${m.v} mensualités : ${last !== each ? `${m.v - 1} de ${eur(each)} puis une de ${eur(last)}` : `${eur(each)} par mois`}`); }
     case 'ddoc': { const D = S.real.dossier; D.done[ds.i] = !D.done[ds.i]; b.classList.toggle('on', !!D.done[ds.i]); return; }
     case 'dtr': { S.real.dossier.tr = !S.real.dossier.tr; return rerender(); }
-    case 'dcopy': { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; (navigator.clipboard ? navigator.clipboard.writeText(msgText(m)) : Promise.reject()).then(() => toast('Lettre copiée : colle-la dans ton e-mail ou ton espace en ligne')).catch(() => toast('Copie impossible ici : sélectionne le texte', false)); return; }
+    case 'dcopy': { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; (navigator.clipboard ? navigator.clipboard.writeText(msgText(m)) : Promise.reject()).then(() => toast(duk('copied'))).catch(() => toast(duk('noCopy'), false)); return; }
     case 'dpdf': return checkHoles(() => dPdf());
     case 'dpdfshare': return checkHoles(() => dPdf('share'));
     case 'dprint': return checkHoles(dPrint);
     case 'dfill': { closeSheet(); const mk = app.querySelector('.screen:last-child .ds-body .ds-m'); if (mk) { mk.scrollIntoView({ block: 'center', behavior: 'smooth' }); const r = document.createRange(); r.selectNodeContents(mk); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); mk.closest('.ds-body').focus(); } return; }
     case 'dholesgo': { closeSheet(); const f = S.afterHoles; S.afterHoles = null; return f && f(); }
     case 'dmail': return checkHoles(dMail);
-    case 'dcopyobj': { const m = S.real.dossier.sol.message; (navigator.clipboard ? navigator.clipboard.writeText(String(m.objet || '')) : Promise.reject()).then(() => toast('Objet copié')).catch(() => toast('Copie impossible ici', false)); return; }
+    case 'dcopyobj': { const m = S.real.dossier.sol.message; (navigator.clipboard ? navigator.clipboard.writeText(String(m.objet || '')) : Promise.reject()).then(() => toast(duk('objCopied'))).catch(() => toast(duk('noCopyObj'), false)); return; }
     case 'dmode': { const m = S.real.dossier.sol.message; if (m.mode === ds.v) return; m.mode = ds.v; return rerender(); }
     case 'dshare': return dShare();
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
