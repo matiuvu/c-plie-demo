@@ -453,7 +453,7 @@ function findCard(k) {
       <div class="fx-items ${k === 'recouv' ? 'strike' : ''}">${f.items.map(x => `<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
       <p class="fx-note">${f.note}${k === 'recouv' ? law('l1118') : ''}</p>
     </div>
-    <div class="fx-arrow"><span>${I('arrow-down', 16, '#fff', 2.6)}</span>C-Plié a la solution</div>
+    <div class="fx-arrow"><em><span>${I('arrow-down', 15, '#fff', 2.8)}</span>C-Plié a la solution</em></div>
     <div class="fx-sol">
       <div class="fx-st">${I('circle-check', 18, '#34D399', 2.4)}${f.st}</div>
       <div class="fx-doc"><div class="fd-paper"><b>${f.doc}</b><i></i><i></i><i style="width:78%"></i><i style="width:56%"></i></div>${open ? '' : `<span class="fd-lock">${I('lock', 16, '#fff', 2.4)}</span>`}</div>
@@ -488,7 +488,7 @@ function paywall() {
 function resultCAF() {
   const d = DOCS.caf, n = daysLeft(d.deadline), u = urg(n);
   return `
-<section class="screen light">
+<section class="screen light dm">
   ${hdr('Courrier analysé', true, `<button class="iconbtn" data-act="toast" data-msg="Lien de partage copié" aria-label="Partager">${I('share', 19)}</button>`)}
   <div class="scroll pad">
     <div class="from">${sender('caf')}<div><b>CAF</b><span>Reçu le ${d.received}</span></div><span class="pill red">${I('circle-alert', 15, 'currentColor', 2.4)}Action requise</span></div>
@@ -529,7 +529,7 @@ function resultAmende() {
   const cur = d.tiers.findIndex(t => !t.until || TODAY <= t.until);
   const n = daysLeft(d.tiers[0].until), u = urg(n);
   return `
-<section class="screen light">
+<section class="screen light dm">
   ${hdr('Courrier analysé', true, `<button class="iconbtn" data-act="toast" data-msg="Lien de partage copié" aria-label="Partager">${I('share', 19)}</button>`)}
   <div class="scroll pad">
     <div class="from">${sender('amende')}<div><b>ANTAI · radar</b><span>Avis envoyé le ${d.received}</span></div><span class="pill red">${I('circle-alert', 15, 'currentColor', 2.4)}À payer</span></div>
@@ -564,7 +564,7 @@ function resultAmende() {
 function resultRecouv() {
   const d = DOCS.recouv, w = v => (v / d.amount * 100).toFixed(1) + '%';
   return `
-<section class="screen light">
+<section class="screen light dm">
   ${hdr('Courrier analysé', true, `<button class="iconbtn" data-act="toast" data-msg="Lien de partage copié" aria-label="Partager">${I('share', 19)}</button>`)}
   <div class="scroll pad">
     <div class="from">${sender('recouv')}<div><b>Arvel · recouvrement</b><span>Pour ${d.creditor} · reçu le ${d.received}</span></div><span class="pill amber">${I('shield-alert', 15, 'currentColor', 2.4)}À vérifier</span></div>
@@ -624,7 +624,7 @@ V.solutions = () => {
   const L = SOLS[S.doc] || SOLS.caf;
   if (S.sol >= L.length) S.sol = 0;
   return `
-<section class="screen light">
+<section class="screen light dm">
   ${hdr('Solutions')}
   <div class="scroll pad">
     <h1 class="h1">${L.length} solutions possibles</h1>
@@ -715,7 +715,7 @@ function letterHTML(kind) {
 }
 V.reponse = () => {
   return `
-<section class="screen light">
+<section class="screen light dm">
   ${hdr('Ta réponse')}
   <div class="scroll pad">
     ${(S.doc === 'caf' && S.sol === 1) || (S.doc === 'recouv' && S.sol === 3) ? `<div class="stepper card">
@@ -790,7 +790,7 @@ V.regle = () => {
     ['bell-ring', 'Je te relance', 'Le 5 janv. 2027 si rien n\'arrive', 'next']
   ];
   return `
-<section class="screen light okscreen">
+<section class="screen light okscreen dm">
   <div class="scroll" style="padding-bottom:130px">
   <div class="ok-wrap">
     ${paid ? receiptAnim() : envAnim()}
@@ -1270,7 +1270,7 @@ V.radar = () => {
 
 V.pdf = () => {
   return `
-<section class="screen light">
+<section class="screen light dm">
   ${hdr('Lettre à imprimer')}
   <div class="scroll pad">
     <div class="printer"><div class="slot"></div>
