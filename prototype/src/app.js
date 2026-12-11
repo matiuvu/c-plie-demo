@@ -911,7 +911,7 @@ function docRow(id) {
   else if (id === 'recouv') badge = `<span class="pill green">−69 €</span>`;
   else if (d.sens === 'recevoir') badge = `<span class="pill green">+${fmtE(d.amount)}</span>`;
   else { const n = daysLeft(d.deadline); badge = `<span class="pill ${n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm'}">J-${n}</span>`; }
-  const sub = S.sent[id] ? 'Réglé le 5 déc.' : id === 'recouv' ? '261,40 € réclamés' : d.sens === 'recevoir' ? 'Remboursement' : `${d.sens === 'payer' ? fmtE(d.amount) + ' · ' : ''}avant le ${fmtS(d.deadline)}`;
+  const sub = S.sent[id] ? 'Réglé le 5 déc.' : id === 'recouv' ? '289 € réclamés' : d.sens === 'recevoir' ? 'Remboursement' : `${d.sens === 'payer' ? fmtE(d.amount) + ' · ' : ''}avant le ${fmtS(d.deadline)}`;
   return `<button class="row" data-open="${id}">${sender(d.kind, 42)}<span class="rt"><b>${d.short}</b><small><em>${d.org}</em> · ${sub}</small></span>${badge}</button>`;
 }
 const urgC = n => n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm';
