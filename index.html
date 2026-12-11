@@ -6554,7 +6554,7 @@ async function shareCard(d, demo) {
   let y = 600; sp('0px'); x.font = `600 38px ${BODY}`; x.fillStyle = '#3EF0B0'; x.beginPath(); x.arc(L + 9, y - 13, 9, 0, 7); x.fill(); x.shadowColor = 'rgba(62,240,176,.8)'; x.shadowBlur = 18; x.fill(); x.shadowBlur = 0;
   x.fillStyle = '#B9F5DE'; x.fillText(gainCat(d || {}), L + 36, y);
   // Phrase + montant géant
-  const verb = g ? (G.sens === 'recupere' ? ['C-Plié m\'a fait', 'récupérer'] : G.sens === 'economise' ? ['C-Plié m\'a fait', 'économiser'] : ['C-Plié m\'a évité', 'de payer']) : ['C-Plié m\'a fait', 'gagner'];
+  const verb = g ? (G.sens === 'recupere' ? ['Avec C-Plié, je peux', 'récupérer'] : G.sens === 'economise' ? ['Avec C-Plié, je peux', 'économiser'] : ['Avec C-Plié, je peux', 'éviter de payer']) : ['Avec C-Plié, je peux', 'gagner'];
   x.font = `600 92px ${HEAD}`; sp('-2.5px'); x.fillStyle = '#FFFFFF'; y += 140; x.fillText(verb[0], L - 4, y); y += 104; x.fillStyle = 'rgba(255,255,255,.62)'; x.fillText(verb[1], L - 4, y);
   const amt = g ? rlEur(g, g % 1 ? 2 : 0) : dur(t), unit = g ? '€' : '';
   let fs = 400; x.font = `800 ${fs}px ${HEAD}`; sp('-16px');
