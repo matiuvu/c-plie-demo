@@ -2307,6 +2307,158 @@ html.dark .seg3::before{background:#2D2660;box-shadow:inset 0 1px 0 rgba(255,255
 .acc .scroll{-webkit-mask-image:linear-gradient(180deg,transparent,#000 14px);mask-image:linear-gradient(180deg,transparent,#000 14px)}
 .acc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:96px;z-index:4;pointer-events:none;background:linear-gradient(180deg,transparent,var(--a-bg) 70%)}
 
+/* ===== Vague 3 : mes vrais courriers (mémoire locale), tableau de bord vivant, rappels, fiche ===== */
+/* Pastille d'organisme générée (initiales + couleur stable) : pas de logo */
+.dz-org{flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:15px!important;font-weight:700;letter-spacing:-.02em!important;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 82%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 16px -10px var(--c)}
+.acc .row.dz-row.done .rt b{color:var(--a-mute)}
+.acc .pill svg{margin-inline-end:3px;vertical-align:-1px}
+.acc .rt{text-align:start}
+
+/* Cloche : badge de rappel */
+.dz-bell{position:relative}
+.dz-bell.on{color:var(--a-red)!important}
+.dz-bell.on svg{transform-origin:50% 10%;animation:dzRing 2.4s var(--ease) .6s 2}
+.dz-dot{position:absolute;top:2px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--a-red);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2.5px var(--a-s1);animation:ahDot .4s var(--spring) .3s both}
+html.dark .dz-dot{background:#FF4F73}
+
+/* Tableau de bord : 2 tuiles vivantes */
+.dz-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
+.dz-tiles>button{position:relative;min-width:0;min-height:156px;border:none;text-align:start;border-radius:22px;padding:14px;background:var(--a-s1);box-shadow:var(--a-sh);color:var(--a-ink);display:flex;flex-direction:column;align-items:stretch;overflow:hidden;isolation:isolate;animation:ahIn .5s var(--ease) both;transition:transform .2s var(--ease)}
+.dz-tiles>button:active{transform:scale(.97)}
+.dz-tiles>button+button{animation-delay:.08s}
+/* — trouvé pour toi — */
+.dz-gain::before{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:160px;height:160px;border-radius:50%;z-index:-1;background:radial-gradient(circle,color-mix(in srgb,var(--a-green) 22%,transparent),transparent 68%);transition:transform .8s var(--ease)}
+.dz-gain.landed::before{transform:scale(1.3)}
+.dz-gk,.dz-dk{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--a-mute);white-space:nowrap}
+.dz-gk{color:var(--a-green)}
+.dz-gn{display:flex;align-items:baseline;gap:3px;margin-top:10px;align-self:flex-start;color:var(--a-green)}
+.dz-gn b{font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:36px;line-height:1;font-weight:700;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.dz-gn i{font-style:normal;font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:20px;font-weight:600;opacity:.8}
+.dz-gain.landed .dz-gn b{animation:dzPop .5s var(--spring)}
+.dz-gs{margin-top:6px;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--a-mute)}
+.dz-bar{display:flex;gap:3px;height:5px;margin-top:auto;padding-top:12px;box-sizing:content-box}
+.dz-bar i{flex:1;border-radius:3px;background:var(--a-s2);box-shadow:inset 0 0 0 1px var(--a-line);transform-origin:left;animation:dzGrow .5s var(--ease) both;animation-delay:.3s}
+.dz-bar i:nth-child(2){animation-delay:.38s}.dz-bar i:nth-child(3){animation-delay:.46s}.dz-bar i:nth-child(n+4){animation-delay:.54s}
+.dz-bar i.done{background:var(--a-green);box-shadow:none}
+.dz-bar i.ready{background:var(--a-acc);box-shadow:none}
+/* — prochaine échéance réelle — */
+.dz-due{--k:var(--a-calm);--kb:var(--a-calm-bg)}
+.dz-due.u-amber{--k:var(--a-amber);--kb:var(--a-amber-bg)}
+.dz-due.u-red{--k:var(--a-red);--kb:var(--a-red-bg)}
+.dz-due.calm{--k:var(--a-green);--kb:var(--a-green-bg)}
+.dz-tiles>.dz-due.rem{box-shadow:var(--a-sh),inset 0 0 0 1.5px color-mix(in srgb,var(--k) 45%,transparent)}
+.dz-due.rem .dz-dk{color:var(--k)}
+.dz-due.rem .dz-dk svg{transform-origin:50% 10%;animation:dzRing 2.4s var(--ease) .8s 2}
+.dz-ring,.dz-ok{position:absolute;top:10px;inset-inline-end:10px;width:56px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--k)}
+.dz-ok{width:44px;height:44px;top:12px;border-radius:50%;background:var(--kb)}
+.dz-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+[dir=rtl] .dz-ring svg{transform:rotate(-90deg) scaleY(-1)}
+.dz-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.dz-ring .tr{stroke:var(--kb)}
+.dz-ring .fg{stroke:var(--k);stroke-dashoffset:var(--off);animation:dzArc 1.1s cubic-bezier(.2,.8,.2,1) .2s both}
+.dz-ring b{font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:20px;line-height:1;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.dz-ring small{font-size:11px;font-weight:700;color:var(--a-mute);line-height:1.1}
+.dz-due .dz-dk{max-width:calc(100% - 58px);overflow:hidden;text-overflow:ellipsis}
+.dz-dt{margin-top:auto;padding-top:44px;font-size:14px;line-height:1.25;font-weight:700;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dz-due em{margin-top:3px;font-style:normal;font-size:12px;font-weight:600;color:var(--k);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-due.calm em{color:var(--a-mute)}
+/* — compteur vide (nouvel utilisateur) — */
+.dz-gain.zero{position:relative;margin-top:12px;padding:16px;border-radius:22px;display:flex;flex-direction:column;overflow:hidden;isolation:isolate;background:transparent;border:1.5px dashed color-mix(in srgb,var(--a-ink) 14%,transparent);animation:ahIn .5s var(--ease) .08s both}
+.dz-gain.zero::before{opacity:.5}
+.dz-gain.zero .dz-gn{color:var(--a-faint);opacity:.6;margin-top:6px}
+.dz-gain.zero .dz-gs{font-weight:500;max-width:300px}
+
+/* Exemples fictifs : clairement à part */
+.dz-ex{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--a-faint);padding:3px 8px;border-radius:7px;border:1px solid var(--a-line)}
+.dz-exl{opacity:.9}
+.dz-sub{margin:4px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--a-faint)}
+.dz-sub~.dz-sub{margin-top:16px}
+.ac-tl.dz-exl{margin-bottom:4px}
+.ac-ev.mine{box-shadow:var(--a-sh)}
+.ac-ev.next.mine{box-shadow:var(--a-sh),inset 3px 0 0 var(--a-acc)}
+[dir=rtl] .ac-ev.next{box-shadow:var(--a-sh),inset -3px 0 0 var(--a-acc)}
+.ac-cal .cd.mine{box-shadow:inset 0 0 0 1.5px currentColor}
+.ac-cal .cd.mine.sel{box-shadow:inset 0 0 0 2px var(--a-acc)}
+
+/* État vide historique */
+.dz-empty{width:100%;border:1.5px dashed color-mix(in srgb,var(--a-ink) 14%,transparent);background:transparent;border-radius:22px;padding:22px 18px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;color:var(--a-ink);transition:transform .2s var(--ease)}
+.dz-empty:active{transform:scale(.98)}
+.dz-empty b{font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.dz-empty small{font-size:13px;line-height:1.45;color:var(--a-mute);max-width:280px}
+.dz-ecta{margin-top:8px;height:40px;padding:0 16px;border-radius:13px;background:var(--a-acc);color:#fff;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+html.dark .dz-ecta{background:#6A3DFF}
+.dz-eill{position:relative;width:76px;height:58px;margin-bottom:6px}
+.dz-eill i{position:absolute;left:50%;top:6px;width:44px;height:52px;margin-left:-22px;border-radius:6px;background:var(--a-s1);box-shadow:var(--a-sh)}
+.dz-eill i:nth-child(1){transform:rotate(-12deg) translateX(-14px);opacity:.6}
+.dz-eill i:nth-child(2){transform:rotate(10deg) translateX(14px);opacity:.75}
+.dz-eill i:nth-child(3){background:linear-gradient(180deg,var(--a-s1) 0 30%,var(--a-acc-bg) 30% 36%,var(--a-s1) 36%);animation:dzFloat 3.2s ease-in-out infinite}
+
+/* Profil : effacement */
+.dz-clr{flex:none;font-size:13px;font-weight:700;color:var(--a-red);padding:6px 10px;border-radius:10px;background:var(--a-red-bg)}
+.acc-prof .row:disabled{opacity:1}
+
+/* Fiche d'un vrai courrier */
+.acc-fiche .topbar h2{font-family:'Bricolage Grotesque','Onest',sans-serif;color:var(--a-ink)}
+.acc-fiche .topbar .iconbtn{background:var(--a-s1);color:var(--a-ink);box-shadow:var(--a-sh)}
+.acc-fiche .scroll{padding-bottom:40px}
+.fz-head{display:flex;align-items:center;gap:12px;margin-top:8px;animation:ahIn .4s var(--ease) both}
+.fz-head>div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.fz-head b{font-size:15px;font-weight:700;color:var(--a-ink)}
+.fz-head small{font-size:12.5px;color:var(--a-mute)}
+.fz-h1{margin:16px 0 18px;font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.03em;color:var(--a-ink);animation:ahIn .45s var(--ease) .05s both}
+.fz-seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:15px;background:var(--a-s2);box-shadow:inset 0 0 0 1px var(--a-line)}
+.fz-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 3);border-radius:11px;background:var(--a-s1);box-shadow:0 1px 2px rgba(22,16,46,.1),0 6px 14px -8px rgba(22,16,46,.4);transform:translateX(calc(var(--i) * 100%));transition:transform .3s var(--spring),background .3s}
+[dir=rtl] .fz-thumb{left:auto;right:4px;transform:translateX(calc(var(--i) * -100%))}
+.fz-seg[style*="--i:2"] .fz-thumb{background:var(--a-green)}
+html.dark .fz-thumb{background:#2D2660}
+.fz-seg button{position:relative;z-index:1;min-height:40px;border:none;background:none;border-radius:11px;font-size:13px;font-weight:600;color:var(--a-mute);display:flex;align-items:center;justify-content:center;gap:4px;transition:color .2s}
+.fz-seg button.on{color:var(--a-ink);font-weight:700}
+.fz-seg[style*="--i:2"] button.on{color:#fff}
+html.dark .fz-seg[style*="--i:2"] button.on{color:#052B1C}
+.fz-seg button:active{transform:scale(.95)}
+.fz-facts{margin-top:16px;border-radius:20px;background:var(--a-s1);box-shadow:var(--a-sh);overflow:hidden}
+.fz-f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--a-line)}
+.fz-f:last-child{border-bottom:none}
+.fz-f small{flex:none;font-size:13px;color:var(--a-mute)}
+.fz-f b{min-width:0;font-size:15px;font-weight:700;color:var(--a-ink);text-align:end;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.fz-f.g b{flex-direction:column;align-items:flex-end;gap:0}
+.fz-g{font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:22px;letter-spacing:-.03em;color:var(--a-green)}
+.fz-f em{font-style:normal;font-size:12px;font-weight:600;color:var(--a-mute)}
+.fz-sol{margin-top:12px;padding:14px 16px;border-radius:20px;background:var(--a-acc-bg)}
+.fz-sol small{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--a-acc)}
+.fz-sol p{margin:6px 0 0;font-size:15px;line-height:1.4;font-weight:600;color:var(--a-ink)}
+.fz-act{margin-top:20px}
+html.dark .acc-fiche .btn.ghost{background:var(--a-s1);color:var(--a-acc);box-shadow:0 0 0 1.5px rgba(160,139,255,.4) inset}
+.fz-del{margin:12px auto 0;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:none;background:none;font-size:13.5px;font-weight:600;color:var(--a-mute)}
+.fz-del:active{color:var(--a-red)}
+
+/* Feuille « rappels » */
+.dz-sheetlist{display:flex;flex-direction:column;gap:8px}
+.dz-sl{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:none;border-radius:16px;background:var(--surf2,#F8F6FC);color:inherit;text-align:start}
+.dz-sl>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dz-sl b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-sl small{font-size:12.5px;color:var(--mute,#6A6585)}
+.dz-sl .pill{flex:none;height:24px;padding:0 8px;border-radius:8px;font-size:12px;font-weight:700;display:inline-flex;align-items:center}
+.dz-sl .pill.u-red{background:#FFE3EA;color:#BE1640}.dz-sl .pill.u-amber{background:#FFEFD1;color:#8F5200}.dz-sl .pill.u-calm{background:#EEEBFA;color:#4B3FA0}
+html.dark .dz-sl .pill.u-red{background:rgba(255,122,147,.14);color:#FF8AA2}html.dark .dz-sl .pill.u-amber{background:rgba(255,196,107,.13);color:#FFC46B}html.dark .dz-sl .pill.u-calm{background:rgba(196,182,255,.12);color:#C4B6FF}
+
+@media (max-width:370px){
+  .dz-gn b{font-size:32px}
+  .dz-tiles>button{padding:12px}
+  .fz-h1{font-size:24px}
+  .fz-seg button{font-size:12.5px}
+}
+@keyframes dzRing{0%,20%,100%{transform:none}4%{transform:rotate(14deg)}8%{transform:rotate(-12deg)}12%{transform:rotate(8deg)}16%{transform:rotate(-4deg)}}
+@keyframes dzArc{from{stroke-dashoffset:157}}
+@keyframes dzPop{40%{transform:scale(1.08)}}
+@keyframes dzGrow{from{transform:scaleX(0)}}
+@keyframes dzFloat{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.dz-bell.on svg,.dz-ring .fg,.dz-eill i,.dz-bar i{animation:none}}
+/* RTL : l'illustration du scanner passe à gauche */
+[dir=rtl] .ah-doc{right:auto;left:16px;transform:rotate(-6deg)}
+[dir=rtl] .ah-go{text-align:right}
+
 /* dossier.css */
 /* ==========================================================================
    Zone « dossier » : Régler ce courrier — vague 2
@@ -4323,18 +4475,169 @@ function docRow(id) {
   return `<button class="row" data-open="${id}">${sender(d.kind, 42)}<span class="rt"><b>${d.short}</b><small><em>${d.org}</em> · ${sub}</small></span>${badge}</button>`;
 }
 const urgC = n => n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm';
+/* ---------- Mes vrais courriers : mémoire locale (zone accueil) ----------
+   Un RÉSUMÉ par vraie analyse, gardé seulement sur ce téléphone (localStorage 'cplie-dossiers').
+   Jamais l'image, jamais le texte du courrier. Pas pour les démos (S.real.demo) ni le banc d'essai.
+   Statut : todo (à traiter) → ready (réponse prête) → done (réglé, mis par la personne). */
+const DOS_K = 'cplie-dossiers';
+const NOW0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }; // le vrai jour (les exemples restent au 5 déc. fictif)
+function dosAll() { try { const a = JSON.parse(localStorage.getItem(DOS_K) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id) : []; } catch (e) { return []; } }
+function dosPut(a) { try { localStorage.setItem(DOS_K, JSON.stringify(a.slice(0, 200))); } catch (e) {} }
+const dosGet = id => dosAll().find(x => x.id === id);
+const dosDate = x => { if (!x || !x.due) return null; const [y, m, d] = x.due.split('-').map(Number); return new Date(y, m - 1, d); };
+const dosLeft = x => { const d = dosDate(x); return d ? Math.round((d - NOW0()) / 86400000) : null; };
+const MOIS_RE = { janv: 0, jan: 0, fevr: 1, fev: 1, feb: 1, mars: 2, mar: 2, avr: 3, apr: 3, mai: 4, may: 4, juin: 5, jun: 5, juil: 6, jul: 6, aout: 7, aug: 7, sept: 8, sep: 8, oct: 9, nov: 10, dec: 11 };
+const moisOf = w => MOIS_RE[w.slice(0, 4)] ?? MOIS_RE[w.slice(0, 3)] ?? null;
+function parseDue(s) { // « 18 décembre 2026, délai… », « 18/12/2026 », « 2026-12-18 », « December 18, 2026 » → 'AAAA-MM-JJ'
+  const t = String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); let y, m, d, r;
+  if ((r = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/))) [y, m, d] = [+r[1], +r[2] - 1, +r[3]];
+  else if ((r = t.match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/))) [d, m, y] = [+r[1], +r[2] - 1, +r[3] < 100 ? 2000 + +r[3] : +r[3]];
+  else if ((r = t.match(/(\d{1,2})(?:er|st|nd|rd|th)?\s+([a-z]{3,})\.?\s+(\d{4})/)) && moisOf(r[2]) != null) [d, m, y] = [+r[1], moisOf(r[2]), +r[3]];
+  else if ((r = t.match(/([a-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})/)) && moisOf(r[1]) != null) [d, m, y] = [+r[2], moisOf(r[1]), +r[3]];
+  else return null;
+  const D = new Date(y, m, d); if (isNaN(D) || D.getDate() !== d || y < 2000 || y > 2100) return null;
+  return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+async function dosSave(R) { // crochet appelé par runReal (analyse prête) et nextStep (solution prête)
+  try {
+    if (!R || R.demo || R.bench || !R.data || R.data.courrier === false) return;
+    const d = R.data, s = R.dossier && R.dossier.sol, str = (v, n) => String(v == null ? '' : v).slice(0, n);
+    if (R.dosH === undefined) R.dosH = (await pagesKey(R.pages) || '').slice(0, 16); // empreinte : reconnaître le même courrier rescanné
+    const all = dosAll(), old = all.find(x => x.id === R.dosId) || (R.dosH && all.find(x => x.h === R.dosH));
+    const { g } = gainOf(d), gs = s && +s.gain_euros > 0 ? Math.round(+s.gain_euros * 100) / 100 : 0;
+    const x = Object.assign(old || { id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: new Date().toISOString(), st: 'todo' }, {
+      h: R.dosH, org: str(d.organisme, 80), type: str(d.type, 60), titre: str(d.titre, 140), montant: str(d.montant, 40), dl: str(d.date_limite, 90),
+      due: parseDue(d.date_limite) || parseDue(s && s.date_limite) || (old && old.due) || null,
+      gain: gs || g, sens: str((s && s.gain_sens) || (d.gain && d.gain.sens) || '', 12), urg: str(d.urgence, 10), lang: R.lang || 'fr'
+    });
+    if (s) { x.verdict = str(s.verdict, 160); if (x.st === 'todo') x.st = 'ready'; }
+    R.dosId = x.id;
+    dosPut([x].concat(all.filter(y => y.id !== x.id)));
+    if (['accueil', 'historique', 'calendrier', 'fiche'].includes(S.screen)) rerender();
+  } catch (e) {}
+}
+const DOS_ST = { todo: ['À traiter', 'u-amber'], ready: ['Réponse prête', 'u-calm'], done: ['Réglé', 'green'] };
+const dosOpen = () => dosAll().filter(x => x.st !== 'done');
+const dosSort = a => a.slice().sort((p, q) => (p.st === 'done') - (q.st === 'done') || (p.due ? 0 : 1) - (q.due ? 0 : 1) || (p.due || '').localeCompare(q.due || '') || (q.at || '').localeCompare(p.at || ''));
+const dosSoon = () => S.reminders ? dosSort(dosOpen().filter(x => { const n = dosLeft(x); return n != null && n <= 7; })) : [];
+const dosTotal = () => Math.round(dosAll().reduce((a, x) => a + (+x.gain > 0 ? +x.gain : 0), 0) * 100) / 100;
+const dosCol = org => ORGC[[...String(org || '?')].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
+const dosIni = org => { const w = String(org || '?').replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean); return esc(((w[0] || '?')[0] + (w[1] ? w[1][0] : '')).toUpperCase()); };
+const dosBadge = (x, size = 42) => `<span class="sender org dz-org" aria-hidden="true" style="width:${size}px;height:${size}px;border-radius:${Math.round(size * .3)}px;--c:${dosCol(x.org)}">${dosIni(x.org)}</span>`;
+const dosOrg = x => esc(String(x.org || '').replace(/\s*\(.*?\)\s*/g, ' ').trim() || 'Courrier');
+const leftTxt = n => n < 0 ? `Dépassée de ${-n} j` : n === 0 ? 'Aujourd\'hui' : n === 1 ? 'Demain' : `J-${n}`;
+const leftC = n => n <= 7 ? 'u-red' : n <= 30 ? 'u-amber' : 'u-calm';
+function dosPill(x) {
+  if (x.st === 'done') return `<span class="pill green">${I('check', 12, 'currentColor', 3)}Réglé</span>`;
+  const n = dosLeft(x); if (n != null) return `<span class="pill ${leftC(n)}">${leftTxt(n)}</span>`;
+  return `<span class="pill ${DOS_ST[x.st][1]}">${DOS_ST[x.st][0]}</span>`;
+}
+function dosRow(x) {
+  const d = dosDate(x), bits = [x.montant ? esc(x.montant) : '', d && x.st !== 'done' ? 'avant le ' + fmtS(d) : '', x.st === 'ready' ? 'réponse prête' : ''].filter(Boolean);
+  return `<button class="row dz-row ${x.st}" data-dos="${esc(x.id)}">${dosBadge(x)}<span class="rt"><b dir="auto">${esc(x.titre || x.type || 'Courrier')}</b><small><em dir="auto">${dosOrg(x)}</em>${bits.length ? ' · ' + bits.join(' · ') : ''}</small></span>${dosPill(x)}</button>`;
+}
+const exTag = '<span class="dz-ex">Exemples fictifs</span>';
+/* Compteur « trouvé pour toi » : monte depuis la dernière valeur vue (effet « ça grimpe ») */
+function dosRoll() {
+  const el = app.querySelector('.screen:last-child [data-dosroll]'); if (!el || el._r) return; el._r = 1;
+  const to = +el.dataset.dosroll; let fr = 0; try { fr = +localStorage.getItem('cplie-vu') || 0; } catch (e) {}
+  if (fr > to) fr = 0; const dec = to % 1 ? 2 : 0, f = v => v.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  try { localStorage.setItem('cplie-vu', String(to)); } catch (e) {}
+  if (fr === to) { el.textContent = f(to); return; }
+  const card = el.closest('.dz-gain'); card && card.classList.add('up');
+  const t0 = performance.now() + 350, dur = 1500;
+  const st = t => { if (!el.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - p, 4); el.textContent = f(Math.round((fr + (to - fr) * e) * 100) / 100); if (p < 1) requestAnimationFrame(st); else card && card.classList.add('landed'); };
+  el.textContent = f(fr); requestAnimationFrame(st);
+}
+function dosBellSheet() {
+  const L = dosSoon();
+  if (!L.length) return toast(S.reminders ? 'Aucune date limite dans les 7 prochains jours' : 'Rappels désactivés (Profil)', false);
+  sheet(`<div class="sh-ic amber">${I('bell-ring', 24, '#9A5B00', 2.2)}</div><h3>${L.length === 1 ? 'Une date approche' : L.length + ' dates approchent'}</h3>
+    <div class="dz-sheetlist">${L.map(x => { const n = dosLeft(x); return `<button class="dz-sl" data-dos="${esc(x.id)}">${dosBadge(x, 38)}<span><b dir="auto">${esc(x.titre || x.type || 'Courrier')}</b><small>${dosOrg(x)} · ${fmtS(dosDate(x))}</small></span><span class="pill ${leftC(n)}">${leftTxt(n)}</span></button>`; }).join('')}</div>
+    <p class="small">Rappel affiché dans l'appli (pas de notification sur le téléphone pour l'instant).</p>`);
+}
+/* Écran « fiche » : le résumé d'un vrai courrier, rouvert depuis l'accueil, l'historique ou les échéances */
+V.fiche = () => {
+  const x = dosGet(S.dosId);
+  if (!x) return `<section class="screen light acc acc-fiche">${hdr('Mon courrier')}<div class="scroll pad"><div class="ac-empty">${I('info', 20, 'currentColor', 2)}<span>Ce courrier a été effacé.</span></div></div></section>`;
+  const n = dosLeft(x), d = dosDate(x), live = S.real && S.real.dosId === x.id && S.real.data;
+  const gain = +x.gain > 0 ? fmtE(+x.gain) : '', gw = x.sens === 'recupere' ? 'à récupérer' : x.sens === 'economise' ? 'à économiser' : 'à ne pas payer';
+  const fact = (k, v, cls = '') => `<div class="fz-f ${cls}"><small>${k}</small><b dir="auto">${v}</b></div>`;
+  return `
+<section class="screen light acc acc-fiche">
+  ${hdr('Mon courrier')}
+  <div class="scroll pad">
+    <div class="fz-head">${dosBadge(x, 52)}<div><b dir="auto">${dosOrg(x)}</b><small dir="auto">${esc(x.type || 'Courrier')} · ajouté le ${fmtS(new Date(x.at))}</small></div></div>
+    <h1 class="fz-h1" dir="auto">${esc(x.titre || x.type || 'Courrier')}</h1>
+    <div class="fz-seg" role="radiogroup" aria-label="Où en es-tu ?" style="--i:${['todo', 'ready', 'done'].indexOf(x.st)}"><i class="fz-thumb" aria-hidden="true"></i>${Object.entries(DOS_ST).map(([k, v]) => `<button role="radio" aria-checked="${x.st === k}" class="${x.st === k ? 'on' : ''}" data-dosact="st" data-v="${k}">${k === 'done' ? I('check', 14, 'currentColor', 3) : ''}${v[0]}</button>`).join('')}</div>
+    <div class="fz-facts">
+      ${x.montant ? fact('Montant', esc(x.montant)) : ''}
+      ${d ? fact('Date limite', `${fmtS(d)} ${d.getFullYear()}${x.st !== 'done' ? ` <span class="pill ${leftC(n)}">${leftTxt(n)}</span>` : ''}`, 'dl') : x.dl ? fact('Date limite', esc(x.dl)) : ''}
+      ${gain ? fact('Trouvé pour toi', `<span class="fz-g">${gain}</span> <em>${gw}</em>`, 'g') : ''}
+    </div>
+    ${x.verdict ? `<div class="fz-sol"><small>${I('sparkles', 14, 'currentColor', 2.2)}Ta solution</small><p dir="auto">${esc(x.verdict)}</p></div>` : ''}
+    <div class="fz-act">
+      ${live ? `<button class="btn" data-dosact="live">${I(S.real.dossier && S.real.dossier.sol ? 'file-text' : 'scan-text', 19, '#fff', 2.2)}${S.real.dossier && S.real.dossier.sol ? 'Revoir ma réponse' : 'Revoir l\'analyse'}</button>`
+      : `<button class="btn ghost" data-go="scan">${I('camera', 19, 'currentColor', 2.2)}Rescanner pour revoir la lettre</button>`}
+    </div>
+    <p class="ah-legal">${I('shield-check', 14, 'currentColor', 2)}<span>Seul ce résumé est gardé, sur ce téléphone. Ni la photo, ni le texte du courrier.</span></p>
+    <button class="fz-del" data-dosact="del">${I('x', 15, 'currentColor', 2.4)}Retirer de mes courriers</button>
+  </div>
+</section>`;
+};
+document.addEventListener('click', e => { // actions de la zone accueil (attributs data-dos / data-dosact, à part du gestionnaire principal)
+  const b = e.target.closest('[data-dos],[data-dosact]'); if (!b) return;
+  const ds = b.dataset;
+  if (ds.dos) { if (document.getElementById('sheet').classList.contains('open')) closeSheet(); if (!dosGet(ds.dos)) return toast('Ce courrier a été effacé', false); S.dosId = ds.dos; return S.screen === 'fiche' ? rerender() : go('fiche', 1); }
+  const x = dosGet(S.dosId);
+  switch (ds.dosact) {
+    case 'bell': return dosBellSheet();
+    case 'st': { if (!x || x.st === ds.v) return; const was = x.st; x.st = ds.v; dosPut(dosAll().map(y => y.id === x.id ? x : y));
+      if (ds.v === 'done') toast(+x.gain > 0 && was !== 'done' ? `C'est plié. ${fmtE(+x.gain)} gardés dans ta poche.` : 'C\'est plié. Courrier classé.');
+      return rerender(); }
+    case 'live': { const D = S.real && S.real.dossier; return go(D && (D.sol || D.cur || D.busy) ? 'dossier' : 'reel', 1); }
+    case 'del': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>Retirer ce courrier ?</h3><p>Son résumé sera effacé de ce téléphone. Le vrai courrier n'est pas touché.</p><button class="btn" data-dosact="delok">Retirer</button><button class="btn ghost" data-act="close">Garder</button>`);
+    case 'delok': dosPut(dosAll().filter(y => y.id !== S.dosId)); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
+    case 'clearask': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>Tout effacer ?</h3><p>${dosAll().length > 1 ? `Les résumés de tes ${dosAll().length} courriers seront effacés` : 'Le résumé de ton courrier sera effacé'} de ce téléphone. Impossible d'annuler.</p><button class="btn" data-dosact="clear">Tout effacer</button><button class="btn ghost" data-act="close">Annuler</button>`);
+    case 'clear': try { localStorage.removeItem(DOS_K); localStorage.removeItem('cplie-vu'); } catch (e) {} if (S.real) S.real.dosId = null; closeSheet(); toast('Tout est effacé de ce téléphone'); return rerender();
+  }
+});
+
 V.accueil = () => {
-  const open = ['caf', 'amende', 'recouv'].filter(k => !S.sent[k]);
-  const actions = open.length, rc = !!S.sent.recouv;
-  const up = EVENTS.filter(e => !S.sent[e.doc] && e.date >= TODAY);
-  const nx = up[0], n = nx ? daysLeft(nx.date) : 0, SPAN = 90;
+  const mine = dosSort(dosAll()), todo = mine.filter(x => x.st !== 'done'), soon = dosSoon(), total = dosTotal();
+  const nxR = todo.find(x => x.due && dosLeft(x) >= -30);
+  const sub = mine.length ? (todo.length ? `${todo.length === 1 ? 'Un courrier attend' : todo.length + ' courriers attendent'} une action.` : 'Tout est plié. Bravo !')
+    : 'Prends ton premier courrier en photo.';
+  setTimeout(dosRoll, 0); // compteur animé, une fois l'écran inséré
+  const done = mine.filter(x => x.st === 'done').length;
+  // Tableau de bord : 2 tuiles (trouvé pour toi + prochaine échéance réelle), puis le scanner. Sans vrai courrier : scanner d'abord, compteur vide ensuite.
+  let tiles = '';
+  if (mine.length) {
+    const C = 2 * Math.PI * 25;
+    let due;
+    if (nxR) {
+      const n = dosLeft(nxR), k = Math.max(0, Math.min(1, n / 30)), rem = soon.some(y => y.id === nxR.id);
+      due = `<button class="dz-due ${leftC(n)} ${rem ? 'rem' : ''}" data-dos="${esc(nxR.id)}">
+        <span class="dz-dk">${I(rem ? 'bell-ring' : 'calendar-days', 14, 'currentColor', 2.2)}${rem ? 'Rappel' : 'Échéance'}</span>
+        <span class="dz-ring" aria-hidden="true"><svg viewBox="0 0 60 60" width="56" height="56"><circle cx="30" cy="30" r="25" class="tr"/><circle cx="30" cy="30" r="25" class="fg" style="stroke-dasharray:${C.toFixed(1)};--off:${(C * (1 - k)).toFixed(1)}"/></svg><b>${n < 0 ? '!' : n}</b><small>${n < 0 ? 'retard' : n === 1 ? 'jour' : 'jours'}</small></span>
+        <b class="dz-dt" dir="auto">${esc(nxR.titre || nxR.type || 'Courrier')}</b><em>${n < 0 ? leftTxt(n) : 'avant le ' + fmtS(dosDate(nxR))}</em></button>`;
+    } else due = `<button class="dz-due calm" data-tab="calendrier"><span class="dz-dk">${I('calendar-days', 14, 'currentColor', 2.2)}Échéance</span><span class="dz-ok">${I('check', 24, 'currentColor', 3)}</span><b class="dz-dt">Rien à surveiller</b><em>Aucune date proche</em></button>`;
+    tiles = `<div class="dz-tiles"><button class="dz-gain" data-tab="historique" aria-label="${fmtE(total)} trouvés pour toi">
+      <span class="dz-gk">${I('sparkles', 14, 'currentColor', 2.2)}Trouvé pour toi</span>
+      <span class="dz-gn" dir="ltr"><b data-dosroll="${total}">${rlEur(total, total % 1 ? 2 : 0)}</b><i>€</i></span>
+      <span class="dz-gs">${done ? `${done} sur ${mine.length} plié${done > 1 ? 's' : ''}` : `sur ${mine.length} courrier${mine.length > 1 ? 's' : ''}`}</span>
+      <span class="dz-bar" aria-hidden="true">${mine.slice().sort((p, q) => ({ done: 0, ready: 1, todo: 2 }[p.st] - { done: 0, ready: 1, todo: 2 }[q.st])).map(x => `<i class="${x.st}"></i>`).join('')}</span>
+    </button>${due}</div>`;
+  }
+  const zero = `<div class="dz-gain zero"><span class="dz-gk">${I('sparkles', 14, 'currentColor', 2.2)}Trouvé pour toi</span><span class="dz-gn" dir="ltr"><b>0</b><i>€</i></span><span class="dz-gs">Ton compteur démarre à ton premier courrier. Frais en trop, aide oubliée, remboursement : je cherche pour toi.</span></div>`;
   return `
 <section class="screen light acc acc-home">
-  <header class="homebar">${logo(22, '#1B1340')}<button class="iconbtn" data-act="toast" data-msg="Aucune nouvelle notification" aria-label="Notifications">${I('bell', 19, 'currentColor', 1.9)}</button></header>
+  <header class="homebar">${logo(22, '#1B1340')}<button class="iconbtn dz-bell ${soon.length ? 'on' : ''}" data-dosact="bell" aria-label="Rappels${soon.length ? ' : ' + soon.length + ' date' + (soon.length > 1 ? 's' : '') + ' proche' + (soon.length > 1 ? 's' : '') : ''}">${I(soon.length ? 'bell-ring' : 'bell', 19, 'currentColor', 1.9)}${soon.length ? `<span class="dz-dot">${soon.length}</span>` : ''}</button></header>
   <div class="scroll pad tabpad">
-    <p class="ah-date">${JOURS[TODAY.getDay()]} ${fmtS(TODAY).replace('.', '')}</p>
-    <h1 class="ah-h1">Bonjour Inès</h1>
-    <p class="ah-sub">${actions ? `${actions === 1 ? 'Un courrier attend' : actions + ' courriers attendent'} une action.` : 'Tout est à jour. Bravo !'}</p>
+    <p class="ah-date">${JOURS[NOW0().getDay()]} ${fmtS(NOW0()).replace('.', '')}</p>
+    <h1 class="ah-h1">Bonjour ${esc(S.prof.nom.split(' ')[0])}</h1>
+    <p class="ah-sub">${sub}</p>
+    ${tiles}
     <div class="ah-scan">
       <button class="ah-go" data-go="scan">
         <span class="ah-doc" aria-hidden="true"><span class="ah-sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="ah-cn"></span><span class="ah-sl"></span></span>
@@ -4344,57 +4647,54 @@ V.accueil = () => {
       <div class="ah-foot"><p class="ah-all">Impôts, loyer, banque, santé… <b>tous tes courriers.</b></p>
       <button class="ah-imp" data-act="importpick">${I('file-up', 15, 'currentColor', 2.2)}PDF</button></div>
     </div>
-    <div class="ah-tiles">
-      <button class="ah-tile t-gain" data-open="recouv">
-        <small>${I('sparkles', 14, 'currentColor', 2.2)}Trouvé pour toi</small>
-        <b><span data-count="69">69 €</span></b>
-        <em>${rc ? 'économisés' : 'à ne pas payer'}</em>
-      </button>
-      <button class="ah-tile t-due" data-tab="calendrier">
-        <small>${I('calendar-days', 14, 'currentColor', 2.2)}Prochaine date</small>
-        ${nx ? `<b>J-${n}</b><em>${DOCS[nx.doc].org} · ${nx.amount}</em>
-        <span class="ah-track" aria-hidden="true"><i class="now"></i>${up.filter(e => daysLeft(e.date) <= SPAN).map((e, j) => `<i class="${urgC(daysLeft(e.date))}" style="left:${(daysLeft(e.date) / SPAN * 100).toFixed(1)}%;--j:${j}"></i>`).join('')}</span>`
-        : `<b class="ok">${I('check', 26, 'currentColor', 3)}</b><em>Rien à surveiller</em>`}
-      </button>
-    </div>
-    <div class="sec"><h2>Mes courriers</h2><button class="lnk" data-tab="historique">Tout voir</button></div>
-    <div class="card list">${['recouv', 'amende', 'caf', 'impots'].map(docRow).join('')}</div>
+    ${mine.length ? '' : zero}
+    ${mine.length ? `<div class="sec"><h2>Mes courriers</h2><button class="lnk" data-tab="historique">Tout voir</button></div>
+    <div class="card list">${mine.slice(0, 3).map(dosRow).join('')}</div>` : ''}
+    <div class="sec"><h2>${mine.length ? 'Pour découvrir' : 'Mes courriers'}</h2>${exTag}</div>
+    <div class="card list dz-exl">${(mine.length ? ['recouv', 'amende'] : ['recouv', 'amende', 'caf', 'impots']).map(docRow).join('')}</div>
   </div>
   ${tabbar('accueil')}
 </section>`;
 };
 
 V.calendrier = () => {
-  const y = S.calY, m = S.calM;
+  if (!S.calNow) { const t = NOW0(); S.calY = t.getFullYear(); S.calM = t.getMonth(); S.calNow = 1; } // s'ouvre sur le mois en cours
+  const y = S.calY, m = S.calM, T0 = NOW0();
   const first = new Date(y, m, 1), start = (first.getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
+  // Vrais courriers d'abord, puis les exemples fictifs
+  const real = dosOpen().filter(x => x.due).map(x => ({ date: dosDate(x), real: x, label: x.titre || x.type || 'Courrier', sub: dosOrg(x) + (x.montant ? ' · ' + esc(x.montant) : ''), n: dosLeft(x) }));
+  const demo = EVENTS.filter(e => !S.sent[e.doc]).map(e => ({ date: e.date, doc: e.doc, label: e.label, sub: DOCS[e.doc].org + ' · ' + e.amount, n: daysLeft(e.date) }));
+  const all = real.concat(demo);
   const cells = [];
   for (let i = 0; i < start; i++) cells.push('<span class="cd out"></span>');
   for (let d = 1; d <= nd; d++) {
-    const date = new Date(y, m, d);
-    const ev = EVENTS.filter(e => +e.date === +date && !S.sent[e.doc]);
-    const isT = +date === +TODAY, sel = S.selDay === d, past = date < TODAY;
-    cells.push(`<button class="cd ${isT ? 'today' : ''} ${past ? 'past' : ''} ${ev.length ? 'ev ' + urgC(daysLeft(date)) : ''} ${sel ? 'sel' : ''}" data-day="${d}" aria-label="${d} ${MOIS_L[m]}${ev.length ? ', ' + ev.length + ' échéance' : ''}">${d}${ev.length ? '<i></i>' : ''}</button>`);
+    const date = new Date(y, m, d), ev = all.filter(e => +e.date === +date), mineEv = ev.filter(e => e.real);
+    const isT = +date === +T0, sel = S.selDay === d, past = date < T0, w = ev.length ? Math.min(...ev.map(e => e.n)) : 0;
+    cells.push(`<button class="cd ${isT ? 'today' : ''} ${past ? 'past' : ''} ${ev.length ? 'ev ' + urgC(w) : ''} ${mineEv.length ? 'mine' : ''} ${sel ? 'sel' : ''}" data-day="${d}" aria-label="${d} ${MOIS_L[m]}${ev.length ? ', ' + ev.length + ' échéance' + (ev.length > 1 ? 's' : '') : ''}">${d}${ev.length ? '<i></i>' : ''}</button>`);
   }
-  const all = EVENTS.filter(e => !S.sent[e.doc]);
-  const list = all.filter(e => S.selDay ? e.date.getFullYear() === y && e.date.getMonth() === m && e.date.getDate() === S.selDay : e.date >= TODAY);
-  const ev = (e, i) => { const n = daysLeft(e.date), nx = i === 0 && !S.selDay; return `<li style="--i:${i}"><button class="ac-ev ${nx ? 'next' : ''}" data-open="${e.doc}">
+  const pick = e => S.selDay ? e.date.getFullYear() === y && e.date.getMonth() === m && e.date.getDate() === S.selDay : e.real ? e.n >= -30 : e.date >= TODAY;
+  const lr = real.filter(pick).sort((a, b) => a.date - b.date), ld = demo.filter(pick);
+  const ev = (e, i, nx) => `<li style="--i:${i}"><button class="ac-ev ${nx ? 'next' : ''} ${e.real ? 'mine' : 'ex'}" ${e.real ? `data-dos="${esc(e.real.id)}"` : `data-open="${e.doc}"`}>
       <span class="ac-d"><b>${e.date.getDate()}</b><small>${MOIS[e.date.getMonth()]}</small></span>
-      <span class="rt">${nx ? '<em>Prochaine échéance</em>' : ''}<b>${e.label}</b><small>${DOCS[e.doc].org} · ${e.amount}</small></span>
-      <span class="pill ${urgC(n)}">J-${n}</span></button></li>`; };
+      <span class="rt">${nx ? '<em>Prochaine échéance</em>' : ''}<b dir="auto">${esc(e.label)}</b><small>${e.sub}</small></span>
+      <span class="pill ${e.real ? leftC(e.n) : urgC(e.n)}">${e.real ? leftTxt(e.n) : 'J-' + e.n}</span></button></li>`;
+  const cnt = real.filter(e => e.n >= 0).length;
   return `
 <section class="screen light acc acc-cal">
   <header class="homebar"><h1 class="ah-h1">Mes échéances</h1><span></span></header>
   <div class="scroll pad tabpad">
-    <p class="ah-sub">${all.length ? `${all.length} date${all.length > 1 ? 's' : ''} à ne pas rater.` : 'Aucune date à surveiller.'}</p>
+    <p class="ah-sub">${real.length ? `${cnt} date${cnt > 1 ? 's' : ''} à ne pas rater.` : 'Les dates limites de tes courriers arrivent ici.'}</p>
     <div class="card ac-cal">
       <div class="cal-nav"><button class="iconbtn clear" data-cal="-1" aria-label="Mois précédent">${I('chevron-left', 20, 'currentColor', 2.2)}</button><b>${MOIS_L[m]} <span>${y}</span></b><button class="iconbtn clear" data-cal="1" aria-label="Mois suivant">${I('chevron-right', 20, 'currentColor', 2.2)}</button></div>
       <div class="grid7">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="wd">${x}</span>`).join('')}${cells.join('')}</div>
     </div>
     <div class="sec"><h2>${S.selDay ? `Le ${S.selDay} ${MOIS_L[m].toLowerCase()}` : 'À venir'}</h2>${S.selDay ? '<button class="lnk" data-day="0">Tout afficher</button>' : ''}</div>
-    ${list.length ? `<ol class="ac-tl">${list.map(ev).join('')}</ol>` : `<div class="ac-empty">${I('calendar-days', 20, 'currentColor', 2)}<span>Rien ce jour-là.</span></div>`}
+    ${lr.length ? `<ol class="ac-tl">${lr.map((e, i) => ev(e, i, i === 0 && !S.selDay)).join('')}</ol>` : !S.selDay ? `<div class="ac-empty">${I('calendar-days', 20, 'currentColor', 2)}<span>Scanne un courrier : je place sa date limite ici.</span></div>` : ''}
+    ${ld.length ? `<div class="sec dz-exs"><h2>Exemples</h2>${exTag}</div><ol class="ac-tl dz-exl">${ld.map((e, i) => ev(e, i + lr.length, false)).join('')}</ol>` : ''}
+    ${S.selDay && !lr.length && !ld.length ? `<div class="ac-empty">${I('calendar-days', 20, 'currentColor', 2)}<span>Rien ce jour-là.</span></div>` : ''}
     <div class="card remind">
       <span class="fi violet">${I('bell-ring', 18, 'currentColor', 2)}</span>
-      <span class="rt"><b>Rappels</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span>
+      <span class="rt"><b>Rappels</b><small>${S.reminders ? 'Dans l\'appli, 7 jours avant' : 'Désactivés'}</small></span>
       <button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button>
     </div>
   </div>
@@ -4404,14 +4704,20 @@ V.calendrier = () => {
 
 V.historique = () => {
   const todo = ['recouv', 'amende', 'caf'].filter(k => !S.sent[k]), done = ['recouv', 'amende', 'caf'].filter(k => S.sent[k]).concat('impots');
+  const mine = dosSort(dosAll()), mo = mine.filter(x => x.st !== 'done'), md = mine.filter(x => x.st === 'done').sort((a, b) => (b.at || '').localeCompare(a.at || ''));
   return `
 <section class="screen light acc acc-hist">
   <header class="homebar"><h1 class="ah-h1">Mes courriers</h1><span></span></header>
   <div class="scroll pad tabpad">
-    <p class="ah-sub">Tous tes courriers, rangés au même endroit.</p>
-    ${todo.length ? `<div class="sec"><h2>À traiter</h2><span class="ah-n">${todo.length}</span></div><div class="card list">${todo.map(docRow).join('')}</div>` : ''}
-    <div class="sec"><h2>Classés</h2><span class="ah-n">${done.length + 1}</span></div>
-    <div class="card list">${done.map(docRow).join('')}
+    <p class="ah-sub">${mine.length ? 'Tous tes courriers, rangés au même endroit.' : 'Tes courriers scannés seront rangés ici.'}</p>
+    ${mine.length ? `${mo.length ? `<div class="sec"><h2>À traiter</h2><span class="ah-n">${mo.length}</span></div><div class="card list">${mo.map(dosRow).join('')}</div>` : ''}
+      ${md.length ? `<div class="sec"><h2>Réglés</h2><span class="ah-n">${md.length}</span></div><div class="card list">${md.map(dosRow).join('')}</div>` : ''}
+      <p class="ah-legal">${I('shield-check', 14, 'currentColor', 2)}<span>Gardés seulement sur ce téléphone : un résumé, jamais la photo.</span></p>`
+    : `<button class="dz-empty" data-go="scan"><span class="dz-eill" aria-hidden="true"><i></i><i></i><i></i></span><b>Aucun courrier pour l'instant</b><small>Scanne-en un : son résumé et sa date limite restent ici, sur ton téléphone.</small><span class="dz-ecta">${I('camera', 16, 'currentColor', 2.2)}Scanner un courrier</span></button>`}
+    <div class="sec dz-exs"><h2>Exemples</h2>${exTag}</div>
+    ${todo.length ? `<div class="dz-sub">À traiter</div><div class="card list dz-exl">${todo.map(docRow).join('')}</div>` : ''}
+    <div class="dz-sub">Classés</div>
+    <div class="card list dz-exl">${done.map(docRow).join('')}
       <div class="row static">${sender('ameli', 42)}<span class="rt"><b>Relevé de soins</b><small><em>Ameli</em> · Pour info · 9 nov.</small></span><span class="pill grey">Rien à faire</span></div>
     </div>
   </div>
@@ -4429,6 +4735,7 @@ V.profil = () => `
       <div class="row static theme-row"><span class="fi violet">${I('moon', 18, 'currentColor', 2)}</span><span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage" style="--i:${['auto', 'light', 'dark'].indexOf(S.theme)}">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
       <div class="row static"><span class="fi violet">${I('type', 18, 'currentColor', 2)}</span><span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
       <div class="row static"><span class="fi violet">${I('bell-ring', 18, 'currentColor', 2)}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
+      <button class="row" data-dosact="${dosAll().length ? 'clearask' : ''}" ${dosAll().length ? '' : 'disabled'}><span class="fi violet">${I('shield-check', 18, 'currentColor', 2)}</span><span class="rt"><b>Mes données</b><small>${dosAll().length ? `${dosAll().length} courrier${dosAll().length > 1 ? 's' : ''} gardé${dosAll().length > 1 ? 's' : ''} ici` : 'Rien de gardé ici'}</small></span>${dosAll().length ? `<span class="dz-clr">Tout effacer</span>` : ''}</button>
       <button class="row" data-act="restart"><span class="fi violet">${I('undo-2', 18, 'currentColor', 2)}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>
     </div>
     <p class="ah-legal">${I('info', 14, 'currentColor', 2)}<span>C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</span></p>
@@ -5071,6 +5378,7 @@ async function runReal() {
     }
     if (S.real !== R) return;
     R.data = d && typeof d === 'object' ? d : { courrier: false, en_clair: String(d) };
+    dosSave(R); // zone accueil : garde un résumé (pas pour les démos)
     if (S.screen === 'lecture') lectureDone(R); else if (S.screen === 'reel') rerender();
   } catch (e) {
     if (S.real !== R || (e && e.code) === 'cancelled') return;
@@ -5466,7 +5774,7 @@ async function nextStep() {
     if (S.real !== R || R.dossier !== D || (e && e.code) === 'cancelled') return;
     D.err = { rate_limited: 'Limite d\'utilisation atteinte : réessaie un peu plus tard.', network: 'Pas de connexion internet.', not_granted: 'Tu as refusé l\'accès à Claude.' }[e && e.code] || 'Je n\'ai pas pu terminer. Réessaie.';
   }
-  D.busy = false; saveDossier(R);
+  D.busy = false; saveDossier(R); dosSave(R);
   if (S.screen === 'dossier') { rerender(); const sc = app.querySelector('.screen:last-child .scroll'); if (sc) sc.scrollTop = 0; }
 }
 function saveDossier(R) { // banc d'essai : on garde aussi les questions, les réponses et la solution
