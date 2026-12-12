@@ -228,3 +228,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Performance : affichage ~2× plus rapide (polices allégées, plus de Google Fonts, CSS allégé au build), scanner et révélation plus fluides, appli installable (manifest + service worker réseau d'abord).
 - Viral : « Partager mon gain » (image 1080×1920 sans donnée personnelle, formulée comme une estimation) ; mode pub `?pub=1` pour filmer une démo automatique (~35 s).
 - À faire : relecture native des langues rares ; textes du paywall / partage / accueil traduits seulement fr/en/ar/es ; vérifier la règle de marge radar (speedo) sur Légifrance avant lancement.
+
+## 12 déc. 2026 — Écran photo + démo « Dernier avis avant saisie »
+- Retours : l'écran photo montrait un texte au lieu de la caméra ; vignettes non cliquables ; « Prendre en photo » en double dans Importer ; scanner rayons X mal cadré/surligné ; exemple « box internet » pas assez fort.
+- Écran photo : caméra en direct plein écran (redemande l'accès, aide si Chrome la bloque), toucher une vignette l'affiche en grand (déplacer/retirer), Importer = photos ou PDF, nouveau « Plusieurs courriers d'un coup » (10 max, V.lot).
+- Démo principale : « Dernier avis avant saisie » (Cabinet Varenne, fictif, 1 248 €) ; C-Plié montre en 30 s : pas de saisie sans titre exécutoire, frais non dus, 8 jours commerciaux, dette sans doute prescrite (2 ans), mention L111-8 absente. Photo réaliste demo/avis-saisie.jpg.
+- Scanner rayons X refait : cadre sur les 4 coins de la feuille, surlignages accrochés aux vraies lignes, zooms nets, ~9 s.
