@@ -1679,8 +1679,48 @@ const demoImpotsSol = qa => {
   return same ? { etape: 'solution', verdict: 'Rien à faire : 214 € arrivent sur ton compte', pourquoi: 'L\'avis le dit : tu as trop payé en 2025, la différence est remboursée par virement sur ton compte connu des impôts.', gain: null, gain_euros: null, gain_sens: null, complexite: 1, temps_gagne: 15, a_payer: null, a_payer_quand: null, date_limite: null, date_conseil: null, etapes: [{ titre: 'Surveille ton compte bancaire', detail: 'Le virement des Finances publiques arrive tout seul.', quand: 'Ensuite', type: 'attendre', lien: null }, keep], documents: [], message: null, apres: 'Si le virement n\'arrive pas, écris aux impôts par la messagerie de ton espace, avec la référence 26 69 A123456 78.', prudence: null }
     : { etape: 'solution', verdict: 'Vérifie ton compte sur impots.gouv.fr', pourquoi: 'Le remboursement part sur le compte bancaire connu des impôts. S\'il a changé, mets le nouveau pour recevoir tes 214 €.', gain: null, gain_euros: null, gain_sens: null, complexite: 1, temps_gagne: 20, a_payer: null, a_payer_quand: null, date_limite: null, date_conseil: 'Fais-le aujourd\'hui : ça prend 2 minutes.', etapes: [{ titre: 'Ouvre ton espace particulier', detail: 'Sur impots.gouv.fr, connecte-toi avec ton numéro fiscal 30 12 345 678 901.', quand: 'Aujourd\'hui', type: 'en_ligne', lien: 'https://www.impots.gouv.fr' }, { titre: 'Vérifie le compte bancaire enregistré', detail: 'Mets ton nouveau compte si besoin (garde ton RIB sous la main).', quand: 'Aujourd\'hui', type: 'verifier', lien: null }, keep], documents: [{ nom: 'Ton RIB', detail: 'Dans l\'appli de ta banque', obligatoire: false }], message: null, apres: 'Si le virement n\'arrive pas, écris aux impôts par la messagerie de ton espace, avec la référence 26 69 A123456 78.', prudence: null };
 };
+/* Exemple principal : « Dernier avis avant saisie » (courrier FICTIF : Cabinet Varenne, Novéa Shop, Inès Moreau sont inventés).
+   Photo : demo/avis-saisie.jpg, générée par demo/src/photo.py ; zones et coins de la feuille MESURÉS dans ce rendu (en % de la photo).
+   Faits juridiques utilisés : uniquement ceux de notes/FAITS-JURIDIQUES.md (L111-2, L111-3, L111-8, R124-4 CPCE ; L218-2 code de la consommation ; art. 1416 CPC ; 3039). */
+const DEMO_SAISIE_IMG = 'demo/avis-saisie.jpg', DEMO_SAISIE_QUAD = [[16.11, 7.81], [87.64, 9.27], [93.89, 92.29], [8.06, 90.62]];
+const DEMO_SAISIE_A = { courrier: true, demo: true, organisme: 'Cabinet Varenne Recouvrement (fictif)', type: 'Dernier avis avant saisie', titre: 'On te menace de saisie pour 1 248 €', en_clair: 'Une société de recouvrement te réclame 1 248 € pour une facture de smartphone de février 2023, et menace de saisir ton salaire et ton compte sous 8 jours. Respire : sans titre exécutoire (un jugement, par exemple), elle ne peut rien saisir.', sens: 'payer', montant: '1 248,00 €', date_limite: '11 décembre 2026, délai fixé par la société, pas par la loi', date_note: 'Ces 8 jours sont un délai commercial, pas un délai légal.', urgence: 'moyenne', risque: 'Ne rien faire du tout n\'est pas idéal : la société peut saisir un juge. Mais aujourd\'hui, sans titre exécutoire, aucune saisie n\'est possible.', gain: { euros: 1248, sens: 'evite', temps: 90, complexite: 2, phrase: 'Jusqu\'à 1 248 € que tu n\'as peut-être pas à payer : la dette est sans doute prescrite, et les frais ne sont pas dus.' }, options: [{ titre: 'Contester par écrit et ne pas payer', quand: 'Si tu n\'as rien payé ni reconnu depuis 2023' }, { titre: 'Refuser les 107,30 € de frais', quand: 'Dans tous les cas' }], a_verifier: ['Frais non dus — sans titre exécutoire, les frais de recouvrement restent à la charge du créancier (art. L111-8 du code des procédures civiles d\'exécution).', 'Saisie impossible pour l\'instant — sans titre exécutoire (un jugement, par exemple), aucune saisie sur salaire ni sur compte (art. L111-2 et L111-3 du même code).', 'Dette sans doute prescrite — facture de février 2023 : un professionnel a 2 ans pour agir contre un consommateur (art. L218-2 du code de la consommation), si tu n\'as rien payé ni reconnu depuis.', 'Mention obligatoire absente — le courrier ne reproduit pas l\'article L111-8, alors qu\'une société de recouvrement doit le faire (art. R124-4 du même code).'], references: [{ nom: 'Dossier', valeur: 'VAR-2026-08841' }], extraits: ['Cabinet Varenne Recouvrement, 41 avenue des Platanes, 75012 Paris — contentieux@varenne-recouvrement.example', 'Dossier n° VAR-2026-08841 — Créancier : Novéa Shop', 'Paris, le 3 décembre 2026 — DERNIER AVIS AVANT SAISIE', 'Facture n° NS-23-0412 du 14/02/2023 (smartphone) : 1 086,40 €', 'Intérêts de retard : 54,30 €', 'Frais de recouvrement : 79,00 € — Frais de dossier : 28,30 €', 'TOTAL À RÉGLER : 1 248,00 €', 'Sous huit jours : saisie sur salaire et sur vos comptes bancaires'], zones: [{ quoi: 'organisme', page: 1, x: 36.11, y: 11.95, l: 26.6, t: 10.92, w: 19.01, h: 2.07 }, { quoi: 'montant', page: 1, x: 42.04, y: 53.87, l: 17.96, t: 51.84, w: 48.16, h: 4.06 }, { quoi: 'danger', page: 1, x: 42.14, y: 50.03, l: 18.22, t: 47.28, w: 47.84, h: 5.51 }, { quoi: 'danger', page: 1, x: 68.62, y: 59.07, l: 54.14, t: 58.2, w: 28.98, h: 1.73 }, { quoi: 'date', page: 1, x: 41.03, y: 57.13, l: 35.43, t: 56.44, w: 11.21, h: 1.37 }, { quoi: 'danger', page: 1, x: 32.94, y: 44.14, l: 18.85, t: 43.35, w: 28.2, h: 1.58 }, { quoi: 'reference', page: 1, x: 57.03, y: 26.12, l: 30.7, t: 25.03, w: 52.66, h: 2.18 }], radar: null, confiance: 'haute', confiance_note: null, premiere_question: { question: 'Depuis février 2023, as-tu payé quelque chose ou reconnu cette dette par écrit ?', pourquoi: 'Si tu n\'as rien payé ni reconnu, la dette est sans doute prescrite : ta lettre le dira.', choix: ['Non, rien du tout', 'Oui, j\'ai payé une partie', 'Je ne sais plus'] } };
+const DEMO_SAISIE_Q2 = { etape: 'question', question: 'As-tu reçu un courrier d\'un tribunal ou d\'un commissaire de justice pour cette dette ?', pourquoi: 'Sans décision de justice, aucune saisie n\'est possible. Avec une décision, les délais sont stricts.', choix: ['Non, jamais', 'Oui', 'Je ne sais pas'] };
+const DEMO_SAISIE_ME = 'Inès Moreau\n8 allée des Tilleuls\n31000 Toulouse', DEMO_SAISIE_MSG = { canal_conseille: 'recommande', canal_pourquoi: 'Le recommandé avec accusé de réception prouve la date d\'envoi de ta contestation. Tu peux aussi l\'envoyer par e-mail en plus.', destinataire: 'Cabinet Varenne Recouvrement, service contentieux', email: 'contentieux@varenne-recouvrement.example', adresse_postale: '41 avenue des Platanes\n75012 Paris', expediteur: DEMO_SAISIE_ME, ville: 'Toulouse', objet: 'Dossier VAR-2026-08841 : contestation de la créance' };
+const DEMO_SAISIE_SOL = { etape: 'solution', verdict: 'Ne paie pas : envoie ta lettre de contestation', pourquoi: 'La facture date de février 2023 : un professionnel a 2 ans pour agir, la dette est sans doute prescrite. Les frais ne sont pas dus, et aucune saisie n\'est possible sans titre exécutoire.', gain: '1 248 € que tu n\'as sans doute pas à payer', gain_euros: 1248, gain_sens: 'evite', complexite: 2, temps_gagne: 90, a_payer: null, a_payer_quand: null, date_limite: null, date_conseil: 'Aucun délai légal ici. Envoie quand même ta lettre cette semaine : tu gardes une trace.', etapes: [{ titre: 'Ne règle rien pour l\'instant', detail: 'Ni la somme, ni les frais, tant que la société n\'a pas répondu à ta lettre.', quand: 'Aujourd\'hui', type: 'attendre', lien: null }, { titre: 'Envoie la lettre en recommandé', detail: 'Touche « Lettre » plus bas : elle est prête, à ton nom. Imprime-la ou fais-la envoyer par La Poste en ligne.', quand: 'Cette semaine', type: 'envoyer', lien: null }, { titre: 'Garde toutes les preuves', detail: 'Ce courrier, l\'enveloppe et la preuve d\'envoi.', quand: 'Après l\'envoi', type: 'documents', lien: null }], documents: [{ nom: 'Copie de ce courrier', detail: 'Garde l\'original chez toi', obligatoire: false }], message: { ...DEMO_SAISIE_MSG, corps: 'Madame, Monsieur,\n\nJ\'ai reçu votre courrier du 3 décembre 2026 intitulé « Dernier avis avant saisie » (dossier VAR-2026-08841), qui me réclame 1 248,00 € pour le compte de Novéa Shop.\n\nJe conteste cette créance.\n\n1. Elle porte sur une facture du 14 février 2023. Selon l\'article L218-2 du code de la consommation, l\'action des professionnels pour les biens qu\'ils fournissent aux consommateurs se prescrit par deux ans. Je n\'ai effectué aucun paiement ni aucune reconnaissance de dette depuis.\n\n2. Les frais de recouvrement et de dossier (107,30 €) restent à la charge du créancier en l\'absence de titre exécutoire (article L111-8 du code des procédures civiles d\'exécution). Votre courrier ne reproduit d\'ailleurs pas cet article, comme l\'impose l\'article R124-4 du même code.\n\n3. Aucune saisie ne peut être pratiquée sans titre exécutoire (articles L111-2 et L111-3 du même code).\n\nJe vous demande donc de cesser vos relances et de clôturer ce dossier.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Ton prénom et nom]', champs: [{ cle: '[Ton prénom et nom]', aide: 'Ton prénom et ton nom', exemple: 'Inès Moreau' }] }, apres: 'La société doit cesser ses relances ou te répondre. Si tu reçois un courrier d\'un tribunal, reviens : on prépare la suite.', prudence: 'Si tu reçois une assignation ou une injonction de payer, ne l\'ignore pas : tu as 1 mois pour faire opposition à une injonction de payer. Appelle le 3039 (numéro national d\'accès au droit, gratuit).' };
+const DEMO_SAISIE_SOL2 = { ...DEMO_SAISIE_SOL, verdict: 'Ne paie pas les frais : demande le détail de la dette', pourquoi: 'Tu as payé une partie : la prescription n\'est plus sûre. Mais les 107,30 € de frais ne sont pas dus, et aucune saisie n\'est possible sans titre exécutoire.', gain: '107,30 € de frais en moins', gain_euros: 107, message: { ...DEMO_SAISIE_MSG, objet: 'Dossier VAR-2026-08841 : contestation des frais et demande de justificatifs', corps: 'Madame, Monsieur,\n\nJ\'ai reçu votre courrier du 3 décembre 2026 intitulé « Dernier avis avant saisie » (dossier VAR-2026-08841), qui me réclame 1 248,00 € pour le compte de Novéa Shop.\n\nJe conteste les frais de recouvrement et de dossier (107,30 €) : en l\'absence de titre exécutoire, ils restent à la charge du créancier (article L111-8 du code des procédures civiles d\'exécution). Votre courrier ne reproduit d\'ailleurs pas cet article, comme l\'impose l\'article R124-4 du même code.\n\nJe vous demande de m\'adresser la copie de la facture du 14 février 2023 et le décompte détaillé des sommes réclamées, en tenant compte des paiements déjà effectués.\n\nJe vous rappelle qu\'aucune saisie ne peut être pratiquée sans titre exécutoire (articles L111-2 et L111-3 du même code).\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Ton prénom et nom]', champs: [{ cle: '[Ton prénom et nom]', aide: 'Ton prénom et ton nom', exemple: 'Inès Moreau' }] }, apres: 'Attends leur décompte. S\'ils maintiennent les frais, reviens : on prépare la suite.' };
+const DEMO_SAISIE_SOL3 = { ...DEMO_SAISIE_SOL, verdict: 'Appelle le 3039 avant toute chose', pourquoi: 'Un courrier du tribunal change tout : les délais sont stricts. Le 3039 (gratuit) t\'oriente vers un point-justice près de chez toi. Les frais restent non dus.', etapes: [{ titre: 'Appelle le 3039', detail: 'Numéro national d\'accès au droit, gratuit. Garde le courrier du tribunal sous la main.', quand: 'Aujourd\'hui', type: 'appeler', lien: 'tel:3039' }, ...DEMO_SAISIE_SOL.etapes.slice(1)] };
+function demoSaisieNext(qa, T) { // les réponses gardent le texte du choix affiché (traduit ou non) : on compare par position
+  const c1 = (T.a && T.a.premiere_question && T.a.premiere_question.choix) || DEMO_SAISIE_A.premiere_question.choix, c2 = (T.q2 && T.q2.choix) || DEMO_SAISIE_Q2.choix;
+  if (qa.length < 2) return demoMerge(DEMO_SAISIE_Q2, T.q2);
+  const paid = c1.indexOf(qa[0].a) === 1, court = c2.indexOf(qa[1].a) === 1;
+  return court ? demoMerge(demoMerge(DEMO_SAISIE_SOL3, T.sol), T.sol3) : paid ? demoMerge(demoMerge(DEMO_SAISIE_SOL2, T.sol), T.sol2) : demoMerge(DEMO_SAISIE_SOL, T.sol);
+}
+const DEMO_SAISIE_TR = {
+  en: {
+    a: { organisme: 'Cabinet Varenne Recouvrement (fictional)', type: 'Last notice before seizure', titre: 'They threaten to seize €1,248', en_clair: 'A debt collection company is claiming €1,248 for a smartphone bill from February 2023, and threatens to seize your wages and your bank account within 8 days. Breathe: without an enforceable title (a court judgment, for example), it cannot seize anything.', date_limite: '11 December 2026, a deadline set by the company, not by law', date_note: 'These 8 days are a commercial deadline, not a legal one.', risque: 'Doing nothing at all is not ideal: the company can go to a judge. But today, without an enforceable title, no seizure is possible.', gain: { phrase: 'Up to €1,248 you may not have to pay: the debt is probably time-barred, and the fees are not owed.' }, options: [{ titre: 'Dispute in writing and don\'t pay', quand: 'If you have paid or acknowledged nothing since 2023' }, { titre: 'Refuse the €107.30 in fees', quand: 'In every case' }], a_verifier: ['Fees not owed — without an enforceable title, collection fees must be paid by the creditor (art. L111-8 of the French code of civil enforcement procedures).', 'No seizure possible for now — without an enforceable title (a judgment, for example), no seizure of wages or bank account (art. L111-2 and L111-3 of the same code).', 'Debt probably time-barred — bill from February 2023: a business has 2 years to act against a consumer (art. L218-2 of the French consumer code), if you have paid or acknowledged nothing since.', 'Required notice missing — the letter does not reproduce article L111-8, although a debt collection company must do so (art. R124-4 of the same code).'], references: [{ nom: 'File' }], premiere_question: { question: 'Since February 2023, have you paid anything or acknowledged this debt in writing?', pourquoi: 'If you have paid or acknowledged nothing, the debt is probably time-barred: your letter will say so.', choix: ['No, nothing at all', 'Yes, I paid part of it', 'I don\'t remember'] } },
+    q2: { question: 'Have you received a letter from a court or a judicial officer about this debt?', pourquoi: 'Without a court decision, no seizure is possible. With a decision, the deadlines are strict.', choix: ['No, never', 'Yes', 'I don\'t know'] },
+    sol: { verdict: 'Don\'t pay: send your letter disputing the debt', pourquoi: 'The bill dates from February 2023: a business has 2 years to act, so the debt is probably time-barred. The fees are not owed, and no seizure is possible without an enforceable title.', gain: '€1,248 you probably don\'t have to pay', date_conseil: 'No legal deadline here. Still, send your letter this week: you keep a record.', etapes: [{ titre: 'Don\'t pay anything for now', detail: 'Neither the sum nor the fees, until the company has answered your letter.', quand: 'Today' }, { titre: 'Send the letter by registered post', detail: 'Tap “Letter” below: it is ready, in your name. Print it or have La Poste send it online.', quand: 'This week' }, { titre: 'Keep all the proof', detail: 'This letter, the envelope and the proof of sending.', quand: 'After sending' }], documents: [{ nom: 'Copy of this letter', detail: 'Keep the original at home' }], message: { canal_pourquoi: 'Registered post with acknowledgement of receipt proves the date you sent your dispute. You can also e-mail it as well.', champs: [{ aide: 'Your first and last name' }], traduction: 'Dear Sir or Madam,\n\nI have received your letter of 3 December 2026 entitled “Last notice before seizure” (file VAR-2026-08841), claiming €1,248.00 on behalf of Novéa Shop.\n\nI dispute this claim.\n\n1. It concerns a bill dated 14 February 2023. Under article L218-2 of the French consumer code, a business\'s action for goods supplied to consumers is time-barred after two years. I have made no payment and no acknowledgement of debt since.\n\n2. The collection and file fees (€107.30) must be paid by the creditor in the absence of an enforceable title (article L111-8 of the French code of civil enforcement procedures). Your letter does not reproduce this article, as required by article R124-4 of the same code.\n\n3. No seizure can be carried out without an enforceable title (articles L111-2 and L111-3 of the same code).\n\nI therefore ask you to stop your reminders and close this file.\n\nYours faithfully,\n\n[Your first and last name]' }, apres: 'The company must stop its reminders or answer you. If you get a letter from a court, come back: we will prepare the next step.', prudence: 'If you receive a court summons or an order to pay, don\'t ignore it: you have 1 month to oppose an order to pay. Call 3039 (free national legal access line).' },
+    sol2: { verdict: 'Don\'t pay the fees: ask for the details of the debt', pourquoi: 'You paid part of it: the time bar is no longer certain. But the €107.30 in fees are not owed, and no seizure is possible without an enforceable title.', gain: '€107.30 in fees saved', message: { traduction: 'Dear Sir or Madam,\n\nI have received your letter of 3 December 2026 entitled “Last notice before seizure” (file VAR-2026-08841), claiming €1,248.00 on behalf of Novéa Shop.\n\nI dispute the collection and file fees (€107.30): in the absence of an enforceable title, they must be paid by the creditor (article L111-8 of the French code of civil enforcement procedures). Your letter does not reproduce this article, as required by article R124-4 of the same code.\n\nPlease send me a copy of the bill of 14 February 2023 and a detailed statement of the sums claimed, taking into account the payments already made.\n\nI remind you that no seizure can be carried out without an enforceable title (articles L111-2 and L111-3 of the same code).\n\nYours faithfully,\n\n[Your first and last name]' }, apres: 'Wait for their statement. If they keep the fees, come back: we will prepare the next step.' },
+    sol3: { verdict: 'Call 3039 first', pourquoi: 'A letter from a court changes everything: the deadlines are strict. 3039 (free) directs you to a legal help point near you. The fees are still not owed.', etapes: [{ titre: 'Call 3039', detail: 'Free national legal access line. Keep the court letter at hand.', quand: 'Today' }] }
+  },
+  es: {
+    a: { organisme: 'Cabinet Varenne Recouvrement (ficticio)', type: 'Último aviso antes del embargo', titre: 'Te amenazan con un embargo por 1 248 €', en_clair: 'Una empresa de cobros te reclama 1 248 € por una factura de smartphone de febrero de 2023 y amenaza con embargar tu sueldo y tu cuenta en 8 días. Respira: sin título ejecutivo (una sentencia, por ejemplo), no puede embargar nada.', date_limite: '11 de diciembre de 2026, plazo fijado por la empresa, no por la ley', date_note: 'Estos 8 días son un plazo comercial, no legal.', risque: 'No hacer nada no es lo ideal: la empresa puede acudir a un juez. Pero hoy, sin título ejecutivo, no es posible ningún embargo.', gain: { phrase: 'Hasta 1 248 € que quizá no tengas que pagar: la deuda probablemente ha prescrito y los gastos no se deben.' }, options: [{ titre: 'Contestar por escrito y no pagar', quand: 'Si no has pagado ni reconocido nada desde 2023' }, { titre: 'Rechazar los 107,30 € de gastos', quand: 'En todos los casos' }], a_verifier: ['Gastos no debidos — sin título ejecutivo, los gastos de cobro corren a cargo del acreedor (art. L111-8 del código francés de procedimientos civiles de ejecución).', 'Embargo imposible por ahora — sin título ejecutivo (una sentencia, por ejemplo), no hay embargo de sueldo ni de cuenta (art. L111-2 y L111-3 del mismo código).', 'Deuda probablemente prescrita — factura de febrero de 2023: un profesional tiene 2 años para actuar contra un consumidor (art. L218-2 del código francés de consumo), si no has pagado ni reconocido nada desde entonces.', 'Falta una mención obligatoria — la carta no reproduce el artículo L111-8, aunque una empresa de cobros debe hacerlo (art. R124-4 del mismo código).'], references: [{ nom: 'Expediente' }], premiere_question: { question: 'Desde febrero de 2023, ¿has pagado algo o reconocido esta deuda por escrito?', pourquoi: 'Si no has pagado ni reconocido nada, la deuda probablemente ha prescrito: tu carta lo dirá.', choix: ['No, nada', 'Sí, pagué una parte', 'No me acuerdo'] } },
+    q2: { question: '¿Has recibido una carta de un tribunal o de un agente judicial por esta deuda?', pourquoi: 'Sin decisión judicial, no es posible ningún embargo. Con una decisión, los plazos son estrictos.', choix: ['No, nunca', 'Sí', 'No lo sé'] },
+    sol: { verdict: 'No pagues: envía tu carta de impugnación', pourquoi: 'La factura es de febrero de 2023: un profesional tiene 2 años para actuar, la deuda probablemente ha prescrito. Los gastos no se deben y no es posible ningún embargo sin título ejecutivo.', gain: '1 248 € que probablemente no tengas que pagar', date_conseil: 'Aquí no hay plazo legal. Aun así, envía tu carta esta semana: te queda constancia.', etapes: [{ titre: 'No pagues nada por ahora', detail: 'Ni la suma ni los gastos, hasta que la empresa responda a tu carta.', quand: 'Hoy' }, { titre: 'Envía la carta certificada', detail: 'Toca «Carta» abajo: está lista, a tu nombre. Imprímela o haz que La Poste la envíe en línea.', quand: 'Esta semana' }, { titre: 'Guarda todas las pruebas', detail: 'Esta carta, el sobre y el justificante de envío.', quand: 'Después del envío' }], documents: [{ nom: 'Copia de esta carta', detail: 'Guarda el original en casa' }], message: { canal_pourquoi: 'La carta certificada con acuse de recibo prueba la fecha de envío de tu impugnación. También puedes enviarla por e-mail.', champs: [{ aide: 'Tu nombre y apellido' }], traduction: 'Señora, señor:\n\nHe recibido su carta del 3 de diciembre de 2026 titulada «Último aviso antes del embargo» (expediente VAR-2026-08841), que me reclama 1 248,00 € por cuenta de Novéa Shop.\n\nImpugno esta deuda.\n\n1. Se refiere a una factura del 14 de febrero de 2023. Según el artículo L218-2 del código francés de consumo, la acción de los profesionales por los bienes que suministran a los consumidores prescribe a los dos años. No he realizado ningún pago ni reconocimiento de deuda desde entonces.\n\n2. Los gastos de cobro y de expediente (107,30 €) corren a cargo del acreedor a falta de título ejecutivo (artículo L111-8 del código francés de procedimientos civiles de ejecución). Su carta no reproduce este artículo, como exige el artículo R124-4 del mismo código.\n\n3. No puede practicarse ningún embargo sin título ejecutivo (artículos L111-2 y L111-3 del mismo código).\n\nLes pido, por tanto, que cesen sus reclamaciones y cierren este expediente.\n\nAtentamente,\n\n[Tu nombre y apellido]' }, apres: 'La empresa debe dejar de reclamar o responderte. Si recibes una carta de un tribunal, vuelve: preparamos lo siguiente.', prudence: 'Si recibes una citación o un requerimiento judicial de pago, no lo ignores: tienes 1 mes para oponerte a un requerimiento de pago. Llama al 3039 (número nacional gratuito de acceso al derecho).' },
+    sol2: { verdict: 'No pagues los gastos: pide el detalle de la deuda', pourquoi: 'Pagaste una parte: la prescripción ya no es segura. Pero los 107,30 € de gastos no se deben y no es posible ningún embargo sin título ejecutivo.', gain: '107,30 € de gastos menos', message: { traduction: 'Señora, señor:\n\nHe recibido su carta del 3 de diciembre de 2026 titulada «Último aviso antes del embargo» (expediente VAR-2026-08841), que me reclama 1 248,00 € por cuenta de Novéa Shop.\n\nImpugno los gastos de cobro y de expediente (107,30 €): a falta de título ejecutivo, corren a cargo del acreedor (artículo L111-8 del código francés de procedimientos civiles de ejecución). Su carta no reproduce este artículo, como exige el artículo R124-4 del mismo código.\n\nLes pido que me envíen la copia de la factura del 14 de febrero de 2023 y el detalle de las sumas reclamadas, teniendo en cuenta los pagos ya realizados.\n\nLes recuerdo que no puede practicarse ningún embargo sin título ejecutivo (artículos L111-2 y L111-3 del mismo código).\n\nAtentamente,\n\n[Tu nombre y apellido]' }, apres: 'Espera su detalle. Si mantienen los gastos, vuelve: preparamos lo siguiente.' },
+    sol3: { verdict: 'Llama primero al 3039', pourquoi: 'Una carta de un tribunal lo cambia todo: los plazos son estrictos. El 3039 (gratuito) te orienta hacia un punto de asesoría jurídica cerca de ti. Los gastos siguen sin deberse.', etapes: [{ titre: 'Llama al 3039', detail: 'Número nacional gratuito de acceso al derecho. Ten a mano la carta del tribunal.', quand: 'Hoy' }] }
+  },
+  ar: {
+    a: { organisme: 'Cabinet Varenne Recouvrement (وهمية)', type: 'آخر إنذار قبل الحجز', titre: 'يهددونك بالحجز مقابل 1 248 €', en_clair: 'شركة تحصيل ديون تطالبك بـ 1 248 € عن فاتورة هاتف ذكي من فبراير 2023، وتهدد بالحجز على راتبك وحسابك البنكي خلال 8 أيام. اطمئن: بدون سند تنفيذي (حكم قضائي مثلًا)، لا يمكنها حجز أي شيء.', date_limite: '11 ديسمبر 2026، مهلة حددتها الشركة وليس القانون', date_note: 'هذه الأيام الثمانية مهلة تجارية وليست مهلة قانونية.', risque: 'عدم فعل أي شيء ليس الحل الأفضل: يمكن للشركة اللجوء إلى القاضي. لكن اليوم، بدون سند تنفيذي، لا يمكن أي حجز.', gain: { phrase: 'حتى 1 248 € قد لا يكون عليك دفعها: الدين على الأرجح سقط بالتقادم، والرسوم غير مستحقة.' }, options: [{ titre: 'الاعتراض كتابيًا وعدم الدفع', quand: 'إذا لم تدفع شيئًا ولم تعترف بالدين منذ 2023' }, { titre: 'رفض رسوم الـ 107,30 €', quand: 'في كل الحالات' }], a_verifier: ['رسوم غير مستحقة — بدون سند تنفيذي، يتحمل الدائن رسوم التحصيل (المادة L111-8 من قانون إجراءات التنفيذ المدنية الفرنسي).', 'الحجز غير ممكن حاليًا — بدون سند تنفيذي (حكم مثلًا)، لا حجز على الراتب ولا على الحساب (المادتان L111-2 وL111-3 من القانون نفسه).', 'الدين على الأرجح متقادم — فاتورة من فبراير 2023: لدى المهني سنتان لمقاضاة المستهلك (المادة L218-2 من قانون الاستهلاك الفرنسي)، إذا لم تدفع شيئًا ولم تعترف بالدين منذ ذلك الحين.', 'بيان إلزامي غائب — الرسالة لا تنقل نص المادة L111-8، مع أن شركة التحصيل ملزمة بذلك (المادة R124-4 من القانون نفسه).'], references: [{ nom: 'الملف' }], premiere_question: { question: 'منذ فبراير 2023، هل دفعت أي مبلغ أو اعترفت بهذا الدين كتابيًا؟', pourquoi: 'إذا لم تدفع ولم تعترف، فالدين على الأرجح متقادم: ستذكر رسالتك ذلك.', choix: ['لا، لا شيء', 'نعم، دفعت جزءًا', 'لا أتذكر'] } },
+    q2: { question: 'هل وصلتك رسالة من محكمة أو من مفوض قضائي بخصوص هذا الدين؟', pourquoi: 'بدون حكم قضائي، لا يمكن أي حجز. ومع وجود حكم، تكون المواعيد صارمة.', choix: ['لا، أبدًا', 'نعم', 'لا أعرف'] },
+    sol: { verdict: 'لا تدفع: أرسل رسالة الاعتراض', pourquoi: 'الفاتورة من فبراير 2023: لدى المهني سنتان للمقاضاة، فالدين على الأرجح متقادم. والرسوم غير مستحقة، ولا يمكن أي حجز بدون سند تنفيذي.', gain: '1 248 € على الأرجح لست ملزمًا بدفعها', date_conseil: 'لا توجد مهلة قانونية هنا. ومع ذلك أرسل رسالتك هذا الأسبوع: ليبقى لديك أثر.', etapes: [{ titre: 'لا تدفع شيئًا الآن', detail: 'لا المبلغ ولا الرسوم، حتى ترد الشركة على رسالتك.', quand: 'اليوم' }, { titre: 'أرسل الرسالة بالبريد المضمون', detail: 'المس « رسالة » في الأسفل: إنها جاهزة باسمك. اطبعها أو اطلب من La Poste إرسالها عبر الإنترنت.', quand: 'هذا الأسبوع' }, { titre: 'احتفظ بكل الإثباتات', detail: 'هذه الرسالة والظرف وإثبات الإرسال.', quand: 'بعد الإرسال' }], documents: [{ nom: 'نسخة من هذه الرسالة', detail: 'احتفظ بالأصل في بيتك' }], message: { canal_pourquoi: 'البريد المضمون مع إشعار بالاستلام يثبت تاريخ إرسال اعتراضك. ويمكنك إرساله بالبريد الإلكتروني أيضًا.', champs: [{ aide: 'اسمك ولقبك' }], traduction: 'سيدتي، سيدي،\n\nتلقيت رسالتكم المؤرخة 3 ديسمبر 2026 بعنوان « آخر إنذار قبل الحجز » (الملف VAR-2026-08841)، التي تطالبني بمبلغ 1 248,00 € لحساب Novéa Shop.\n\nأعترض على هذا الدين.\n\n1. يتعلق بفاتورة مؤرخة 14 فبراير 2023. وفقًا للمادة L218-2 من قانون الاستهلاك الفرنسي، تسقط دعوى المهنيين عن السلع التي يقدمونها للمستهلكين بمرور سنتين. ولم أقم بأي دفع ولا بأي اعتراف بالدين منذ ذلك الحين.\n\n2. رسوم التحصيل والملف (107,30 €) يتحملها الدائن في غياب سند تنفيذي (المادة L111-8 من قانون إجراءات التنفيذ المدنية الفرنسي). ورسالتكم لا تنقل نص هذه المادة كما تفرض المادة R124-4 من القانون نفسه.\n\n3. لا يمكن إجراء أي حجز بدون سند تنفيذي (المادتان L111-2 وL111-3 من القانون نفسه).\n\nلذا أطلب منكم التوقف عن المطالبات وإغلاق هذا الملف.\n\nتقبلوا فائق الاحترام،\n\n[اسمك ولقبك]' }, apres: 'على الشركة أن تتوقف عن المطالبات أو ترد عليك. إذا وصلتك رسالة من محكمة، عد إلينا: نجهز الخطوة التالية.', prudence: 'إذا وصلك استدعاء إلى المحكمة أو أمر بالدفع، لا تتجاهله: لديك شهر واحد للاعتراض على الأمر بالدفع. اتصل بالرقم 3039 (الرقم الوطني المجاني للوصول إلى القانون).' },
+    sol2: { verdict: 'لا تدفع الرسوم: اطلب تفاصيل الدين', pourquoi: 'دفعت جزءًا: لم يعد التقادم مؤكدًا. لكن رسوم الـ 107,30 € غير مستحقة، ولا يمكن أي حجز بدون سند تنفيذي.', gain: '107,30 € رسوم أقل', message: { traduction: 'سيدتي، سيدي،\n\nتلقيت رسالتكم المؤرخة 3 ديسمبر 2026 بعنوان « آخر إنذار قبل الحجز » (الملف VAR-2026-08841)، التي تطالبني بمبلغ 1 248,00 € لحساب Novéa Shop.\n\nأعترض على رسوم التحصيل والملف (107,30 €): في غياب سند تنفيذي، يتحملها الدائن (المادة L111-8 من قانون إجراءات التنفيذ المدنية الفرنسي). ورسالتكم لا تنقل نص هذه المادة كما تفرض المادة R124-4 من القانون نفسه.\n\nأطلب منكم إرسال نسخة من فاتورة 14 فبراير 2023 وكشف مفصل بالمبالغ المطالب بها، مع احتساب المبالغ التي دفعتها.\n\nوأذكّركم بأنه لا يمكن إجراء أي حجز بدون سند تنفيذي (المادتان L111-2 وL111-3 من القانون نفسه).\n\nتقبلوا فائق الاحترام،\n\n[اسمك ولقبك]' }, apres: 'انتظر كشفهم. إذا أبقوا على الرسوم، عد إلينا: نجهز الخطوة التالية.' },
+    sol3: { verdict: 'اتصل بالرقم 3039 أولًا', pourquoi: 'رسالة من المحكمة تغيّر كل شيء: المواعيد صارمة. الرقم 3039 (مجاني) يوجهك إلى نقطة مساعدة قانونية قريبة منك. والرسوم تبقى غير مستحقة.', etapes: [{ titre: 'اتصل بالرقم 3039', detail: 'الرقم الوطني المجاني للوصول إلى القانون. أبقِ رسالة المحكمة في متناولك.', quand: 'اليوم' }] }
+  }
+};
 const DEMOS = {
-  recouv: { img: DEMO_IMG, a: DEMO_A, next: (qa, T) => qa.length < 2 ? T.q2 || DEMO_Q2 : T.sol || DEMO_SOL },
+  saisie: { img: DEMO_SAISIE_IMG, quad: DEMO_SAISIE_QUAD, a: DEMO_SAISIE_A, next: demoSaisieNext },
+  recouv: { img: DEMO_IMG, a: DEMO_A, next: (qa, T) => qa.length < 2 ? demoMerge(DEMO_Q2, T.q2) : demoMerge(DEMO_SOL, T.sol) },
   caf: { img: 'demo/courrier-fictif-caf.jpg', a: DEMO_CAF_A, next: qa => qa.length < 1 || (qa.length < 2 && qa[0].a !== DEMO_CAF_A.premiere_question.choix[1]) ? DEMO_CAF_Q2 : demoCafSol(qa) },
   amende: { img: 'demo/courrier-fictif-amende.jpg', a: DEMO_AMENDE_A, next: demoAmendeSol },
   impots: { img: 'demo/courrier-fictif-impots.jpg', a: DEMO_IMPOTS_A, next: demoImpotsSol }
@@ -1700,21 +1740,21 @@ const DEMO_TR = {
     q2: { question: 'هل يبدو لك مبلغ 220 € صحيحًا؟', pourquoi: 'إذا كانت الفاتورة خاطئة، نعترض عليها أيضًا.', choix: ['نعم، صحيح', 'لا، إنه كثير', 'لا أتذكر'] },
     sol: { verdict: 'لا تدفع الـ 69 €: اعترض عليها بالبريد الإلكتروني', pourquoi: 'بدون حكم قضائي، يتحمل الدائن رسوم التحصيل. أنت مدين فقط بفاتورة 220 €.', gain: '69 € رسوم أقل', a_payer_quand: 'دفعة واحدة، بتحويل بنكي', date_limite: 'الجمعة 18 ديسمبر 2026', date_conseil: 'أرسل ردك قبل يوم 15: الأعياد تبطئ كل شيء.', etapes: [{ titre: 'أرسل الرسالة بالبريد الإلكتروني', detail: 'المس « بريد » في الأسفل: كل شيء جاهز. راجعه وأرسله.', quand: 'اليوم' }, { titre: 'ادفع 220 € لـ Lumio Télécom، لا أكثر', detail: 'بتحويل بنكي، مع المرجع ARV-55120.', quand: 'قبل 18 ديسمبر' }, { titre: 'احتفظ بالإثباتات', detail: 'لقطة شاشة للتحويل وللبريد المرسل.', quand: 'بعد الإرسال' }], documents: [{ nom: 'نسخة من فاتورة Lumio', detail: 'في حسابك لدى Lumio' }], message: { canal_pourquoi: 'البريد الإلكتروني يكفي هنا: لا توجد مهلة قانونية، وهو دليل لك.', champs: [{ aide: 'اليوم الذي ستقوم فيه بتحويل 220 €' }, { aide: 'اسمك ولقبك' }], traduction: 'سيدتي، سيدي،\n\nأكتب إليكم بخصوص رسالتكم المؤرخة 2 ديسمبر 2026 المتعلقة بالملف ARV-55120.\n\nأعترض على رسوم التحصيل البالغة 69,00 €. وفقًا للمادة L111-8 من قانون إجراءات التنفيذ المدنية الفرنسي، بدون سند تنفيذي تبقى هذه الرسوم على عاتق الدائن.\n\nسأدفع مبلغ 220,00 € بتحويل بنكي بتاريخ [تاريخ التحويل].\n\nتقبلوا فائق الاحترام،\n\n[اسمك ولقبك]' }, apres: 'على Arvel أن ترد عليك. إذا أبقوا على الرسوم، عد إلينا: نجهز الخطوة التالية.', prudence: 'إذا تلقيت استدعاء إلى المحكمة، اتصل بالرقم 3039 (الرقم الوطني المجاني للوصول إلى القانون).' } } }
 };
+['en', 'es', 'ar'].forEach(l => { DEMO_TR[l].saisie = DEMO_SAISIE_TR[l]; });
 const demoMerge = (b, o) => { if (o == null) return b; if (Array.isArray(b) && Array.isArray(o)) return b.map((x, i) => demoMerge(x, o[i])); if (b && typeof b === 'object' && o && typeof o === 'object' && !Array.isArray(o)) { const r = { ...b }; Object.keys(o).forEach(k => { r[k] = demoMerge(b[k], o[k]); }); return r; } return o; };
 const demoTr = (kind, lang) => (DEMO_TR[lang] || {})[kind] || null;
-const demoKind = R => DEMOS[R.demo] ? R.demo : 'recouv';
+const demoKind = R => DEMOS[R.demo] ? R.demo : 'saisie';
 function demoA(R) { const k = demoKind(R), T = demoTr(k, R.lang) || {}; return demoMerge(DEMOS[k].a, T.a); }
 function demoNext(R) { // étape suivante selon les réponses (les réponses gardent le texte du choix affiché)
-  const k = demoKind(R), T = demoTr(k, R.lang) || {}, qa = R.dossier.qa;
-  if (k !== 'recouv' || !T.q2) return DEMOS[k].next(qa, {});
-  return qa.length < 2 ? demoMerge(DEMO_Q2, T.q2) : demoMerge(DEMO_SOL, T.sol);
+  const k = demoKind(R), T = demoTr(k, R.lang) || {};
+  return DEMOS[k].next(R.dossier.qa, T);
 }
 const demoWait = (ms, signal, v) => new Promise((ok, ko) => { const t = setTimeout(() => ok(JSON.parse(JSON.stringify(v))), ms); signal && signal.addEventListener('abort', () => { clearTimeout(t); ko({ code: 'cancelled' }); }); });
 async function startDemoReal(kind) {
-  kind = DEMOS[kind] ? kind : 'recouv';
+  kind = DEMOS[kind] ? kind : 'saisie';
   let blob; try { const r = await fetch(DEMOS[kind].img); if (!r.ok) throw 0; blob = await r.blob(); } catch (e) { return toast('Exemple indisponible. Vérifie ta connexion.', false); }
   const ph = phoneLang();
-  realFree(); S.real = { pages: [{ blob, url: URL.createObjectURL(blob) }], lang: demoTr(kind, ph) ? ph : 'fr', data: null, demo: kind };
+  realFree(); S.real = { pages: [{ blob, url: URL.createObjectURL(blob), quad: DEMOS[kind].quad }], lang: demoTr(kind, ph) ? ph : 'fr', data: null, demo: kind };
   camStop(); go('lecture', 1); runReal();
 }
 async function runReal() {
@@ -1725,7 +1765,7 @@ async function runReal() {
     const key = R.demo ? null : await pagesKey(R.pages), hit = key && ACACHE.get(key); let d;
     if (R.demo) { // exemple fictif : traduit s'il existe dans cette langue, sinon en français (et on le dit)
       if (R.lang !== 'fr' && !demoTr(demoKind(R), R.lang)) { R.lang = 'fr'; toast('L\'exemple existe en français ; avec ton propre courrier, l\'IA répond dans ta langue', false); }
-      d = await demoWait(R.seen ? 3800 : 6500, R.ctl.signal, demoA(R));
+      d = await demoWait(R.seen ? 1200 : 2200, R.ctl.signal, demoA(R)); // la scène du scanner dure ~2,6 s avant les trouvailles : l'exemple arrive juste à temps
     }
     else if (hit && hit.lang === R.lang) d = JSON.parse(JSON.stringify(hit.data));
     else if (hit && SAMPLE) d = await translateData(hit.data, R.lang, R.ctl.signal);
@@ -1889,100 +1929,233 @@ V.lecture = () => {
     <div class="an-steps rx-eye">${[...gui('steps'), ''].map((t, i) => `<span class="as ${i ? '' : 'on'}" data-s="${i}"><em>${i < AN_STEPS.length ? `${i + 1}/${AN_STEPS.length}` : I('check', 11, 'currentColor', 3.2)}</em><span>${t}</span></span>`).join('')}</div>
     <h1 class="an-status" aria-live="polite">${gui('frame')}</h1>
   </div>
-  <div class="hx rx lock">
-    <div class="hx-floor"></div><div class="hx-halo"></div>
-    ${Array.from({ length: 10 }, (_, i) => `<i class="hx-dot" style="--x:${(i * 37) % 100}%;--d:${(i % 7) * .45}s;--s:${2 + (i % 3)}px"></i>`).join('')}
-    <div class="hx-sc"><div class="hx-doc">
-      <div class="hx-paper rx-paper">${P.map((p, i) => `<div class="rx-pg ${i ? '' : 'on'}" data-pg="${i}"><img src="${p.url}" alt="${esc(gui('page')(i + 1))}"><div class="rx-marks"></div></div>`).join('')}<i class="rx-spot"></i><i class="rx-sweep"></i></div>
-      <div class="hx-holo"></div>
-      <div class="hx-laser"></div>
-      <span class="hx-c c1"></span><span class="hx-c c2"></span><span class="hx-c c3"></span><span class="hx-c c4"></span>
-      <div class="hx-ok">${I('check', 24, '#fff', 3.2)}</div>
-      ${P.length > 1 ? `<span class="rx-pgn" data-lpg>1 / ${P.length}</span>` : ''}
-    </div></div>
+  <div class="rx-stage" dir="ltr">
+    <div class="rx-amb"></div>
+    ${P[0] ? `<img class="rx-photo" src="${P[0].url}" alt="${esc(gui('page')(1))}">` : ''}
+    <svg class="rx-quad" aria-hidden="true"><path class="rx-dim" fill-rule="evenodd"></path><path class="rx-qpath"></path><path class="rx-kpath"></path></svg>
+    <div class="rx-cam"><div class="rx-page">${P.map((p, i) => `<div class="rx-pg ${i ? '' : 'on'}" data-pg="${i}"><canvas class="rx-cv" role="img" aria-label="${esc(gui('page')(i + 1))}"></canvas><div class="rx-marks"></div></div>`).join('')}<i class="rx-beam"></i><i class="rx-gl"></i></div></div>
+    <div class="rx-seal">${I('check', 28, '#fff', 3.2)}</div>
+    ${P.length > 1 ? `<span class="rx-pgn" data-lpg>1 / ${P.length}</span>` : ''}
   </div>
   <div class="rx-foot"><p class="rx-priv" ${lg}>${I('shield-check', 13, 'currentColor', 2.4)}<span>${S.real && S.real.demo ? gui('privDemo') : gui('priv')(P.length > 1, SAMPLE_IMG)}</span></p></div>
 </section>`;
 };
-/* Passe d'une position en % de la photo à une position en % de la feuille recadrée */
-const rxIn = (c, b) => ({ t: (b.t - c.t) / c.h * 100, h: b.h / c.h * 100, l: (b.l - c.l) / c.w * 100, w: b.w / c.w * 100 });
-/* Repère les lignes de texte de la photo (bandes sombres), pour animer la lecture et surligner au bon endroit */
-function textBands(img, src) {
+/* ---- Géométrie du scanner : homographie (4 coins → 4 coins), projection d'un point, matrice CSS ---- */
+function rxH(s, d) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = s[i], [u, v] = d[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
+  for (let c = 0; c < 8; c++) {
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    const k = A[c][c] || 1e-12;
+    for (let r = 0; r < 8; r++) if (r !== c && A[r][c]) { const f = A[r][c] / k; for (let j = c; j < 8; j++) A[r][j] -= f * A[c][j]; b[r] -= f * b[c]; }
+  }
+  return [...b.map((v, i) => v / (A[i][i] || 1e-12)), 1];
+}
+const rxP = (h, x, y) => { const w = h[6] * x + h[7] * y + h[8]; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
+const rxM3 = h => `matrix3d(${[h[0], h[3], 0, h[6], h[1], h[4], 0, h[7], 0, 0, 1, 0, h[2], h[5], 0, h[8]].map(v => +v.toPrecision(9)).join(',')})`;
+const rxEase = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const rxBack = t => { const c = 1.25; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+/* Trouve la feuille dans la photo : la plus grande zone claire, ses 4 coins (en px de la photo). null si on ne la trouve pas */
+function rxQuad(src, iw, ih) {
   try {
-    const W = 360, H = Math.max(1, Math.round(W * img.naturalHeight / img.naturalWidth)), c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src || img, 0, 0, W, H);
+    const W = 200, H = Math.max(8, Math.round(W * ih / iw)), N = W * H, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, W, H);
+    const px = g.getImageData(0, 0, W, H).data, L = new Uint8Array(N), hist = new Uint32Array(256);
+    for (let i = 0; i < N; i++) { const v = (px[i * 4] * .3 + px[i * 4 + 1] * .59 + px[i * 4 + 2] * .11) | 0; L[i] = v; hist[v]++; }
+    let sum = 0, sB = 0, wB = 0, best = 0, th = 128; for (let i = 0; i < 256; i++) sum += i * hist[i];
+    for (let t = 0; t < 256; t++) { wB += hist[t]; if (!wB) continue; const wF = N - wB; if (!wF) break; sB += t * hist[t]; const v = wB * wF * (sB / wB - (sum - sB) / wF) ** 2; if (v > best) { best = v; th = t; } }
+    const lab = new Int32Array(N), q = new Int32Array(N); let bestN = 0, bestL = 0, cur = 0;
+    for (let s0 = 0; s0 < N; s0++) {
+      if (L[s0] <= th || lab[s0]) continue;
+      cur++; let h = 0, t = 0; q[t++] = s0; lab[s0] = cur;
+      while (h < t) { const p = q[h++], x = p % W; for (const n of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) if (n >= 0 && n < N && !lab[n] && L[n] > th) { lab[n] = cur; q[t++] = n; } }
+      if (t > bestN) { bestN = t; bestL = cur; }
+    }
+    if (bestN < N * .15) return null;
+    const E = [[0, 0, 1e9], [0, 0, -1e9], [0, 0, -1e9], [0, 0, 1e9]]; // HG : min x+y · HD : max x−y · BD : max x+y · BG : min x−y
+    for (let p = 0; p < N; p++) if (lab[p] === bestL) { const x = p % W, y = (p / W) | 0, a = x + y, b = x - y; if (a < E[0][2]) E[0] = [x, y, a]; if (b > E[1][2]) E[1] = [x, y, b]; if (a > E[2][2]) E[2] = [x, y, a]; if (b < E[3][2]) E[3] = [x, y, b]; }
+    const Q = E.map(([x, y]) => [(x + .5) / W * iw, (y + .5) / H * ih]);
+    const area = Math.abs(Q.reduce((s, [x, y], i) => { const [x2, y2] = Q[(i + 1) % 4]; return s + x * y2 - x2 * y; }, 0)) / 2 / (iw * ih);
+    if (area < .2) return null;
+    if (area > .9) return [[0, 0], [iw, 0], [iw, ih], [0, ih]];
+    for (let i = 0; i < 4; i++) { // forme plausible : convexe, angles entre 60° et 120°
+      const [a, b, c2] = [Q[(i + 3) % 4], Q[i], Q[(i + 1) % 4]], u = [a[0] - b[0], a[1] - b[1]], v = [c2[0] - b[0], c2[1] - b[1]];
+      const cos = (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1), cr = u[0] * v[1] - u[1] * v[0];
+      if (Math.abs(cos) > .5 || cr > 0) return null;
+    }
+    const cx = Q.reduce((s, p) => s + p[0], 0) / 4, cy = Q.reduce((s, p) => s + p[1], 0) / 4; // un poil vers l'intérieur : pas de bord de table
+    return Q.map(([x, y]) => [x + (cx - x) * .012, y + (cy - y) * .012]);
+  } catch (e) { return null; }
+}
+/* Redresse la feuille : copie la photo dans une page droite (pixel par pixel, par petits paquets pour ne pas figer l'animation) */
+async function rxWarp(img, Q, cv, alive) {
+  const iw = img.naturalWidth, ih = img.naturalHeight, ds = Math.min(1, 2200 / Math.max(iw, ih)), SW = Math.round(iw * ds), SH = Math.round(ih * ds);
+  const sc = document.createElement('canvas'); sc.width = SW; sc.height = SH; const sg = sc.getContext('2d', { willReadFrequently: true }); sg.imageSmoothingQuality = 'high'; sg.drawImage(img, 0, 0, SW, SH);
+  const src = new Uint32Array(sg.getImageData(0, 0, SW, SH).data.buffer), q = Q.map(([x, y]) => [x * ds, y * ds]);
+  const wq = (Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2, hq = (Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1])) / 2;
+  let a = hq / Math.max(1, wq); if (Math.abs(a - 1.414) < .14) a = 1.414; a = Math.max(.6, Math.min(1.8, a));
+  const PW = Math.round(Math.min(1400, Math.max(500, wq * 1.04))), PH = Math.round(PW * a);
+  cv.width = PW; cv.height = PH;
+  const g = cv.getContext('2d'), out = g.createImageData(PW, PH), o = new Uint32Array(out.data.buffer), h = rxH([[0, 0], [PW, 0], [PW, PH], [0, PH]], q);
+  for (let y0 = 0; y0 < PH; y0 += 90) {
+    for (let y = y0; y < Math.min(PH, y0 + 90); y++) {
+      let X = h[1] * (y + .5) + h[2] + h[0] * .5, Y = h[4] * (y + .5) + h[5] + h[3] * .5, Wd = h[7] * (y + .5) + h[8] + h[6] * .5;
+      for (let x = 0, k = y * PW; x < PW; x++, k++, X += h[0], Y += h[3], Wd += h[6]) {
+        const sx = X / Wd - .5, sy = Y / Wd - .5, ix = sx | 0, iy = sy | 0;
+        if (ix < 0 || iy < 0 || ix >= SW - 1 || iy >= SH - 1) { o[k] = 0xFFF4F6F7; continue; }
+        const fx = sx - ix, fy = sy - iy, i0 = iy * SW + ix, p00 = src[i0], p10 = src[i0 + 1], p01 = src[i0 + SW], p11 = src[i0 + SW + 1];
+        const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+        const r = (p00 & 255) * w00 + (p10 & 255) * w10 + (p01 & 255) * w01 + (p11 & 255) * w11;
+        const gg = (p00 >> 8 & 255) * w00 + (p10 >> 8 & 255) * w10 + (p01 >> 8 & 255) * w01 + (p11 >> 8 & 255) * w11;
+        const b = (p00 >> 16 & 255) * w00 + (p10 >> 16 & 255) * w10 + (p01 >> 16 & 255) * w01 + (p11 >> 16 & 255) * w11;
+        o[k] = 0xFF000000 | (b << 16) | (gg << 8) | r;
+      }
+    }
+    await new Promise(ok => setTimeout(ok, 0)); if (!alive()) return null;
+  }
+  g.putImageData(out, 0, 0);
+  return a;
+}
+/* Repère les lignes de texte de la page redressée (bandes d'encre) et, dans chaque ligne, les blocs séparés par un grand blanc (colonnes) */
+function textBands(cv) {
+  try {
+    const W = 420, H = Math.max(8, Math.round(W * cv.height / cv.width)), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(cv, 0, 0, W, H);
     const px = g.getImageData(0, 0, W, H).data, L = new Float32Array(W * H), I2 = new Float64Array((W + 1) * (H + 1));
     for (let i = 0; i < W * H; i++) L[i] = px[i * 4] * .3 + px[i * 4 + 1] * .59 + px[i * 4 + 2] * .11;
     for (let y = 0; y < H; y++) { let s = 0; for (let x = 0; x < W; x++) { s += L[y * W + x]; I2[(y + 1) * (W + 1) + x + 1] = I2[y * (W + 1) + x + 1] + s; } }
-    // 70e centile de la luminosité, exact, sans trier toute l'image (comptage par tranches de 1 puis tri d'une seule tranche)
-    const q = Math.floor(L.length * .7), bin = new Uint32Array(257); for (let i = 0; i < L.length; i++) bin[Math.min(256, L[i] | 0)]++;
-    let b0 = 0, below = 0; while (below + bin[b0] <= q) below += bin[b0++];
-    const inBin = []; for (let i = 0; i < L.length; i++) if (Math.min(256, L[i] | 0) === b0) inBin.push(L[i]);
-    inBin.sort((a, b) => a - b);
-    const r = 12, rows = [], M = new Float32Array(W), paper = Math.max(120, inBin[q - below] * .82);
-    for (let y = 0; y < H; y++) {
-      let n = 0, x0 = W, x1 = 0, p0 = -1, p1 = -1; const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
-      for (let x = 0; x < W; x++) { const a = Math.max(0, x - r), b = Math.min(W, x + r + 1); M[x] = (I2[y1 * (W + 1) + b] - I2[y0 * (W + 1) + b] - I2[y1 * (W + 1) + a] + I2[y0 * (W + 1) + a]) / ((b - a) * (y1 - y0)); if (M[x] > paper) { if (p0 < 0) p0 = x; p1 = x; } }
-      for (let x = p0 + r + 2; x <= p1 - r - 2; x++) if (L[y * W + x] < M[x] - 28 && M[x] > paper * .85) { n++; if (x < x0) x0 = x; x1 = x; }
-      rows.push(n > W * .012 ? [x0, x1] : null);
+    const r = 10, mx = Math.round(W * .02), my = Math.round(H * .01), ink = new Uint8Array(W * H), rows = new Uint16Array(H);
+    for (let y = my; y < H - my; y++) {
+      const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
+      for (let x = mx; x < W - mx; x++) {
+        const a = Math.max(0, x - r), b = Math.min(W, x + r + 1), M = (I2[y1 * (W + 1) + b] - I2[y0 * (W + 1) + b] - I2[y1 * (W + 1) + a] + I2[y0 * (W + 1) + a]) / ((b - a) * (y1 - y0));
+        if (M > 105 && L[y * W + x] < M - 24) { ink[y * W + x] = 1; rows[y]++; }
+      }
     }
-    // La feuille : lignes et colonnes surtout claires (on enlève la table ou le fond autour)
-    const brt = paper * .92, rowF = new Float32Array(H), colF = new Float32Array(W);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (L[y * W + x] > brt) { rowF[y]++; colF[x]++; }
-    const span = (F, n, m) => { let a = 0, b = n - 1; while (a < n && F[a] < m * .55) a++; while (b > a && F[b] < m * .55) b--; return [a, b]; };
-    const [cy0, cy1] = span(rowF, H, W), [cx0, cx1] = span(colF, W, H);
-    let crop = { t: cy0 / H * 100, l: cx0 / W * 100, h: (cy1 - cy0 + 1) / H * 100, w: (cx1 - cx0 + 1) / W * 100 };
-    if (crop.w * crop.h < 3500 || crop.w * crop.h > 9300 || crop.w < 45 || crop.h < 45) crop = { t: 0, l: 0, h: 100, w: 100 };
-    else crop = { t: crop.t + .6, l: crop.l + .6, h: crop.h - 1.2, w: crop.w - 1.2 };
-    const out = []; let cur = null, gap = 0;
-    rows.forEach((v, y) => {
-      if (v) { if (cur && gap <= 1) { cur.y1 = y; cur.x0 = Math.min(cur.x0, v[0]); cur.x1 = Math.max(cur.x1, v[1]); } else { cur && out.push(cur); cur = { y0: y, y1: y, x0: v[0], x1: v[1] }; } gap = 0; }
-      else gap++;
-    });
-    cur && out.push(cur);
-    const res = out.filter(b => b.y1 - b.y0 >= 2 && b.y1 - b.y0 < H * .06 && b.x1 - b.x0 > W * .04).slice(0, 90)
-      .map(b => rxIn(crop, { t: (b.y0 - 1) / H * 100, h: (b.y1 - b.y0 + 3) / H * 100, l: b.x0 / W * 100, w: (b.x1 - b.x0) / W * 100 }));
-    res.crop = crop; return res;
-  } catch (e) { const r = []; r.crop = { t: 0, l: 0, h: 100, w: 100 }; return r; }
+    const on = y => rows[y] >= Math.max(2, W * .006), out = [];
+    for (let y = 0, s = -1, gap = 0; y <= H; y++) {
+      if (y < H && on(y)) { if (s < 0) s = y; gap = 0; continue; }
+      if (s >= 0 && y < H && gap < 1 && on(y + 1)) { gap++; continue; }
+      if (s >= 0) { const e = y - 1 - gap; if (e - s + 1 >= 3 && e - s + 1 <= H * .05) out.push([s, e]); s = -1; gap = 0; }
+    }
+    const gapMax = Math.round(W * .024);
+    return out.map(([y0, y1]) => {
+      const col = new Uint8Array(W); for (let y = y0; y <= y1; y++) for (let x = 0; x < W; x++) if (ink[y * W + x]) col[x] = 1;
+      const segs = []; let a = -1, last = -99;
+      for (let x = 0; x < W; x++) if (col[x]) { if (a < 0) a = x; else if (x - last > gapMax) { segs.push([a, last]); a = x; } last = x; }
+      a >= 0 && segs.push([a, last]);
+      const sg = segs.filter(([p, q]) => q - p >= W * .006).map(([p, q]) => ({ l: p / W * 100, w: (q - p + 1) / W * 100 }));
+      if (!sg.length) return null;
+      const l = sg[0].l, rr = sg[sg.length - 1].l + sg[sg.length - 1].w;
+      return { t: y0 / H * 100, h: (y1 - y0 + 1) / H * 100, l, w: rr - l, s: sg };
+    }).filter(Boolean);
+  } catch (e) { return []; }
+}
+/* Prépare une page : coins de la feuille (donnés pour l'exemple, sinon détectés), page redressée, lignes de texte */
+function rxPage(sc, i, alive) {
+  const X = sc._rx; if (X.P[i]) return X.P[i];
+  const pg = S.real && S.real.pages[i], cv = sc.querySelector(`.rx-pg[data-pg="${i}"] .rx-cv`);
+  return X.P[i] = (async () => {
+    if (!pg || !cv) return null;
+    const img = new Image(); img.src = pg.url; try { await img.decode(); } catch (e) { return null; }
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    let Q = Array.isArray(pg.quad) && pg.quad.length === 4 ? pg.quad.map(([x, y]) => [x / 100 * iw, y / 100 * ih]) : rxQuad(img, iw, ih);
+    if (!Q) Q = [[0, 0], [iw, 0], [iw, ih], [0, ih]];
+    const a = await rxWarp(img, Q, cv, alive); if (a == null) return null;
+    const toPage = rxH(Q.map(([x, y]) => [x / iw * 100, y / ih * 100]), [[0, 0], [100, 0], [100, 100], [0, 100]]);
+    return { Q, iw, ih, a, cv, bands: textBands(cv), toPage };
+  })();
+}
+/* Place la feuille (et la photo d'origine) dans la scène ; renvoie les coins de la feuille à l'écran */
+function rxLay(sc, p) {
+  const X = sc._rx, stg = sc.querySelector('.rx-stage'), SW = stg.clientWidth, SH = stg.clientHeight, ph0 = sc.querySelector('.rx-photo');
+  const pw = Math.max(150, Math.min(SW - 56, (SH - 44) / p.a)), phh = pw * p.a, fx = (SW - pw) / 2, fy = Math.max(8, (SH - phh) / 2);
+  const ps = Math.min((SW - 20) / p.iw, (SH - 16) / p.ih), ox = (SW - p.iw * ps) / 2, oy = (SH - p.ih * ps) / 2;
+  if (ph0) ph0.style.cssText = `left:${ox.toFixed(1)}px;top:${oy.toFixed(1)}px;width:${(p.iw * ps).toFixed(1)}px;height:${(p.ih * ps).toFixed(1)}px`;
+  const pe = sc.querySelector('.rx-page'); pe.style.left = fx.toFixed(1) + 'px'; pe.style.top = fy.toFixed(1) + 'px'; pe.style.width = pw.toFixed(1) + 'px'; pe.style.height = phh.toFixed(1) + 'px';
+  Object.assign(X, { SW, SH, pw, ph: phh, fx, fy });
+  X.rect = [[fx, fy], [fx + pw, fy], [fx + pw, fy + phh], [fx, fy + phh]];
+  return p.Q.map(([x, y]) => [ox + x * ps, oy + y * ps]);
+}
+/* Dessine le cadre : voile autour de la feuille, contour fin, et 4 coins qui suivent EXACTEMENT les bords de la feuille */
+function rxFrame(sc, C, dimA) {
+  const X = sc._rx, f = n => n.toFixed(1), P = C.map(([x, y]) => `${f(x)},${f(y)}`);
+  sc.querySelector('.rx-dim').setAttribute('d', `M0,0H${X.SW}V${X.SH}H0Z M${P.join(' L')}Z`); sc.querySelector('.rx-dim').style.opacity = dimA;
+  sc.querySelector('.rx-qpath').setAttribute('d', `M${P.join(' L')}Z`);
+  sc.querySelector('.rx-kpath').setAttribute('d', C.map((p, i) => {
+    const a = C[(i + 3) % 4], b = C[(i + 1) % 4], la = Math.hypot(a[0] - p[0], a[1] - p[1]) || 1, lb = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1, k = Math.min(22, la * .16, lb * .16);
+    return `M${f(p[0] + (a[0] - p[0]) * k / la)},${f(p[1] + (a[1] - p[1]) * k / la)} L${f(p[0])},${f(p[1])} L${f(p[0] + (b[0] - p[0]) * k / lb)},${f(p[1] + (b[1] - p[1]) * k / lb)}`;
+  }).join(' '));
+}
+/* Anime les 4 coins de A vers B ; chaque image : cadre + feuille déformée pour coller à ces coins */
+function rxMorph(sc, A, B, ms, ease, each) {
+  const X = sc._rx, pe = sc.querySelector('.rx-page'), loc = [[0, 0], [X.pw, 0], [X.pw, X.ph], [0, X.ph]];
+  return new Promise(ok => {
+    const t0 = performance.now(), f = now => {
+      if (!pe.isConnected) return ok();
+      const t = Math.min(1, (now - t0) / ms), e = ease(t), C = A.map((p, i) => [p[0] + (B[i][0] - p[0]) * e, p[1] + (B[i][1] - p[1]) * e]);
+      X.C = C; each && each(C, t);
+      if (X.flat) pe.style.transform = rxM3(rxH(loc, C.map(([x, y]) => [x - X.fx, y - X.fy])));
+      t < 1 ? requestAnimationFrame(f) : ok();
+    };
+    requestAnimationFrame(f);
+  });
 }
 function lectureAnim() {
-  const sc = app.querySelector('.screen:last-child'); if (!sc || !sc.classList.contains('rx-screen')) return;
-  const hx = sc.querySelector('.hx'), st = sc.querySelector('.an-status'), bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct');
-  const laser = sc.querySelector('.hx-laser'), holo = sc.querySelector('.hx-holo'), pgs = [...sc.querySelectorAll('.rx-pg')], lp = sc.querySelector('[data-lpg]');
-  const X = sc._rx = { pv: 0, pg: 0, bands: [], lines: 0, t0: performance.now() }, PG = S.real ? S.real.pages : [];
-  const fit = X.fit = () => { // taille de la feuille (recadrée) et zoom pour tenir dans la place libre, sans toucher les puces
-    const doc = sc.querySelector('.hx-doc'), img = pgs[0] && pgs[0].querySelector('img'), c = (X.bands[0] && X.bands[0].crop) || { w: 100, h: 100 };
-    let w = 230, h = 296;
-    if (img && img.naturalWidth) { const a = img.naturalWidth * c.w / (img.naturalHeight * c.h); w = h * a; if (w > 250) { w = 250; h = w / a; } w = Math.max(170, w); }
-    doc.style.setProperty('--w', w.toFixed(0) + 'px'); doc.style.setProperty('--h', h.toFixed(0) + 'px');
-    const k = X.k = Math.max(.5, Math.min(1.3, (hx.clientHeight - 28) / (h + 30), (hx.clientWidth - 56) / (w + 30)));
-    sc.querySelector('.hx-sc').style.setProperty('--k', k.toFixed(3));
-  };
-  pgs.forEach((pg, i) => { const img = pg.querySelector('img'), go = bm => { if (bm && (bm.width !== img.naturalWidth || bm.height !== img.naturalHeight)) bm = null; X.bands[i] = textBands(img, bm); bm && bm.close && bm.close(); const c = X.bands[i].crop; if (c.w < 100 || c.h < 100) img.style.cssText = `position:absolute;max-width:none;width:${(10000 / c.w).toFixed(2)}%;height:${(10000 / c.h).toFixed(2)}%;left:${(-c.l / c.w * 100).toFixed(2)}%;top:${(-c.t / c.h * 100).toFixed(2)}%`; pg.querySelector('.rx-marks').innerHTML = X.bands[i].map((b, k) => `<i class="rx-ln" data-k="${k}" style="top:${b.t.toFixed(2)}%;height:${b.h.toFixed(2)}%;left:${b.l.toFixed(2)}%;width:${b.w.toFixed(2)}%"></i>`).join(''); if (!i) fit(); };
-    // Grosse photo (> 2 Mpx) : décodage hors du fil principal (createImageBitmap), sinon l'animation se fige ~0,5 s sur un téléphone moyen
-    const ready = () => img.naturalWidth * img.naturalHeight > 2e6 && window.createImageBitmap ? createImageBitmap(PG[i] && PG[i].blob || img).then(go, () => go()) : go(); img.complete && img.naturalWidth ? ready() : img.addEventListener('load', ready, { once: true }); });
-  fit();
+  const sc = app.querySelector('.screen:last-child'); if (!sc || !sc.classList.contains('rx-screen') || sc._rx) return;
+  const stg = sc.querySelector('.rx-stage'), st = sc.querySelector('.an-status'), bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct'), pe = sc.querySelector('.rx-page'), cam = sc.querySelector('.rx-cam');
+  const R = S.real, X = sc._rx = { t0: performance.now(), pv: 0, P: [], lines: 0, intro: false, pg: 0 }, alive = () => sc.isConnected && S.screen === 'lecture' && S.real === R;
+  const wait = ms => new Promise(ok => timers.push(setTimeout(ok, ms)));
+  X.step = k => sc.querySelectorAll('.as').forEach((e, i) => { e.classList.toggle('on', i === k); e.classList.toggle('ok', i < k); });
+  X.bar = v => { X.pv = v; bar.style.width = v.toFixed(1) + '%'; const t = Math.round(v) + ' %'; if (pct.textContent !== t) pct.textContent = t; };
+  // Progression : 0 → 30 % pendant la mise en place, puis s'approche doucement de 90 % en attendant l'IA (jamais figée, jamais pleine)
+  const tick = () => { if (!alive() || X.found) return; const s = (performance.now() - X.t0) / 1000; X.bar(Math.min(30, s * 11.5) + 60 * (1 - Math.exp(-Math.max(0, s - 2.6) / 14))); timers.push(setTimeout(tick, 120)); };
+  tick();
   st.textContent = gui('frame'); fitSay(st);
-  timers.push(setTimeout(() => { if (!sc.classList.contains('got')) hx.classList.add('scan'); }, 500));
-  let msg = -1; const tick = () => { if (!st.isConnected || sc.classList.contains('got')) return; const LT = gui('lect'); msg = Math.min(msg + 1, LT.length - 1); X.msg = LT[msg]; timers.push(setTimeout(tick, 3400)); };
-  timers.push(setTimeout(tick, 6500));
-  const P = 2100; let lastHalf = 0;
-  const f = now => {
-    if (!hx.isConnected || sc.classList.contains('got')) return;
-    const s = (now - X.t0) / 1000, ph = (now - X.t0 - 500) / P, half = Math.floor(ph), u = ph - half, y = half % 2 ? 1 - u : u;
-    // Perf : on n'écrit dans la page que ce qui change (la barre a déjà une transition CSS de 0,2 s qui lisse entre deux valeurs)
-    X.pv = 90 * (1 - Math.exp(-s / 16)); if (Math.abs(X.pv - (X.bw || 0)) >= .25) { X.bw = X.pv; bar.style.width = X.pv + '%'; } const pt = Math.round(X.pv) + ' %'; if (pct.textContent !== pt) pct.textContent = pt;
-    if (ph > 0) {
-      // Perf : le laser glisse en transform (même position que top:y%) => pas de recalcul de mise en page à chaque image
-      laser.style.transform = `translate3d(0,${(y * (laser.offsetParent ? laser.offsetParent.clientHeight : 0)).toFixed(2)}px,0)`; holo.style.setProperty('--p', (half % 2 ? 100 - u * 100 : u * 118).toFixed(1) + '%');
-      const B = X.bands[X.pg] || [], marks = pgs[X.pg].querySelectorAll('.rx-ln');
-      B.forEach((b, k) => { if (b.t + b.h / 2 <= y * 100 && marks[k] && !marks[k].classList.contains('rd')) { marks[k].classList.add('rd'); if (!X.done1) X.lines++; } });
-      if (half !== lastHalf) { lastHalf = half; if (half % 2 === 0 && pgs.length > 1) { pgs[X.pg].classList.remove('on'); X.pg = (X.pg + 1) % pgs.length; pgs[X.pg].classList.add('on'); lp.textContent = `${X.pg + 1} / ${pgs.length}`; if (!X.pg) X.done1 = true; } else if (pgs.length === 1 && half >= 1) X.done1 = true; if (half === 1) { sc.querySelectorAll('.as')[0].classList.replace('on', 'ok'); sc.querySelectorAll('.as')[1].classList.add('on'); } }
-      rxSay(st, X.msg || (X.lines ? gui('lines')(X.lines) : gui('reading')));
-    }
-    requestAnimationFrame(f);
-  };
-  requestAnimationFrame(f);
+  const red = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (async () => {
+    const p = await rxPage(sc, 0, alive); if (!alive()) return;
+    if (!p) { X.intro = true; sc.classList.add('flat'); return X.go && X.go(); }
+    const Qs = rxLay(sc, p), m = 14, V0 = [[m, m], [X.SW - m, m], [X.SW - m, X.SH - m], [m, X.SH - m]];
+    stg.classList.add('in'); rxFrame(sc, V0, 0);
+    await wait(red ? 0 : 240); if (!alive()) return;
+    // 1. Détection : le viseur se resserre et se pose sur les 4 coins de la feuille
+    stg.classList.add('det');
+    await rxMorph(sc, V0, Qs, red ? 1 : 540, rxBack, C => rxFrame(sc, C, .62));
+    navigator.vibrate && navigator.vibrate(6);
+    await wait(red ? 0 : 120); if (!alive()) return;
+    // 2. Redressement : la feuille se met à plat, droite, la photo d'origine s'efface
+    X.flat = true; pe.style.transform = rxM3(rxH([[0, 0], [X.pw, 0], [X.pw, X.ph], [0, X.ph]], Qs.map(([x, y]) => [x - X.fx, y - X.fy]))); stg.classList.add('flat');
+    await rxMorph(sc, Qs, X.rect, red ? 1 : 600, rxEase, (C, t) => rxFrame(sc, C, .62 * (1 - t)));
+    pe.style.transform = ''; X.flat = false; stg.classList.add('flat2'); if (!alive()) return;
+    // 3. Balayage : une seule passe de lumière ; chaque ligne lue s'allume au passage
+    const B = p.bands, mk = sc.querySelector('.rx-pg[data-pg="0"] .rx-marks');
+    mk.innerHTML = B.map((b, k) => b.s.map(s => `<i class="rx-ln" data-k="${k}" style="top:${(b.t + b.h).toFixed(2)}%;left:${s.l.toFixed(2)}%;width:${s.w.toFixed(2)}%"></i>`).join('')).join('');
+    const SWP = red ? 300 : 860; pe.classList.add('swp'); pe.style.setProperty('--swp', SWP + 'ms');
+    B.forEach((b, k) => timers.push(setTimeout(() => { if (!alive()) return; mk.querySelectorAll(`.rx-ln[data-k="${k}"]`).forEach(e => e.classList.add('rd')); X.lines++; if (!X.found) rxSay(st, gui('lines')(X.lines)); }, (b.t + b.h / 2) / 100 * SWP)));
+    await wait(SWP + 80); if (!alive()) return;
+    X.step(1); X.intro = true; stg.classList.add('rd');
+    for (let i = 1; i < (S.real.pages || []).length; i++) rxPage(sc, i, alive); // autres pages : préparées en fond
+    if (X.go) return X.go();
+    // 4. L'IA n'a pas encore répondu : la caméra parcourt la feuille, lentement, et les phrases avancent sans jamais boucler
+    rxSay(st, gui('lect')[0]);
+    let n = 0; const tour = () => {
+      if (!alive() || X.go) return;
+      const LT = gui('lect'), k = n++; if (k && k < LT.length) rxSay(st, LT[k]);
+      const npg = S.real.pages.length; if (npg > 1 && k % 2 === 1) rxShow(sc, (X.pg + 1) % npg);
+      const y = [.28, .62, .45, .8][k % 4]; cam.classList.add('drift');
+      cam.style.transform = `translate3d(${(X.SW / 2 - 1.14 * (X.fx + X.pw / 2)).toFixed(1)}px,${(X.SH / 2 - 1.14 * (X.fy + X.ph * y)).toFixed(1)}px,0) scale(1.14)`;
+      timers.push(setTimeout(tour, 3400));
+    };
+    tour();
+  })();
+}
+/* Affiche la page i (documents de plusieurs pages) */
+function rxShow(sc, i) {
+  const X = sc._rx; if (X.pg === i) return; X.pg = i;
+  sc.querySelectorAll('.rx-pg').forEach(e => e.classList.toggle('on', +e.dataset.pg === i));
+  const lp = sc.querySelector('[data-lpg]'); if (lp) lp.textContent = `${i + 1} / ${sc.querySelectorAll('.rx-pg').length}`;
 }
 /* Change la phrase d'état ; petite transition seulement quand la phrase change (pas pour le compteur de lignes) */
 function rxSay(st, t) { if (!st || st.textContent === t) return; const k = s => s.replace(/\d+/g, ''); const sw = k(st.textContent) !== k(t); st.textContent = t; fitSay(st); if (sw) { st.classList.remove('sw'); void st.offsetWidth; st.classList.add('sw'); } }
@@ -1997,90 +2170,118 @@ function rxNice(v) {
   a = a.charAt(0).toUpperCase() + a.slice(1);
   return [a, b];
 }
-function lectureDone(R) { // l'IA a répondu : la caméra passe d'un élément trouvé à l'autre, sur la feuille, puis vérifie et conclut
-  const sc = app.querySelector('.screen:last-child'), d = R.data || {};
+/* La ligne exacte à surligner (en % de la page redressée).
+   Zone avec cadre (exemple, mesurée) : on la resserre sur l'encre réellement présente.
+   Zone approximative (vraie IA, un point x,y) : on s'accroche à la ligne de texte détectée la plus proche, puis au bloc de cette ligne le plus proche de x. */
+function rxSnap(p, z, taken) {
+  const P = (x, y) => rxP(p.toPage, x, y), B = p.bands || [];
+  if (isFinite(+z.w) && isFinite(+z.h) && +z.w > 0) {
+    const c = [P(+z.l, +z.t), P(+z.l + +z.w, +z.t), P(+z.l + +z.w, +z.t + +z.h), P(+z.l, +z.t + +z.h)];
+    let l = Math.min(...c.map(v => v[0])), r = Math.max(...c.map(v => v[0])), t = Math.min(...c.map(v => v[1])), b = Math.max(...c.map(v => v[1]));
+    const hit = B.filter(n => Math.min(b, n.t + n.h) - Math.max(t, n.t) > n.h * .45 && n.s.some(s => s.l < r && s.l + s.w > l));
+    if (hit.length) {
+      const segs = hit.flatMap(n => n.s.filter(s => s.l < r && s.l + s.w > l));
+      t = Math.min(...hit.map(n => n.t)); b = Math.max(...hit.map(n => n.t + n.h));
+      l = Math.max(l, Math.min(...segs.map(s => s.l))); r = Math.min(r, Math.max(...segs.map(s => s.l + s.w)));
+    }
+    return { l, t, w: r - l, h: b - t, band: hit.length === 1 ? hit[0] : null };
+  }
+  const [x, y] = P(isFinite(+z.x) ? +z.x : 50, +z.y);
+  let best = null, sc0 = 5;
+  B.forEach((n, i) => { const dy = Math.abs(n.t + n.h / 2 - y), dx = x < n.l ? n.l - x : x > n.l + n.w ? x - n.l - n.w : 0, s = dy + dx * .08 + (taken.has(i) ? 3 : 0); if (s < sc0) { sc0 = s; best = i; } });
+  if (best == null) return { l: Math.max(2, x - 16), t: y - 1.3, w: 32, h: 2.6 };
+  taken.add(best); const n = B[best];
+  let s = n.s.find(s => x >= s.l && x <= s.l + s.w) || n.s.reduce((a, s) => Math.abs(s.l + s.w / 2 - x) < Math.abs(a.l + a.w / 2 - x) ? s : a);
+  return { l: s.l, t: n.t, w: s.w, h: n.h, band: n };
+}
+function lectureDone(R) { // l'IA a répondu : la caméra va d'une trouvaille à l'autre, chaque ligne surlignée pile dessus, puis « C'est plié »
+  const sc = app.querySelector('.screen:last-child');
   const go2 = () => { if (S.real !== R || S.screen !== 'lecture') return; S.stack = S.stack.filter(x => x !== 'lecture'); S.screen = 'reel'; render(1); };
   if (!sc || !sc.classList.contains('rx-screen') || !sc._rx) return go2();
-  sc.classList.add('got'); const X = sc._rx, hx = sc.querySelector('.hx'), st = sc.querySelector('.an-status'), doc = sc.querySelector('.hx-doc'), spot = sc.querySelector('.rx-spot');
-  const bar = sc.querySelector('.an-prog i'), pct = sc.querySelector('.an-pct'), pgs = [...sc.querySelectorAll('.rx-pg')], lp = sc.querySelector('[data-lpg]');
-  const at = (ms, f) => timers.push(setTimeout(() => { if (S.real === R && S.screen === 'lecture') f(); }, ms));
-  const prog = (to, dur) => { const from = X.pv, t0 = performance.now(); const f = t => { if (!bar.isConnected) return; const p = Math.min(1, (t - t0) / dur); X.pv = from + (to - from) * p; bar.style.width = X.pv + '%'; pct.textContent = Math.round(X.pv) + ' %'; if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
-  const step = k => sc.querySelectorAll('.as').forEach((e, i) => { e.classList.toggle('on', i === k); e.classList.toggle('ok', i < k); });
+  const X = sc._rx; if (X.go) return; sc.classList.add('got');
   sc.addEventListener('click', e => { if (!e.target.closest('[data-act]')) go2(); });
-  hx.classList.remove('scan'); hx.classList.add('read'); sc.querySelectorAll('.rx-ln').forEach(e => e.classList.add('rd'));
-  // La feuille se pose à plat : on fige l'animation de flottement là où elle en est, puis la « caméra » prend le relais
-  const tr = getComputedStyle(doc).transform; doc.style.animation = 'none'; doc.style.transform = tr === 'none' ? '' : tr; void doc.offsetWidth;
-  doc.classList.add('cam'); doc.style.transform = 'translate3d(0,0,0) scale(1)';
-  if (d.courrier === false) { step(4); prog(100, 400); rxSay(st, gui('readEnd')); return at(800, go2); }
+  X.go = () => rxFind(sc, R, go2);
+  if (X.intro) X.go();
+}
+async function rxFind(sc, R, go2) {
+  const X = sc._rx, d = R.data || {}, st = sc.querySelector('.an-status'), stg = sc.querySelector('.rx-stage'), cam = sc.querySelector('.rx-cam'), pe = sc.querySelector('.rx-page');
+  const alive = () => sc.isConnected && S.screen === 'lecture' && S.real === R, wait = ms => new Promise(ok => timers.push(setTimeout(ok, ms)));
+  const L = langOf(R.lang), dir = L[3] ? 'rtl' : 'ltr';
+  X.found = true; cam.classList.remove('drift'); stg.classList.add('got');
+  const prog = (to, dur) => { const from = X.pv, t0 = performance.now(); const f = t => { if (!alive()) return; const k = Math.min(1, (t - t0) / dur); X.bar(from + (to - from) * k); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  if (d.courrier === false) { X.step(4); prog(100, 400); rxSay(st, gui('readEnd')); await wait(900); return go2(); }
   const A = v => Array.isArray(v) ? v.filter(Boolean) : [], ref = A(d.references)[0], bad = A(d.a_verifier);
-  const items = [
-    ['organisme', gui('sender'), 'building-2', d.organisme, 'v'],
-    ['montant', d.sens === 'recevoir' ? gui('toGet') : d.sens === 'payer' ? gui('toPay') : gui('amount'), 'euro', d.montant, d.sens === 'recevoir' ? 'g' : 'r'],
-    ['date', gui('deadline'), 'calendar-days', d.date_limite, 'y'],
-    bad.length ? ['danger', gui('check'), 'triangle-alert', bad.length > 1 ? gui('susp')(bad.length, bad[0]) : bad[0], 'r'] : ['reference', ref ? String(ref.nom || gui('ref')) : gui('ref'), 'file-text', ref && ref.valeur, 'b']
-  ].filter(c => c[3] && String(c[3]).trim()).slice(0, 4).map(([q, lab, ic, v, c]) => ({ q, lab, ic, v: rxNice(v), c }));
-  const Z = A(d.zones).filter(z => ZCOL[z.quoi] && isFinite(+z.y)), taken = new Set();
-  const mark = (z, cls) => { // la bande de texte la plus proche de la position donnée par l'IA
-    const p = Math.max(0, Math.min(pgs.length - 1, (+z.page || 1) - 1)), B = X.bands[p] || [], c = (B.crop) || { t: 0, l: 0, h: 100, w: 100 };
-    const y = (+z.y - c.t) / c.h * 100, x = isFinite(+z.x) ? (+z.x - c.l) / c.w * 100 : 50;
-    let b = null, best = 7; B.forEach((c, i) => { const dy = Math.abs(c.t + c.h / 2 - y) + (taken.has(p + ':' + i) ? 3.5 : 0); if (dy < best) { best = dy; b = c; b.i = i; } }); // une ligne déjà prise passe après une voisine libre
-    b && taken.add(p + ':' + b.i);
-    const box = b ? { t: b.t - .6, h: b.h + 1.2, l: Math.max(0, b.l - 1.5), w: Math.min(100, b.w + 3) } : { t: y - 2, h: 4, l: Math.max(2, x - 22), w: 44 };
-    box.w = Math.min(box.w, 100 - box.l);
-    if (pgs.length > 1 && !pgs[p].classList.contains('on')) { pgs.forEach(e => e.classList.remove('on')); pgs[p].classList.add('on'); lp && (lp.textContent = `${p + 1} / ${pgs.length}`); }
-    const el = document.createElement('i'); el.className = 'rx-hl ' + cls; el.style.cssText = `top:${box.t}%;height:${box.h}%;left:${box.l}%;width:${box.w}%`;
-    pgs[p].querySelector('.rx-marks').appendChild(el); return { el, box, p };
+  // Ce qu'on montre : jusqu'à 5 trouvailles, montant d'abord, puis du haut vers le bas de la feuille (la caméra descend, sans aller-retour)
+  let di = 0;
+  const val = z => z.quoi === 'danger' ? [gui('check'), 'triangle-alert', bad[di++], 'r', 2] : ({
+    organisme: [gui('sender'), 'building-2', d.organisme, 'v', 4],
+    montant: [d.sens === 'recevoir' ? gui('toGet') : d.sens === 'payer' ? gui('toPay') : gui('amount'), 'euro', d.montant, d.sens === 'recevoir' ? 'g' : 'r', 1],
+    date: [gui('deadline'), 'calendar-days', d.date_limite, 'y', 3],
+    reference: [ref ? String(ref.nom || gui('ref')) : gui('ref'), 'file-text', ref && ref.valeur, 'b', 5]
+  })[z.quoi];
+  let items = A(d.zones).filter(z => ZCOL[z.quoi] && isFinite(+z.y)).map(z => { const v = val(z); return v && v[2] && String(v[2]).trim() ? { q: z.quoi, z, lab: v[0], ic: v[1], v: rxNice(v[2]), c: v[3], pri: v[4], pg: Math.max(0, Math.min(sc.querySelectorAll('.rx-pg').length - 1, (+z.page || 1) - 1)) } : null; }).filter(Boolean);
+  const seenQ = new Set(); items = items.filter(it => it.q === 'danger' || (!seenQ.has(it.q) && seenQ.add(it.q)));
+  items = items.sort((a, b) => a.pri - b.pri).slice(0, 5).sort((a, b) => (a.q === 'montant' ? -1 : b.q === 'montant' ? 1 : a.pg - b.pg || +a.z.y - +b.z.y));
+  if (!items.length) items = [['organisme', 'v', 4], ['montant', d.sens === 'recevoir' ? 'g' : 'r', 1], ['date', 'y', 3]].map(([q]) => { const v = val({ quoi: q }); return v[2] ? { q, lab: v[0], ic: v[1], v: rxNice(v[2]), c: v[3], pg: 0 } : null; }).filter(Boolean);
+  const taken = new Set(), P = [];
+  for (const it of items) { const p = P[it.pg] || (P[it.pg] = await rxPage(sc, it.pg, alive)); if (!alive()) return; it.box = p && it.z ? rxSnap(p, it.z, taken) : null; }
+  sc.querySelectorAll('.rx-ln').forEach(e => e.classList.add('off'));
+  // La caméra : cadre la ligne (et toute sa ligne si elle tient) sans jamais la couper, la pose au tiers haut ; renvoie sa position à l'écran
+  const dpr = window.devicePixelRatio || 2;
+  const camTo = it => {
+    if (!it || !it.box) { cam.style.transform = 'translate3d(0,0,0) scale(1)'; return null; }
+    const b = it.box, cw = (P[it.pg] || P[0] || { cv: { width: 1000 } }).cv.width, bw = b.w / 100 * X.pw, bh = b.h / 100 * X.ph;
+    const smax = Math.max(1.6, Math.min(2.6, cw / (X.pw * dpr) * 1.9));
+    let s = Math.min(smax, X.SW * .86 / Math.max(1, bw), X.SH * .2 / Math.max(1, bh)), cx = b.l + b.w / 2;
+    const n = b.band; if (n) { const s2 = Math.min(s, X.SW * .9 / (n.w / 100 * X.pw)); if (s2 >= 1.5) { s = s2; cx = n.l + n.w / 2; } }
+    s = Math.max(1.05, s);
+    const px = X.fx + cx / 100 * X.pw, py = X.fy + (b.t + b.h / 2) / 100 * X.ph;
+    let tx = X.SW / 2 - s * px; const ty = X.SH * .34 - s * py;
+    if (s * X.pw > X.SW) tx = Math.min(-s * X.fx + 0, Math.max(X.SW - s * (X.fx + X.pw), tx)); // la feuille remplit la largeur : pas de vide sur le côté
+    const bx = tx + s * (X.fx + b.l / 100 * X.pw); if (bx < 8) tx += 8 - bx; const bx2 = tx + s * (X.fx + (b.l + b.w) / 100 * X.pw); if (bx2 > X.SW - 8) tx -= bx2 - (X.SW - 8);
+    cam.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${s.toFixed(3)})`;
+    return { x1: tx + s * (X.fx + b.l / 100 * X.pw), x2: tx + s * (X.fx + (b.l + b.w) / 100 * X.pw), y1: ty + s * (X.fy + b.t / 100 * X.ph), y2: ty + s * (X.fy + (b.t + b.h) / 100 * X.ph) };
   };
-  // La caméra : centre la ligne trouvée un peu au-dessus du milieu, zoomée pour être lisible ; renvoie sa position à l'écran
-  const cam = box => {
-    const w = doc.offsetWidth, h = doc.offsetHeight, k = X.k || 1, H = hx.clientHeight, Wd = hx.clientWidth;
-    if (!box) { doc.style.transform = 'translate3d(0,0,0) scale(1)'; spot.classList.remove('on'); sc.classList.remove('zoom'); return null; }
-    const s = Math.max(1.5, Math.min(2.1, Wd * .82 / Math.max(1, box.w / 100 * w * k), H * .09 / Math.max(1, box.h / 100 * h * k) * 2.2));
-    const cx = (box.l + box.w / 2) / 100 * w, cy = (box.t + box.h / 2) / 100 * h, dy = -H * .16;
-    doc.style.transform = `translate3d(${(-s * (cx - w / 2)).toFixed(1)}px,${(dy / k - s * (cy - h / 2)).toFixed(1)}px,0) scale(${s.toFixed(3)})`;
-    spot.style.cssText = `top:${box.t}%;height:${box.h}%;left:${box.l}%;width:${box.w}%`; spot.classList.add('on'); sc.classList.add('zoom');
-    const half = box.h / 100 * h * s * k / 2; return { y1: H / 2 + dy - half, y2: H / 2 + dy + half };
+  const hl = it => { // le surligneur, posé pile sur la ligne
+    if (!it.box) return; const b = it.box, el = document.createElement('i'), py = b.h * .28, px2 = .6;
+    el.className = 'rx-hl ' + it.c; el.style.cssText = `left:${(b.l - px2).toFixed(2)}%;top:${(b.t - py).toFixed(2)}%;width:${(b.w + px2 * 2).toFixed(2)}%;height:${(b.h + py * 2).toFixed(2)}%`;
+    sc.querySelector(`.rx-pg[data-pg="${it.pg}"] .rx-marks`).appendChild(el); it.el = el;
   };
-  const call = (it, pos) => { // l'étiquette, posée sur la feuille juste sous (ou sur) la ligne trouvée
-    hx.querySelectorAll('.rx-call').forEach(o => { o.classList.add('out'); setTimeout(() => o.remove(), 320); });
+  const bubble = (it, pos) => { // l'étiquette : sous la ligne (ou au-dessus s'il n'y a pas la place), jamais dessus
+    stg.querySelectorAll('.rx-bub').forEach(o => { o.classList.add('out'); setTimeout(() => o.remove(), 260); });
     if (!it) return;
-    const el = document.createElement('div'); el.className = `rx-call ${it.c}`;
-    el.innerHTML = `<span class="rc-ic">${I(it.ic, 17, 'currentColor', 2.2)}</span><span class="rc-tx"><small>${esc(it.lab)}</small><b data-final="${esc(it.v[0])}">${esc(it.v[0])}</b>${it.v[1] ? `<em>${esc(it.v[1])}</em>` : ''}</span>`;
-    hx.appendChild(el);
-    const H = hx.clientHeight, ch = el.offsetHeight; let y = pos ? pos.y2 + 14 : H * .62 - ch / 2, up = false;
-    if (pos && y + ch > H - 6) { y = pos.y1 - 14 - ch; up = true; }
-    el.style.top = Math.max(4, y).toFixed(0) + 'px'; el.classList.toggle('up', up);
-    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
-    return el;
+    const el = document.createElement('div'); el.className = `rx-bub ${it.c}`; el.setAttribute('dir', dir);
+    el.innerHTML = `<span class="rb-ic">${I(it.ic, 16, 'currentColor', 2.3)}</span><span class="rb-tx"><small>${esc(it.lab)}</small><b>${esc(it.v[0])}</b>${it.v[1] ? `<em>${esc(it.v[1])}</em>` : ''}</span>`;
+    stg.appendChild(el);
+    const w = el.offsetWidth, h = el.offsetHeight, cx = pos ? (pos.x1 + pos.x2) / 2 : X.SW / 2;
+    let y = pos ? pos.y2 + 12 : X.SH * .62, up = false; if (pos && y + h > X.SH - 6) { y = pos.y1 - 12 - h; up = true; }
+    const x = Math.max(10, Math.min(X.SW - w - 10, cx - w / 2));
+    el.style.left = x.toFixed(0) + 'px'; el.style.top = Math.max(4, y).toFixed(0) + 'px'; el.style.setProperty('--ax', Math.max(18, Math.min(w - 18, cx - x)).toFixed(0) + 'px');
+    el.classList.toggle('up', up); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
   };
-  const GL = '0123456789';
-  const scramble = el => { const fin = el.dataset.final; if (!/\d/.test(fin) || fin.length > 24) return; const t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 520); el.textContent = p >= 1 ? fin : fin.split('').map((c, i) => !/\d/.test(c) || i < fin.length * p ? c : GL[Math.floor(Math.random() * 10)]).join(''); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
-  const n = items.length, HIT = 1100, F0 = 700, OUT = F0 + n * HIT, VER = OUT + 420, VD = 1150, TH = VER + VD + 200, DONE = TH + 520;
-  step(1); prog(92, 500);
-  rxSay(st, d.type ? rxNice(d.type)[0].slice(0, 46) : gui('readOk')); st.classList.add('id');
-  at(F0 - 60, () => st.classList.remove('id'));
-  const found = [], used = new Set();
-  items.forEach((it, k) => at(F0 + k * HIT, () => {
+  const HIT = 860;
+  prog(91, 400); rxSay(st, d.type ? rxNice(d.type)[0].slice(0, 46) : gui('readOk')); st.classList.add('id');
+  await wait(440); if (!alive()) return; st.classList.remove('id');
+  for (const it of items) {
     rxSay(st, { organisme: gui('qOrg'), montant: d.sens === 'recevoir' ? gui('qGet') : gui('qPay'), date: gui('qDate'), danger: gui('qBad'), reference: gui('qRef') }[it.q]);
-    prog(92 + (k + 1) / n * 5, HIT); call(null);
-    const z = Z.find((z, i) => !used.has(i) && z.quoi === it.q && used.add(i)), m = z ? mark(z, it.c) : null;
-    if (m) found.push({ ...m, warn: it.q === 'danger' });
-    const pos = cam(m && m.box);
-    timers.push(setTimeout(() => { if (!sc.isConnected) return; const el = call(it, pos); el && scramble(el.querySelector('b')); navigator.vibrate && navigator.vibrate(8); }, 330));
-  }));
-  at(OUT, () => { call(null); cam(null); Z.forEach((z, i) => { if (!used.has(i)) { const m = mark(z, ZCOL[z.quoi]); found.push({ ...m, warn: z.quoi === 'danger' }); } }); });
-  // Vérification : un balayage passe sur la feuille, chaque élément trouvé reçoit son sceau
-  const checks = [...gui('chk'), bad.length ? gui('suspN')(bad.length) : gui('noTrap')];
-  at(VER, () => { step(2); sc.classList.add('vfy'); prog(99, VD); rxSay(st, gui('verify')); });
-  checks.forEach((t, i) => at(VER + 260 + i * 300, () => rxSay(st, t)));
-  at(VER, () => found.forEach(f => { const y = Math.max(0, Math.min(100, f.box.t + f.box.h / 2)); timers.push(setTimeout(() => { if (!sc.isConnected) return; const pin = document.createElement('i'); pin.className = 'rx-pin ' + (f.warn ? 'w' : 'ok'); pin.style.cssText = `top:${(f.box.t + f.box.h / 2).toFixed(2)}%;left:${Math.min(96, f.box.l + f.box.w).toFixed(2)}%`; pin.innerHTML = f.warn ? '!' : I('check', 10, '#fff', 3.6); pgs[f.p].querySelector('.rx-marks').appendChild(pin); }, 60 + y / 100 * (VD - 250))); }));
-  at(TH, () => { sc.classList.remove('vfy'); step(3); sc.classList.add('thk'); rxSay(st, gui('prep')); prog(100, 500); });
-  at(DONE, () => {
-    sc.classList.remove('thk'); hx.classList.add('done'); sc.classList.add('fin'); step(4);
-    const last = sc.querySelector('.as[data-s="4"] span'); if (last) last.innerHTML = `${esc(gui('found')(n))}<span class="rx-dots">${items.map(it => `<i class="${it.c}"></i>`).join('')}</span>`;
-    rxSay(st, gui('plie')); navigator.vibrate && navigator.vibrate([12, 60, 18]);
-  });
-  at(DONE + 1250, go2);
+    prog(Math.min(97, X.pv + 6 / items.length * 1), HIT);
+    if (it.pg !== X.pg) rxShow(sc, it.pg);
+    bubble(null); const pos = camTo(it);
+    await wait(340); if (!alive()) return; hl(it);
+    await wait(110); if (!alive()) return; bubble(it, pos); navigator.vibrate && navigator.vibrate(8);
+    await wait(HIT - 450); if (!alive()) return;
+  }
+  // Vue d'ensemble : la feuille entière, toutes les trouvailles visibles, chacune reçoit son sceau
+  bubble(null); camTo(null); X.step(2); prog(99, 700); rxSay(st, bad.length ? gui('suspN')(bad.length) : gui('verify'));
+  stg.classList.add('vfy');
+  const all = items.filter(it => it.el).sort((a, b) => a.box.t - b.box.t);
+  all.forEach((it, k) => timers.push(setTimeout(() => { if (!alive()) return; const pin = document.createElement('i'); pin.className = 'rx-pin ' + (it.c === 'r' ? 'w' : 'ok'); pin.style.cssText = `top:${(it.box.t + it.box.h / 2).toFixed(2)}%;left:${Math.min(97, it.box.l + it.box.w + 2.2).toFixed(2)}%`; pin.innerHTML = it.c === 'r' ? '!' : I('check', 9, '#fff', 3.6); it.el.parentNode.appendChild(pin); }, 260 + k * 90)));
+  if (sc.querySelectorAll('.rx-pg').length > 1 && all[0] && all[0].pg !== X.pg) rxShow(sc, all[0].pg);
+  await wait(760); if (!alive()) return;
+  X.step(4); stg.classList.add('fin'); sc.classList.add('fin'); prog(100, 300);
+  const last = sc.querySelector('.as[data-s="4"] span'); if (last) last.innerHTML = `${esc(gui('found')(items.length))}<span class="rx-dots">${items.map(it => `<i class="${it.c}"></i>`).join('')}</span>`;
+  rxSay(st, gui('plie')); navigator.vibrate && navigator.vibrate([12, 60, 18]);
+  await wait(950); go2();
 }
 
 /* ---------- Régler ce courrier : questions sur la situation, puis la solution clé en main ---------- */
@@ -2713,7 +2914,7 @@ app.addEventListener('click', e => {
     }
     case 'share-gain': return shareGain(ds.v);
     case 'importdemo': {
-      closeSheet(); return setTimeout(() => startDemoReal('recouv'), 250);
+      closeSheet(); return setTimeout(() => startDemoReal(), 250);
     }
     case 'paywall': S.after = ds.from === 'profil' ? 'stay' : S.doc === 'amende' ? null : 'solutions'; return sheet(paywall());
     case 'plan': { S.plan = ds.p; const c = document.querySelector('#sheet .sheet-card'); if (!c) return sheet(paywall()); c.innerHTML = paywall(); c.firstElementChild.classList.add('cv-still'); return; }
@@ -2923,12 +3124,8 @@ async function pubRun() {
     if (S.screen !== 'bienvenue') { S.stack = []; S.screen = 'bienvenue'; render(0); }
     await pubSleep(900);
     await pubTap('.aw-cta', () => startDemoReal());                       // « Scanner mon premier courrier »
-    await pubUntil(() => S.screen === 'reel' || app.querySelector('.screen:last-child.got'));
-    if (S.screen === 'lecture') {                                         // l'IA a lu : on montre ce qu'elle trouve, puis on passe
-      await pubSleep(3300); const sc = app.querySelector('.screen:last-child.got'); if (S.screen === 'lecture' && sc) sc.click();
-    }
-    await pubUntil(() => S.screen === 'reel');                              // révélation « jusqu'à 69 € »
-    await pubSleep(4300);                                                   // la révélation se lève, le gain se compte
+    await pubUntil(() => S.screen === 'reel', 20000);                       // scanner (~9 s) : feuille cadrée, redressée, 5 pièges surlignés
+    await pubSleep(4300);                                                   // révélation « jusqu'à 1 248 € » : le gain se compte
     await pubTap('.dock .ds-go');                                           // « Débloquer ma solution »
     await pubSleep(1300); const fr = document.querySelector('[data-act=usefree]'); // paywall : 1er courrier offert
     if (fr && S.screen !== 'dossier') { await pubTap(fr); }
@@ -2940,7 +3137,7 @@ async function pubRun() {
       await pubUntil(() => !pubQ('.ds-q.leaving'), 4000).catch(() => {});
     }
     await pubUntil(() => S.real && S.real.dossier && S.real.dossier.sol && pubQ('.ds-letter'), 15000);
-    await pubSleep(2600);                                                   // « Ne paie pas les 69 € » : la solution est prête
+    await pubSleep(2600);                                                   // « Ne paie pas : envoie ta lettre » : la solution est prête
     const l = pubQ('.ds-letter'); if (l) { await pubScroll(l, 1300); await pubSleep(1500); }
     pubEnd();
   } catch (e) { pubEnd(); }
