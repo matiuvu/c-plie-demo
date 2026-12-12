@@ -228,3 +228,4 @@ html.dark .lq-stack i:nth-child(3){background:var(--surf3)}
 html.dark .lq-thumb b{background:#fff;color:#15112B}
 @media (prefers-reduced-motion:reduce){.lq-in,.lq-run,.lq-stack i{animation:none}}
 .rs-perr{display:block;margin-top:6px;font-size:11px;color:rgba(236,232,255,.5)}
+.screen.rs.rs-full.perm.rs-native .shutter{opacity:1}

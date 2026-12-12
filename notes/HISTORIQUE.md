@@ -240,3 +240,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Démo : bouton « Voir la solution (démo gratuite) » → solution visible directement, sans paywall. Mode pub adapté.
 - Caméra : si « Activer l'appareil photo » échoue après un toucher, on affiche les étapes de déblocage (Chrome + paramètres Android) et le code d'erreur.
 - Écouter : lecture phrase par phrase avec pause après cancel (Chrome Android), plus d'arrêt forcé au bout de 2,5 s, message d'aide (volume média, moteur de synthèse vocale).
+- Caméra « à coup sûr » : si la caméra intégrée est refusée (code NotAllowedError sur le téléphone du fondateur, aucune ligne « Appareil photo » dans les autorisations du site), le bouton rond ouvre l'appareil photo du téléphone (marche toujours). Lien « Voir la caméra directement dans l'appli » pour l'aide au déblocage.
+- Lettre PDF au format français : expéditeur en haut à gauche, destinataire et « À …, le … » à droite (fenêtre d'enveloppe), mention recommandé + objet en gras, place pour la signature à la main, nom à droite.

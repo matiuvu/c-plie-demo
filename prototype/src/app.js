@@ -258,8 +258,14 @@ const permHTML = () => {
     <b>L'appareil photo est bloqué</b>
     <p>Débloque-le pour ce site, en 3 touches :</p>
     <ol class="rs-steps">${(IOS ? [`Touche ${I('type', 14, 'currentColor', 2.4)} <em>aA</em> à gauche de l'adresse`, 'Touche <em>Réglages du site web</em>', '<em>Appareil photo</em> : choisis <em>Autoriser</em>']
-      : [`Touche ${I('sliders-horizontal', 14, 'currentColor', 2.4)} à gauche de l'adresse, puis <em>Autorisations</em> (ou <em>Réinitialiser les autorisations</em>)`, 'Mets <em>Appareil photo</em> sur <em>Autoriser</em>', 'Toujours bloqué ? Paramètres du téléphone → <em>Applications</em> → <em>Chrome</em> → <em>Autorisations</em> → <em>Appareil photo</em> → <em>Autoriser</em>']).map((t, i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join('')}</ol>${CAM_ERR ? `<small class="rs-perr">Code : ${esc(CAM_ERR)}</small>` : ''}
+      : [`Touche ${I('sliders-horizontal', 14, 'currentColor', 2.4)} à gauche de l'adresse, puis <em>Autorisations</em> (ou <em>Réinitialiser les autorisations</em>)`, 'Mets <em>Appareil photo</em> sur <em>Autoriser</em>', 'Toujours bloqué ? Paramètres du téléphone → <em>Applications</em> → <em>Chrome</em> (et <em>C-Plié</em> si tu l\'as installée) → <em>Autorisations</em> → <em>Appareil photo</em> → <em>Autoriser</em>']).map((t, i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join('')}</ol>${CAM_ERR ? `<small class="rs-perr">Code : ${esc(CAM_ERR)}</small>` : ''}
     <button class="rs-pbtn" data-act="camretry">${I('rotate-cw', 17, 'currentColor', 2.4)}C'est fait, réessayer</button>${native}</div>`;
+  if (st === 'native') return `<div class="rs-pcard rs-pnative">
+    <span class="rs-pic">${I('camera', 22, 'currentColor', 2)}</span>
+    <b>Touche le bouton rond</b>
+    <p>L'appareil photo de ton téléphone s'ouvre. Prends la page, valide : elle arrive ici.</p>
+    <button class="rs-pbtn" data-act="camnative">${I('camera', 17, 'currentColor', 2.4)}Prendre la photo</button>
+    <button class="rs-pnat" data-act="camhelp">Voir la caméra directement dans l'appli</button></div>`;
   if (st === 'ask') return `<div class="rs-pcard">
     <span class="rs-pic">${I('camera', 22, 'currentColor', 2)}</span>
     <b>Autorise l'appareil photo</b>
@@ -311,6 +317,7 @@ function camSet(st) {
   CAM_ST = st; const sc = camOn(); if (!sc) return;
   sc.classList.remove('live', 'nocam', 'wait', 'perm'); sc.classList.add(camCls());
   if (st !== 'wait') sc.classList.remove('rs-asking');
+  sc.classList.toggle('rs-native', st === 'native');
   const pm = sc.querySelector('[data-perm]'); if (pm) pm.innerHTML = permHTML();
   const tb = sc.querySelector('[data-act="torch"]'); if (tb) tb.classList.toggle('rs-notorch', st !== 'live' || !CAM || !CAM.caps.torch);
 }
@@ -331,7 +338,7 @@ async function camStart(tap) {
   CAM_P = (async () => {
     // Bloquée dans le navigateur : inutile de redemander (Chrome refuse sans rien afficher), sauf si on vient de toucher « réessayer »
     const ps = await camPerm();
-    if (!tap && ps === 'denied') return camSet('denied');
+    if (!tap && ps === 'denied') return camSet(S.camHelp ? 'denied' : 'native');
     camSet('wait'); const sc0 = camOn(); if (sc0) sc0.classList.toggle('rs-asking', ps === 'prompt');
     let stream = null, err = null;
     const tries = [{ facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } }, { facingMode: { ideal: 'environment' } }, true];
@@ -342,10 +349,9 @@ async function camStart(tap) {
     if (!stream) {
       const n = err && err.name;
       if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'TypeError') return camSet('none');
-      if (n === 'NotReadableError' || n === 'AbortError' || n === 'TrackStartError') return camSet('busy');
       CAM_ERR = String(n || (err && err.message) || 'inconnu').slice(0, 60);
       // Après un toucher, Chrome peut refuser sans rien afficher (fenêtre déjà fermée plusieurs fois, ou Chrome sans accès à la caméra dans Android) : on montre comment débloquer
-      return camSet(tap || await camPerm() === 'denied' ? 'denied' : 'ask');
+      return camSet(S.camHelp ? 'denied' : 'native'); // l'appareil photo du téléphone prend le relais : il marche toujours
     }
     if (!camOn() || CAM) { stream.getTracks().forEach(t => t.stop()); return CAM && camOn() ? camAttach() : undefined; }
     const track = stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
@@ -388,7 +394,7 @@ function snap() {
   if (S.pages.length >= PG_MAX()) return toast(`${PG_MAX()} pages maximum par courrier`, false);
   const v = sc.querySelector('.rs-video');
   if (!CAM || !v || !v.videoWidth) {
-    if (CAM_ST === 'none') return sc.querySelector('[data-file="cam"]').click(); // dernier recours : l'appareil photo du téléphone
+    if (CAM_ST === 'none' || CAM_ST === 'native' || CAM_ST === 'denied') return sc.querySelector('[data-file="cam"]').click(); // l'appareil photo du téléphone (marche toujours)
     if (CAM_ST === 'wait') return toast('L\'appareil photo s\'ouvre…', false);
     return camStart(true);
   }
@@ -2583,19 +2589,21 @@ const fillDate = t => String(t || '').replace(/\[\s*(?:la\s+)?date(?:\s+du\s+jou
 const holes = t => (String(t || '').match(/\[[^\]\n]{1,90}\]/g) || []);
 const W1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F, 0x202F: 0xA0, 0x2009: 0xA0, 0x2011: 0x2D, 0x2010: 0x2D };
 const pdfStr = s => { let o = ''; for (const ch of s) { const c = ch.codePointAt(0), b = c < 128 ? c : c >= 0xA0 && c <= 0xFF ? c : W1252[c] || 63; o += b === 40 || b === 41 || b === 92 ? '\\' + String.fromCharCode(b) : b < 32 || b > 126 ? '\\' + b.toString(8).padStart(3, '0') : String.fromCharCode(b); } return o; };
-function letterPDF(text) {
-  const ctx = document.createElement('canvas').getContext('2d'), FS = 11, LH = 15.5, X = 66, TOP = 780, BOT = 70, MAXW = 595 - 2 * X;
+function letterPDF(text, right) { // right : lignes à placer dans la colonne de droite (destinataire, lieu et date, signature), comme une vraie lettre française
+  const ctx = document.createElement('canvas').getContext('2d'), FS = 11, LH = 15.5, X = 66, XR = 318, TOP = 780, BOT = 70, MAXW0 = 595 - 2 * X, RS = right || new Set();
   const lines = [];
   for (const para of String(text).replace(/\r/g, '').split('\n')) {
-    const bold = /^\s*objet\s*:/i.test(para); ctx.font = `${bold ? 'bold ' : ''}${FS}px Helvetica, Arial, sans-serif`;
+    const bold = /^\s*(objet\s*:|lettre recommandée)/i.test(para); ctx.font = `${bold ? 'bold ' : ''}${FS}px Helvetica, Arial, sans-serif`;
     if (!para.trim()) { lines.push(['', 0]); continue; }
+    if (RS.sig && para.trim() === RS.sig) lines.push(['', 0], ['', 0], ['', 0]); // place pour la signature à la main
+    const rx = RS.has(para.trim()) ? XR : X, MAXW = rx === XR ? 595 - XR - 50 : MAXW0;
     let cur = '';
     for (let w of para.split(/ +/)) {
-      while (ctx.measureText(w).width > MAXW) { let k = w.length; while (k > 1 && ctx.measureText(w.slice(0, k)).width > MAXW) k--; if (cur) { lines.push([cur, bold]); cur = ''; } lines.push([w.slice(0, k), bold]); w = w.slice(k); }
+      while (ctx.measureText(w).width > MAXW) { let k = w.length; while (k > 1 && ctx.measureText(w.slice(0, k)).width > MAXW) k--; if (cur) { lines.push([cur, bold, rx]); cur = ''; } lines.push([w.slice(0, k), bold, rx]); w = w.slice(k); }
       const t = cur ? cur + ' ' + w : w;
-      if (ctx.measureText(t).width > MAXW && cur) { lines.push([cur, bold]); cur = w; } else cur = t;
+      if (ctx.measureText(t).width > MAXW && cur) { lines.push([cur, bold, rx]); cur = w; } else cur = t;
     }
-    if (cur) lines.push([cur, bold]);
+    if (cur) lines.push([cur, bold, rx]);
   }
   const per = Math.floor((TOP - BOT) / LH) + 1, pages = [];
   for (let i = 0; i < lines.length; i += per) pages.push(lines.slice(i, i + per));
@@ -2605,7 +2613,7 @@ function letterPDF(text) {
   add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
   const kids = pages.map((pg, pi) => {
     let st = 'BT\n';
-    pg.forEach(([t, b], i) => { if (t) st += `/F${b ? 2 : 1} ${FS} Tf 1 0 0 1 ${X} ${(TOP - i * LH).toFixed(1)} Tm (${pdfStr(t)}) Tj\n`; });
+    pg.forEach(([t, b, x], i) => { if (t) st += `/F${b ? 2 : 1} ${FS} Tf 1 0 0 1 ${x || X} ${(TOP - i * LH).toFixed(1)} Tm (${pdfStr(t)}) Tj\n`; });
     if (pages.length > 1) st += `/F1 9 Tf 1 0 0 1 ${595 - X - 24} 40 Tm (${pi + 1}/${pages.length}) Tj\n`;
     st += 'ET';
     const c = add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
@@ -2619,12 +2627,20 @@ function letterPDF(text) {
   return new Blob([out], { type: 'application/pdf' });
 }
 const letterFull = m => applyFill(m, paperText(m));
+function letterRight(m) { // destinataire, « À …, le … » et signature à droite (norme courante des lettres françaises, fenêtre d'enveloppe à droite)
+  const R = new Set(), full = letterFull(m), paras = full.split('\n');
+  [m.destinataire, m.postale || m.adresse_postale].filter(Boolean).forEach(b => String(b).split('\n').forEach(l => l.trim() && R.add(applyFill(m, l).trim())));
+  paras.forEach(l => { if (/^\s*À .+, le /.test(l)) R.add(l.trim()); });
+  const i = paras.map(l => /salutations|agréer|sentiments/i.test(l)).lastIndexOf(true);
+  if (i >= 0) paras.slice(i + 1).forEach(l => { if (!l.trim()) return; if (!R.sig) R.sig = l.trim(); R.add(l.trim()); });
+  return R;
+}
 const pdfName = m => 'lettre-' + String(m.objet || 'c-plie').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.pdf';
 function dMail() { const m = S.real.dossier.sol.message; location.href = `mailto:${m.email}?subject=${encodeURIComponent(m.objet || '')}&body=${encodeURIComponent(applyFill(m, fillDate(m.corps)))}`; }
 let DL = null; // téléchargement dans le lien Claude (sur le vrai site : lien direct)
 if (window.claude && claude.use) claude.use('downloads').then(d => { DL = d; }).catch(() => {});
 async function dPdf(mode) {
-  const m = S.real.dossier.sol.message, blob = letterPDF(letterFull(m)), name = pdfName(m);
+  const m = S.real.dossier.sol.message, blob = letterPDF(letterFull(m), letterRight(m)), name = pdfName(m);
   if (mode === 'share') { const f = new File([blob], name, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: m.objet || duk('myLetter') }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } }
   if (DL) { try { const r = await DL.save({ filename: name, data: blob }); if (r && r.status === 'saved') toast(duk('pdfSaved')); } catch (e) { const c = e && e.code; if (c === 'host_unavailable') toast(duk('pdfBrowser'), false); else if (c !== 'declined') toast(duk('pdfNo'), false); } return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -3139,6 +3155,7 @@ app.addEventListener('click', e => {
     case 'send': return sheet(sendSheet());
     case 'copyopen': { try { navigator.clipboard && navigator.clipboard.writeText(letterPlain()); } catch (e) {} toast('Lettre complète copiée : colle-la dans ta messagerie CAF'); return; }
     case 'snap': return snap();
+    case 'camhelp': S.camHelp = true; return camStart(true);
     case 'pgdel': { const i = +ds.i, p = S.pages.splice(i, 1)[0]; if (p && !(S.real && S.real.pages.includes(p))) URL.revokeObjectURL(p.url); S.pgSel = null; updStrip(false); return toast(`Page ${i + 1} retirée`); }
     case 'pgview': return pgView(ds.i == null ? null : +ds.i);
     case 'pgmove': { const i = S.pgSel, j = i + +ds.d; if (i == null || j < 0 || j >= S.pages.length) return; [S.pages[i], S.pages[j]] = [S.pages[j], S.pages[i]]; S.pgSel = j; return updStrip(false); }
