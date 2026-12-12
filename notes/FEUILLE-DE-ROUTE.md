@@ -2,6 +2,19 @@
 
 Avance une étape à la fois. Montre chaque résultat à l'utilisateur en capture mobile avant de passer à la suite.
 
+## AVANT LA COMMERCIALISATION DE LA V1 (liste du 12 déc. 2026, par ordre)
+
+Prototype : FAIT (design, démo, caméra testée OK sur le téléphone du fondateur le 12 déc.).
+
+1. **Statut d'entreprise** : micro-entreprise (gratuit, en ligne, guichet INPI). Nécessaire pour encaisser et pour Stripe.
+2. **Brancher l'IA sur le site** : compte Anthropic (clé API, payant à l'usage) + compte Cloudflare gratuit (moteur/worker.js), ENGINE_URL dans app.js. Clé jamais dans le dépôt. Limiter les abus (nombre d'analyses par appareil/compte).
+3. **Comptes + vrai paiement** : connexion par e-mail (lien magique), Stripe (1,99 € / abonnement 4,99 ou 6,99 €), base gratuite (Cloudflare D1/KV). Le serveur vérifie le paiement avant de donner la solution.
+4. **Juridique (le plus gros risque)** : avocat sur la loi de 1971 (consultation juridique) ; CGU/CGV, mentions légales, politique de confidentialité RGPD (photos = données personnelles, parfois sensibles ; sous-traitant IA hors UE) ; droit de rétractation de l'abonnement ; revérifier notes/FAITS-JURIDIQUES.md sur Légifrance.
+5. **Qualité de l'IA** : banc d'essai sur 30 à 50 vrais courriers variés (jamais publiés), taux d'erreurs, corrections du prompt ; relecture des langues rares par des natifs ; test sur iPhone.
+6. **Hébergement** : dépôt privé (le code et les prompts sont visibles aujourd'hui) + Cloudflare Pages ; nom de domaine (ex. c-plie.fr, ~10 €/an).
+7. **Mesure + support** : statistiques respectueuses du RGPD (taux scan → paiement), adresse e-mail de support.
+8. **Lancement** : compte TikTok, vidéos avec le mode pub (?pub=1), page de présentation.
+
 ## Étape 0 — Mettre la démo en ligne : FAIT le 6 déc. 2026
 
 Le dépôt est public et le site est en ligne sur https://matiuvu.github.io/c-plie-demo/. Chaque push sur `main` le met à jour en 1 à 2 minutes. Reste à recueillir les retours de l'utilisateur sur les tests ci-dessous.
