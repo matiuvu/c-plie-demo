@@ -200,41 +200,90 @@ V.bienvenue = () => `
   </div>
 </section>`;
 
+/* ---------- Capture (V.scan) : appareil photo en direct plein cadre, comme une appli de scan ----------
+   États de la caméra (CAM_ST) : 'wait' (ouverture) · 'live' · 'ask' (autorisation pas encore donnée)
+   · 'denied' (bloquée dans le navigateur) · 'busy' (prise par une autre appli) · 'none' (pas de caméra en direct ici :
+   appli Claude, vieux navigateur → sélecteur du téléphone, comme avant). */
 V.scan = () => `
-<section class="screen cam rs ${S.pages.length ? 'has' : ''}">
-  <header class="topbar on-dark">
-    <button class="iconbtn glass" data-act="back" aria-label="Fermer">${I('x', 20, '#fff', 2.2)}</button>
-    <h2>Nouveau courrier<small data-pgc>${pgCount()}</small></h2>
-    <button class="iconbtn glass" data-act="torch" aria-label="Flash">${I('zap', 19, 'currentColor', 2.2)}</button>
-  </header>
-  <div class="rs-stage">
+<section class="screen cam rs rs-full ${S.pages.length ? 'has' : ''} ${camCls()} ${S.pgSel != null && S.pages[S.pgSel] ? 'viewing' : ''}">
+  <div class="rs-stage" data-act="stagetap">
     <video class="rs-video" playsinline muted autoplay></video>
     <div class="rs-shade"></div>
     <img class="rs-last" alt="Dernière page ajoutée" ${S.pages.length ? `src="${S.pages[S.pages.length - 1].url}"` : ''}>
-    <span class="rs-pgtag" data-pgtag>${pgTag()}</span>
     <button class="rs-nocam" data-act="snap"><span class="rs-ic">${I('camera', 26, '#fff', 1.9)}</span><b>Prends ton courrier en photo</b><span>Une photo par page, à plat et bien éclairée.</span><em>${I('plus', 15, 'currentColor', 2.6)}Ajouter une page</em></button>
     <div class="rs-guide"><i></i><i></i><i></i><i></i><span class="scanline"></span></div>
-    <div class="rs-tip">${I('scan-line', 14, 'currentColor', 2.2)}Cadre toute la page</div>
+    <div class="rs-wait" aria-live="polite"><span class="rs-wspin"></span><span class="rs-w1">Ouverture de l'appareil photo…</span><span class="rs-w2">Touche <b>Autoriser</b> pour ouvrir l'appareil photo</span></div>
+    <div class="rs-perm" data-perm>${permHTML()}</div>
+    <div class="rs-view" data-view>${viewHTML()}</div>
   </div>
-  <div class="rs-strip" data-strip>${stripHTML()}</div>
-  <div class="cam-bar rs-bar">
-    <button class="rs-side" data-act="importpick" aria-label="Importer des photos ou un PDF"><span class="camside glass">${I('images', 21, '#fff', 1.9)}</span><small>Importer</small></button>
-    <button class="shutter" data-act="snap" aria-label="Prendre la page en photo"><span></span></button>
-    ${doneHTML()}
+  <header class="topbar on-dark">
+    <button class="iconbtn glass" data-act="back" aria-label="Fermer">${I('x', 20, '#fff', 2.2)}</button>
+    <h2>Nouveau courrier<small data-pgc>${pgCount()}</small></h2>
+    <button class="iconbtn glass ${CAM && CAM.torch ? 'on' : ''}" data-act="torch" aria-label="Flash">${I(CAM && CAM.torch ? 'zap' : 'zap-off', 19, 'currentColor', 2.2)}</button>
+  </header>
+  <div class="rs-tip">${I('scan-line', 14, 'currentColor', 2.2)}<span>Cadre toute la page</span></div>
+  <span class="rs-pgtag" data-pgtag>${pgTag()}</span>
+  <div class="rs-dock">
+    <div class="rs-strip" data-strip>${stripHTML()}</div>
+    <div class="cam-bar rs-bar">
+      <button class="rs-side" data-act="importpick" aria-label="Importer des photos ou un PDF"><span class="camside glass">${I('images', 21, '#fff', 1.9)}</span><small>Importer</small></button>
+      <button class="shutter" data-act="snap" aria-label="Prendre la page en photo"><span></span></button>
+      ${doneHTML()}
+    </div>
   </div>
   <input type="file" accept="image/*" ${window.claude ? 'multiple' : 'capture="environment"'} data-file="cam" hidden>
   <div class="flash"></div>
 </section>`;
-const pgCount = () => S.pages.length ? `${S.pages.length} page${S.pages.length > 1 ? 's' : ''} prête${S.pages.length > 1 ? 's' : ''}` : 'Photo ou PDF';
-const pgTag = () => S.pages.length ? `${I('check', 12, 'currentColor', 3)}Page ${S.pages.length}` : '';
-const stripHTML = () => S.pages.length ? S.pages.map((p, i) => `<div class="rs-th"><img src="${p.url}" alt="Page ${i + 1}"><span>${i + 1}</span><button data-act="pgdel" data-i="${i}" aria-label="Retirer la page ${i + 1}">${I('x', 11, '#fff', 3)}</button></div>`).join('') + (S.pages.length < PG_MAX() ? `<button class="rs-add" data-act="snap" aria-label="Ajouter une page">${I('plus', 18, 'currentColor', 2.4)}</button>` : '') : '<p class="rs-empty">Plusieurs pages ? Prends-les une par une.</p>';
+const pgCount = () => S.pages.length ? `${S.pages.length} page${S.pages.length > 1 ? 's' : ''} prête${S.pages.length > 1 ? 's' : ''}` : 'Une photo par page';
+const pgTag = () => S.pages.length ? `${I('check', 12, 'currentColor', 3)}Page ${S.pages.length} ajoutée` : '';
+const stripHTML = () => S.pages.length ? S.pages.map((p, i) => `<button class="rs-th ${S.pgSel === i ? 'sel' : ''}" data-act="pgview" data-i="${i}" aria-label="Voir la page ${i + 1}" ${S.pgSel === i ? 'aria-pressed="true"' : ''}><img src="${p.url}" alt=""><span>${i + 1}</span></button>`).join('') + (S.pages.length < PG_MAX() ? `<button class="rs-add" data-act="snap" aria-label="Ajouter une page">${I('plus', 18, 'currentColor', 2.4)}</button>` : '') : '<p class="rs-empty">Plusieurs pages ? Prends-les une par une.</p>';
 const doneHTML = () => `<button class="rs-side rs-done ${S.pages.length ? 'on' : ''}" data-act="scandone" aria-label="Analyser"><span class="rs-go">${I('arrow-right', 22, 'currentColor', 2.4)}${S.pages.length ? `<b>${S.pages.length}</b>` : ''}</span><small>Analyser</small></button>`;
-function updStrip() {
-  const sc = app.querySelector('.screen:last-child'); if (!sc || S.screen !== 'scan') return;
-  const st = sc.querySelector('[data-strip]'); st.innerHTML = stripHTML(); st.scrollLeft = st.scrollWidth;
+/* Une page en grand dans le cadre : la revoir, la déplacer, la retirer ; toucher le cadre revient à l'appareil photo */
+const viewHTML = () => {
+  const i = S.pgSel, p = i != null && S.pages[i]; if (!p) return '';
+  const n = S.pages.length;
+  return `<img class="rs-vimg" src="${p.url}" alt="Page ${i + 1}">
+    <div class="rs-vbar">
+      <span class="rs-vn">Page ${i + 1}<small> sur ${n}</small></span>
+      ${n > 1 ? `<button class="rs-vb" data-act="pgmove" data-d="-1" aria-label="Mettre la page avant" ${i ? '' : 'disabled'}>${I('chevron-left', 18, 'currentColor', 2.4)}</button><button class="rs-vb" data-act="pgmove" data-d="1" aria-label="Mettre la page après" ${i < n - 1 ? '' : 'disabled'}>${I('chevron-right', 18, 'currentColor', 2.4)}</button>` : ''}
+      <button class="rs-vb rs-vdel" data-act="pgdel" data-i="${i}">${I('trash-2', 16, 'currentColor', 2.2)}<span>Retirer</span></button>
+    </div>
+    <button class="rs-vback" data-act="pgview">${I('camera', 16, 'currentColor', 2.2)}<span>${n < PG_MAX() ? 'Page suivante' : 'Appareil photo'}</span></button>`;
+};
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const permHTML = () => {
+  const st = CAM_ST, native = `<button class="rs-pnat" data-act="camnative">Utiliser l'appareil photo du téléphone</button>`;
+  if (st === 'denied') return `<div class="rs-pcard">
+    <span class="rs-pic">${I('camera-off', 22, 'currentColor', 2)}</span>
+    <b>L'appareil photo est bloqué</b>
+    <p>Débloque-le pour ce site, en 3 touches :</p>
+    <ol class="rs-steps">${(IOS ? [`Touche ${I('type', 14, 'currentColor', 2.4)} <em>aA</em> à gauche de l'adresse`, 'Touche <em>Réglages du site web</em>', '<em>Appareil photo</em> : choisis <em>Autoriser</em>']
+      : [`Touche ${I('sliders-horizontal', 14, 'currentColor', 2.4)} ou ${I('lock', 14, 'currentColor', 2.4)} à gauche de l'adresse`, 'Touche <em>Autorisations</em>', 'Active <em>Appareil photo</em>']).map((t, i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join('')}</ol>
+    <button class="rs-pbtn" data-act="camretry">${I('rotate-cw', 17, 'currentColor', 2.4)}C'est fait, réessayer</button>${native}</div>`;
+  if (st === 'ask') return `<div class="rs-pcard">
+    <span class="rs-pic">${I('camera', 22, 'currentColor', 2)}</span>
+    <b>Autorise l'appareil photo</b>
+    <p>Il sert à photographier tes courriers, ici même. Touche le bouton, puis <em>Autoriser</em>.</p>
+    <button class="rs-pbtn" data-act="camretry">${I('camera', 17, 'currentColor', 2.4)}Activer l'appareil photo</button>${native}</div>`;
+  if (st === 'busy') return `<div class="rs-pcard">
+    <span class="rs-pic">${I('camera-off', 22, 'currentColor', 2)}</span>
+    <b>L'appareil photo est occupé</b>
+    <p>Une autre appli l'utilise peut-être. Ferme-la, puis réessaie.</p>
+    <button class="rs-pbtn" data-act="camretry">${I('rotate-cw', 17, 'currentColor', 2.4)}Réessayer</button>${native}</div>`;
+  return '';
+};
+function updStrip(flyFrom) {
+  const sc = camOn(); if (!sc) return;
+  if (S.pgSel != null && !S.pages[S.pgSel]) S.pgSel = null;
+  const st = sc.querySelector('[data-strip]'); st.innerHTML = stripHTML();
+  const sel = st.querySelector('.rs-th.sel');
+  if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'center' }); else st.scrollLeft = st.scrollWidth;
   sc.querySelector('[data-pgc]').textContent = pgCount();
   sc.querySelector('.rs-done').outerHTML = doneHTML();
+  sc.querySelector('[data-view]').innerHTML = viewHTML();
+  sc.classList.toggle('viewing', S.pgSel != null);
   const n = S.pages.length; sc.classList.toggle('has', !!n);
+  if (flyFrom === false) return; // simple changement de sélection
   const tg = sc.querySelector('[data-pgtag]'); tg.innerHTML = pgTag(); tg.classList.remove('pop'); void tg.offsetWidth; tg.classList.add('pop');
   if (n) { const im = sc.querySelector('.rs-last'); im.src = S.pages[n - 1].url; im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop'); }
 }
@@ -243,39 +292,144 @@ function addPages(blobs) {
   const room = PG_MAX() - S.pages.length;
   if (blobs.length > room) toast(`${PG_MAX()} pages maximum par courrier`, false);
   blobs.slice(0, Math.max(0, room)).forEach(blob => S.pages.push({ blob, url: URL.createObjectURL(blob) }));
-  updStrip();
+  S.pgSel = null; updStrip();
+}
+function pgView(i) { // i : page à voir en grand ; null : retour à l'appareil photo
+  S.pgSel = i == null || S.pgSel === i || !S.pages[i] ? null : i;
+  updStrip(false);
 }
 /* Perf : quand une nouvelle analyse remplace l'ancienne, on libère la mémoire des anciennes photos (plusieurs Mo chacune) */
-function realFree() { const R = S.real; if (!R || R.bench) return; R.pages.forEach(p => { if (!S.pages.includes(p) && !(S.banc || []).some(it => (it.pages || []).includes(p))) URL.revokeObjectURL(p.url); }); }
-function resetPages() { S.pages.forEach(p => { if (!S.real || !S.real.pages.includes(p)) URL.revokeObjectURL(p.url); }); S.pages = []; }
+function realFree() { const R = S.real; if (!R || R.bench || R.lot) return; R.pages.forEach(p => { if (!S.pages.includes(p) && !(S.banc || []).some(it => (it.pages || []).includes(p))) URL.revokeObjectURL(p.url); }); }
+function resetPages() { S.pages.forEach(p => { if (!S.real || !S.real.pages.includes(p)) URL.revokeObjectURL(p.url); }); S.pages = []; S.pgSel = null; }
 
-/* Appareil photo en direct (sur un vrai site). Dans l'appli Claude il est bloqué : on passe par le sélecteur du téléphone. */
-let CAM = null, CAM_NO = false;
-async function camStart() {
-  const on = () => { const sc = app.querySelector('.screen:last-child'); return S.screen === 'scan' && sc && sc.classList.contains('rs') ? sc : null; };
-  if (!on()) return;
-  if (!CAM) {
-    if (CAM_NO || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return on().classList.add('nocam');
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
-      if (!on() || CAM) { stream.getTracks().forEach(t => t.stop()); if (!on()) return; }
-      else CAM = { stream, track: stream.getVideoTracks()[0], torch: false };
-    } catch (e) { CAM_NO = true; const sc = on(); if (sc) sc.classList.add('nocam'); return; }
-  }
-  const sc = on(); if (!sc) return;
-  const v = sc.querySelector('.rs-video'); v.srcObject = CAM.stream; v.play().catch(() => {}); sc.classList.add('live');
+/* Appareil photo en direct. Sur Android, la 1re demande peut échouer (fenêtre d'autorisation fermée, appli mise en pause
+   par la question du système) : on ne renonce jamais, on retente au toucher et au retour sur l'appli. */
+let CAM = null, CAM_ST = '', CAM_P = null, CAM_PQ = null;
+const camOn = () => { const sc = app.querySelector('.screen:last-child'); return S.screen === 'scan' && sc && sc.classList.contains('rs') ? sc : null; };
+const camCls = () => CAM_ST === 'live' ? 'live' : CAM_ST === 'none' || (!CAM_ST && window.claude) ? 'nocam' : CAM_ST === 'wait' || !CAM_ST ? 'wait' : 'perm';
+function camSet(st) {
+  CAM_ST = st; const sc = camOn(); if (!sc) return;
+  sc.classList.remove('live', 'nocam', 'wait', 'perm'); sc.classList.add(camCls());
+  if (st !== 'wait') sc.classList.remove('rs-asking');
+  const pm = sc.querySelector('[data-perm]'); if (pm) pm.innerHTML = permHTML();
+  const tb = sc.querySelector('[data-act="torch"]'); if (tb) tb.classList.toggle('rs-notorch', st !== 'live' || !CAM || !CAM.caps.torch);
 }
-function camStop() { if (CAM) { CAM.stream.getTracks().forEach(t => t.stop()); CAM = null; } }
-document.addEventListener('visibilitychange', () => { if (document.hidden) camStop(); else if (S.screen === 'scan') camStart(); });
+async function camPerm() { // 'granted' | 'prompt' | 'denied' | '' (inconnu)
+  try {
+    const q = CAM_PQ || (CAM_PQ = await navigator.permissions.query({ name: 'camera' }));
+    if (!q.onchange) q.onchange = () => { if (q.state === 'granted' && camOn() && !CAM) camStart(); else if (q.state === 'denied' && camOn()) { camStop(); camSet('denied'); } };
+    return q.state;
+  } catch (e) { return ''; }
+}
+async function camStart(tap) {
+  if (!camOn()) return;
+  if (CAM) return camAttach();
+  const md = navigator.mediaDevices;
+  if (window.claude || !md || !md.getUserMedia || window.isSecureContext === false) return camSet('none');
+  if (CAM_P) return CAM_P;
+  CAM_P = (async () => {
+    // Bloquée dans le navigateur : inutile de redemander (Chrome refuse sans rien afficher), sauf si on vient de toucher « réessayer »
+    const ps = await camPerm();
+    if (!tap && ps === 'denied') return camSet('denied');
+    camSet('wait'); const sc0 = camOn(); if (sc0) sc0.classList.toggle('rs-asking', ps === 'prompt');
+    let stream = null, err = null;
+    const tries = [{ facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } }, { facingMode: { ideal: 'environment' } }, true];
+    for (const video of tries) {
+      try { stream = await md.getUserMedia({ audio: false, video }); break; }
+      catch (e) { err = e; if (!['OverconstrainedError', 'NotReadableError', 'AbortError', 'TrackStartError', 'ConstraintNotSatisfiedError'].includes(e && e.name)) break; }
+    }
+    if (!stream) {
+      const n = err && err.name;
+      if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'TypeError') return camSet('none');
+      if (n === 'NotReadableError' || n === 'AbortError' || n === 'TrackStartError') return camSet('busy');
+      return camSet(await camPerm() === 'denied' ? 'denied' : 'ask');
+    }
+    if (!camOn() || CAM) { stream.getTracks().forEach(t => t.stop()); return CAM && camOn() ? camAttach() : undefined; }
+    const track = stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
+    CAM = { stream, track, caps, torch: false };
+    // Mise au point et exposition continues quand le téléphone le permet (texte net sans toucher)
+    const adv = {};
+    if ((caps.focusMode || []).includes('continuous')) adv.focusMode = 'continuous';
+    if ((caps.exposureMode || []).includes('continuous')) adv.exposureMode = 'continuous';
+    if (Object.keys(adv).length) track.applyConstraints({ advanced: [adv] }).catch(() => {});
+    track.addEventListener('ended', () => { if (CAM && CAM.track === track) { CAM = null; if (camOn()) camSet('busy'); } });
+    return camAttach();
+  })();
+  try { await CAM_P; } finally { CAM_P = null; }
+}
+async function camAttach() {
+  const sc = camOn(); if (!sc || !CAM) return;
+  const v = sc.querySelector('.rs-video');
+  if (v.srcObject !== CAM.stream) v.srcObject = CAM.stream;
+  try { await v.play(); } catch (e) {}
+  if (!v.videoWidth) await new Promise(r => { v.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 1500); });
+  if (camOn() === sc && CAM) camSet('live');
+}
+function camStop() { if (CAM) { CAM.stream.getTracks().forEach(t => t.stop()); CAM = null; } if (CAM_ST === 'live') CAM_ST = ''; }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return camStop();
+  if (S.screen === 'scan') camStart(CAM_ST === 'ask' || CAM_ST === 'busy'); // retour d'un réglage ou d'une autre appli : on retente
+});
+/* Zone du cadre de visée dans l'image de la caméra (la vidéo est affichée en « cover ») */
+function camCrop(sc, v) {
+  const vr = v.getBoundingClientRect(), g = sc.querySelector('.rs-guide').getBoundingClientRect();
+  const k = Math.max(vr.width / v.videoWidth, vr.height / v.videoHeight), ox = (vr.width - v.videoWidth * k) / 2, oy = (vr.height - v.videoHeight * k) / 2;
+  const m = .07 * Math.max(g.width, g.height); // marge : on ne coupe pas une page un peu débordante
+  let x = (g.left - m - vr.left - ox) / k, y = (g.top - m - vr.top - oy) / k, w = (g.width + 2 * m) / k, h = (g.height + 2 * m) / k;
+  const x2 = Math.min(v.videoWidth, x + w), y2 = Math.min(v.videoHeight, y + h); x = Math.max(0, x); y = Math.max(0, y);
+  return [x, y, x2 - x, y2 - y];
+}
 function snap() {
-  const sc = app.querySelector('.screen:last-child'), v = sc.querySelector('.rs-video');
-  if (!CAM || !v || !v.videoWidth) return sc.querySelector('[data-file="cam"]').click();
+  const sc = camOn(); if (!sc) return;
+  if (S.pgSel != null) return pgView(null); // on regardait une page : le déclencheur ramène à l'appareil photo
   if (S.pages.length >= PG_MAX()) return toast(`${PG_MAX()} pages maximum par courrier`, false);
-  const k = Math.min(1, 1800 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
-  c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
-  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  const v = sc.querySelector('.rs-video');
+  if (!CAM || !v || !v.videoWidth) {
+    if (CAM_ST === 'none') return sc.querySelector('[data-file="cam"]').click(); // dernier recours : l'appareil photo du téléphone
+    if (CAM_ST === 'wait') return toast('L\'appareil photo s\'ouvre…', false);
+    return camStart(true);
+  }
+  const [x, y, w, h] = camCrop(sc, v), k = Math.min(1, 2400 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(v, x, y, w, h, 0, 0, c.width, c.height);
   sc.classList.remove('shot'); void sc.offsetWidth; sc.classList.add('shot');
-  c.toBlob(b => b && addPages([b]), 'image/jpeg', .88);
+  try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+  c.toBlob(b => { if (!b) return; addPages([b]); snapFly(sc); }, 'image/jpeg', .9);
+}
+/* La photo prise quitte le cadre et file se ranger dans sa vignette */
+function snapFly(sc) {
+  if (!sc.isConnected || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const th = sc.querySelector('.rs-strip .rs-th:last-of-type'), g = sc.querySelector('.rs-guide'), p = S.pages[S.pages.length - 1];
+  if (!th || !g || !p || !sc.animate) return;
+  const R = sc.getBoundingClientRect(), a = g.getBoundingClientRect(), z = th.getBoundingClientRect();
+  const im = document.createElement('img'); im.className = 'rs-fly'; im.src = p.url; im.alt = '';
+  Object.assign(im.style, { left: a.left - R.left + 'px', top: a.top - R.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  sc.appendChild(im); th.classList.add('rs-landing');
+  const dx = z.left + z.width / 2 - (a.left + a.width / 2), dy = z.top + z.height / 2 - (a.top + a.height / 2), s = z.height / a.height;
+  const an = im.animate([
+    { transform: 'none', opacity: 1, borderRadius: '10px' },
+    { transform: 'scale(.92)', opacity: 1, borderRadius: '10px', offset: .22 },
+    { transform: `translate(${dx}px,${dy}px) scale(${s})`, opacity: 1, borderRadius: `${6 / s}px` }
+  ], { duration: 620, easing: 'cubic-bezier(.5,0,.15,1)' });
+  an.onfinish = an.oncancel = () => { im.remove(); th.classList.remove('rs-landing'); th.classList.add('rs-landed'); };
+}
+/* Toucher le cadre : mise au point à cet endroit (si possible), retour à l'appareil photo, ou nouvel essai */
+function stageTap(e) {
+  const sc = camOn(); if (!sc) return;
+  if (S.pgSel != null) return pgView(null);
+  if (CAM_ST === 'live' && CAM) {
+    const r = sc.querySelector('.rs-stage').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const f = document.createElement('i'); f.className = 'rs-focus'; f.style.left = x + 'px'; f.style.top = y + 'px';
+    sc.querySelector('.rs-stage').appendChild(f); setTimeout(() => f.remove(), 900);
+    const c = CAM.caps;
+    if (c.pointsOfInterest || (c.focusMode || []).includes('single-shot')) {
+      const adv = {}; if (c.pointsOfInterest) adv.pointsOfInterest = [{ x: x / r.width, y: y / r.height }];
+      if ((c.focusMode || []).includes('single-shot')) adv.focusMode = 'single-shot';
+      CAM.track.applyConstraints({ advanced: [adv] }).then(() => setTimeout(() => CAM && (CAM.caps.focusMode || []).includes('continuous') && CAM.track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}), 2500)).catch(() => {});
+    }
+    return;
+  }
+  if (CAM_ST === 'ask' || CAM_ST === 'busy') return camStart(true);
 }
 function busy(msg) { // petite bulle qui reste affichée pendant un travail long
   const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
@@ -1066,7 +1220,7 @@ V.accueil = () => {
       <span class="dz-gk">${I('sparkles', 14, 'currentColor', 2.2)}Trouvé pour toi</span>
       <span class="dz-gn" dir="ltr"><b data-dosroll="${total}">${rlEur(total, total % 1 ? 2 : 0)}</b><i>€</i></span>
       <span class="dz-gs">${done ? `${done} sur ${mine.length} plié${done > 1 ? 's' : ''}` : `sur ${mine.length} courrier${mine.length > 1 ? 's' : ''}`}</span>
-      <span class="dz-bar" aria-hidden="true">${mine.slice().sort((p, q) => ({ done: 0, ready: 1, todo: 2 }[p.st] - { done: 0, ready: 1, todo: 2 }[q.st])).map(x => `<i class="${x.st}"></i>`).join('')}</span>
+      <span class="dz-bar" aria-hidden="true">${mine.slice().sort((p, q) => ({ done: 0, ready: 1, todo: 2 }[p.st] - { done: 0, ready: 1, todo: 2 }[q.st])).map(x => `<i data-s="${x.st}"></i>`).join('')}</span>
     </button>${due}</div>`;
   }
   const zero = `<div class="dz-gain zero"><span class="dz-gk">${I('sparkles', 14, 'currentColor', 2.2)}Trouvé pour toi</span><span class="dz-gn" dir="ltr"><b>0</b><i>€</i></span><span class="dz-gs">Ton compteur démarre à ton premier courrier. Frais en trop, aide oubliée, remboursement : je cherche pour toi.</span></div>`;
@@ -2459,6 +2613,149 @@ async function bancRun() {
   S.bancOn = false; if (S.screen === 'banc') rerender();
 }
 
+/* ---------- Plusieurs courriers d'un coup (grand public) ----------
+   Chaque fichier = un courrier (des photos peuvent être regroupées en un seul). File d'attente analysée un par un,
+   avec exactement l'appel de l'appli (comme le banc d'essai, sans toucher au banc), puis liste des résultats → V.reel. */
+const LOT_MAX = 10;
+const LQ_ST = { wait: 'lq-wait', prep: 'lq-prep', run: 'lq-run', ok: 'lq-ok', err: 'lq-err' };
+S.lot = []; S.lotOn = false; S.lotMsg = '';
+const lotPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+const lotImg = f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name);
+const lotName = n => String(n || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').trim() || 'Courrier';
+let LOT_ID = 0;
+function lotAdd(files) {
+  closeSheet();
+  const ok = files.filter(f => lotPdf(f) || lotImg(f));
+  if (ok.length < files.length) toast('Je ne lis que les photos et les PDF', false);
+  let cut = 0;
+  for (const f of ok) {
+    if (S.lot.length >= LOT_MAX) { cut++; continue; }
+    S.lot.push({ id: ++LOT_ID, files: [f], name: lotName(f.name), pdf: lotPdf(f), st: 'wait', fresh: true, thumb: lotPdf(f) ? null : URL.createObjectURL(f) });
+  }
+  if (cut) toast(`${LOT_MAX} courriers maximum à la fois : ${cut} fichier${cut > 1 ? 's' : ''} mis de côté`, false);
+  if (S.screen !== 'lot') go('lot', 1); else rerender();
+}
+const LOT_ERR = { rate_limited: 'Limite atteinte : réessaie plus tard', network: 'Pas de connexion', image_rejected: 'Fichier illisible', cancelled: 'Arrêté' };
+const lotUrg = { haute: ['lq-u3', 'Urgent'], moyenne: ['lq-u2', 'À traiter'], basse: ['lq-u1', 'Pas urgent'] };
+const lotDate = s => String(s || '').split(/[,(;]/)[0].trim();
+function lotRow(it, i) {
+  const d = it.R && it.R.data, th = it.thumb ? `<img src="${it.thumb}" alt="" onerror="this.remove()">` : '';
+  const ico = `<span class="lq-thumb ${it.pdf ? 'pdf' : ''}">${th}${I(it.pdf ? 'file-text' : 'image', 18, 'currentColor', 2)}${it.files.length > 1 ? `<b>${it.files.length}</b>` : ''}</span>`;
+  const cls = `lq-row ${LQ_ST[it.st] || ''} ${it.fresh ? 'lq-in' : ''}`, sty = `style="--i:${i}"`;
+  if (it.st === 'ok' && d) {
+    if (d.courrier === false) return `<button class="${cls}" ${sty} data-act="lotopen" data-i="${it.id}">${ico}<span class="lq-main"><b>Pas un courrier administratif</b><small>${esc(it.name)}</small></span>${I('chevron-right', 16, 'currentColor', 2.2)}</button>`;
+    const { g } = gainOf(d), u = lotUrg[d.urgence], dl = lotDate(d.date_limite);
+    return `<button class="${cls}" ${sty} data-act="lotopen" data-i="${it.id}">${ico}<span class="lq-main">
+      <b>${esc(String(d.titre || it.name))}</b>
+      <small>${[d.montant, d.organisme].filter(Boolean).map(x => esc(String(x))).join(' · ')}</small>
+      <span class="lq-tags">${u ? `<em class="lq-urg ${u[0]}"><i></i>${u[1]}</em>` : ''}${dl ? `<em class="lq-dl">${I('calendar-days', 12, 'currentColor', 2.4)}${esc(dl)}</em>` : ''}${g ? `<em class="lq-gain">+${fmtE(g)}</em>` : ''}</span>
+    </span>${I('chevron-right', 16, 'currentColor', 2.2)}</button>`;
+  }
+  const sub = it.st === 'wait' ? (it.files.length > 1 ? `${it.files.length} photos · un seul courrier` : it.pdf ? 'PDF · en attente' : 'Photo · en attente')
+    : it.st === 'prep' ? 'Je prépare les pages…' : it.st === 'run' ? 'Je lis et je vérifie…' : esc(LOT_ERR[it.err] || 'Je n\'ai pas pu le lire');
+  const side = it.st === 'wait' && !S.lotOn ? `${it.files.length > 1 ? `<button class="lq-x lq-split" data-act="lotsplit" data-i="${it.id}">Séparer</button>` : ''}<button class="lq-x" data-act="lotdel" data-i="${it.id}" aria-label="Retirer ${esc(it.name)}">${I('x', 15, 'currentColor', 2.4)}</button>`
+    : it.st === 'run' || it.st === 'prep' ? '<span class="lq-spin"></span>' : it.st === 'err' ? `<span class="lq-retry">${I('rotate-cw', 15, 'currentColor', 2.4)}</span>` : '';
+  return `<div class="${cls}" ${sty}>${ico}<span class="lq-main"><b>${esc(it.name)}</b><small>${sub}</small>${it.st === 'run' ? '<span class="lq-bar"><i></i></span>' : ''}</span>${side}</div>`;
+}
+V.lot = () => {
+  const L = S.lot, n = L.length, ok = L.filter(x => x.st === 'ok'), todo = L.filter(x => x.st === 'wait' || x.st === 'err').length;
+  const cur = L.findIndex(x => x.st === 'run' || x.st === 'prep'), allDone = n && !todo && !S.lotOn;
+  const real = ok.filter(x => x.R.data && x.R.data.courrier !== false), gain = real.reduce((a, x) => a + gainOf(x.R.data).g, 0), urg = real.filter(x => x.R.data.urgence === 'haute').length;
+  const imgs = L.filter(x => x.st === 'wait' && !x.pdf && x.files.length === 1).length;
+  const pick = (cls, label, icon = 'plus') => `<label class="${cls}">${I(icon, 19, 'currentColor', 2.2)}${label}<input type="file" accept="image/*,application/pdf,.pdf" multiple data-lot hidden></label>`;
+  const order = allDone ? L.slice().sort((a, b) => { const r = x => (x.R && x.R.data && { haute: 0, moyenne: 1, basse: 2 }[x.R.data.urgence]) ?? 3; return r(a) - r(b); }) : L;
+  const head = !n ? '' : S.lotOn || cur >= 0 ? `
+    <div class="lq-sum run">
+      <div class="lq-sum-t"><b>Courrier ${Math.min(n, ok.length + L.filter(x => x.st === 'err').length + 1)} sur ${n}</b><span>${ok.length} prêt${ok.length > 1 ? 's' : ''}</span></div>
+      <div class="lq-seg">${L.map(x => `<i data-s="${x.st}"></i>`).join('')}</div>
+      <p>Tu peux quitter cet écran : je continue et je garde les résultats.</p>
+    </div>` : allDone ? `
+    <div class="lq-sum done">
+      <span class="lq-sum-i">${I('check-check', 20, 'currentColor', 2.4)}</span>
+      <div class="lq-sum-t"><b>${ok.length} courrier${ok.length > 1 ? 's' : ''} analysé${ok.length > 1 ? 's' : ''}</b><span>Le plus urgent en premier</span></div>
+      <div class="lq-kpis">${urg ? `<span class="lq-k bad"><b>${urg}</b>urgent${urg > 1 ? 's' : ''}</span>` : ''}${gain ? `<span class="lq-k ok"><b>${fmtE(gain)}</b>à gagner</span>` : ''}</div>
+    </div>` : `
+    <div class="lq-sum">
+      <div class="lq-sum-t"><b>${n} courrier${n > 1 ? 's' : ''} prêt${n > 1 ? 's' : ''} à analyser</b><span>${n}/${LOT_MAX}</span></div>
+      <p>Chaque fichier = un courrier. ${PG_MAX()} pages maximum par courrier.</p>
+      ${imgs > 1 ? `<button class="lq-group" data-act="lotgroup">${I('layers', 16, 'currentColor', 2.2)}<span>Ces ${imgs} photos sont un seul courrier ? <b>Les regrouper</b></span></button>` : ''}
+    </div>`;
+  const out = `
+<section class="screen light lot">
+  ${hdr('Plusieurs courriers', true)}
+  <div class="scroll pad">
+    ${n ? `${head}${S.lotMsg ? `<p class="lq-msg">${I('info', 15, 'currentColor', 2.2)}${esc(S.lotMsg)}</p>` : ''}<div class="lq-list">${order.map(lotRow).join('')}</div>` : `
+    <div class="lq-empty">
+      <div class="lq-stack" aria-hidden="true"><i></i><i></i><i><span></span><span></span><span></span><span></span></i></div>
+      <h1>Plusieurs courriers d'un coup</h1>
+      <p>Choisis tes PDF ou tes photos. Chaque fichier devient un courrier : je les lis un par un, tu vois l'essentiel d'un coup d'œil.</p>
+      <ul class="lq-facts"><li><b>${LOT_MAX}</b>courriers max</li><li><b>${PG_MAX()}</b>pages par courrier</li><li><b>PDF</b>ou photos</li></ul>
+    </div>`}
+  </div>
+  <div class="dock">${!n ? pick('btn', 'Choisir mes courriers', 'file-up')
+    : S.lotOn ? `<button class="btn" disabled><span class="lq-bspin"></span>Analyse en cours · ${ok.length}/${n}</button>`
+    : todo ? `<div class="lq-dock">${n < LOT_MAX ? pick('btn ghost lq-add', '', 'plus') : ''}<button class="btn" data-act="lotrun">${I('sparkles', 19, '#fff', 2.2)}Analyser ${todo > 1 ? `les ${todo} courriers` : 'le courrier'}</button></div>`
+    : n < LOT_MAX ? pick('btn ghost', 'Ajouter d\'autres courriers') : ''}</div>
+</section>`;
+  L.forEach(x => { x.fresh = false; });
+  return out;
+};
+const lotUpd = () => { if (S.screen === 'lot') rerender(); };
+async function lotRun() {
+  if (S.lotOn) return;
+  if (!canAnalyse()) return sheet(noEngine());
+  const todo = S.lot.filter(x => x.st === 'wait' || x.st === 'err'); if (!todo.length) return;
+  S.lotOn = true; S.lotMsg = ''; todo.forEach(x => { x.st = 'wait'; x.err = null; }); lotUpd();
+  const lang = phoneLang();
+  for (const it of todo) {
+    if (!S.lot.includes(it)) continue;
+    try {
+      if (!it.pages) {
+        it.st = 'prep'; lotUpd();
+        const blobs = [];
+        for (const f of it.files) {
+          if (blobs.length >= PG_MAX()) break;
+          if (lotPdf(f)) blobs.push(...await pdfPages(f, PG_MAX() - blobs.length)); else blobs.push(await shrink(f));
+        }
+        if (!blobs.length) throw { code: 'image_rejected' };
+        it.pages = blobs.map(blob => ({ blob, url: URL.createObjectURL(blob) }));
+        if (!it.thumb || it.pdf) it.thumb = it.pages[0].url;
+      }
+      it.st = 'run'; lotUpd();
+      const key = await pagesKey(it.pages), hit = key && ACACHE.get(key); let d;
+      if (hit && hit.lang === lang) d = JSON.parse(JSON.stringify(hit.data));
+      else {
+        d = SAMPLE_IMG ? await SAMPLE.json(realPrompt(langOf(lang)[2], it.pages.length), { images: it.pages.map(p => p.blob), modelTier: 'complex' }) : await engineJSON(lang, it.pages);
+        if (key && d && typeof d === 'object') ACACHE.set(key, { lang, data: JSON.parse(JSON.stringify(d)) });
+      }
+      it.R = { pages: it.pages, lang, data: d && typeof d === 'object' ? d : { courrier: false, en_clair: String(d) }, lot: true };
+      it.st = 'ok'; dosSave(it.R); // mémoire locale des dossiers, comme une analyse seule
+    } catch (e) {
+      it.st = 'err'; it.err = (e && e.code) || 'def';
+      if (it.err === 'rate_limited') { S.lotMsg = 'Limite d\'utilisation atteinte : réessaie plus tard. Les courriers déjà lus sont gardés.'; lotUpd(); break; }
+    }
+    lotUpd();
+  }
+  S.lotOn = false; lotUpd();
+  const done = S.lot.filter(x => x.st === 'ok').length;
+  if (S.screen !== 'lot' && done) toast(`${done} courrier${done > 1 ? 's' : ''} analysé${done > 1 ? 's' : ''} : résultats dans « Plusieurs courriers »`);
+}
+function lotFree(it) { if (it.thumb && !(it.pages || []).some(p => p.url === it.thumb)) URL.revokeObjectURL(it.thumb); if (S.real !== it.R) (it.pages || []).forEach(p => URL.revokeObjectURL(p.url)); }
+function lotGroup() { // les photos seules en attente deviennent les pages d'un même courrier
+  const ims = S.lot.filter(x => x.st === 'wait' && !x.pdf && x.files.length === 1); if (ims.length < 2) return;
+  const files = ims.flatMap(x => x.files).slice(0, PG_MAX());
+  if (ims.length > PG_MAX()) toast(`${PG_MAX()} pages maximum par courrier`, false);
+  const at = S.lot.indexOf(ims[0]); ims.slice(1).forEach(lotFree);
+  S.lot = S.lot.filter(x => !ims.includes(x) || x === ims[0]);
+  Object.assign(S.lot[at], { files, name: `${files.length} photos`, fresh: true });
+  rerender();
+}
+function lotSplit(id) {
+  const it = S.lot.find(x => x.id === id); if (!it || it.files.length < 2) return;
+  const parts = it.files.map(f => ({ id: ++LOT_ID, files: [f], name: lotName(f.name), pdf: false, st: 'wait', fresh: true, thumb: URL.createObjectURL(f) }));
+  lotFree(it); S.lot.splice(S.lot.indexOf(it), 1, ...parts); S.lot = S.lot.slice(0, LOT_MAX); rerender();
+}
+
 /* ---------- Moteur de navigation ---------- */
 const app = document.getElementById('app');
 /* Mode sombre : Auto (comme le téléphone), Clair ou Sombre ; le choix est gardé sur l'appareil */
@@ -2621,17 +2918,28 @@ app.addEventListener('click', e => {
     case 'send': return sheet(sendSheet());
     case 'copyopen': { try { navigator.clipboard && navigator.clipboard.writeText(letterPlain()); } catch (e) {} toast('Lettre complète copiée : colle-la dans ta messagerie CAF'); return; }
     case 'snap': return snap();
-    case 'pgdel': { const p = S.pages.splice(+ds.i, 1)[0]; if (p) URL.revokeObjectURL(p.url); return updStrip(); }
+    case 'pgdel': { const i = +ds.i, p = S.pages.splice(i, 1)[0]; if (p && !(S.real && S.real.pages.includes(p))) URL.revokeObjectURL(p.url); S.pgSel = null; updStrip(false); return toast(`Page ${i + 1} retirée`); }
+    case 'pgview': return pgView(ds.i == null ? null : +ds.i);
+    case 'pgmove': { const i = S.pgSel, j = i + +ds.d; if (i == null || j < 0 || j >= S.pages.length) return; [S.pages[i], S.pages[j]] = [S.pages[j], S.pages[i]]; S.pgSel = j; return updStrip(false); }
+    case 'stagetap': return stageTap(e);
+    case 'camretry': return camStart(true).then(() => { if (CAM_ST === 'denied') toast('L\'appareil photo est encore bloqué', false); });
+    case 'camnative': { const sc = camOn(); return sc && sc.querySelector('[data-file="cam"]').click(); }
+    case 'lotrun': return lotRun();
+    case 'lotopen': { const it = S.lot.find(x => x.id === +ds.i); if (!it || !it.R) return; S.real = it.R; return go('reel', 1); }
+    case 'lotdel': { const it = S.lot.find(x => x.id === +ds.i); if (!it || S.lotOn) return; lotFree(it); S.lot = S.lot.filter(x => x !== it); return rerender(); }
+    case 'lotgroup': return lotGroup();
+    case 'lotsplit': return lotSplit(+ds.i);
     case 'scandone': {
       if (!S.pages.length) return toast('Prends d\'abord ton courrier en photo', false);
       if (!canAnalyse()) return sheet(noEngine());
       return startReal();
     }
     case 'torch': {
-      const c = CAM && CAM.track.getCapabilities ? CAM.track.getCapabilities() : {};
-      if (!c.torch) return toast('Pas de flash disponible ici', false);
-      CAM.torch = !CAM.torch; CAM.track.applyConstraints({ advanced: [{ torch: CAM.torch }] }).catch(() => {});
-      b.classList.toggle('on', CAM.torch); return;
+      if (!CAM) return toast(CAM_ST === 'none' ? 'Le flash marche avec l\'appareil photo en direct' : 'Le flash s\'allume quand l\'appareil photo est ouvert', false);
+      if (!CAM.caps.torch) return toast('Pas de flash sur cet appareil photo', false);
+      CAM.torch = !CAM.torch;
+      CAM.track.applyConstraints({ advanced: [{ torch: CAM.torch }] }).catch(() => { CAM && (CAM.torch = false); b.classList.remove('on'); toast('Le flash n\'a pas pu s\'allumer', false); });
+      b.classList.toggle('on', CAM.torch); b.innerHTML = I(CAM.torch ? 'zap' : 'zap-off', 19, 'currentColor', 2.2); return;
     }
     case 'bancrun': return bancRun();
     case 'bancopen': { const it = S.banc[+ds.i]; if (!it || !it.data) return; S.real = { pages: it.pages, lang: 'fr', data: it.data, bench: it.id, rec: it.rec }; return go('reel', 1); }
@@ -2702,12 +3010,11 @@ app.addEventListener('click', e => {
       closeSheet(); toast(`${names[ds.k] || 'Document'} ajouté`); return rerender();
     }
     case 'importpick': {
-      const cam = S.screen === 'scan' ? 'data-act="close"' : 'data-go="scan" data-close="1"';
       return sheet(`<div class="sh-ic">${I('file-up', 24, '#6A3DFF', 2.2)}</div><h3>Ajouter un courrier</h3><p>Plusieurs pages ? Choisis toutes les photos d'un coup, ou un PDF entier.</p>
         <div class="send-opts">
-          <button class="send-opt" ${cam}><span class="so-i v">${I('camera', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Prendre en photo</b><small>Page par page</small></span>${I('chevron-right', 16, '#A79FC4')}</button>
           <label class="send-opt"><span class="so-i v">${I('images', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir des photos</b><small>Une ou plusieurs, dans ta galerie</small></span><input type="file" accept="image/*" multiple data-file hidden></label>
           <label class="send-opt"><span class="so-i v">${I('file-text', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir un PDF</b><small>Dans tes fichiers ou téléchargements</small></span><input type="file" accept="application/pdf,.pdf" multiple data-file hidden></label>
+          <button class="send-opt" data-go="lot" data-close="1"><span class="so-i v">${I('layers', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Plusieurs courriers d'un coup</b><small>Jusqu'à ${LOT_MAX} : chaque fichier = un courrier</small></span>${I('chevron-right', 16, '#A79FC4')}</button>
           ${SAMPLE_IMG ? `<button class="send-opt" data-go="banc" data-close="1"><span class="so-i v">${I('flask-conical', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Banc d'essai</b><small>Tester plusieurs courriers fictifs d'un coup</small></span>${I('chevron-right', 16, '#A79FC4')}</button>` : ''}
         </div>`);
     }
@@ -2783,6 +3090,7 @@ app.addEventListener('change', e => {
     if (!fs.length) return;
     S.att[key] = (S.att[key] || []).concat(fs); closeSheet(); toast(fs.length > 1 ? `${fs.length} documents ajoutés` : `${fs[0].name} ajouté`); return rerender();
   }
+  if (e.target.matches('[data-lot]')) { const fs = [...(e.target.files || [])]; e.target.value = ''; return fs.length && lotAdd(fs); }
   if (e.target.matches('[data-banc]')) { const fs = [...(e.target.files || [])]; e.target.value = ''; return fs.length && bancAdd(fs); }
   if (!e.target.matches('[data-file]')) return;
   const fs = [...(e.target.files || [])]; e.target.value = '';
