@@ -246,5 +246,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 ## 12 déc. 2026 — Paiement Stripe (mode test)
 - Compte Stripe créé par le fondateur, avec Managed Payments (Stripe est vendeur officiel et gère la TVA, +3,5 %). Code de taxe : SaaS, usage personnel. Prix TTC.
 - 2 liens de paiement en mode test : 1,99 € (1 courrier) → retour `?paye=1` ; Premium 4,99 €/mois → retour `?paye=premium`.
-- Dans l'appli, le paiement s'ouvre dans un nouvel onglet. Au retour, l'onglet C-Plié débloque la solution tout seul (via localStorage). Les courriers fictifs de démo restent gratuits.
+- Dans l'appli, le paiement se fait dans le même onglet. Le courrier en cours est rangé dans IndexedDB pendant le paiement, puis restauré au retour (« C'est plié ! » puis la solution). Les courriers fictifs de démo restent gratuits ; `?testpaie=1` force le paiement sur l'exemple pour tester.
 - ⚠ La vérification se fait seulement sur le téléphone (on peut tricher avec `?paye=`). Avant la vraie vente, il faut un webhook Stripe sur un serveur (Cloudflare Worker) et des comptes.
