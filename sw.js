@@ -3,7 +3,7 @@
    Hors ligne : on sert la dernière copie gardée, pour que l'appli s'ouvre quand même. */
 const CACHE = 'cplie-v1';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/favicon.svg', 'assets/icon-192.png', 'assets/syne-800.woff2',
-  'assets/fonts/caveat-600-latin.woff2', 'demo/courrier-fictif.jpg'];
+  'assets/fonts/caveat-600-latin.woff2', 'demo/courrier-fictif.jpg', 'demo/avis-saisie.jpg'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();

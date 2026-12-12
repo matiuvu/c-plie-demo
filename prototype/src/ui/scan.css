@@ -139,90 +139,86 @@ html.dark .rx-screen{background:radial-gradient(120% 55% at 50% -5%,#1D1150 0%,#
 @keyframes rxSw{from{opacity:0;transform:translateY(8px);filter:blur(3px)}}
 .rx-screen.fin .an-status{color:var(--sc-ok)!important}
 
-/* La scène : la feuille au centre, rien par-dessus pendant la lecture */
-.rx-screen .hx{overflow:hidden;min-height:0;-webkit-mask:linear-gradient(180deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask:linear-gradient(180deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
-.rx-screen .hx-floor{opacity:.35;transition:opacity .6s}
-.rx-screen .hx-halo{opacity:.65;transition:opacity .6s}
-.rx-screen .hx-dot{opacity:0}
-.rx-screen.got .hx-floor{opacity:.15}
-.rx-screen.zoom .hx-halo{opacity:.25}
-.rx-screen .hx-sc{transition:transform .6s var(--ease)}
-.rx-screen .hx-doc{transform:rotateX(9deg) rotateY(-8deg) rotateZ(1deg);animation:rxDocIn 1s var(--ease) both,rxHover 5s ease-in-out 1s infinite}
-@keyframes rxDocIn{from{transform:rotateX(38deg) rotateY(-22deg) translateY(110px) scale(.72);opacity:0}}
-@keyframes rxHover{50%{transform:rotateX(6deg) rotateY(-5deg) rotateZ(.6deg) translateY(-4px)}}
-.rx-screen .hx-doc.cam{transition:transform .74s var(--sc-ease)}
-.rx-screen .hx-paper{border-radius:4px;box-shadow:0 1px 1px rgba(0,0,0,.25),0 28px 50px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.35),0 0 60px -12px rgba(146,115,255,.55);transition:box-shadow .6s}
-.rx-pg{overflow:hidden;border-radius:4px}
-.rx-pg img{border-radius:0}
+/* ======================= La scène (refonte « keynote ») =======================
+   1. la photo apparaît · 2. le viseur se pose sur les 4 coins RÉELS de la feuille · 3. la feuille se redresse à plat
+   4. une seule passe de lumière · 5. la caméra va de trouvaille en trouvaille, surlignage pile sur la ligne · 6. « C'est plié » */
+.rx-stage{position:relative;flex:1;min-height:0;overflow:hidden;margin-top:6px;contain:layout paint}
+.rx-amb{position:absolute;inset:0;pointer-events:none;background:radial-gradient(56% 44% at 50% 52%,rgba(124,77,255,.26),transparent 72%);opacity:0;transition:opacity .9s}
+.rx-stage.flat .rx-amb{opacity:1}
+.rx-stage.fin .rx-amb{background:radial-gradient(56% 44% at 50% 52%,rgba(52,211,153,.22),transparent 72%)}
+.rx-photo{position:absolute;max-width:none;border-radius:4px;opacity:0;transform:scale(1.035);transition:opacity .4s var(--sc-ease),transform .9s var(--sc-ease);box-shadow:0 30px 60px -30px rgba(0,0,0,.95)}
+.rx-stage.in .rx-photo{opacity:1;transform:none}
+.rx-stage.flat .rx-photo{opacity:0;transform:scale(.99);transition:opacity .55s .08s,transform .7s}
+.rx-quad{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;overflow:visible}
+.rx-dim{fill:#06041A}
+.rx-qpath{fill:none;stroke:rgba(236,230,255,.8);stroke-width:1;opacity:0;transition:opacity .3s}
+.rx-stage.det .rx-qpath{opacity:1}
+.rx-stage.flat .rx-qpath{opacity:0;transition:opacity .45s}
+.rx-kpath{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;filter:drop-shadow(0 0 5px rgba(196,178,255,.95));transition:opacity .3s,stroke .4s}
+.rx-stage.det .rx-kpath{opacity:1}
+.rx-stage.rd .rx-kpath{opacity:0;transition:opacity .35s}
+.rx-stage.fin .rx-kpath{opacity:1;stroke:#5EE6A8;filter:drop-shadow(0 0 7px rgba(94,230,168,.85))}
+.rx-cam{position:absolute;inset:0;z-index:2;transform-origin:0 0;transition:transform .62s cubic-bezier(.7,0,.2,1)}
+.rx-cam.drift{transition:transform 3.4s cubic-bezier(.45,0,.55,1)}
+.rx-page{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;background:#F7F7F5;border-radius:2px}
+.rx-stage.flat .rx-page{opacity:1;transition:opacity .16s}
+.rx-stage.flat2 .rx-page{box-shadow:0 1px 1px rgba(0,0,0,.3),0 30px 56px -24px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.28),0 0 70px -16px rgba(146,115,255,.6);transition:box-shadow .6s}
+.rx-stage.vfy .rx-page{box-shadow:0 1px 1px rgba(0,0,0,.3),0 30px 56px -24px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.35),0 0 70px -14px rgba(94,230,168,.5)}
+.rx-pg{position:absolute;inset:0;overflow:hidden;border-radius:inherit;opacity:0;transition:opacity .35s;isolation:isolate}
+.rx-pg.on{opacity:1}
+.rx-cv{display:block;width:100%;height:100%}
+.rx-marks{position:absolute;inset:0;pointer-events:none}
 
-/* Grille holographique fine et laser net pendant la lecture */
-.rx-screen .hx-holo{border-radius:4px;background:linear-gradient(rgba(124,77,255,.13) 1px,transparent 1px) 0 0/100% 7px,linear-gradient(180deg,transparent 60%,rgba(146,115,255,.16));-webkit-mask:linear-gradient(180deg,transparent calc(var(--p) - 26%),#000 calc(var(--p) - 2%),transparent var(--p));mask:linear-gradient(180deg,transparent calc(var(--p) - 26%),#000 calc(var(--p) - 2%),transparent var(--p))}
-.rx-screen .hx.read .hx-holo{opacity:0}
-.rx-screen .hx-laser{left:-10px;right:-10px;height:2px;background:linear-gradient(90deg,transparent,#fff 10%,#fff 90%,transparent);box-shadow:0 0 6px 1px #fff,0 0 18px 4px rgba(196,178,255,.95),0 0 46px 12px rgba(124,77,255,.55)}
-.rx-screen .hx-laser::after{left:10px;right:10px;bottom:2px;height:44px;background:linear-gradient(0deg,rgba(160,130,255,.3),transparent)}
-.rx-screen .hx-laser::before{content:'';position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px #C4B2FF;left:-4px}
+/* Lignes lues : un trait fin qui se pose au passage de la lumière */
+.rx-ln{position:absolute;height:1.6px;margin-top:.5px;border-radius:1px;background:#8462FF;opacity:0;transform:scaleX(0);transform-origin:left center}
+.rx-ln.rd{opacity:.45;transform:none;transition:transform .5s var(--sc-ease),opacity .25s}
+.rx-ln.off{opacity:0;transition:opacity .35s}
 
-.rx-screen .hx-c{width:22px;height:22px;border-width:2px;border-color:#E4DCFF;filter:drop-shadow(0 0 6px rgba(196,178,255,.7))}
-.rx-screen.zoom .hx-c,.rx-screen.zoom .rx-pgn{opacity:0;transition:opacity .25s}
+/* La passe de lumière : une ligne nette, une traîne douce */
+.rx-beam{position:absolute;left:-4%;right:-4%;top:0;z-index:2;height:2px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,#fff 12%,#fff 88%,transparent);box-shadow:0 0 6px 1px #fff,0 0 18px 4px rgba(196,178,255,.9),0 0 44px 10px rgba(124,77,255,.45)}
+.rx-beam::after{content:'';position:absolute;left:4%;right:4%;bottom:2px;height:70px;background:linear-gradient(0deg,rgba(150,120,255,.26),transparent)}
+.rx-page.swp .rx-beam{animation:rxBeam var(--swp,1s) cubic-bezier(.45,0,.55,1) forwards}
+@keyframes rxBeam{0%{top:0;opacity:0}7%{opacity:1}93%{opacity:1}100%{top:100%;opacity:0}}
 
-/* Lignes lues : un trait de surligneur qui se pose de gauche à droite */
-.rx-ln{transform-origin:left center}
-.rx-ln.rd{background:rgba(124,77,255,.14);box-shadow:inset 0 -1px 0 rgba(124,77,255,.55);animation:rxLn .45s var(--ease) both}
-.hx.read .rx-ln.rd{background:transparent;box-shadow:none;animation:none}
-@keyframes rxLn{from{transform:scaleX(.05);opacity:0;background:rgba(196,178,255,.6)}}
+/* Surligneur : un vrai feutre (multiplié sur l'encre), qui se pose de gauche à droite */
+.rx-hl{position:absolute;border-radius:3px;mix-blend-mode:multiply;clip-path:inset(0 100% 0 0);animation:rxMark .42s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes rxMark{to{clip-path:inset(0 0 0 0)}}
+.rx-hl.r{background:rgba(255,86,116,.42)}
+.rx-hl.y{background:rgba(255,210,36,.66)}
+.rx-hl.v{background:rgba(140,100,255,.36)}
+.rx-hl.b{background:rgba(70,150,255,.36)}
+.rx-hl.g{background:rgba(30,200,140,.38)}
 
-/* Projecteur : le reste de la feuille s'efface, la ligne trouvée reste en pleine lumière */
-.rx-spot{position:absolute;z-index:1;border-radius:3px;pointer-events:none;opacity:0;box-shadow:0 0 0 200vmax rgba(16,10,44,.5);transition:top .74s var(--sc-ease),left .74s var(--sc-ease),width .74s var(--sc-ease),height .74s var(--sc-ease),opacity .45s}
-.rx-spot.on{opacity:1}
+/* Étiquette : sous la ligne, reliée par sa pointe, jamais par-dessus */
+.rx-bub{position:absolute;z-index:6;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(300px,calc(100% - 20px));padding:9px 15px 10px 9px;border-radius:15px;background:#150F33;color:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.11),0 18px 36px -14px rgba(0,0,0,.9);opacity:0;transform:translateY(8px) scale(.96);transform-origin:var(--ax) 0;transition:opacity .22s var(--ease),transform .45s var(--spring);pointer-events:none}
+.rx-bub.up{transform:translateY(-8px) scale(.96);transform-origin:var(--ax) 100%}
+.rx-bub.in{opacity:1;transform:none}
+.rx-bub.out{opacity:0;transition:opacity .18s}
+.rx-bub::before{content:'';position:absolute;left:var(--ax);top:-5px;width:10px;height:10px;margin-left:-5px;border-radius:2px;background:#150F33;transform:rotate(45deg);box-shadow:-1px -1px 0 rgba(255,255,255,.11)}
+.rx-bub.up::before{top:auto;bottom:-5px;box-shadow:1px 1px 0 rgba(255,255,255,.11)}
+.rx-bub.v{--c:#C4B2FF;--cb:rgba(146,115,255,.2)}.rx-bub.r{--c:#FF8FA3;--cb:rgba(255,92,122,.17)}.rx-bub.y{--c:#FFD866;--cb:rgba(255,210,46,.16)}.rx-bub.b{--c:#94CCFF;--cb:rgba(80,160,255,.17)}.rx-bub.g{--c:#7CEBC0;--cb:rgba(52,211,153,.17)}
+.rb-ic{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--cb);color:var(--c)}
+.rb-tx{display:flex;flex-direction:column;min-width:0}
+.rb-tx small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c);line-height:1.3}
+.rb-tx b{margin-top:1px;font-family:'Bricolage Grotesque','Onest',system-ui,sans-serif;font-size:17px;font-weight:650;letter-spacing:-.02em;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance;overflow-wrap:anywhere}
+.rb-tx em{margin-top:2px;font-style:normal;font-size:12.5px;font-weight:500;line-height:1.3;color:var(--sc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* Surligneur de couleur : il se pose, comme un vrai feutre */
-.rx-screen .rx-hl{border-radius:2px;mix-blend-mode:multiply;transform-origin:left center;animation:rxMark .55s cubic-bezier(.2,.8,.2,1) .25s both}
-.rx-screen .rx-hl::after{content:none}
-.rx-screen .rx-hl.r{background:rgba(255,70,105,.34);box-shadow:inset 0 -2px 0 #FF2D55}
-.rx-screen .rx-hl.y{background:rgba(255,206,30,.5);box-shadow:inset 0 -2px 0 #E0A100}
-.rx-screen .rx-hl.v{background:rgba(124,77,255,.28);box-shadow:inset 0 -2px 0 #6A3DFF}
-.rx-screen .rx-hl.b{background:rgba(47,128,237,.28);box-shadow:inset 0 -2px 0 #2F80ED}
-.rx-screen .rx-hl.g{background:rgba(16,185,129,.3);box-shadow:inset 0 -2px 0 #10B981}
-@keyframes rxMark{from{transform:scaleX(0)}}
-
-/* Étiquette posée sur la feuille, reliée à la ligne par sa pointe */
-.rx-call{position:absolute;left:50%;z-index:6;display:flex;align-items:flex-start;gap:11px;width:max-content;max-width:min(320px,calc(100% - 36px));padding:10px 16px 11px 10px;border-radius:16px;background:#150F33;color:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 20px 40px -14px rgba(0,0,0,.85),0 0 0 4px rgba(255,255,255,.04);opacity:0;transform:translate(-50%,10px) scale(.95);transform-origin:50% 0;transition:opacity .3s var(--ease),transform .5s var(--spring);pointer-events:none}
-.rx-call.up{transform-origin:50% 100%;transform:translate(-50%,-10px) scale(.95)}
-.rx-call.in{opacity:1;transform:translate(-50%,0)}
-.rx-call.out{opacity:0;transform:translate(-50%,-4px) scale(.97);transition:opacity .22s,transform .3s var(--ease)}
-.rx-call::before{content:'';position:absolute;left:50%;top:-5px;width:11px;height:11px;margin-left:-5.5px;border-radius:2px;background:#150F33;transform:rotate(45deg);box-shadow:-1px -1px 0 rgba(255,255,255,.1)}
-.rx-call.up::before{top:auto;bottom:-5px;box-shadow:1px 1px 0 rgba(255,255,255,.1)}
-.rx-call.v{--c:#C4B2FF;--cb:rgba(146,115,255,.18)}.rx-call.r{--c:#FF8FA3;--cb:rgba(255,92,122,.16)}.rx-call.y{--c:#FFD866;--cb:rgba(255,210,46,.15)}.rx-call.b{--c:#94CCFF;--cb:rgba(80,160,255,.16)}.rx-call.g{--c:#7CEBC0;--cb:rgba(52,211,153,.16)}
-.rc-ic{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--cb);color:var(--c)}
-.rc-tx{display:flex;flex-direction:column;min-width:0;padding-top:1px}
-.rc-tx small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c);line-height:1.3}
-.rc-tx b{margin-top:2px;font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance;overflow-wrap:anywhere}
-.rc-tx em{margin-top:3px;font-style:normal;font-size:12.5px;font-weight:500;line-height:1.3;color:var(--sc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* Vérification : un balayage vert passe, chaque élément reçoit son sceau */
-.rx-sweep{position:absolute;left:0;right:0;top:0;z-index:2;height:2px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,#A7F3D0 12%,#fff 50%,#A7F3D0 88%,transparent);box-shadow:0 0 12px 2px rgba(94,230,168,.85)}
-.rx-sweep::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:50px;background:linear-gradient(0deg,rgba(94,230,168,.22),transparent)}
-.rx-screen.vfy .rx-sweep{animation:rxSweep 1.15s cubic-bezier(.45,0,.55,1) forwards}
-@keyframes rxSweep{0%{top:0;opacity:0}8%{opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
-.rx-screen.vfy .hx-paper{box-shadow:0 1px 1px rgba(0,0,0,.25),0 28px 50px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.35),0 0 60px -12px rgba(94,230,168,.45)}
-.rx-pin{position:absolute;z-index:3;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 11px/1 'Onest',system-ui,sans-serif;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(0,0,0,.35);animation:rxPin .45s var(--spring) both}
+/* Vue d'ensemble : chaque trouvaille reçoit son sceau */
+.rx-pin{position:absolute;z-index:3;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 10px/1 'Onest',system-ui,sans-serif;box-shadow:0 0 0 1.5px #fff,0 3px 8px rgba(0,0,0,.35);animation:rxPin .45s var(--spring) both}
 .rx-pin.ok{background:#10B981}.rx-pin.w{background:#FF2D55}
 @keyframes rxPin{from{transform:scale(0)}}
-.rx-screen.thk .hx-halo{opacity:1;animation-duration:1s}
 
-/* Fin : la feuille brille, sceau vert, onde */
-.rx-screen .hx-ok{width:56px;height:56px;margin:-28px 0 0 -28px;background:#10B981;box-shadow:0 0 0 6px rgba(16,185,129,.22),0 16px 30px -8px rgba(16,185,129,.85)}
-.rx-screen .hx-ok::before,.rx-screen .hx-ok::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #34D399;opacity:0}
-.rx-screen.fin .hx-ok::before{animation:rxBurst 1s var(--ease) .15s}
-.rx-screen.fin .hx-ok::after{animation:rxBurst 1.1s var(--ease) .35s}
-@keyframes rxBurst{from{transform:scale(1);opacity:.9}to{transform:scale(2.8);opacity:0}}
-.rx-screen .hx-paper::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.8) 50%,transparent 65%) 0 0/300% 100% no-repeat;background-position:150% 0;opacity:0}
-.rx-screen.fin .hx-paper::after{animation:rxShine 1s var(--ease) .1s}
+/* Fin : reflet sur la feuille, sceau vert, onde */
+.rx-gl{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) 0 0/300% 100% no-repeat;background-position:150% 0;opacity:0}
+.rx-stage.fin .rx-gl{animation:rxShine .9s var(--ease) .05s}
 @keyframes rxShine{0%{opacity:1;background-position:150% 0}100%{opacity:1;background-position:-50% 0}}
-.rx-screen.fin .hx-c{border-color:#5EE6A8;filter:drop-shadow(0 0 6px rgba(94,230,168,.8))}
-.rx-screen.fin .hx-paper{box-shadow:0 1px 1px rgba(0,0,0,.25),0 28px 50px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.4),0 0 70px -10px rgba(94,230,168,.55)}
-
-.rx-screen .rx-pgn{right:8px;bottom:8px;padding:3px 8px;border-radius:10px;background:rgba(14,9,40,.82);font-size:11px;font-weight:700}
+.rx-seal{position:absolute;left:50%;top:50%;z-index:7;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#10B981;box-shadow:0 0 0 7px rgba(16,185,129,.22),0 18px 36px -8px rgba(16,185,129,.85);opacity:0;transform:scale(.4);pointer-events:none}
+.rx-stage.fin .rx-seal{opacity:1;transform:none;transition:opacity .2s,transform .55s var(--spring)}
+.rx-seal::before,.rx-seal::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #34D399;opacity:0}
+.rx-stage.fin .rx-seal::before{animation:rxBurst 1s var(--ease) .12s}
+.rx-stage.fin .rx-seal::after{animation:rxBurst 1.1s var(--ease) .32s}
+@keyframes rxBurst{from{transform:scale(1);opacity:.9}to{transform:scale(2.8);opacity:0}}
+.rx-screen .rx-pgn{position:absolute;right:12px;bottom:10px;z-index:5;padding:3px 8px;border-radius:10px;background:rgba(14,9,40,.82);color:#fff;font-size:11px;font-weight:700}
 
 /* Pied : la promesse de confidentialité, discrète */
 .rx-foot{flex:none;padding:6px 26px 16px}
@@ -231,5 +227,5 @@ html.dark .rx-screen{background:radial-gradient(120% 55% at 50% -5%,#1D1150 0%,#
 .rx-screen .rx-priv span{max-width:300px}
 
 @media (max-height:620px){.rx-screen .an-status{font-size:22px!important;min-height:28px}.rx-screen .an-head{padding-top:10px}.rx-foot{padding-bottom:12px}.rx-screen .rx-priv{font-size:11.5px}}
-@media (prefers-reduced-motion:reduce){.rx-screen .hx-doc{animation:none}.rx-ln.rd,.rx-screen .rx-hl{animation:none}.rs-guide i,.rs-guide .scanline{animation:none}.rx-screen .hx-doc.cam,.rx-spot{transition-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.rx-hl{animation:none;clip-path:none}.rs-guide i,.rs-guide .scanline{animation:none}.rx-cam,.rx-cam.drift{transition-duration:.2s}}
 .rx-screen .an-status.id::before{content:'';display:inline-block;width:20px;height:20px;margin:0 10px 0 0;vertical-align:-2px;border-radius:50%;background:var(--sc-ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306281A' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat;animation:rxPin .45s var(--spring) .1s both}
