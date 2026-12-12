@@ -667,6 +667,7 @@ const useCredit = () => { const n = credits(); if (n < 1) return false; ls.set('
 /* ?testpaie=1 : la démo passe par le vrai paiement Stripe (mode test), pour essayer le parcours sans IA branchée */
 const TESTPAY = (() => { try { return new URLSearchParams(location.search).get('testpaie') === '1'; } catch (e) { return false; } })();
 const freeDemo = R => !!(R && R.demo && !TESTPAY);
+if (TESTPAY) { try { localStorage.removeItem('cplie-premium'); localStorage.removeItem('cplie-credits'); } catch (e) {} } // chaque test repart de zéro
 const realPay = () => { const c = pwCtx(); return c === 'profil' || (c === 'real' && !freeDemo(S.real)); };
 /* Le courrier en cours est rangé sur le téléphone (IndexedDB) le temps du paiement, puis restauré au retour */
 const payDB = (mode, fn) => new Promise(res => { try { const o = indexedDB.open('cplie-pay', 1); o.onupgradeneeded = () => o.result.createObjectStore('s'); o.onsuccess = () => { try { const t = o.result.transaction('s', mode); const r = fn(t.objectStore('s')); t.oncomplete = () => res(r && r.result); t.onerror = () => res(null); } catch (e) { res(null); } }; o.onerror = () => res(null); } catch (e) { res(null); } });
@@ -1379,7 +1380,7 @@ function premBlock() {
       <div class="cv-pf-top"><span class="cv-pf-ic">${I('crown', 18, '#1B1340', 2.2)}</span><div><small>Ton offre</small><b>Premium</b></div><span class="cv-pf-st"><i></i>Actif</span></div>
       <p class="cv-pf-p">Solutions, lettres et rappels pour tous tes courriers. 4,99&nbsp;€/mois, sans engagement.</p>
       ${won}
-      <div class="cv-pf-foot"><span>Démo : aucun paiement réel</span><button class="cv-pf-off" data-act="unsub">Arrêter Premium</button></div>
+      <div class="cv-pf-foot"><span>Mode test : aucune vraie carte débitée</span><button class="cv-pf-off" data-act="unsub">Arrêter Premium</button></div>
     </div>`;
   return `<div class="cv-pf">
       <div class="cv-pf-top"><span class="cv-pf-ic free">${I('sparkles', 18, 'currentColor', 2.2)}</span><div><small>Ton offre</small><b>Gratuit</b></div><span class="cv-pf-st ${S.freeUsed ? 'used' : ''}">${I('gift', 13, 'currentColor', 2.4)}1,99 € le courrier</span></div>
