@@ -196,7 +196,7 @@ V.bienvenue = () => `
   <div class="bottom-cta">
     <button class="btn aw-cta" data-go="scan"><span class="aw-cta-i">${I('camera', 19, '#fff', 2.2)}</span>Scanner mon premier courrier</button>
     <button class="linkbtn ondark wl-imp cv-ex" data-act="importdemo"><span class="cv-play">${I('play', 11, 'currentColor', 2.6)}</span>Voir un exemple</button>
-    <div class="trust">${I('gift', 14, 'currentColor', 2.2)}Analyse gratuite · 1er courrier réglé offert</div>
+    <div class="trust">${I('gift', 14, 'currentColor', 2.2)}Analyse gratuite · Solution prête en 1 minute</div>
   </div>
 </section>`;
 
@@ -258,7 +258,7 @@ const permHTML = () => {
     <b>L'appareil photo est bloqué</b>
     <p>Débloque-le pour ce site, en 3 touches :</p>
     <ol class="rs-steps">${(IOS ? [`Touche ${I('type', 14, 'currentColor', 2.4)} <em>aA</em> à gauche de l'adresse`, 'Touche <em>Réglages du site web</em>', '<em>Appareil photo</em> : choisis <em>Autoriser</em>']
-      : [`Touche ${I('sliders-horizontal', 14, 'currentColor', 2.4)} ou ${I('lock', 14, 'currentColor', 2.4)} à gauche de l'adresse`, 'Touche <em>Autorisations</em>', 'Active <em>Appareil photo</em>']).map((t, i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join('')}</ol>
+      : [`Touche ${I('sliders-horizontal', 14, 'currentColor', 2.4)} à gauche de l'adresse, puis <em>Autorisations</em> (ou <em>Réinitialiser les autorisations</em>)`, 'Mets <em>Appareil photo</em> sur <em>Autoriser</em>', 'Toujours bloqué ? Paramètres du téléphone → <em>Applications</em> → <em>Chrome</em> → <em>Autorisations</em> → <em>Appareil photo</em> → <em>Autoriser</em>']).map((t, i) => `<li><i>${i + 1}</i><span>${t}</span></li>`).join('')}</ol>${CAM_ERR ? `<small class="rs-perr">Code : ${esc(CAM_ERR)}</small>` : ''}
     <button class="rs-pbtn" data-act="camretry">${I('rotate-cw', 17, 'currentColor', 2.4)}C'est fait, réessayer</button>${native}</div>`;
   if (st === 'ask') return `<div class="rs-pcard">
     <span class="rs-pic">${I('camera', 22, 'currentColor', 2)}</span>
@@ -321,6 +321,7 @@ async function camPerm() { // 'granted' | 'prompt' | 'denied' | '' (inconnu)
     return q.state;
   } catch (e) { return ''; }
 }
+let CAM_ERR = '';
 async function camStart(tap) {
   if (!camOn()) return;
   if (CAM) return camAttach();
@@ -342,7 +343,9 @@ async function camStart(tap) {
       const n = err && err.name;
       if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'TypeError') return camSet('none');
       if (n === 'NotReadableError' || n === 'AbortError' || n === 'TrackStartError') return camSet('busy');
-      return camSet(await camPerm() === 'denied' ? 'denied' : 'ask');
+      CAM_ERR = String(n || (err && err.message) || 'inconnu').slice(0, 60);
+      // Après un toucher, Chrome peut refuser sans rien afficher (fenêtre déjà fermée plusieurs fois, ou Chrome sans accès à la caméra dans Android) : on montre comment débloquer
+      return camSet(tap || await camPerm() === 'denied' ? 'denied' : 'ask');
     }
     if (!camOn() || CAM) { stream.getTracks().forEach(t => t.stop()); return CAM && camOn() ? camAttach() : undefined; }
     const track = stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
@@ -647,7 +650,7 @@ const PW = {
 const pwCtx = () => S.after === 'dossier' && S.real && S.real.data ? 'real' : S.after === 'stay' ? 'profil' : 'doc';
 const pwLang = () => { const c = pwCtx() === 'real' ? S.real.lang : 'fr'; return PW[c] ? c : 'fr'; };
 const pwT = k => PW[pwLang()][k] ?? PW.fr[k];
-const freeLeft = () => !S.freeUsed;
+const freeLeft = () => false; // décision fondateur : rien d'offert (1,99 € le courrier ou abonnement)
 /* Le gain de CE courrier : uniquement ce que l'analyse a trouvé (jamais inventé) */
 function pwGain() {
   const c = pwCtx();
@@ -1330,7 +1333,7 @@ function premBlock() {
       <div class="cv-pf-foot"><span>Démo : aucun paiement réel</span><button class="cv-pf-off" data-act="unsub">Arrêter Premium</button></div>
     </div>`;
   return `<div class="cv-pf">
-      <div class="cv-pf-top"><span class="cv-pf-ic free">${I('sparkles', 18, 'currentColor', 2.2)}</span><div><small>Ton offre</small><b>Gratuit</b></div><span class="cv-pf-st ${S.freeUsed ? 'used' : ''}">${I('gift', 13, 'currentColor', 2.4)}${S.freeUsed ? 'Offert utilisé' : '1 courrier offert'}</span></div>
+      <div class="cv-pf-top"><span class="cv-pf-ic free">${I('sparkles', 18, 'currentColor', 2.2)}</span><div><small>Ton offre</small><b>Gratuit</b></div><span class="cv-pf-st ${S.freeUsed ? 'used' : ''}">${I('gift', 13, 'currentColor', 2.4)}1,99 € le courrier</span></div>
       <p class="cv-pf-p">L'analyse de tes courriers est gratuite. Les solutions clé en main : 1,99&nbsp;€ par courrier ou 4,99&nbsp;€/mois.</p>
       ${won}
       <button class="btn cv-pf-go" data-act="paywall" data-from="profil">${I('crown', 17, 'currentColor', 2.2)}Découvrir Premium</button>
@@ -1938,10 +1941,10 @@ async function runReal() {
   }
 }
 const GUI = { // textes fixes : gain, voix, cases à remplir
-  fr: { say: 'Écouter', stop: 'Stop', cta: 'Débloquer ma solution clé en main', free: '1er courrier offert', gainT: 'Ce que C-Plié peut te faire gagner', evite: 'que tu peux éviter de payer', recupere: 'que tu peux récupérer', economise: 'que tu peux économiser', upTo: 'jusqu\'à', time: 'de paperasse en moins', diff: 'Difficulté', tg: 'Temps gagné', est: 'estimation', sol: 'Ta solution', ready: 'Prête', lock: 'à débloquer', roi: n => `L'abonnement rentabilisé ${n} fois avec ce seul courrier (4,99 €/mois).`, cplx: ['', 'Simple', 'Facile', 'Technique', 'Complexe', 'Très complexe'], fill: 'À compléter', fillHint: 'Écris ou dis ta réponse : elle se met toute seule dans la lettre.', done: 'C\'est rempli', name: 'Ton prénom et ton nom', addr: 'Ton adresse', city: 'Ta ville', orgaddr: 'L\'adresse de l\'organisme (elle est sur le courrier)', speak: 'Parler', listen: 'Je t\'écoute… parle maintenant', noMic: 'Le micro est bloqué ici (appli Claude). Il marchera sur le vrai site, ouvert dans Chrome.', micNo: 'Autorise le micro pour parler à C-Plié.', heard: 'Je n\'ai rien entendu. Réessaie.', noVoice: 'La voix est bloquée ici (appli Claude). Elle marchera sur le vrai site, ouvert dans Chrome.', voice: 'Dis ta réponse avec tes mots, dans ta langue.' },
-  en: { say: 'Listen', stop: 'Stop', cta: 'Unlock my ready-made solution', free: '1st letter free', gainT: 'What C-Plié can save you', evite: 'you can avoid paying', recupere: 'you can get back', economise: 'you can save', upTo: 'up to', time: 'of paperwork saved', diff: 'Difficulty', tg: 'Time saved', est: 'estimate', sol: 'Your solution', ready: 'Ready', lock: 'to unlock', roi: n => `The subscription paid back ${n} times with this one letter (€4.99/month).`, cplx: ['', 'Simple', 'Easy', 'Technical', 'Complex', 'Very complex'], fill: 'To fill in', fillHint: 'Type or say your answer: it goes into the letter by itself.', done: 'Filled', name: 'Your first and last name', addr: 'Your address', city: 'Your town', orgaddr: 'The organisation\'s address (it is on the letter)', speak: 'Speak', listen: 'I\'m listening… speak now', noMic: 'The microphone does not work here. It will work on the real website (the GitHub link), with Chrome.', micNo: 'Allow the microphone to talk to C-Plié.', heard: 'I heard nothing. Try again.', noVoice: 'Reading aloud does not work in this browser.', voice: 'Say your answer in your own words, in your language.' },
-  ar: { say: 'استمع', stop: 'توقف', cta: 'افتح الحل الجاهز', free: 'الرسالة الأولى مجانًا', gainT: 'ما يمكن أن يوفّره لك C-Plié', evite: 'يمكنك تجنّب دفعها', recupere: 'يمكنك استرجاعها', economise: 'يمكنك توفيرها', upTo: 'حتى', time: 'من الأوراق أقل', diff: 'الصعوبة', tg: 'الوقت الموفَّر', est: 'تقدير', sol: 'حلّك', ready: 'جاهز', lock: 'للفتح', roi: n => `ثمن الاشتراك مُسترجَع ${n} مرات بهذه الرسالة وحدها (4,99 € شهريًا).`, cplx: ['', 'بسيط', 'سهل', 'تقني', 'معقّد', 'معقّد جدًا'], fill: 'للإكمال', fillHint: 'اكتب أو قل إجابتك: ستوضع في الرسالة تلقائيًا.', done: 'تمّ', name: 'اسمك ولقبك', addr: 'عنوانك', city: 'مدينتك', orgaddr: 'عنوان الجهة (موجود في الرسالة)', speak: 'تكلّم', listen: 'أنا أستمع… تكلّم الآن', noMic: 'الميكروفون لا يعمل هنا. سيعمل على الموقع الحقيقي (رابط GitHub) مع Chrome.', micNo: 'اسمح باستخدام الميكروفون للتحدث مع C-Plié.', heard: 'لم أسمع شيئًا. حاول مرة أخرى.', noVoice: 'القراءة بصوت عالٍ لا تعمل في هذا المتصفح.', voice: 'قل إجابتك بكلماتك، بلغتك.' },
-  es: { say: 'Escuchar', stop: 'Parar', cta: 'Desbloquear mi solución lista', free: '1.ª carta gratis', gainT: 'Lo que C-Plié te puede ahorrar', evite: 'que puedes evitar pagar', recupere: 'que puedes recuperar', economise: 'que puedes ahorrar', upTo: 'hasta', time: 'de papeleo menos', diff: 'Dificultad', tg: 'Tiempo ahorrado', est: 'estimación', sol: 'Tu solución', ready: 'Lista', lock: 'por desbloquear', roi: n => `La suscripción amortizada ${n} veces con esta sola carta (4,99 €/mes).`, cplx: ['', 'Simple', 'Fácil', 'Técnico', 'Complejo', 'Muy complejo'], fill: 'Por completar', fillHint: 'Escribe o di tu respuesta: se pone sola en la carta.', done: 'Completado', name: 'Tu nombre y apellido', addr: 'Tu dirección', city: 'Tu ciudad', orgaddr: 'La dirección del organismo (está en la carta)', speak: 'Hablar', listen: 'Te escucho… habla ahora', noMic: 'El micrófono no funciona aquí. Funcionará en el sitio real (el enlace GitHub), con Chrome.', micNo: 'Permite el micrófono para hablar con C-Plié.', heard: 'No oí nada. Inténtalo de nuevo.', noVoice: 'La lectura en voz alta no funciona en este navegador.', voice: 'Di tu respuesta con tus palabras, en tu idioma.' }
+  fr: { say: 'Écouter', stop: 'Stop', cta: 'Débloquer ma solution clé en main', ctaDemo: 'Voir la solution (démo gratuite)', demoFree: 'Exemple fictif · offert pour la démo', priceU: '1,99 € ce courrier · ou 4,99 €/mois', free: '1er courrier offert', gainT: 'Ce que C-Plié peut te faire gagner', evite: 'que tu peux éviter de payer', recupere: 'que tu peux récupérer', economise: 'que tu peux économiser', upTo: 'jusqu\'à', time: 'de paperasse en moins', diff: 'Difficulté', tg: 'Temps gagné', est: 'estimation', sol: 'Ta solution', ready: 'Prête', lock: 'à débloquer', roi: n => `L'abonnement rentabilisé ${n} fois avec ce seul courrier (4,99 €/mois).`, cplx: ['', 'Simple', 'Facile', 'Technique', 'Complexe', 'Très complexe'], fill: 'À compléter', fillHint: 'Écris ou dis ta réponse : elle se met toute seule dans la lettre.', done: 'C\'est rempli', name: 'Ton prénom et ton nom', addr: 'Ton adresse', city: 'Ta ville', orgaddr: 'L\'adresse de l\'organisme (elle est sur le courrier)', speak: 'Parler', listen: 'Je t\'écoute… parle maintenant', noMic: 'Le micro est bloqué ici (appli Claude). Il marchera sur le vrai site, ouvert dans Chrome.', micNo: 'Autorise le micro pour parler à C-Plié.', heard: 'Je n\'ai rien entendu. Réessaie.', noVoice: 'La voix est bloquée ici (appli Claude). Elle marchera sur le vrai site, ouvert dans Chrome.', voice: 'Dis ta réponse avec tes mots, dans ta langue.' },
+  en: { say: 'Listen', stop: 'Stop', ctaDemo: 'See the solution (free demo)', demoFree: 'Fictional example · free demo', priceU: '€1.99 this letter · or €4.99/month', cta: 'Unlock my ready-made solution', free: '1st letter free', gainT: 'What C-Plié can save you', evite: 'you can avoid paying', recupere: 'you can get back', economise: 'you can save', upTo: 'up to', time: 'of paperwork saved', diff: 'Difficulty', tg: 'Time saved', est: 'estimate', sol: 'Your solution', ready: 'Ready', lock: 'to unlock', roi: n => `The subscription paid back ${n} times with this one letter (€4.99/month).`, cplx: ['', 'Simple', 'Easy', 'Technical', 'Complex', 'Very complex'], fill: 'To fill in', fillHint: 'Type or say your answer: it goes into the letter by itself.', done: 'Filled', name: 'Your first and last name', addr: 'Your address', city: 'Your town', orgaddr: 'The organisation\'s address (it is on the letter)', speak: 'Speak', listen: 'I\'m listening… speak now', noMic: 'The microphone does not work here. It will work on the real website (the GitHub link), with Chrome.', micNo: 'Allow the microphone to talk to C-Plié.', heard: 'I heard nothing. Try again.', noVoice: 'Reading aloud does not work in this browser.', voice: 'Say your answer in your own words, in your language.' },
+  ar: { say: 'استمع', stop: 'توقف', ctaDemo: 'شاهد الحل (عرض مجاني)', demoFree: 'مثال وهمي · عرض مجاني', priceU: '1,99 € لهذه الرسالة · أو 4,99 € شهريًا', cta: 'افتح الحل الجاهز', free: 'الرسالة الأولى مجانًا', gainT: 'ما يمكن أن يوفّره لك C-Plié', evite: 'يمكنك تجنّب دفعها', recupere: 'يمكنك استرجاعها', economise: 'يمكنك توفيرها', upTo: 'حتى', time: 'من الأوراق أقل', diff: 'الصعوبة', tg: 'الوقت الموفَّر', est: 'تقدير', sol: 'حلّك', ready: 'جاهز', lock: 'للفتح', roi: n => `ثمن الاشتراك مُسترجَع ${n} مرات بهذه الرسالة وحدها (4,99 € شهريًا).`, cplx: ['', 'بسيط', 'سهل', 'تقني', 'معقّد', 'معقّد جدًا'], fill: 'للإكمال', fillHint: 'اكتب أو قل إجابتك: ستوضع في الرسالة تلقائيًا.', done: 'تمّ', name: 'اسمك ولقبك', addr: 'عنوانك', city: 'مدينتك', orgaddr: 'عنوان الجهة (موجود في الرسالة)', speak: 'تكلّم', listen: 'أنا أستمع… تكلّم الآن', noMic: 'الميكروفون لا يعمل هنا. سيعمل على الموقع الحقيقي (رابط GitHub) مع Chrome.', micNo: 'اسمح باستخدام الميكروفون للتحدث مع C-Plié.', heard: 'لم أسمع شيئًا. حاول مرة أخرى.', noVoice: 'القراءة بصوت عالٍ لا تعمل في هذا المتصفح.', voice: 'قل إجابتك بكلماتك، بلغتك.' },
+  es: { say: 'Escuchar', stop: 'Parar', ctaDemo: 'Ver la solución (demo gratis)', demoFree: 'Ejemplo ficticio · demo gratis', priceU: '1,99 € esta carta · o 4,99 €/mes', cta: 'Desbloquear mi solución lista', free: '1.ª carta gratis', gainT: 'Lo que C-Plié te puede ahorrar', evite: 'que puedes evitar pagar', recupere: 'que puedes recuperar', economise: 'que puedes ahorrar', upTo: 'hasta', time: 'de papeleo menos', diff: 'Dificultad', tg: 'Tiempo ahorrado', est: 'estimación', sol: 'Tu solución', ready: 'Lista', lock: 'por desbloquear', roi: n => `La suscripción amortizada ${n} veces con esta sola carta (4,99 €/mes).`, cplx: ['', 'Simple', 'Fácil', 'Técnico', 'Complejo', 'Muy complejo'], fill: 'Por completar', fillHint: 'Escribe o di tu respuesta: se pone sola en la carta.', done: 'Completado', name: 'Tu nombre y apellido', addr: 'Tu dirección', city: 'Tu ciudad', orgaddr: 'La dirección del organismo (está en la carta)', speak: 'Hablar', listen: 'Te escucho… habla ahora', noMic: 'El micrófono no funciona aquí. Funcionará en el sitio real (el enlace GitHub), con Chrome.', micNo: 'Permite el micrófono para hablar con C-Plié.', heard: 'No oí nada. Inténtalo de nuevo.', noVoice: 'La lectura en voz alta no funciona en este navegador.', voice: 'Di tu respuesta con tus palabras, en tu idioma.' }
 };
 const gui = k => (GUI[S.real && S.real.lang] || GUI.fr)[k] ?? GUI.fr[k];
 /* Voix : lire à voix haute (dans la langue choisie) et dicter une réponse */
@@ -1951,12 +1954,29 @@ function sayStop() { try { window.speechSynthesis && speechSynthesis.cancel(); }
 function say(text, lang, btn) {
   const ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) return toast(gui('noVoice'), false);
   const again = btn && btn === sayBtn; sayStop(); if (again) return;
-  const parts = String(text).replace(/\s+/g, ' ').match(/[^.!?؟。]+[.!?؟。]*/g) || [String(text)], code = BCP[lang] || 'fr-FR';
-  const v = ss.getVoices().find(v => v.lang.replace('_', '-') === code) || ss.getVoices().find(v => v.lang.slice(0, 2) === code.slice(0, 2));
-  sayBtn = btn || null; btn && btn.classList.add('on'); let started = false;
-  parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = code; if (v) u.voice = v; u.rate = .95; u.onstart = () => { started = true; }; if (i === parts.length - 1) u.onend = u.onerror = () => { if (sayBtn === btn) sayStop(); }; ss.speak(u); });
-  setTimeout(() => { if (!started && sayBtn === btn) { sayStop(); toast(gui('noVoice'), false); } }, 2500);
+  // Android : on lit phrase par phrase (une à la fois), avec une petite pause après cancel(), sinon Chrome avale la lecture
+  const parts = (String(text).replace(/\s+/g, ' ').match(/[^.!?؟。]+[.!?؟。]*/g) || [String(text)]).map(p => p.trim()).filter(Boolean), code = BCP[lang] || 'fr-FR';
+  const vs = ss.getVoices(), v = vs.find(v => v.lang.replace('_', '-') === code) || vs.find(v => v.lang.slice(0, 2) === code.slice(0, 2));
+  sayBtn = btn || null; btn && btn.classList.add('on'); let started = false, i = 0;
+  const next = () => {
+    if (sayBtn !== btn) return;
+    if (i >= parts.length) return sayStop();
+    const u = new SpeechSynthesisUtterance(parts[i++]); u.lang = code; if (v) u.voice = v; u.rate = .95; u.volume = 1;
+    u.onstart = () => { started = true; };
+    u.onend = next;
+    u.onerror = e => { if (sayBtn !== btn) return; const er = e && e.error; if (er === 'interrupted' || er === 'canceled') return; sayStop(); toast(sayHelp(er, !!v), false); };
+    try { ss.resume(); } catch (e) {}
+    ss.speak(u);
+  };
+  setTimeout(next, 80);
+  setTimeout(() => { if (!started && !ss.speaking && sayBtn === btn) { sayStop(); toast(sayHelp('nostart', !!v), false); } }, 4000);
 }
+function sayHelp(er, hasVoice) { // message utile selon la cause probable
+  if (window.claude) return gui('noVoice');
+  if (!hasVoice && speechSynthesis.getVoices().length) return 'Pas de voix pour cette langue sur ton téléphone. Paramètres → Gestion globale → Synthèse vocale → installe la langue.';
+  return 'Pas de son ? Monte le volume média. Sinon : Paramètres → Gestion globale → Synthèse vocale → choisis « Google » ou « Samsung ».';
+}
+try { speechSynthesis.getVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', () => {}); } catch (e) {}
 const sayBtnHTML = (k, extra = '') => `<button class="say ${extra}" data-act="say" data-k="${k}" aria-label="${gui('say')}">${I('volume-2', 16, 'currentColor', 2.4)}<i class="say-eq" aria-hidden="true"><u></u><u></u><u></u><u></u></i><span>${gui('say')}</span></button>`;
 let rec = null;
 function listen(lang, onText, btn) {
@@ -1971,10 +1991,10 @@ function listen(lang, onText, btn) {
 }
 /* Après le scanner : ce que la personne peut gagner (argent, sinon temps), pour donner envie de débloquer la solution */
 const RUI = { // petits textes de l'écran résultat (zone « resultat »)
-  fr: { title: 'Ton courrier', real: 'Vraie analyse', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'À traiter bientôt', basse: 'Pas urgent' }, lockT: 'Ta réponse est prête', lockS: 'Lettre pré-remplie, e-mail et étapes à suivre', lk: ['Lettre pré-remplie à ton nom', 'E-mail prêt à envoyer', 'Les étapes, dans l\'ordre'], price: '1er courrier offert, puis 1,99 € ou 4,99 €/mois', more: 'Détails', rvK: 'Bonne nouvelle', rvT: 'J\'ai trouvé un raccourci', tap: 'Touche pour voir', langT: 'Dans quelle langue ?', langP: 'Je t\'explique ton courrier dans ta langue. La lettre à l\'administration reste en français.', find: 'Chercher une langue', sug: 'Suggérées', all: 'Toutes les langues', none: 'Aucune langue trouvée', phone: 'Ton téléphone' },
-  en: { title: 'Your letter', real: 'Real analysis', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'Deal with it soon', basse: 'Not urgent' }, lockT: 'Your reply is ready', lockS: 'Pre-filled letter, e-mail and next steps', lk: ['Letter pre-filled with your name', 'E-mail ready to send', 'The steps, in order'], price: '1st letter free, then €1.99 or €4.99/month', more: 'Details', rvK: 'Good news', rvT: 'I found a shortcut', tap: 'Tap to see' },
-  ar: { title: 'رسالتك', real: 'تحليل حقيقي', pages: 'صفحات', urg: { haute: 'عاجل', moyenne: 'يُعالج قريبًا', basse: 'غير عاجل' }, lockT: 'ردّك جاهز', lockS: 'رسالة مملوءة مسبقًا وبريد إلكتروني وخطوات', lk: ['رسالة مملوءة باسمك', 'بريد إلكتروني جاهز للإرسال', 'الخطوات بالترتيب'], price: 'الرسالة الأولى مجانًا، ثم 1,99 € أو 4,99 € شهريًا', more: 'تفاصيل', rvK: 'خبر سار', rvT: 'وجدت طريقًا أقصر', tap: 'المس للعرض' },
-  es: { title: 'Tu carta', real: 'Análisis real', pages: 'páginas', urg: { haute: 'Urgente', moyenne: 'A tratar pronto', basse: 'No urgente' }, lockT: 'Tu respuesta está lista', lockS: 'Carta rellenada, e-mail y pasos a seguir', lk: ['Carta rellenada a tu nombre', 'E-mail listo para enviar', 'Los pasos, en orden'], price: '1.ª carta gratis, luego 1,99 € o 4,99 €/mes', more: 'Detalles', rvK: 'Buenas noticias', rvT: 'Encontré un atajo', tap: 'Toca para ver' }
+  fr: { price2: '1,99 € ce courrier, ou 4,99 €/mois pour tous tes courriers', title: 'Ton courrier', real: 'Vraie analyse', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'À traiter bientôt', basse: 'Pas urgent' }, lockT: 'Ta réponse est prête', lockS: 'Lettre pré-remplie, e-mail et étapes à suivre', lk: ['Lettre pré-remplie à ton nom', 'E-mail prêt à envoyer', 'Les étapes, dans l\'ordre'], price: '1er courrier offert, puis 1,99 € ou 4,99 €/mois', more: 'Détails', rvK: 'Bonne nouvelle', rvT: 'J\'ai trouvé un raccourci', tap: 'Touche pour voir', langT: 'Dans quelle langue ?', langP: 'Je t\'explique ton courrier dans ta langue. La lettre à l\'administration reste en français.', find: 'Chercher une langue', sug: 'Suggérées', all: 'Toutes les langues', none: 'Aucune langue trouvée', phone: 'Ton téléphone' },
+  en: { price2: '€1.99 this letter, or €4.99/month for all your letters', title: 'Your letter', real: 'Real analysis', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'Deal with it soon', basse: 'Not urgent' }, lockT: 'Your reply is ready', lockS: 'Pre-filled letter, e-mail and next steps', lk: ['Letter pre-filled with your name', 'E-mail ready to send', 'The steps, in order'], price: '1st letter free, then €1.99 or €4.99/month', more: 'Details', rvK: 'Good news', rvT: 'I found a shortcut', tap: 'Tap to see' },
+  ar: { price2: '1,99 € لهذه الرسالة، أو 4,99 € شهريًا لكل رسائلك', title: 'رسالتك', real: 'تحليل حقيقي', pages: 'صفحات', urg: { haute: 'عاجل', moyenne: 'يُعالج قريبًا', basse: 'غير عاجل' }, lockT: 'ردّك جاهز', lockS: 'رسالة مملوءة مسبقًا وبريد إلكتروني وخطوات', lk: ['رسالة مملوءة باسمك', 'بريد إلكتروني جاهز للإرسال', 'الخطوات بالترتيب'], price: 'الرسالة الأولى مجانًا، ثم 1,99 € أو 4,99 € شهريًا', more: 'تفاصيل', rvK: 'خبر سار', rvT: 'وجدت طريقًا أقصر', tap: 'المس للعرض' },
+  es: { price2: '1,99 € esta carta, o 4,99 €/mes para todas tus cartas', title: 'Tu carta', real: 'Análisis real', pages: 'páginas', urg: { haute: 'Urgente', moyenne: 'A tratar pronto', basse: 'No urgente' }, lockT: 'Tu respuesta está lista', lockS: 'Carta rellenada, e-mail y pasos a seguir', lk: ['Carta rellenada a tu nombre', 'E-mail listo para enviar', 'Los pasos, en orden'], price: '1.ª carta gratis, luego 1,99 € o 4,99 €/mes', more: 'Detalles', rvK: 'Buenas noticias', rvT: 'Encontré un atajo', tap: 'Toca para ver' }
 };
 const rui = k => (RUI[S.real && S.real.lang] || RUI.fr)[k] ?? RUI.fr[k];
 const gainOf = d => { const G = d.gain && typeof d.gain === 'object' ? d.gain : {}; return { G, g: +G.euros > 0 ? Math.round(+G.euros * 100) / 100 : 0, t: +G.temps > 0 ? Math.min(+G.temps, 600) : 0 }; };
@@ -2051,7 +2071,7 @@ V.reel = () => {
       <span class="lk-win" aria-hidden="true"><span class="lk-paper"><span class="lk-to"><small>À l'attention de</small><b>${esc(org)}</b></span><span class="lk-obj"><small>Objet :</small><i></i></span><i></i><i></i><i></i><i></i><i></i><u></u></span><span class="lk-glass"></span><span class="lk-pad">${I('lock', 18, '#fff', 2.4)}</span></span>
       <span class="lk-t"><small>${gui('sol')}</small><b>${rui('lockT')}</b>
         <span class="lk-list">${rui('lk').map(x => `<span>${I('check', 13, 'currentColor', 3)}${x}</span>`).join('')}</span>
-        <em>${I('gift', 13, 'currentColor', 2.4)}${rui('price')}</em></span>
+        <em>${I(R.demo ? 'eye' : 'lock', 13, 'currentColor', 2.4)}${R.demo ? gui('demoFree') : rui('price2')}</em></span>
     </button>` : ''}
     ${more ? `<details class="rl-more"><summary><span>${[A(d.a_verifier).length ? ui(3) : '', A(d.references).length ? ui(4) : ''].filter(Boolean).join(' · ')}</span><em>${more}</em>${I('chevron-down', 16, 'currentColor', 2.4)}</summary><div class="rl-more-in">
       ${A(d.a_verifier).length ? `<ul class="rl-chk">${A(d.a_verifier).map(x => `<li>${I('file-search', 15, 'currentColor', 2.2)}<span>${esc(String(x))}</span></li>`).join('')}</ul>` : ''}
@@ -2065,7 +2085,7 @@ V.reel = () => {
     <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"><div class="rl-meta">${I('badge-check', 14, 'currentColor', 2.4)}${S.real && S.real.demo ? 'Exemple fictif' : rui('real')}${pg ? ` · ${pg} ${rui('pages')}` : ''}</div>${body}</div>
     <p class="rl-legal">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. Ta photo n'est pas gardée par C-Plié.</p>
   </div>
-  <div class="dock" dir="${L[3] ? 'rtl' : 'ltr'}">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : !locked ? `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${dui(8)}${I('arrow-right', 18, '#fff', 2.4)}</button>` : `<button class="btn ds-go rl-cta" data-act="regler"><span class="rc-t"><b>${gui('cta')}</b><small>${I('gift', 13, 'currentColor', 2.4)}${gui('free')}</small></span><i class="rc-go">${I('arrow-right', 18, 'currentColor', 2.6)}</i></button>`}</div>
+  <div class="dock" dir="${L[3] ? 'rtl' : 'ltr'}">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : !locked ? `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${dui(8)}${I('arrow-right', 18, '#fff', 2.4)}</button>` : `<button class="btn ds-go rl-cta" data-act="regler"><span class="rc-t"><b>${R.demo ? gui('ctaDemo') : gui('cta')}</b><small>${R.demo ? I('eye', 13, 'currentColor', 2.4) + gui('demoFree') : I('lock', 13, 'currentColor', 2.4) + gui('priceU')}</small></span><i class="rc-go">${I('arrow-right', 18, 'currentColor', 2.6)}</i></button>`}</div>
   ${rv}
 </section>`;
 };
@@ -3144,8 +3164,9 @@ app.addEventListener('click', e => {
     }
     case 'bancrun': return bancRun();
     case 'bancopen': { const it = S.banc[+ds.i]; if (!it || !it.data) return; S.real = { pages: it.pages, lang: 'fr', data: it.data, bench: it.id, rec: it.rec }; return go('reel', 1); }
-    case 'regler': { // 1er courrier offert, puis paywall (sauf banc d'essai ou solution déjà débloquée)
+    case 'regler': { // paywall (sauf démo, banc d'essai ou solution déjà débloquée)
       const R = S.real;
+      if (R && R.demo) { R.paid = true; return openDossier(); }
       if (R && R.data && R.data.courrier !== false && !R.bench && !R.dossier && !R.paid && !S.premium) { S.after = 'dossier'; return sheet(paywall()); }
       return openDossier();
     }
@@ -3435,8 +3456,6 @@ async function pubRun() {
     await pubUntil(() => S.screen === 'reel', 20000);                       // scanner (~9 s) : feuille cadrée, redressée, 5 pièges surlignés
     await pubSleep(4300);                                                   // révélation « jusqu'à 1 248 € » : le gain se compte
     await pubTap('.dock .ds-go');                                           // « Débloquer ma solution »
-    await pubSleep(1300); const fr = document.querySelector('[data-act=usefree]'); // paywall : 1er courrier offert
-    if (fr && S.screen !== 'dossier') { await pubTap(fr); }
     await pubUntil(() => S.screen === 'dossier');
     for (let i = 0; i < 4; i++) {                                           // réponses : un toucher chacune
       await pubUntil(() => pubQ('.ds-c') || (S.real && S.real.dossier && S.real.dossier.sol), 15000);

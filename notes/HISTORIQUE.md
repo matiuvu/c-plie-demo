@@ -234,3 +234,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Écran photo : caméra en direct plein écran (redemande l'accès, aide si Chrome la bloque), toucher une vignette l'affiche en grand (déplacer/retirer), Importer = photos ou PDF, nouveau « Plusieurs courriers d'un coup » (10 max, V.lot).
 - Démo principale : « Dernier avis avant saisie » (Cabinet Varenne, fictif, 1 248 €) ; C-Plié montre en 30 s : pas de saisie sans titre exécutoire, frais non dus, 8 jours commerciaux, dette sans doute prescrite (2 ans), mention L111-8 absente. Photo réaliste demo/avis-saisie.jpg.
 - Scanner rayons X refait : cadre sur les 4 coins de la feuille, surlignages accrochés aux vraies lignes, zooms nets, ~9 s.
+
+## 12 déc. 2026 (suite) — Rien d'offert, démo débloquée, caméra et voix
+- Décision fondateur : plus de « 1er courrier offert » (le gratuit baisse la conversion). 1,99 € le courrier, abonnement 4,99 €/mois (6,99 € envisagé). L'analyse reste gratuite.
+- Démo : bouton « Voir la solution (démo gratuite) » → solution visible directement, sans paywall. Mode pub adapté.
+- Caméra : si « Activer l'appareil photo » échoue après un toucher, on affiche les étapes de déblocage (Chrome + paramètres Android) et le code d'erreur.
+- Écouter : lecture phrase par phrase avec pause après cancel (Chrome Android), plus d'arrêt forcé au bout de 2,5 s, message d'aide (volume média, moteur de synthèse vocale).

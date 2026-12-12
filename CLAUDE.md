@@ -23,8 +23,9 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 
 - **Positionnement** : pour tous ceux qui détestent la paperasse. Ce n'est pas une appli « CAF » ou « amendes », ce ne sont que des exemples.
 - **Modèle économique** : l'analyse est gratuite, les solutions et les lettres sont payantes.
-  - Premium : **4,99 €/mois** ; ou **1,99 €** par courrier.
-  - Le **1er courrier est offert**.
+  - **1,99 €** par courrier ; abonnement Premium **4,99 €/mois** (le fondateur hésite avec 6,99 € : prix à confirmer).
+  - **Rien d'offert** (décision du 12 déc. 2026 : le gratuit baisse la conversion). Seule l'analyse reste gratuite.
+  - La démo (courriers fictifs) montre la solution débloquée, avec un bouton « Voir la solution (démo gratuite) ».
 - **Ressort de vente** : on montre le danger (l'argent perdu, la majoration), puis la solution, qui est verrouillée derrière Premium. Le gain doit sauter aux yeux (« Tu allais payer 69 € de trop »).
 
 ## Règles non négociables
