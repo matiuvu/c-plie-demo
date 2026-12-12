@@ -158,3 +158,19 @@ html.dark .is-free .cv-pay:not(:disabled),.is-free .cv-pay{background:linear-gra
   .cv-pw>*,.cv-inc li,.cv-win::after,.cv-pay::after,.cv-gi,.cv-burst i,.cv-ring,.cv-pf-st i{animation:none!important}
   .cv-check path{stroke-dashoffset:0;animation:none}
 }
+/* Paiement Stripe */
+.cv-safe i{background:#22C55E}
+.pay-wait{align-items:center;text-align:center;padding:18px 4px 6px;gap:10px}
+.pay-wait h3{margin:6px 0 0}
+.pay-wait p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.45}
+.pay-spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--line2);border-top-color:#6A3DFF;animation:paySpin .9s linear infinite}
+@keyframes paySpin{to{transform:rotate(360deg)}}
+.pay-ok{position:absolute;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:rgba(11,8,32,.72);backdrop-filter:blur(10px);animation:poIn .35s ease both}
+.pay-ok.bye{opacity:0;transition:opacity .3s}
+.po-in{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:28px 20px 20px;border-radius:26px;background:var(--surf,#fff);color:var(--ink,#1B1340);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.po-in .cv-check{width:72px;height:72px}
+.po-in b{font-size:22px}
+.po-in p{margin:0;font-size:14.5px;line-height:1.5;color:var(--mute)}
+.po-in .btn{width:100%;margin-top:6px}
+.po-in small{font-size:11.5px;color:var(--mute)}
+@keyframes poIn{from{opacity:0}}

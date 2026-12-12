@@ -242,3 +242,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Écouter : lecture phrase par phrase avec pause après cancel (Chrome Android), plus d'arrêt forcé au bout de 2,5 s, message d'aide (volume média, moteur de synthèse vocale).
 - Caméra « à coup sûr » : si la caméra intégrée est refusée (code NotAllowedError sur le téléphone du fondateur, aucune ligne « Appareil photo » dans les autorisations du site), le bouton rond ouvre l'appareil photo du téléphone (marche toujours). Lien « Voir la caméra directement dans l'appli » pour l'aide au déblocage.
 - Lettre PDF au format français : expéditeur en haut à gauche, destinataire et « À …, le … » à droite (fenêtre d'enveloppe), mention recommandé + objet en gras, place pour la signature à la main, nom à droite.
+
+## 12 déc. 2026 — Paiement Stripe (mode test)
+- Compte Stripe créé par le fondateur, avec Managed Payments (Stripe est vendeur officiel et gère la TVA, +3,5 %). Code de taxe : SaaS, usage personnel. Prix TTC.
+- 2 liens de paiement en mode test : 1,99 € (1 courrier) → retour `?paye=1` ; Premium 4,99 €/mois → retour `?paye=premium`.
+- Dans l'appli, le paiement s'ouvre dans un nouvel onglet. Au retour, l'onglet C-Plié débloque la solution tout seul (via localStorage). Les courriers fictifs de démo restent gratuits.
+- ⚠ La vérification se fait seulement sur le téléphone (on peut tricher avec `?paye=`). Avant la vraie vente, il faut un webhook Stripe sur un serveur (Cloudflare Worker) et des comptes.

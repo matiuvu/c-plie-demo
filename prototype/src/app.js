@@ -656,6 +656,41 @@ const PW = {
 const pwCtx = () => S.after === 'dossier' && S.real && S.real.data ? 'real' : S.after === 'stay' ? 'profil' : 'doc';
 const pwLang = () => { const c = pwCtx() === 'real' ? S.real.lang : 'fr'; return PW[c] ? c : 'fr'; };
 const pwT = k => PW[pwLang()][k] ?? PW.fr[k];
+/* ---------- Paiement Stripe (liens de paiement, MODE TEST : aucune vraie carte débitée) ----------
+   Le paiement s'ouvre dans un nouvel onglet : l'onglet C-Plié garde le courrier analysé.
+   Stripe renvoie vers ?paye=1 (1 courrier) ou ?paye=premium ; cet onglet-là prévient l'autre via localStorage.
+   ⚠ Vérification côté téléphone seulement : suffisant pour les tests, à remplacer par un webhook serveur avant la vente. */
+const PAY = { u: 'https://buy.stripe.com/test_3cIeVdf6W51T75H4KOfQI00', m: 'https://buy.stripe.com/test_14A4gze2S2TLfCd2CGfQI01' };
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+const credits = () => +ls.get('cplie-credits') || 0;
+const useCredit = () => { const n = credits(); if (n < 1) return false; ls.set('cplie-credits', String(n - 1)); return true; };
+const realPay = () => { const c = pwCtx(); return c === 'profil' || (c === 'real' && !S.real.demo); };
+function payStart(how) {
+  ls.set('cplie-pay', JSON.stringify({ how, t: Date.now() })); ls.set('cplie-paid', null);
+  const url = PAY[how] + '?client_reference_id=cp' + Date.now().toString(36);
+  const w = window.open(url, '_blank');
+  if (!w) { location.href = url; return; }
+  const c = document.querySelector('#sheet .sheet-card');
+  if (c) c.innerHTML = `<div class="pw cv-pw pay-wait"><span class="pay-spin" aria-hidden="true"></span><h3>Paiement en cours…</h3><p>Termine le paiement sur la page Stripe qui vient de s'ouvrir. Ta solution s'ouvrira ici toute seule.</p><button class="linkbtn" data-act="payretry">Rouvrir la page de paiement</button></div>`;
+}
+function payCheck() { // l'onglet C-Plié apprend que le paiement est passé
+  let p, d; try { p = JSON.parse(ls.get('cplie-pay')); d = JSON.parse(ls.get('cplie-paid')); } catch (e) { return; }
+  if (!p || !d || d.t < p.t) return;
+  ls.set('cplie-pay', null);
+  if (d.how === 'm') S.premium = true; else useCredit();
+  cvUnlocked(d.how);
+}
+addEventListener('storage', e => { if (e.key === 'cplie-paid' && e.newValue) payCheck(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) payCheck(); });
+const PAID = (() => { // retour de Stripe dans cet onglet
+  let v; try { v = new URLSearchParams(location.search).get('paye'); } catch (e) {}
+  if (v !== '1' && v !== 'premium') return null;
+  const how = v === 'premium' ? 'm' : 'u';
+  if (how === 'm') ls.set('cplie-premium', '1'); else ls.set('cplie-credits', String(credits() + 1));
+  ls.set('cplie-paid', JSON.stringify({ how, t: Date.now() }));
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  return how;
+})();
 const freeLeft = () => false; // décision fondateur : rien d'offert (1,99 € le courrier ou abonnement)
 /* Le gain de CE courrier : uniquement ce que l'analyse a trouvé (jamais inventé) */
 function pwGain() {
@@ -691,7 +726,7 @@ function paywall() {
     <button class="btn cv-pay" data-act="subscribe">${plan === 'm' ? T('payM') : T('payU')}</button>
     <p class="cv-after">${T('foot')}</p>`;
   return `<div class="pw cv-pw ${free ? 'is-free' : ''}" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${lg}">
-    <div class="cv-demo"><i></i>${T('demo')}</div>
+    ${realPay() ? `<div class="cv-demo cv-safe"><i></i>Paiement sécurisé par Stripe · mode test</div>` : `<div class="cv-demo"><i></i>${T('demo')}</div>`}
     ${hero}
     ${body}
   </div>`;
@@ -3184,7 +3219,10 @@ app.addEventListener('click', e => {
     case 'regler': { // paywall (sauf démo, banc d'essai ou solution déjà débloquée)
       const R = S.real;
       if (R && R.demo) { R.paid = true; return openDossier(); }
-      if (R && R.data && R.data.courrier !== false && !R.bench && !R.dossier && !R.paid && !S.premium) { S.after = 'dossier'; return sheet(paywall()); }
+      if (R && R.data && R.data.courrier !== false && !R.bench && !R.dossier && !R.paid && !S.premium) {
+        if (useCredit()) { R.paid = true; toast('Courrier payé : solution débloquée'); return openDossier(); }
+        S.after = 'dossier'; return sheet(paywall());
+      }
       return openDossier();
     }
     case 'dans': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; return answer(ds.v === '?' ? dui(1) : D.cur.choix[+ds.i]); }
@@ -3263,9 +3301,10 @@ app.addEventListener('click', e => {
     }
     case 'paywall': S.after = ds.from === 'profil' ? 'stay' : S.doc === 'amende' ? null : 'solutions'; return sheet(paywall());
     case 'plan': { S.plan = ds.p; const c = document.querySelector('#sheet .sheet-card'); if (!c) return sheet(paywall()); c.innerHTML = paywall(); c.firstElementChild.classList.add('cv-still'); return; }
-    case 'subscribe': return cvUnlocked((S.plan || 'm') === 'm' ? 'm' : 'u');
+    case 'subscribe': { const how = (S.plan || 'm') === 'm' || pwCtx() === 'profil' ? 'm' : 'u'; return realPay() ? payStart(how) : cvUnlocked(how); }
+    case 'payretry': { let p; try { p = JSON.parse(ls.get('cplie-pay')); } catch (e) {} return payStart(p && p.how || 'u'); }
     case 'usefree': return cvUnlocked('free');
-    case 'unsub': S.premium = false; toast('Premium arrêté (démo, rien n\'était payé)'); return rerender();
+    case 'unsub': S.premium = false; ls.set('cplie-premium', null); toast('Premium arrêté sur ce téléphone (mode test)'); return rerender();
     case 'attdel': { const key = S.doc + S.sol + ds.k; (S.att[key] || []).splice(+ds.i, 1); return rerender(); }
     case 'share': {
       const files = needs().flatMap(n => attOf(n.k));
@@ -3506,5 +3545,15 @@ function pubBoot() {
   }, { once: true });
   app.appendChild(o);
 }
+if (ls.get('cplie-premium') === '1') S.premium = true;
 render(null);
 pubBoot();
+if (PAID) { // onglet ouvert par le retour de Stripe
+  try { window.close(); } catch (e) {}
+  setTimeout(() => {
+    const o = document.createElement('div'); o.className = 'pay-ok';
+    o.innerHTML = `<div class="po-in"><svg class="cv-check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M19 33.5l9 9 17-19"/></svg><b>Paiement reçu</b><p>${PAID === 'm' ? 'Bienvenue dans Premium : tous tes courriers sont débloqués.' : 'Ton courrier est débloqué.'}<br>Retourne sur ton onglet C-Plié : ta solution t'y attend.</p><button class="btn" data-po>Continuer ici</button><small>Mode test : aucune vraie carte n'a été débitée.</small></div>`;
+    o.querySelector('[data-po]').addEventListener('click', () => { o.classList.add('bye'); setTimeout(() => o.remove(), 300); });
+    app.appendChild(o);
+  }, 250);
+}
