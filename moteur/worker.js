@@ -11,6 +11,65 @@ const MAX_PAGES = 20, MAX_BYTES = 24e6, PER_IP_PER_HOUR = 80;
 const LANGS = { fr: 'français', ar: 'arabe', en: 'anglais', es: 'espagnol', pt: 'portugais', tr: 'turc', ro: 'roumain', uk: 'ukrainien', ru: 'russe', zh: 'chinois simplifié', fa: 'dari', ps: 'pachto' };
 const hits = new Map(); // limite simple par adresse IP (au mieux : remise à zéro quand Cloudflare recycle le Worker)
 
+/* ---------- Paiement Stripe (formulaire intégré dans l'appli, Stripe vendeur officiel : Managed Payments) ----------
+   Clés rangées dans Cloudflare : STRIPE_SK (secrète) et STRIPE_PK (publique). Rien n'est stocké ici :
+   on demande toujours à Stripe si un paiement ou un abonnement est réel, donc impossible de tricher depuis le téléphone. */
+const SITE = 'https://matiuvu.github.io/c-plie-demo/';
+let PRICES = null; // { u: price_…, m: price_… } trouvés une fois chez Stripe (1,99 € ponctuel, 4,99 €/mois)
+async function stripe(env, path, form) {
+  const r = await fetch('https://api.stripe.com/v1/' + path, {
+    method: form ? 'POST' : 'GET',
+    headers: { Authorization: 'Bearer ' + env.STRIPE_SK, ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}) },
+    body: form ? new URLSearchParams(form).toString() : undefined
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error('stripe'), { status: r.status, detail: j.error && (j.error.code || j.error.type), msg: j.error && j.error.message });
+  return j;
+}
+async function prices(env) {
+  if (PRICES) return PRICES;
+  const l = await stripe(env, 'prices?active=true&limit=100');
+  const f = (amt, rec) => (l.data || []).find(p => p.currency === 'eur' && p.unit_amount === amt && !!p.recurring === rec && (!rec || p.recurring.interval === 'month'));
+  const u = f(199, false), m = f(499, true);
+  if (!u || !m) throw Object.assign(new Error('prices'), { status: 500, detail: 'prices_missing' });
+  return (PRICES = { u: u.id, m: m.id });
+}
+async function pay(path, req, env, out) {
+  if (!env.STRIPE_SK || !env.STRIPE_PK) return out({ code: 'no_stripe_key' }, 500);
+  let b = {}; try { b = await req.json(); } catch (e) {}
+  try {
+    if (path === '/pay') { // ouvre un paiement : renvoie le secret du formulaire intégré
+      const how = b.how === 'm' ? 'm' : 'u', P = await prices(env);
+      const f = {
+        ui_mode: 'embedded_page', mode: how === 'm' ? 'subscription' : 'payment',
+        'line_items[0][price]': P[how], 'line_items[0][quantity]': '1',
+        'managed_payments[enabled]': 'true', redirect_on_completion: 'if_required',
+        return_url: SITE + '?sid={CHECKOUT_SESSION_ID}', locale: 'fr'
+      };
+      if (typeof b.ref === 'string' && /^[\w-]{1,100}$/.test(b.ref)) f.client_reference_id = b.ref;
+      if (typeof b.email === 'string' && b.email.length < 200 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) f.customer_email = b.email;
+      const s = await stripe(env, 'checkout/sessions', f);
+      return out({ clientSecret: s.client_secret, id: s.id, pk: env.STRIPE_PK });
+    }
+    if (path === '/pay/check') { // le paiement est-il vraiment passé ? (demandé à Stripe)
+      if (typeof b.sid !== 'string' || !/^cs_[\w]+$/.test(b.sid)) return out({ code: 'bad_request' }, 400);
+      const s = await stripe(env, 'checkout/sessions/' + b.sid);
+      const paid = s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required');
+      return out({ paid, how: s.mode === 'subscription' ? 'm' : 'u', customer: paid ? s.customer || null : null, test: !s.livemode });
+    }
+    if (path === '/pay/premium') { // l'abonnement est-il toujours actif ?
+      if (typeof b.customer !== 'string' || !/^cus_\w+$/.test(b.customer)) return out({ code: 'bad_request' }, 400);
+      const l = await stripe(env, 'subscriptions?status=all&limit=10&customer=' + b.customer);
+      return out({ active: (l.data || []).some(x => x.status === 'active' || x.status === 'trialing' || x.status === 'past_due') });
+    }
+    if (path === '/pay/portal') { // gérer ou résilier l'abonnement (page Stripe)
+      if (typeof b.customer !== 'string' || !/^cus_\w+$/.test(b.customer)) return out({ code: 'bad_request' }, 400);
+      const s = await stripe(env, 'billing_portal/sessions', { customer: b.customer, return_url: SITE, locale: 'fr' });
+      return out({ url: s.url });
+    }
+    return out({ code: 'not_found' }, 404);
+  } catch (e) { return out({ code: 'stripe', detail: e.detail || null, msg: e.msg || null }, e.status === 404 ? 404 : 502); }
+}
 /* Consignes données à l'IA. Partagées par l'appli (index.html) et le moteur du site public (moteur/worker.js) : build.py les copie dans les deux. */
 const REGLES = `- Recouvrement amiable (sans jugement ni titre exécutoire) : les frais de recouvrement restent à la charge du créancier (art. L111-8 code des procédures civiles d'exécution, CPCE). Aucune saisie n'est possible sans titre exécutoire (art. L111-2 et L111-3 CPCE). Les délais donnés par une société de recouvrement (« 8 jours »…) sont commerciaux, pas légaux.
 - Les mentions obligatoires de l'art. R124-4 CPCE (dont la reproduction de L111-8) concernent les sociétés de recouvrement, PAS les commissaires de justice.
@@ -123,6 +182,8 @@ export default {
     if (req.method === 'GET') return out({ ok: true, moteur: 'C-Plié IA' });
     if (req.method !== 'POST') return out({ code: 'method' }, 405);
     if (!ORIGINS.includes(origin)) return out({ code: 'origin' }, 403);
+    const path = new URL(req.url).pathname;
+    if (path.startsWith('/pay')) return pay(path, req, env, out);
     if (!env.ANTHROPIC_API_KEY) return out({ code: 'no_key' }, 500);
 
     const ip = req.headers.get('CF-Connecting-IP') || '?', now = Date.now(), h = (hits.get(ip) || []).filter(t => now - t < 3600e3);
