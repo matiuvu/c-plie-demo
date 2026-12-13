@@ -769,7 +769,7 @@ function cvCelebrate(o, then) {
     <div class="cl-in">
       <div class="cl-stage" aria-hidden="true">
         <div class="cl-paper">
-          <div class="cl-pn top"><div class="cl-f">${`<i class="cl-hd"></i>` + face}</div><div class="cl-b"></div></div>
+          <div class="cl-pn top"><div class="cl-f">${`<i class="cl-hd"></i>` + face}</div><div class="cl-b"><span class="cl-flapw"><span class="cl-flap"></span></span></div></div>
           <div class="cl-pn mid"><div class="cl-f"><i class="cl-l w1"></i><i class="cl-hl"></i><i class="cl-l w2"></i></div></div>
           <div class="cl-pn bot"><div class="cl-f">${face}</div><div class="cl-b"></div></div>
           <span class="cl-sheen"></span>
