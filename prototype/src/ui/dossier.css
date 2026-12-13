@@ -488,3 +488,29 @@ html.dark #sheet .ds-holes .ds-m{background:rgba(245,196,81,.16);color:#FBD877;b
 .ds [dir=rtl] .ds-fx input{padding:0 52px 0 14px}
 .ds [dir=rtl] .ds-ci svg{transform:scaleX(-1)}
 .ds [dir=rtl] .ds-c.picked .ds-ci svg+svg{transform:none}
+
+/* ---------- Envoyer avec La Poste (recommandé en ligne) ---------- */
+.ds .lp-card{display:flex;align-items:center;gap:12px;width:100%;margin:16px 0 0;padding:13px 14px;border:0;border-radius:16px;background:var(--dsurf);box-shadow:0 0 0 1px var(--dl),var(--sh1);color:var(--dk);text-align:start;cursor:pointer;transition:transform .2s var(--e)}
+.ds .lp-card:active{transform:scale(.98)}
+.ds .lp-card>svg{flex:none;color:var(--dq)}
+.lp-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#FFF4CC;color:#8A6400}
+.ds .lp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ds .lp-t b{font-size:14.5px;font-weight:700}
+.ds .lp-t small{font-size:12.5px;line-height:1.35;color:var(--dm)}
+#sheet .lp{font-family:'Onest',system-ui,sans-serif;color:#15112B}
+#sheet .lp-hd{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
+#sheet .lp-hd h3{margin:2px 0 4px;font-family:'Bricolage Grotesque','Onest',sans-serif;font-size:19px;font-weight:800;letter-spacing:-.01em}
+#sheet .lp-hd p{margin:0;font-size:13.5px;line-height:1.45;color:#6A6485}
+#sheet .lp-steps{list-style:none;margin:0;padding:0;counter-reset:lp;display:flex;flex-direction:column;gap:14px}
+#sheet .lp-steps li{counter-increment:lp;position:relative;padding-inline-start:36px;display:flex;flex-direction:column;gap:6px}
+#sheet .lp-steps li::before{content:counter(lp);position:absolute;inset-inline-start:0;top:-1px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#EFEAFF;color:#5B2EF5;font-size:12.5px;font-weight:800}
+#sheet .lp-steps b{font-size:14.5px;font-weight:700}
+#sheet .lp-steps li>span{font-size:13px;line-height:1.45;color:#6A6485}
+#sheet .lp-b,#sheet .lp-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:2px;border:0;border-radius:14px;background:#15112B;color:#fff;font-size:14.5px;font-weight:700;text-decoration:none}
+#sheet .lp-go{background:linear-gradient(135deg,#6D3BFF,#5B2EF5);box-shadow:0 10px 22px -12px rgba(91,46,245,.8)}
+#sheet .lp-ad{position:relative;padding:10px 12px;padding-inline-end:88px;border-radius:12px;background:#F6F4FB;box-shadow:inset 0 0 0 1px rgba(21,17,43,.06)}
+#sheet .lp-ad small{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8E88A8}
+#sheet .lp-ad p{margin:3px 0 0;font-size:13px;line-height:1.4;color:#2E2852;overflow-wrap:anywhere}
+#sheet .lp-cp{position:absolute;top:50%;inset-inline-end:10px;transform:translateY(-50%);display:flex;align-items:center;gap:5px;height:32px;padding:0 11px;border:0;border-radius:10px;background:#fff;box-shadow:0 0 0 1px rgba(21,17,43,.1);color:#15112B;font-size:12.5px;font-weight:700}
+#sheet .lp-cp.ok{color:#0E9F6E}
+#sheet .lp-ft{margin:14px 0 0;text-align:center;font-size:11.5px;color:#8E88A8}

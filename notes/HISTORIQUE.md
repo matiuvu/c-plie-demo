@@ -250,3 +250,8 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - ⚠ La vérification se fait seulement sur le téléphone (on peut tricher avec `?paye=`). Avant la vraie vente, il faut un webhook Stripe sur un serveur (Cloudflare Worker) et des comptes.
 - 13 déc. : serveur Cloudflare `c-plie.c-plie.workers.dev` (compte du fondateur, jeton API rangé dans l'environnement Claude, jamais dans le dépôt). Routes `/pay`, `/pay/check`, `/pay/premium`, `/pay/portal`. Clés Stripe STRIPE_SK (secret) et STRIPE_PK dans Cloudflare.
 - Paiement désormais DANS l'appli : formulaire Stripe intégré (Embedded Checkout, `ui_mode: embedded_page`, Managed Payments, `redirect_on_completion: if_required`). Google Pay / Apple Pay proposés par Stripe dans le formulaire. Le paiement est vérifié par le serveur auprès de Stripe avant de débloquer. Les liens de paiement restent en secours si le serveur ne répond pas.
+
+## 13 déc. 2026 — Paiement intégré corrigé, titre, La Poste
+- Bug : le paiement intégré plantait (Stripe veut un conteneur vide, le rond de chargement était dedans) → l'appli repartait vers buy.stripe.com. Corrigé.
+- Écran après paiement : titre « C-Plié » (et non « C'est plié »).
+- Lettre papier : carte « Pas d'imprimante ? » → panneau « Envoyer avec La Poste » (PDF, adresses à copier, bouton vers laposte.fr/lettre-recommandee-en-ligne). Le formulaire de La Poste ne peut pas être pré-rempli depuis une autre appli.

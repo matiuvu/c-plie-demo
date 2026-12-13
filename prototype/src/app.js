@@ -687,10 +687,11 @@ async function payStart(how) {
     const card = document.querySelector('#sheet .sheet-card');
     if (!card) return;
     card.classList.add('pay-sheet');
-    card.innerHTML = `<div class="pay-hd"><b>${how === 'm' ? 'C-Plié Premium · 4,99 €/mois' : 'Ce courrier · 1,99 €'}</b><button class="iconbtn" data-act="paycancel" aria-label="Fermer">${I('x', 20)}</button></div><div class="pay-co" id="pay-co"><span class="pay-spin" aria-hidden="true"></span></div><p class="pay-ft">${I('lock', 12, 'currentColor', 2.4)}Paiement sécurisé par Stripe · mode test</p>`;
+    card.innerHTML = `<div class="pay-hd"><b>${how === 'm' ? 'C-Plié Premium · 4,99 €/mois' : 'Ce courrier · 1,99 €'}</b><button class="iconbtn" data-act="paycancel" aria-label="Fermer">${I('x', 20)}</button></div><div class="pay-co"><span class="pay-spin" aria-hidden="true"></span><div id="pay-co"></div></div><p class="pay-ft">${I('lock', 12, 'currentColor', 2.4)}Paiement sécurisé par Stripe · mode test</p>`;
     PAYCO = await Stripe(j.pk).createEmbeddedCheckoutPage({ fetchClientSecret: async () => j.clientSecret, onComplete: () => payDone(j.id) });
     PAYCO.mount('#pay-co');
   } catch (e) { // serveur ou Stripe injoignable : page de paiement Stripe classique
+    console.error('paiement intégré', e && (e.message || JSON.stringify(e)));
     payDrop(); location.href = PAY[how] + '?client_reference_id=cp' + Date.now().toString(36);
   }
 }
@@ -788,10 +789,10 @@ function cvLog() {
 /* Moment de célébration : le courrier se plie en trois et reçoit le sceau C-Plié (« c'est plié »).
    o = { prem, g, gl, pay, sub, cta } ; then() = suite (après le bouton). */
 const CEL = {
-  fr: { t: 'C\'est plié.', s: 'Ta solution est prête.', sP: 'Bienvenue dans Premium.', on: 'Sur ce courrier', offer: 'Ton offre', premOn: 'Premium · actif', pay: 'Paiement', go: 'Voir ma solution', next: 'Continuer', test: 'Mode test : aucune vraie carte débitée.' },
-  en: { t: 'Sorted.', s: 'Your solution is ready.', sP: 'Welcome to Premium.', on: 'On this letter', offer: 'Your plan', premOn: 'Premium · active', pay: 'Payment', go: 'See my solution', next: 'Continue', test: 'Test mode: no real card charged.' },
-  ar: { t: 'تمّ.', s: 'حلّك جاهز.', sP: 'مرحبًا بك في Premium.', on: 'في هذه الرسالة', offer: 'اشتراكك', premOn: 'Premium · مفعّل', pay: 'الدفع', go: 'اعرض الحل', next: 'متابعة', test: 'وضع تجريبي: لم تُخصم أي بطاقة.' },
-  es: { t: 'Listo.', s: 'Tu solución está lista.', sP: 'Bienvenido a Premium.', on: 'En esta carta', offer: 'Tu plan', premOn: 'Premium · activo', pay: 'Pago', go: 'Ver mi solución', next: 'Continuar', test: 'Modo prueba: no se cobró ninguna tarjeta.' }
+  fr: { t: 'C-Plié', s: 'Ta solution est prête.', sP: 'Bienvenue dans Premium.', on: 'Sur ce courrier', offer: 'Ton offre', premOn: 'Premium · actif', pay: 'Paiement', go: 'Voir ma solution', next: 'Continuer', test: 'Mode test : aucune vraie carte débitée.' },
+  en: { t: 'C-Plié', s: 'Your solution is ready.', sP: 'Welcome to Premium.', on: 'On this letter', offer: 'Your plan', premOn: 'Premium · active', pay: 'Payment', go: 'See my solution', next: 'Continue', test: 'Test mode: no real card charged.' },
+  ar: { t: 'C-Plié', s: 'حلّك جاهز.', sP: 'مرحبًا بك في Premium.', on: 'في هذه الرسالة', offer: 'اشتراكك', premOn: 'Premium · مفعّل', pay: 'الدفع', go: 'اعرض الحل', next: 'متابعة', test: 'وضع تجريبي: لم تُخصم أي بطاقة.' },
+  es: { t: 'C-Plié', s: 'Tu solución está lista.', sP: 'Bienvenido a Premium.', on: 'En esta carta', offer: 'Tu plan', premOn: 'Premium · activo', pay: 'Pago', go: 'Ver mi solución', next: 'Continuar', test: 'Modo prueba: no se cobró ninguna tarjeta.' }
 };
 function cvCelebrate(o, then) {
   const lg = pwLang(), C = CEL[lg] || CEL.fr, host = document.getElementById('app'); let done = false;
@@ -2754,6 +2755,21 @@ async function dPdf(mode) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast(duk('pdfReady'));
 }
+/* Recommandé en ligne de La Poste : La Poste imprime et poste la lettre. Son formulaire ne peut pas être pré-rempli
+   depuis une autre appli : on prépare tout (PDF + adresses à coller) et on ouvre la bonne page. */
+const LAPOSTE = 'https://www.laposte.fr/lettre-recommandee-en-ligne';
+const lpAddr = (m, who) => applyFill(m, who === 'me' ? String(m.expediteur || '[Ton prénom et nom]\n[Ton adresse]').trim() : [m.destinataire, m.postale || m.adresse_postale || '[Adresse postale]'].filter(Boolean).join('\n')).trim();
+function dPoste() {
+  const m = S.real.dossier.sol.message, to = lpAddr(m, 'to'), me = lpAddr(m, 'me');
+  const box = (k, t, a) => `<div class="lp-ad"><small>${t}</small><p>${esc(a).replace(/\n/g, '<br>')}</p><button class="lp-cp" data-act="lpcopy" data-k="${k}">${I('copy', 15, 'currentColor', 2.2)}Copier</button></div>`;
+  sheet(`<div class="lp"><div class="lp-hd"><span class="lp-ic">${I('send', 20, 'currentColor', 2.2)}</span><div><h3>Envoyer avec La Poste</h3><p>La Poste imprime ta lettre et l'envoie en recommandé. Même valeur qu'au guichet.</p></div></div>
+    <ol class="lp-steps">
+      <li><b>Télécharge ta lettre</b><button class="btn lp-b" data-act="lppdf">${I('file-down', 18, '#fff', 2.2)}Ma lettre en PDF</button></li>
+      <li><b>Garde ces adresses sous la main</b><span>La Poste te les demandera : touche « Copier », puis colle.</span>${box('to', 'Destinataire', to)}${box('me', 'Expéditeur (toi)', me)}</li>
+      <li><b>Ouvre La Poste et importe le PDF</b><span>Choisis l'accusé de réception si tu veux une preuve de remise. Le prix est affiché par La Poste avant de payer.</span><a class="btn lp-go" href="${LAPOSTE}" target="_blank" rel="noopener">${I('external-link', 18, '#fff', 2.2)}Ouvrir La Poste</a></li>
+    </ol>
+    <p class="lp-ft">C-Plié n'est pas affilié à La Poste.</p></div>`);
+}
 function dPrint() {
   const m = S.real.dossier.sol.message; let z = document.getElementById('printzone');
   if (!z) { z = document.createElement('div'); z.id = 'printzone'; document.body.appendChild(z); }
@@ -2822,7 +2838,7 @@ V.dossier = () => {
       ${showTr ? '' : `<p class="ds-hint">${I('pencil', 13, 'currentColor', 2.4)}${duk('tapEdit')}</p>`}
       <div class="ds-acts">${dActs(m).filter(([a]) => a !== dMain(m)[0]).map(([a, ic, t]) => `<button data-act="${a}">${I(ic, 17, 'currentColor', 2.2)}<span>${t}</span></button>`).join('')}</div>
       ${m.traduction && R.lang !== 'fr' ? `<button class="ds-tr" data-act="dtr">${I('languages', 15, 'currentColor', 2.4)}${showTr ? dui(15) : dui(14)}</button>` : ''}
-      ${P ? `<p class="ds-hint">${I('info', 13, 'currentColor', 2.4)}${duk('noPrinter')}</p>` : ''}
+      ${P ? `<button class="lp-card" data-act="dposte"><span class="lp-ic">${I('send', 18, 'currentColor', 2.2)}</span><span class="lp-t"><b>Pas d'imprimante ?</b><small>La Poste imprime et envoie ton recommandé pour toi</small></span>${I('chevron-right', 18, 'currentColor', 2.4)}</button>` : ''}
     </div>` : ''}
     ${s.apres || s.prudence ? `<div class="ds-next">${s.apres ? `<div class="ds-nx"><span class="ds-ni">${I('clock-3', 16, 'currentColor', 2.2)}</span><div><small>${dui(9)}</small><p>${esc(String(s.apres))}</p></div></div>` : ''}${s.prudence ? `<div class="ds-nx warn"><span class="ds-ni">${I('shield-alert', 16, 'currentColor', 2.2)}</span><div><small>${dui(10)}</small><p>${esc(String(s.prudence))}</p></div></div>` : ''}</div>` : ''}
     ${trail}`;
@@ -3145,11 +3161,12 @@ function toast(msg, ok = true) {
   setTimeout(() => t.classList.add('bye'), 2200); setTimeout(() => t.remove(), 2600);
 }
 function sheet(html) {
-  const s = document.getElementById('sheet');
+  const s = document.getElementById('sheet'); clearTimeout(sheetT);
   s.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet-card" role="dialog" aria-modal="true">${html}</div>`;
   s.classList.add('open');
 }
-function closeSheet() { const s = document.getElementById('sheet'); s.classList.remove('open'); setTimeout(() => s.innerHTML = '', 300); }
+let sheetT;
+function closeSheet() { const s = document.getElementById('sheet'); s.classList.remove('open'); clearTimeout(sheetT); sheetT = setTimeout(() => s.innerHTML = '', 300); }
 
 let timers = [];
 function after(quiet) {
@@ -3318,6 +3335,9 @@ app.addEventListener('click', e => {
     case 'dtr': { S.real.dossier.tr = !S.real.dossier.tr; return rerender(); }
     case 'dcopy': { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; (navigator.clipboard ? navigator.clipboard.writeText(msgText(m)) : Promise.reject()).then(() => toast(duk('copied'))).catch(() => toast(duk('noCopy'), false)); return; }
     case 'dpdf': return checkHoles(() => dPdf());
+    case 'dposte': return checkHoles(() => dPoste());
+    case 'lppdf': return dPdf();
+    case 'lpcopy': { const m = S.real.dossier.sol.message, t = lpAddr(m, ds.k); try { navigator.clipboard.writeText(t); } catch (e) {} b.classList.add('ok'); b.innerHTML = I('check', 15, 'currentColor', 2.6) + 'Copié'; return toast(ds.k === 'to' ? 'Adresse du destinataire copiée' : 'Ton adresse copiée'); }
     case 'dpdfshare': return checkHoles(() => dPdf('share'));
     case 'dprint': return checkHoles(dPrint);
     case 'dfill': { closeSheet(); const mk = app.querySelector('.screen:last-child .ds-body .ds-m'); if (mk) { mk.scrollIntoView({ block: 'center', behavior: 'smooth' }); const r = document.createRange(); r.selectNodeContents(mk); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); mk.closest('.ds-body').focus(); } return; }
