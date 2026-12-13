@@ -756,10 +756,10 @@ function cvCelebrate(o, then) {
       <span class="cv-ring" aria-hidden="true"></span><span class="cv-ring r2" aria-hidden="true"></span>
       <span class="cv-burst" aria-hidden="true">${Array.from({ length: 16 }, (_, k) => `<i style="--a:${k * 22.5}deg;--d:${92 + (k % 3) * 26}px;--c:${['#8B6BFF', '#3EF0B0', '#FFD35C', '#fff'][k % 4]}"></i>`).join('')}</span>
       <svg class="cv-check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M19 33.5l9 9 17-19"/></svg>
-      ${o.prem ? `<span class="cv-pbadge">${I('crown', 13, 'currentColor', 2.4)}${T('welP')}</span>` : ''}
+      ${o.prem ? `<span class="cv-pbadge"><i></i>Premium<i></i></span>` : ''}
       <b class="cv-ct">${o.title || T('plie')}</b>
       <span class="cv-cs">${o.sub || T('unl')}</span>
-      ${o.g ? `<span class="cv-cg" dir="ltr"><em>+${pwEur(o.g)}</em> ${T('won')}</span>` : ''}
+      ${o.g ? `<span class="cv-cg"><em dir="ltr">${pwEur(o.g)}</em><small>${o.what || T('ev')}</small></span>` : ''}
     </div><span class="cv-skip">${T('skip')}</span>`;
   const end = () => { if (done) return; done = true; el.classList.add('bye'); then && then(); setTimeout(() => el.remove(), 420); };
   el.addEventListener('click', end);
@@ -768,14 +768,14 @@ function cvCelebrate(o, then) {
 }
 /* Après paiement / courrier offert : où aller */
 function cvUnlocked(how) {
-  const c = pwCtx(), g = cvLog(), prem = how === 'm';
+  const c = pwCtx(), g = cvLog(), prem = how === 'm', sens = pwGain().sens, what = sens === 'recupere' ? pwT('rec') : sens === 'economise' ? pwT('eco') + ' sur ce courrier' : pwT('ev');
   if (c === 'real') { S.real.paid = true; if (how === 'free' && !S.real.demo) S.freeUsed = 'reel'; }
   else if (how !== 'm' && c === 'doc') S.freeUsed = S.doc;
   if (prem) S.premium = true;
   closeSheet();
   const amende = c === 'doc' && S.doc === 'amende';
   if (amende) S.reminders = true;
-  cvCelebrate({ prem, g: c === 'profil' ? 0 : g, sub: amende ? pwT('remind') : c === 'profil' ? pwT('premS') : null }, () => {
+  cvCelebrate({ prem, what, g: c === 'profil' ? 0 : g, sub: prem && c !== 'profil' ? 'Tous tes courriers sont débloqués' : amende ? pwT('remind') : c === 'profil' ? pwT('premS') : null }, () => {
     if (c === 'real') return openDossier();
     if (c === 'profil' || amende) return rerender();
     go(S.after || 'solutions');
