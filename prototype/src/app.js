@@ -2758,11 +2758,13 @@ async function dPdf(mode) {
 /* Recommandé en ligne de La Poste : La Poste imprime et poste la lettre. Son formulaire ne peut pas être pré-rempli
    depuis une autre appli : on prépare tout (PDF + adresses à coller) et on ouvre la bonne page. */
 const LAPOSTE = 'https://www.laposte.fr/lettre-recommandee-en-ligne';
+const LP_IC = `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="3" y="7" width="22" height="16" rx="3.2" fill="#fff" stroke="#1B2A5E" stroke-width="2"/><path d="M4.5 9l9.5 7 9.5-7" stroke="#1B2A5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="6.2" fill="#0E9F6E" stroke="#FFD43B" stroke-width="2"/><path d="m21.3 22 1.9 1.9 3.6-3.7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
 const lpAddr = (m, who) => applyFill(m, who === 'me' ? String(m.expediteur || '[Ton prénom et nom]\n[Ton adresse]').trim() : [m.destinataire, m.postale || m.adresse_postale || '[Adresse postale]'].filter(Boolean).join('\n')).trim();
 function dPoste() {
   const m = S.real.dossier.sol.message, to = lpAddr(m, 'to'), me = lpAddr(m, 'me');
   const box = (k, t, a) => `<div class="lp-ad"><small>${t}</small><p>${esc(a).replace(/\n/g, '<br>')}</p><button class="lp-cp" data-act="lpcopy" data-k="${k}">${I('copy', 15, 'currentColor', 2.2)}Copier</button></div>`;
-  sheet(`<div class="lp"><div class="lp-hd"><span class="lp-ic">${I('send', 20, 'currentColor', 2.2)}</span><div><h3>Envoyer avec La Poste</h3><p>La Poste imprime ta lettre et l'envoie en recommandé. Même valeur qu'au guichet.</p></div></div>
+  sheet(`<div class="lp"><div class="lp-hd"><span class="lp-ic">${LP_IC}</span><div><h3>Envoyer avec La Poste</h3><p>La Poste imprime ta lettre et l'envoie en recommandé. Même valeur qu'au guichet.</p></div></div>
     <ol class="lp-steps">
       <li><b>Télécharge ta lettre</b><button class="btn lp-b" data-act="lppdf">${I('file-down', 18, '#fff', 2.2)}Ma lettre en PDF</button></li>
       <li><b>Garde ces adresses sous la main</b><span>La Poste te les demandera : touche « Copier », puis colle.</span>${box('to', 'Destinataire', to)}${box('me', 'Expéditeur (toi)', me)}</li>
@@ -2838,7 +2840,7 @@ V.dossier = () => {
       ${showTr ? '' : `<p class="ds-hint">${I('pencil', 13, 'currentColor', 2.4)}${duk('tapEdit')}</p>`}
       <div class="ds-acts">${dActs(m).filter(([a]) => a !== dMain(m)[0]).map(([a, ic, t]) => `<button data-act="${a}">${I(ic, 17, 'currentColor', 2.2)}<span>${t}</span></button>`).join('')}</div>
       ${m.traduction && R.lang !== 'fr' ? `<button class="ds-tr" data-act="dtr">${I('languages', 15, 'currentColor', 2.4)}${showTr ? dui(15) : dui(14)}</button>` : ''}
-      ${P ? `<button class="lp-card" data-act="dposte"><span class="lp-ic">${I('send', 18, 'currentColor', 2.2)}</span><span class="lp-t"><b>Pas d'imprimante ?</b><small>La Poste imprime et envoie ton recommandé pour toi</small></span>${I('chevron-right', 18, 'currentColor', 2.4)}</button>` : ''}
+      ${P ? `<button class="lp-card" data-act="dposte"><span class="lp-ic">${LP_IC}</span><span class="lp-t"><b>Pas d'imprimante ?</b><small>La Poste l'imprime et l'envoie pour toi</small></span>${I('chevron-right', 18, 'currentColor', 2.4)}</button>` : ''}
     </div>` : ''}
     ${s.apres || s.prudence ? `<div class="ds-next">${s.apres ? `<div class="ds-nx"><span class="ds-ni">${I('clock-3', 16, 'currentColor', 2.2)}</span><div><small>${dui(9)}</small><p>${esc(String(s.apres))}</p></div></div>` : ''}${s.prudence ? `<div class="ds-nx warn"><span class="ds-ni">${I('shield-alert', 16, 'currentColor', 2.2)}</span><div><small>${dui(10)}</small><p>${esc(String(s.prudence))}</p></div></div>` : ''}</div>` : ''}
     ${trail}`;
