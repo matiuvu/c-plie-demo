@@ -721,7 +721,7 @@ async function payBack() {
     const r = sv.real;
     S.real = { data: r.data, lang: r.lang, demo: r.demo || undefined, dosId: r.dosId, dosH: r.dosH, pages: r.pages.map(p => ({ blob: p.blob, quad: p.quad, url: URL.createObjectURL(p.blob) })) };
     if (PAID === 'u') useCredit();
-    S.stack = ['accueil']; S.screen = 'reel'; render(null); S.after = 'dossier';
+    S.stack = ['accueil']; S.screen = 'reel'; render(null); S.after = 'dossier'; S.justPaid = PAID;
     return cvUnlocked(PAID);
   }
   S.after = 'stay'; S.stack = []; S.screen = 'accueil'; render(null);
@@ -814,14 +814,13 @@ function cvCelebrate(o, then) {
   const end = () => { if (done) return; done = true; el.classList.add('bye'); then && then(); setTimeout(() => el.remove(), 420); };
   el.querySelector('.cl-go').addEventListener('click', end);
   host.appendChild(el);
-  try { navigator.vibrate && navigator.vibrate([0, 1150, 18]); } catch (e) {}
 }
 /* Après paiement / courrier offert : où aller */
 function cvUnlocked(how) {
   const c = pwCtx(), g = cvLog(), prem = how === 'm', sens = pwGain().sens, lg = pwLang();
   const gl = { fr: { recupere: 'à récupérer', economise: 'économisés', evite: 'évités' }, en: { recupere: 'to get back', economise: 'saved', evite: 'avoided' }, es: { recupere: 'por recuperar', economise: 'ahorrados', evite: 'evitados' }, ar: { recupere: 'تسترجعها', economise: 'توفّرها', evite: 'تتجنّبها' } }[lg] || {};
-  const paid = realPay(), test = paid;
-  const pay = !paid ? (lg === 'fr' ? 'Exemple · offert' : '—') : prem ? '' : (lg === 'fr' ? '1,99 € · confirmé' : '€1.99 ✓');
+  const paid = realPay() || !!S.justPaid, test = paid; S.justPaid = null;
+  const pay = paid && !prem ? (lg === 'fr' ? '1,99 € · confirmé' : '€1.99 ✓') : '';
   if (c === 'real') { S.real.paid = true; if (how === 'free' && !S.real.demo) S.freeUsed = 'reel'; }
   else if (how !== 'm' && c === 'doc') S.freeUsed = S.doc;
   if (prem) S.premium = true;
