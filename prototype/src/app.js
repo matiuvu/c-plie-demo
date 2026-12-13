@@ -667,18 +667,48 @@ const useCredit = () => { const n = credits(); if (n < 1) return false; ls.set('
 /* ?testpaie=1 : la démo passe par le vrai paiement Stripe (mode test), pour essayer le parcours sans IA branchée */
 const TESTPAY = (() => { try { return new URLSearchParams(location.search).get('testpaie') === '1'; } catch (e) { return false; } })();
 const freeDemo = R => !!(R && R.demo && !TESTPAY);
-if (TESTPAY) { try { localStorage.removeItem('cplie-premium'); localStorage.removeItem('cplie-credits'); } catch (e) {} } // chaque test repart de zéro
+if (TESTPAY) { try { ['cplie-premium', 'cplie-credits', 'cplie-cus'].forEach(k => localStorage.removeItem(k)); } catch (e) {} } // chaque test repart de zéro
 const realPay = () => { const c = pwCtx(); return c === 'profil' || (c === 'real' && !freeDemo(S.real)); };
 /* Le courrier en cours est rangé sur le téléphone (IndexedDB) le temps du paiement, puis restauré au retour */
 const payDB = (mode, fn) => new Promise(res => { try { const o = indexedDB.open('cplie-pay', 1); o.onupgradeneeded = () => o.result.createObjectStore('s'); o.onsuccess = () => { try { const t = o.result.transaction('s', mode); const r = fn(t.objectStore('s')); t.oncomplete = () => res(r && r.result); t.onerror = () => res(null); } catch (e) { res(null); } }; o.onerror = () => res(null); } catch (e) { res(null); } });
+const PAY_API = 'https://c-plie.c-plie.workers.dev';
+let PAYCO = null; // formulaire Stripe affiché
+const payApi = (path, body) => fetch(PAY_API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(r => r.json().then(j => r.ok ? j : Promise.reject(j)));
+let stripeJs = null;
+const loadStripe = () => stripeJs || (stripeJs = new Promise((ok, ko) => { if (window.Stripe) return ok(); const t = document.createElement('script'); t.src = 'https://js.stripe.com/endive/stripe.js'; t.onload = ok; t.onerror = () => { stripeJs = null; ko(new Error('stripe.js')); }; document.head.appendChild(t); }));
+function payDrop() { if (PAYCO) { try { PAYCO.destroy(); } catch (e) {} PAYCO = null; } }
+/* Paiement DANS l'appli : le formulaire Stripe (carte, Google Pay, Apple Pay…) s'ouvre en panneau, sans quitter C-Plié */
 async function payStart(how) {
-  const R = S.real, c = pwCtx();
   const b = document.querySelector('#sheet .cv-pay'); if (b) { b.disabled = true; b.classList.add('busy'); }
-  await payDB('readwrite', st => st.put({ t: Date.now(), how, ctx: c, doc: S.doc,
-    real: c === 'real' && R ? { data: R.data, lang: R.lang, demo: R.demo || null, dosId: R.dosId || null, dosH: R.dosH, pages: (R.pages || []).map(p => ({ blob: p.blob, quad: p.quad })) } : null }, 'k'));
-  location.href = PAY[how] + '?client_reference_id=cp' + Date.now().toString(36);
+  await paySave(how);
+  try {
+    const [j] = await Promise.all([payApi('/pay', { how, ref: 'cp' + Date.now().toString(36) }), loadStripe()]);
+    payDrop();
+    const card = document.querySelector('#sheet .sheet-card');
+    if (!card) return;
+    card.classList.add('pay-sheet');
+    card.innerHTML = `<div class="pay-hd"><b>${how === 'm' ? 'C-Plié Premium · 4,99 €/mois' : 'Ce courrier · 1,99 €'}</b><button class="iconbtn" data-act="paycancel" aria-label="Fermer">${I('x', 20)}</button></div><div class="pay-co" id="pay-co"><span class="pay-spin" aria-hidden="true"></span></div><p class="pay-ft">${I('lock', 12, 'currentColor', 2.4)}Paiement sécurisé par Stripe · mode test</p>`;
+    PAYCO = await Stripe(j.pk).createEmbeddedCheckoutPage({ fetchClientSecret: async () => j.clientSecret, onComplete: () => payDone(j.id) });
+    PAYCO.mount('#pay-co');
+  } catch (e) { // serveur ou Stripe injoignable : page de paiement Stripe classique
+    payDrop(); location.href = PAY[how] + '?client_reference_id=cp' + Date.now().toString(36);
+  }
 }
-const PAID = (() => { // retour de Stripe : ?paye=1 (1 courrier) ou ?paye=premium
+async function payDone(sid) { // Stripe dit « fini » : on vérifie auprès du serveur avant de débloquer
+  let r; try { r = await payApi('/pay/check', { sid }); } catch (e) {}
+  payDrop();
+  if (!r || !r.paid) { closeSheet(); return toast('Paiement non confirmé. Rien n\'a été débité.', false); }
+  if (r.how === 'm') { S.premium = true; ls.set('cplie-premium', '1'); if (r.customer) ls.set('cplie-cus', r.customer); }
+  payDB('readwrite', st => st.delete('k'));
+  S.justPaid = r.how; cvUnlocked(r.how);
+}
+async function paySave(how) {
+  const R = S.real, c = pwCtx();
+  return payDB('readwrite', st => st.put({ t: Date.now(), how, ctx: c, doc: S.doc,
+    real: c === 'real' && R ? { data: R.data, lang: R.lang, demo: R.demo || null, dosId: R.dosId || null, dosH: R.dosH, pages: (R.pages || []).map(p => ({ blob: p.blob, quad: p.quad })) } : null }, 'k'));
+}
+const SID = (() => { try { const v = new URLSearchParams(location.search).get('sid'); if (v && /^cs_\w+$/.test(v)) { history.replaceState(null, '', location.pathname); return v; } } catch (e) {} return null; })();
+const PAIDL = (() => { // retour d'un lien de paiement (secours) : ?paye=1 (1 courrier) ou ?paye=premium
   let v; try { v = new URLSearchParams(location.search).get('paye'); } catch (e) {}
   if (v !== '1' && v !== 'premium') return null;
   const how = v === 'premium' ? 'm' : 'u';
@@ -686,7 +716,15 @@ const PAID = (() => { // retour de Stripe : ?paye=1 (1 courrier) ou ?paye=premiu
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
   return how;
 })();
+async function payBackSid() { // retour après un moyen de paiement qui redirige (rare)
+  let r; try { r = await payApi('/pay/check', { sid: SID }); } catch (e) {}
+  if (!r || !r.paid) return toast('Paiement non confirmé. Rien n\'a été débité.', false);
+  if (r.how === 'm') { ls.set('cplie-premium', '1'); if (r.customer) ls.set('cplie-cus', r.customer); } else ls.set('cplie-credits', String(credits() + 1));
+  PAIDX = r.how; return payBack();
+}
+let PAIDX = null;
 async function payBack() {
+  const PAID = PAIDX || PAIDL;
   const sv = await payDB('readwrite', st => st.get('k')); payDB('readwrite', st => st.delete('k'));
   const fresh = sv && Date.now() - sv.t < 3 * 3600e3 && sv.how === PAID;
   if (PAID === 'm') S.premium = true;
@@ -3336,9 +3374,10 @@ app.addEventListener('click', e => {
     }
     case 'paywall': S.after = ds.from === 'profil' ? 'stay' : S.doc === 'amende' ? null : 'solutions'; return sheet(paywall());
     case 'plan': { S.plan = ds.p; const c = document.querySelector('#sheet .sheet-card'); if (!c) return sheet(paywall()); c.innerHTML = paywall(); c.firstElementChild.classList.add('cv-still'); return; }
+    case 'paycancel': payDrop(); return closeSheet();
     case 'subscribe': { const how = (S.plan || 'm') === 'm' || pwCtx() === 'profil' ? 'm' : 'u'; return realPay() ? payStart(how) : cvUnlocked(how); }
     case 'usefree': return cvUnlocked('free');
-    case 'unsub': S.premium = false; ls.set('cplie-premium', null); toast('Premium arrêté sur ce téléphone (mode test)'); return rerender();
+    case 'unsub': if (ls.get('cplie-cus')) { toast('Ouverture de ton abonnement…'); return void payApi('/pay/portal', { customer: ls.get('cplie-cus') }).then(r => { location.href = r.url; }).catch(() => toast('Impossible pour le moment. Réessaie.', false)); } S.premium = false; ls.set('cplie-premium', null); toast('Premium arrêté sur ce téléphone (mode test)'); return rerender();
     case 'attdel': { const key = S.doc + S.sol + ds.k; (S.att[key] || []).splice(+ds.i, 1); return rerender(); }
     case 'share': {
       const files = needs().flatMap(n => attOf(n.k));
@@ -3362,7 +3401,7 @@ app.addEventListener('click', e => {
     }
     case 'paid': closeSheet(); S.sent.amende = 'Payée'; S.doc = 'amende'; return go('regle', 0);
     case 'contest': return sheet(`<div class="sh-ic amber">${I('scale', 24, '#9A5B00', 2.2)}</div><h3>Pourquoi tu n'es pas d'accord ?</h3><p>Chaque cas a sa démarche. Choisis le tien.</p><div class="who-list">${WHO.slice(1).map((w, j) => `<button class="who-row" data-who="${j + 1}"><span class="si" style="background:${w.bg}">${I(w.i, 20, w.fg, 2.2)}</span><span class="rt"><b>${w.t}</b><small>${w.s}</small></span>${I('chevron-right', 18, '#A79FC4')}</button>`).join('')}</div><button class="btn ghost" data-act="close">Plus tard</button>`);
-    case 'close': return closeSheet();
+    case 'close': payDrop(); return closeSheet();
     case 'remind': S.reminders = !S.reminders; toast(S.reminders ? 'Rappels activés : 7 jours avant et la veille' : 'Rappels désactivés', S.reminders); return rerender();
     case 'big': S.big = !S.big; return rerender();
     case 'restart': Object.assign(S, { stack: [], sent: {}, premium: false, freeUsed: null, gains: [], plan: 'm', sol: 0, months: 6, doc: 'caf', scanDoc: 'caf', selDay: null, calY: 2026, calM: 11 }); S.screen = 'bienvenue'; return render(0);
@@ -3582,5 +3621,8 @@ function pubBoot() {
 if (ls.get('cplie-premium') === '1') S.premium = true;
 render(null);
 pubBoot();
-if (PAID) payBack();
+if (PAIDL) payBack(); else if (SID) payBackSid();
+else if (ls.get('cplie-cus')) payApi('/pay/premium', { customer: ls.get('cplie-cus') }).then(r => { // l'abonnement est-il toujours actif ?
+  if (!!r.active === !!S.premium) return; S.premium = !!r.active; ls.set('cplie-premium', r.active ? '1' : null); rerender();
+}).catch(() => {});
 

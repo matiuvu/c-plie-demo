@@ -209,3 +209,13 @@ html.dark .cl-g{color:#5EF2BE}
 /* Paiement Stripe */
 .cv-safe i{background:#22C55E}
 .cv-pay.busy{opacity:.7;pointer-events:none}
+/* Paiement intégré (formulaire Stripe dans un panneau) */
+.sheet-card.pay-sheet{height:94%;max-height:94%;padding:10px 0 0;gap:0;background:#fff;color:#1B1340}
+.pay-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 12px 8px 20px;border-bottom:1px solid rgba(21,17,43,.08)}
+.pay-hd b{font-size:15px}
+.pay-hd .iconbtn{color:#1B1340}
+.pay-co{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.pay-co>.pay-spin{position:absolute;left:50%;top:80px;margin-left:-20px}
+.pay-spin{display:block;width:40px;height:40px;border-radius:50%;border:4px solid rgba(21,17,43,.1);border-top-color:#6A3DFF;animation:paySpin .9s linear infinite}
+@keyframes paySpin{to{transform:rotate(360deg)}}
+.pay-ft{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 0 calc(12px + env(safe-area-inset-bottom));font-size:11.5px;color:#6B6585;border-top:1px solid rgba(21,17,43,.06)}
