@@ -774,7 +774,7 @@ function cvCelebrate(o, then) {
           <div class="cl-pn bot"><div class="cl-f">${face}</div><div class="cl-b"></div></div>
           <span class="cl-sheen"></span>
         </div>
-        <span class="cl-seal">${brandIcon(48)}</span>
+        <span class="cl-seal">${brandIcon(40)}</span>
       </div>
       <h2 class="cl-t"><span>${C.t}</span></h2>
       <p class="cl-s">${o.sub || (o.prem ? C.sP : C.s)}</p>
