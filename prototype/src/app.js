@@ -698,7 +698,7 @@ async function payBack() {
     return cvUnlocked(PAID);
   }
   S.after = 'stay'; S.stack = []; S.screen = 'accueil'; render(null);
-  cvCelebrate({ prem: PAID === 'm', sub: PAID === 'm' ? pwT('premS') : 'Ton prochain courrier est déjà payé.' });
+  cvCelebrate({ prem: PAID === 'm', test: true, cta: CEL.fr.next, sub: PAID === 'm' ? 'Bienvenue dans Premium. Tous tes courriers sont couverts.' : 'Ton prochain courrier est déjà payé.', pay: PAID === 'm' ? '' : '1,99 € · confirmé' });
 }
 const freeLeft = () => false; // décision fondateur : rien d'offert (1,99 € le courrier ou abonnement)
 /* Le gain de CE courrier : uniquement ce que l'analyse a trouvé (jamais inventé) */
@@ -747,35 +747,62 @@ function cvLog() {
   if (!S.gains.some(x => x.key === key)) S.gains.push({ key, g, t });
   return g;
 }
-/* Moment de célébration : sceau qui se dessine, éclats, montant gagné. Toucher = passer. */
+/* Moment de célébration : le courrier se plie en trois et reçoit le sceau C-Plié (« c'est plié »).
+   o = { prem, g, gl, pay, sub, cta } ; then() = suite (après le bouton). */
+const CEL = {
+  fr: { t: 'C\'est plié.', s: 'Ta solution est prête.', sP: 'Bienvenue dans Premium.', on: 'Sur ce courrier', offer: 'Ton offre', premOn: 'Premium · actif', pay: 'Paiement', go: 'Voir ma solution', next: 'Continuer', test: 'Mode test : aucune vraie carte débitée.' },
+  en: { t: 'Sorted.', s: 'Your solution is ready.', sP: 'Welcome to Premium.', on: 'On this letter', offer: 'Your plan', premOn: 'Premium · active', pay: 'Payment', go: 'See my solution', next: 'Continue', test: 'Test mode: no real card charged.' },
+  ar: { t: 'تمّ.', s: 'حلّك جاهز.', sP: 'مرحبًا بك في Premium.', on: 'في هذه الرسالة', offer: 'اشتراكك', premOn: 'Premium · مفعّل', pay: 'الدفع', go: 'اعرض الحل', next: 'متابعة', test: 'وضع تجريبي: لم تُخصم أي بطاقة.' },
+  es: { t: 'Listo.', s: 'Tu solución está lista.', sP: 'Bienvenido a Premium.', on: 'En esta carta', offer: 'Tu plan', premOn: 'Premium · activo', pay: 'Pago', go: 'Ver mi solución', next: 'Continuar', test: 'Modo prueba: no se cobró ninguna tarjeta.' }
+};
 function cvCelebrate(o, then) {
-  const T = pwT, host = document.getElementById('app'); let done = false;
+  const lg = pwLang(), C = CEL[lg] || CEL.fr, host = document.getElementById('app'); let done = false;
   const el = document.createElement('div');
-  el.className = 'cv-cel'; el.setAttribute('role', 'status'); el.dir = langOf(pwLang())[3] ? 'rtl' : 'ltr';
-  el.innerHTML = `<div class="cv-cel-in">
-      <span class="cv-ring" aria-hidden="true"></span><span class="cv-ring r2" aria-hidden="true"></span>
-      <span class="cv-burst" aria-hidden="true">${Array.from({ length: 16 }, (_, k) => `<i style="--a:${k * 22.5}deg;--d:${92 + (k % 3) * 26}px;--c:${['#8B6BFF', '#3EF0B0', '#FFD35C', '#fff'][k % 4]}"></i>`).join('')}</span>
-      <svg class="cv-check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M19 33.5l9 9 17-19"/></svg>
-      ${o.prem ? `<span class="cv-pbadge"><i></i>Premium<i></i></span>` : ''}
-      <b class="cv-ct">${o.title || T('plie')}</b>
-      <span class="cv-cs">${o.sub || T('unl')}</span>
-      ${o.g ? `<span class="cv-cg"><em dir="ltr">${pwEur(o.g)}</em><small>${o.what || T('ev')}</small></span>` : ''}
-    </div><span class="cv-skip">${T('skip')}</span>`;
+  el.className = 'cv-cel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', C.t); el.dir = langOf(lg)[3] ? 'rtl' : 'ltr';
+  const face = `<i class="cl-l w1"></i><i class="cl-l"></i><i class="cl-l w2"></i>`;
+  const rows = [
+    o.g ? `<div class="cl-row"><span>${C.on}</span><b class="cl-g" dir="ltr">${pwEur(o.g)}<small>${o.gl || ''}</small></b></div>` : '',
+    o.prem ? `<div class="cl-row"><span>${C.offer}</span><b class="cl-p">${I('crown', 14, 'currentColor', 2.2)}${C.premOn}</b></div>` : '',
+    o.pay ? `<div class="cl-row"><span>${C.pay}</span><b>${I('check', 14, 'currentColor', 2.8)}${o.pay}</b></div>` : ''
+  ].join('');
+  el.innerHTML = `<div class="cl-glow" aria-hidden="true"></div>
+    <div class="cl-in">
+      <div class="cl-stage" aria-hidden="true">
+        <div class="cl-paper">
+          <div class="cl-pn top"><div class="cl-f">${`<i class="cl-hd"></i>` + face}</div><div class="cl-b"></div></div>
+          <div class="cl-pn mid"><div class="cl-f"><i class="cl-l w1"></i><i class="cl-hl"></i><i class="cl-l w2"></i></div></div>
+          <div class="cl-pn bot"><div class="cl-f">${face}</div><div class="cl-b"></div></div>
+          <span class="cl-sheen"></span>
+        </div>
+        <span class="cl-seal">${brandIcon(34)}</span>
+      </div>
+      <h2 class="cl-t"><span>${C.t}</span></h2>
+      <p class="cl-s">${o.sub || (o.prem ? C.sP : C.s)}</p>
+      ${rows ? `<div class="cl-card">${rows}</div>` : ''}
+    </div>
+    <div class="cl-foot">
+      <button class="btn cl-go">${o.cta || C.go}${I('arrow-right', 18, '#fff', 2.4)}</button>
+      ${o.test ? `<small>${C.test}</small>` : ''}
+    </div>`;
   const end = () => { if (done) return; done = true; el.classList.add('bye'); then && then(); setTimeout(() => el.remove(), 420); };
-  el.addEventListener('click', end);
+  el.querySelector('.cl-go').addEventListener('click', end);
   host.appendChild(el);
-  setTimeout(end, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1200 : 2300);
+  try { navigator.vibrate && navigator.vibrate([0, 1150, 18]); } catch (e) {}
 }
 /* Après paiement / courrier offert : où aller */
 function cvUnlocked(how) {
-  const c = pwCtx(), g = cvLog(), prem = how === 'm', sens = pwGain().sens, what = sens === 'recupere' ? pwT('rec') : sens === 'economise' ? pwT('eco') + ' sur ce courrier' : pwT('ev');
+  const c = pwCtx(), g = cvLog(), prem = how === 'm', sens = pwGain().sens, lg = pwLang();
+  const gl = { fr: { recupere: 'à récupérer', economise: 'économisés', evite: 'évités' }, en: { recupere: 'to get back', economise: 'saved', evite: 'avoided' }, es: { recupere: 'por recuperar', economise: 'ahorrados', evite: 'evitados' }, ar: { recupere: 'تسترجعها', economise: 'توفّرها', evite: 'تتجنّبها' } }[lg] || {};
+  const paid = realPay(), test = paid;
+  const pay = !paid ? (lg === 'fr' ? 'Exemple · offert' : '—') : prem ? '' : (lg === 'fr' ? '1,99 € · confirmé' : '€1.99 ✓');
   if (c === 'real') { S.real.paid = true; if (how === 'free' && !S.real.demo) S.freeUsed = 'reel'; }
   else if (how !== 'm' && c === 'doc') S.freeUsed = S.doc;
   if (prem) S.premium = true;
   closeSheet();
   const amende = c === 'doc' && S.doc === 'amende';
   if (amende) S.reminders = true;
-  cvCelebrate({ prem, what, g: c === 'profil' ? 0 : g, sub: prem && c !== 'profil' ? 'Tous tes courriers sont débloqués' : amende ? pwT('remind') : c === 'profil' ? pwT('premS') : null }, () => {
+  const C = CEL[lg] || CEL.fr;
+  cvCelebrate({ prem, g: c === 'profil' ? 0 : g, gl: gl[sens || 'evite'], pay, test, sub: amende ? pwT('remind') : null, cta: c === 'real' || c === 'doc' && !amende ? C.go : C.next }, () => {
     if (c === 'real') return openDossier();
     if (c === 'profil' || amende) return rerender();
     go(S.after || 'solutions');
