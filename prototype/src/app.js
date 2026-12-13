@@ -687,7 +687,7 @@ async function payStart(how) {
     const card = document.querySelector('#sheet .sheet-card');
     if (!card) return;
     card.classList.add('pay-sheet');
-    card.innerHTML = `<div class="pay-hd"><b>${how === 'm' ? 'C-Plié Premium · 4,99 €/mois' : 'Ce courrier · 1,99 €'}</b><button class="iconbtn" data-act="paycancel" aria-label="Fermer">${I('x', 20)}</button></div><div class="pay-co"><span class="pay-spin" aria-hidden="true"></span><div id="pay-co"></div></div><p class="pay-ft">${I('lock', 12, 'currentColor', 2.4)}Paiement sécurisé par Stripe · mode test</p>`;
+    card.innerHTML = `<div class="pay-hd"><span class="pay-lg">${brandIcon(36)}</span><span class="pay-tt"><b>${how === 'm' ? 'C-Plié Premium' : 'Solution de ce courrier'}</b><small>${how === 'm' ? '4,99 € par mois · sans engagement' : '1,99 € · paiement unique'}</small></span><button class="pay-x" data-act="paycancel" aria-label="Fermer">${I('x', 18, 'currentColor', 2.4)}</button></div><div class="pay-co"><span class="pay-spin" aria-hidden="true"></span><div id="pay-co"></div></div><p class="pay-ft">${I('lock', 12, 'currentColor', 2.4)}Paiement sécurisé par Stripe · mode test</p>`;
     PAYCO = await Stripe(j.pk).createEmbeddedCheckoutPage({ fetchClientSecret: async () => j.clientSecret, onComplete: () => payDone(j.id) });
     PAYCO.mount('#pay-co');
   } catch (e) { // serveur ou Stripe injoignable : page de paiement Stripe classique
