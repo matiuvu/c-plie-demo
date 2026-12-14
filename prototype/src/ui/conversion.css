@@ -227,10 +227,19 @@ html.dark .cl-g{color:#5EF2BE}
 .pay-spin{display:block;width:40px;height:40px;border-radius:50%;border:4px solid rgba(21,17,43,.1);border-top-color:#6A3DFF;animation:paySpin .9s linear infinite}
 @keyframes paySpin{to{transform:rotate(360deg)}}
 .pay-ft,html.dark #sheet .pay-ft{margin:0;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 0 calc(12px + env(safe-area-inset-bottom));font-size:11.5px;color:#6B6585;border-top:1px solid rgba(21,17,43,.06)}
-/* Bouton Google Pay / Apple Pay (page Stripe) au-dessus du formulaire carte */
-#sheet .pay-w{padding:12px 16px 10px;background:#fff}
-#sheet .pay-wb{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:50px;border:0;border-radius:14px;background:#0B0B10;color:#fff;font:700 15.5px/1 'Onest',system-ui,sans-serif;letter-spacing:-.005em;box-shadow:0 10px 22px -14px rgba(0,0,0,.8);transition:transform .15s}
-#sheet .pay-wb:active{transform:scale(.98)}
-#sheet .pay-wb.busy{opacity:.6}
-#sheet .pay-or{display:flex;align-items:center;gap:10px;margin:12px 2px 0;font-size:12px;color:#8E88A8}
+/* Paiement 1 toucher : Express Checkout en haut, puis e-mail + carte */
+#sheet .pay-in{padding:16px 16px 20px;display:flex;flex-direction:column;gap:14px;opacity:0;transition:opacity .35s}
+#sheet .pay-co.ready .pay-in{opacity:1}
+#sheet .pay-co.ready>.pay-spin{display:none}
+#sheet .pay-ex{display:none}
+#sheet .pay-ex.on{display:block;animation:payIn .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes payIn{from{opacity:0;transform:translateY(6px)}}
+#sheet .pay-or{display:flex;align-items:center;gap:10px;margin:0 2px;font-size:12px;color:#8E88A8}
+#sheet .pay-or[hidden]{display:none}
 #sheet .pay-or::before,#sheet .pay-or::after{content:'';flex:1;height:1px;background:rgba(21,17,43,.1)}
+#sheet .pay-err{margin:0;padding:10px 12px;border-radius:12px;background:#FDECEC;color:#B42318;font-size:13px;line-height:1.4}
+#sheet .pay-err[hidden]{display:none}
+#sheet .pay-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;margin-top:2px;border:0;border-radius:14px;background:linear-gradient(135deg,#6D3BFF,#5B2EF5);color:#fff;font:700 16px/1 'Onest',system-ui,sans-serif;box-shadow:0 12px 24px -14px rgba(91,46,245,.9);transition:transform .15s,opacity .2s}
+#sheet .pay-go:active{transform:scale(.98)}
+#sheet .pay-go:disabled{opacity:.45;box-shadow:none}
+#sheet .pay-go.busy{opacity:.7}

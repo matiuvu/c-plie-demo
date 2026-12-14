@@ -47,7 +47,9 @@ async function pay(path, req, env, out) {
         'line_items[0][price]': P[how], 'line_items[0][quantity]': '1',
         'managed_payments[enabled]': 'true', locale: 'fr'
       };
-      if (b.page === 1) { // page Stripe (Google Pay / Apple Pay) puis retour automatique dans l'appli
+      if (b.v === 'e') { // paiement 1 toucher (Express Checkout + carte), Stripe classique : C-Plié vendeur officiel
+        f['managed_payments[enabled]'] = 'false'; f.ui_mode = 'elements'; f.return_url = siteOf(req) + '?sid={CHECKOUT_SESSION_ID}';
+      } else if (b.page === 1) { // page Stripe (Google Pay / Apple Pay) puis retour automatique dans l'appli
         f.ui_mode = 'hosted_page'; f.success_url = siteOf(req) + '?sid={CHECKOUT_SESSION_ID}'; f.cancel_url = siteOf(req);
       } else { f.redirect_on_completion = 'if_required'; f.return_url = siteOf(req) + '?sid={CHECKOUT_SESSION_ID}'; }
       if (typeof b.ref === 'string' && /^[\w-]{1,100}$/.test(b.ref)) f.client_reference_id = b.ref;
