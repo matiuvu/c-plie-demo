@@ -45,13 +45,15 @@ async function pay(path, req, env, out) {
       const f = {
         ui_mode: 'embedded_page', mode: how === 'm' ? 'subscription' : 'payment',
         'line_items[0][price]': P[how], 'line_items[0][quantity]': '1',
-        'managed_payments[enabled]': 'true', redirect_on_completion: 'if_required',
-        return_url: siteOf(req) + '?sid={CHECKOUT_SESSION_ID}', locale: 'fr'
+        'managed_payments[enabled]': 'true', locale: 'fr'
       };
+      if (b.page === 1) { // page Stripe (Google Pay / Apple Pay) puis retour automatique dans l'appli
+        f.ui_mode = 'hosted_page'; f.success_url = siteOf(req) + '?sid={CHECKOUT_SESSION_ID}'; f.cancel_url = siteOf(req);
+      } else { f.redirect_on_completion = 'if_required'; f.return_url = siteOf(req) + '?sid={CHECKOUT_SESSION_ID}'; }
       if (typeof b.ref === 'string' && /^[\w-]{1,100}$/.test(b.ref)) f.client_reference_id = b.ref;
       if (typeof b.email === 'string' && b.email.length < 200 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) f.customer_email = b.email;
       const s = await stripe(env, 'checkout/sessions', f);
-      return out({ clientSecret: s.client_secret, id: s.id, pk: env.STRIPE_PK });
+      return out(b.page === 1 ? { url: s.url, id: s.id } : { clientSecret: s.client_secret, id: s.id, pk: env.STRIPE_PK });
     }
     if (path === '/pay/check') { // le paiement est-il vraiment passé ? (demandé à Stripe)
       if (typeof b.sid !== 'string' || !/^cs_[\w]+$/.test(b.sid)) return out({ code: 'bad_request' }, 400);

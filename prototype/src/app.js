@@ -677,6 +677,13 @@ const payApi = (path, body) => fetch(PAY_API + path, { method: 'POST', headers: 
 let stripeJs = null;
 const loadStripe = () => stripeJs || (stripeJs = new Promise((ok, ko) => { if (window.Stripe) return ok(); const t = document.createElement('script'); t.src = 'https://js.stripe.com/endive/stripe.js'; t.onload = ok; t.onerror = () => { stripeJs = null; ko(new Error('stripe.js')); }; document.head.appendChild(t); }));
 function payDrop() { if (PAYCO) { try { PAYCO.destroy(); } catch (e) {} PAYCO = null; } }
+/* Google Pay / Apple Pay : absents du formulaire intégré avec Managed Payments → bouton vers la page Stripe, retour automatique (?sid=) */
+const WALLET = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Apple Pay' : /Android/.test(navigator.userAgent) ? 'Google Pay' : '';
+async function payWallet(b) {
+  b.disabled = true; b.classList.add('busy');
+  try { const j = await payApi('/pay', { how: b.dataset.how, page: 1, ref: 'cp' + Date.now().toString(36) }); if (!j.url) throw new Error('url'); payDrop(); location.href = j.url; }
+  catch (e) { b.disabled = false; b.classList.remove('busy'); toast('Connexion impossible. Réessaie, ou paie par carte juste en dessous.', false); }
+}
 /* Paiement DANS l'appli : le formulaire Stripe (carte, Google Pay, Apple Pay…) s'ouvre en panneau, sans quitter C-Plié */
 async function payStart(how) {
   const b = document.querySelector('#sheet .cv-pay'); if (b) { b.disabled = true; b.classList.add('busy'); }
@@ -687,7 +694,7 @@ async function payStart(how) {
     const card = document.querySelector('#sheet .sheet-card');
     if (!card) return;
     card.classList.add('pay-sheet');
-    card.innerHTML = `<div class="pay-hd"><span class="pay-lg">${brandIcon(36)}</span><span class="pay-tt"><b>${how === 'm' ? 'C-Plié Premium' : 'Solution de ce courrier'}</b><small>${how === 'm' ? '4,99 € par mois · sans engagement' : '1,99 € · paiement unique'}</small></span><button class="pay-x" data-act="paycancel" aria-label="Fermer">${I('x', 18, 'currentColor', 2.4)}</button></div><div class="pay-co"><span class="pay-spin" aria-hidden="true"></span><div id="pay-co"></div></div><p class="pay-ft">${I('lock', 12, 'currentColor', 2.4)}Paiement sécurisé par Stripe · mode test</p>`;
+    card.innerHTML = `<div class="pay-hd"><span class="pay-lg">${brandIcon(36)}</span><span class="pay-tt"><b>${how === 'm' ? 'C-Plié Premium' : 'Solution de ce courrier'}</b><small>${how === 'm' ? '4,99 € par mois · sans engagement' : '1,99 € · paiement unique'}</small></span><button class="pay-x" data-act="paycancel" aria-label="Fermer">${I('x', 18, 'currentColor', 2.4)}</button></div>${WALLET ? `<div class="pay-w"><button class="pay-wb" data-act="paywallet" data-how="${how}">${I('wallet', 18, 'currentColor', 2.2)}Payer avec ${WALLET}</button><p class="pay-or"><span>ou par carte, sans quitter C-Plié</span></p></div>` : ''}<div class="pay-co"><span class="pay-spin" aria-hidden="true"></span><div id="pay-co"></div></div><p class="pay-ft">${I('lock', 12, 'currentColor', 2.4)}Paiement sécurisé par Stripe · mode test</p>`;
     PAYCO = await Stripe(j.pk).createEmbeddedCheckoutPage({ fetchClientSecret: async () => j.clientSecret, onComplete: () => payDone(j.id) });
     PAYCO.mount('#pay-co');
   } catch (e) { // serveur ou Stripe injoignable : page de paiement Stripe classique
@@ -3398,6 +3405,7 @@ app.addEventListener('click', e => {
     case 'paywall': S.after = ds.from === 'profil' ? 'stay' : S.doc === 'amende' ? null : 'solutions'; return sheet(paywall());
     case 'plan': { S.plan = ds.p; const c = document.querySelector('#sheet .sheet-card'); if (!c) return sheet(paywall()); c.innerHTML = paywall(); c.firstElementChild.classList.add('cv-still'); return; }
     case 'paycancel': payDrop(); return closeSheet();
+    case 'paywallet': return payWallet(b);
     case 'subscribe': { const how = (S.plan || 'm') === 'm' || pwCtx() === 'profil' ? 'm' : 'u'; return realPay() ? payStart(how) : cvUnlocked(how); }
     case 'usefree': return cvUnlocked('free');
     case 'unsub': if (ls.get('cplie-cus')) { toast('Ouverture de ton abonnement…'); return void payApi('/pay/portal', { customer: ls.get('cplie-cus') }).then(r => { location.href = r.url; }).catch(() => toast('Impossible pour le moment. Réessaie.', false)); } S.premium = false; ls.set('cplie-premium', null); toast('Premium arrêté sur ce téléphone (mode test)'); return rerender();
