@@ -676,7 +676,42 @@ let PAYCO = null; // formulaire Stripe affiché
 const payApi = (path, body) => fetch(PAY_API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(r => r.json().then(j => r.ok ? j : Promise.reject(j)));
 let stripeJs = null;
 const loadStripe = () => stripeJs || (stripeJs = new Promise((ok, ko) => { if (window.Stripe) return ok(); const t = document.createElement('script'); t.src = 'https://js.stripe.com/endive/stripe.js'; t.onload = ok; t.onerror = () => { stripeJs = null; ko(new Error('stripe.js')); }; document.head.appendChild(t); }));
-function payDrop() { if (PAYCO) { try { PAYCO.destroy(); } catch (e) {} PAYCO = null; } }
+function payDrop() { if (PAYCO) { try { PAYCO.destroy(); } catch (e) {} PAYCO = null; } quickDrop(); }
+/* Bouton Google Pay / Apple Pay DIRECTEMENT dans le panneau « Passer à Premium » : 1 toucher = la fenêtre Google Pay.
+   (Aucun site ne peut l'ouvrir tout seul : le navigateur exige que le client touche ce bouton.) Sans portefeuille : bouton habituel → panneau carte. */
+let QUICK = null, quickN = 0;
+function quickDrop() { if (QUICK) { try { QUICK.destroy(); } catch (e) {} QUICK = null; } }
+async function pwQuick() {
+  quickDrop();
+  const slot = document.getElementById('cv-ex'), btn = document.querySelector('#sheet .cv-pay');
+  if (!slot || !btn || !realPay() || !window.isSecureContext) return;
+  const how = (S.plan || 'm') === 'm' || pwCtx() === 'profil' ? 'm' : 'u', me = ++quickN;
+  try {
+    const [j] = await Promise.all([payApi('/pay', { how, v: 'e', ref: 'cp' + Date.now().toString(36) }), loadStripe()]);
+    if (me !== quickN || !document.getElementById('cv-ex') || !j.clientSecret) return;
+    const co = Stripe(j.pk).initCheckoutElementsSdk({ clientSecret: j.clientSecret, elementsOptions: { appearance: { variables: { borderRadius: '16px' } } } });
+    const wt = document.documentElement.classList.contains('dark') ? 'white' : 'black';
+    const ex = co.createExpressCheckoutElement({ buttonHeight: 54, buttonType: { googlePay: 'pay', applePay: 'buy' }, buttonTheme: { googlePay: wt, applePay: wt }, paymentMethods: { link: 'never', paypal: 'never', amazonPay: 'never', klarna: 'never' }, layout: { maxColumns: 1, overflow: 'never' } });
+    QUICK = { destroy() { try { ex.destroy(); } catch (e) {} } };
+    ex.mount('#cv-ex');
+    ex.on('availablepaymentmethodschange', ({ paymentMethods }) => {
+      const on = paymentMethods && (paymentMethods.googlePay || paymentMethods.applePay), s2 = document.getElementById('cv-ex'), b2 = document.querySelector('#sheet .cv-pay');
+      if (!s2 || !b2) return;
+      s2.hidden = !on; b2.classList.toggle('cv-pay-alt', !!on);
+      if (on) b2.textContent = 'Autre moyen de paiement';
+    });
+    let saved = null;
+    ex.on('click', ev => { saved = paySave(how); ev.resolve(); });
+    const la = await co.loadActions();
+    if (la.type !== 'success') return;
+    ex.on('confirm', async ev => {
+      await (saved || paySave(how));
+      const r = await la.actions.confirm({ expressCheckoutConfirmEvent: ev, redirect: 'if_required' });
+      if (r && r.type === 'success') { closeSheet(); return payDone(j.id); }
+      console.warn('paiement refusé', JSON.stringify(r && r.error || r)); toast((r && r.error && r.error.message) || 'Paiement non abouti. Rien n\'a été débité.', false);
+    });
+  } catch (e) { console.warn('bouton 1 toucher indisponible', e && e.message); }
+}
 /* Paiement DANS l'appli, Stripe classique (« Checkout elements ») :
    en haut le bouton 1 toucher (Google Pay / Apple Pay / Link, selon le téléphone), en dessous l'e-mail + la carte. */
 const PAY_LOOK = { theme: 'stripe', variables: { colorPrimary: '#5B2EF5', colorText: '#15112B', colorTextSecondary: '#6A6485', colorDanger: '#D6342B', borderRadius: '12px', fontFamily: 'Onest, system-ui, sans-serif', spacingUnit: '4px' }, rules: { '.Input': { boxShadow: 'none', borderColor: 'rgba(21,17,43,.14)' }, '.Input:focus': { borderColor: '#5B2EF5', boxShadow: '0 0 0 3px rgba(91,46,245,.15)' } } };
@@ -802,6 +837,7 @@ function paywall() {
     <button class="linkbtn cv-alt" data-act="subscribe">${T('goPrem')}${I('arrow-right', 15, 'currentColor', 2.4)}</button>`
     : `${c === 'profil' ? '' : plans}
     ${list(inc)}
+    <div class="cv-ex" id="cv-ex" hidden></div>
     <button class="btn cv-pay" data-act="subscribe">${plan === 'm' ? T('payM') : T('payU')}</button>
     <p class="cv-after">${T('foot')}</p>`;
   return `<div class="pw cv-pw ${free ? 'is-free' : ''}" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${lg}">
@@ -3288,7 +3324,7 @@ app.addEventListener('click', e => {
   const b = e.target.closest('[data-go],[data-act],[data-tab],[data-sol],[data-scan],[data-open],[data-day],[data-cal],[data-months]');
   if (!b) return;
   const ds = b.dataset;
-  if (ds.go && (ds.go === 'solutions' || ds.go === 'reponse') && S.screen === 'resultat' && !unlocked()) { S.after = ds.go; return sheet(paywall()); }
+  if (ds.go && (ds.go === 'solutions' || ds.go === 'reponse') && S.screen === 'resultat' && !unlocked()) { S.after = ds.go; return (sheet(paywall()), pwQuick()); }
   if (ds.go) { if (ds.close) closeSheet(); if (ds.go === 'scan') { S.fileName = null; if (S.screen !== 'scan') resetPages(); } if (ds.reset) S.stack = []; return go(ds.go, ds.go === 'accueil' && ds.reset ? 0 : 1); }
   if (ds.tab) { S.stack = []; const from = S.screen; S.screen = ds.tab; S.selDay = null; return render(0); }
   if (ds.sol !== undefined) { S.sol = +ds.sol; return rerender(); }
@@ -3345,7 +3381,7 @@ app.addEventListener('click', e => {
       if (freeDemo(R)) { R.paid = true; return openDossier(); }
       if (R && R.data && R.data.courrier !== false && !R.bench && !R.dossier && !R.paid && !S.premium) {
         if (useCredit()) { R.paid = true; toast('Courrier payé : solution débloquée'); return openDossier(); }
-        S.after = 'dossier'; return sheet(paywall());
+        S.after = 'dossier'; return (sheet(paywall()), pwQuick());
       }
       return openDossier();
     }
@@ -3426,8 +3462,8 @@ app.addEventListener('click', e => {
     case 'importdemo': {
       closeSheet(); return setTimeout(() => startDemoReal(), 250);
     }
-    case 'paywall': S.after = ds.from === 'profil' ? 'stay' : S.doc === 'amende' ? null : 'solutions'; return sheet(paywall());
-    case 'plan': { S.plan = ds.p; const c = document.querySelector('#sheet .sheet-card'); if (!c) return sheet(paywall()); c.innerHTML = paywall(); c.firstElementChild.classList.add('cv-still'); return; }
+    case 'paywall': S.after = ds.from === 'profil' ? 'stay' : S.doc === 'amende' ? null : 'solutions'; return (sheet(paywall()), pwQuick());
+    case 'plan': { S.plan = ds.p; const c = document.querySelector('#sheet .sheet-card'); if (!c) return (sheet(paywall()), pwQuick()); c.innerHTML = paywall(); c.firstElementChild.classList.add('cv-still'); pwQuick(); return; }
     case 'paycancel': payDrop(); return closeSheet();
     case 'payconfirm': return payConfirm(b);
     case 'subscribe': { const how = (S.plan || 'm') === 'm' || pwCtx() === 'profil' ? 'm' : 'u'; return realPay() ? payStart(how) : cvUnlocked(how); }

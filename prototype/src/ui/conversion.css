@@ -243,3 +243,8 @@ html.dark .cl-g{color:#5EF2BE}
 #sheet .pay-go:active{transform:scale(.98)}
 #sheet .pay-go:disabled{opacity:.45;box-shadow:none}
 #sheet .pay-go.busy{opacity:.7}
+/* Panneau « Passer à Premium » : bouton Google Pay / Apple Pay en premier */
+.cv-ex{margin-top:4px;min-height:54px;animation:payIn .4s cubic-bezier(.2,.8,.2,1) both}
+.cv-ex[hidden]{display:none}
+.cv-pay.cv-pay-alt{margin-top:0;height:46px;background:none!important;box-shadow:none!important;color:var(--dk,#15112B);font-size:14.5px;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(127,120,160,.5)}
+html.dark .cv-pay.cv-pay-alt{color:#F4F1FF}
