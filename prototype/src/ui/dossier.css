@@ -493,7 +493,7 @@ html.dark #sheet .ds-holes .ds-m{background:rgba(245,196,81,.16);color:#FBD877;b
 .ds .lp-card{display:flex;align-items:center;gap:12px;width:100%;margin:16px 0 0;padding:13px 14px;border:0;border-radius:16px;background:var(--dsurf);box-shadow:0 0 0 1px var(--dl),var(--sh1);color:var(--dk);text-align:start;cursor:pointer;transition:transform .2s var(--e)}
 .ds .lp-card:active{transform:scale(.98)}
 .ds .lp-card>svg{flex:none;color:var(--dq)}
-.lp-ic{flex:none;width:40px;height:40px;border-radius:11px;display:block;filter:drop-shadow(0 6px 10px rgba(14,22,56,.28))}.lp-ic svg{display:block}
+.lp-ic{flex:none;width:40px;height:40px;border-radius:11px;display:block;filter:drop-shadow(0 6px 10px rgba(180,120,0,.32))}.lp-ic svg{display:block}
 .ds .lp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .ds .lp-t b{font-size:14.5px;font-weight:700}
 .ds .lp-t small{font-size:12.5px;line-height:1.35;color:var(--dm)}
