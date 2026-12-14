@@ -718,7 +718,8 @@ async function pwQuick() {
     if (me !== quickN || !document.getElementById('cv-ex') || !j.clientSecret) return;
     const co = Stripe(j.pk).initCheckoutElementsSdk({ clientSecret: j.clientSecret, elementsOptions: { appearance: { variables: { borderRadius: '16px' } } } });
     const wt = document.documentElement.classList.contains('dark') ? 'white' : 'black';
-    const ex = co.createExpressCheckoutElement({ buttonHeight: 54, buttonType: { googlePay: 'pay', applePay: 'buy' }, buttonTheme: { googlePay: wt, applePay: wt }, paymentMethods: { link: 'never', paypal: 'never', amazonPay: 'never', klarna: 'never' }, layout: { maxColumns: 1, overflow: 'never' } });
+    const bt = how === 'm' ? 'subscribe' : 'buy';
+    const ex = co.createExpressCheckoutElement({ buttonHeight: 54, buttonType: { googlePay: bt, applePay: bt }, buttonTheme: { googlePay: wt, applePay: wt }, paymentMethods: { link: 'never', paypal: 'never', amazonPay: 'never', klarna: 'never' }, layout: { maxColumns: 1, overflow: 'never' } });
     QUICK = { destroy() { try { ex.destroy(); } catch (e) {} } };
     ex.mount('#cv-ex');
     ex.on('availablepaymentmethodschange', ({ paymentMethods }) => {
@@ -761,7 +762,7 @@ async function payStart(how) {
         <button class="pay-go" data-act="payconfirm" disabled>${I('lock', 16, 'currentColor', 2.4)}Payer ${price}${how === 'm' ? ' / mois' : ''}</button>
       </div></div><p class="pay-ft">${I('lock', 12, 'currentColor', 2.4)}Paiement sécurisé par Stripe · mode test</p>`;
     const co = Stripe(j.pk).initCheckoutElementsSdk({ clientSecret: j.clientSecret, elementsOptions: { appearance: PAY_LOOK } });
-    const ex = co.createExpressCheckoutElement({ buttonHeight: 50, buttonType: { googlePay: 'pay', applePay: 'buy' }, buttonTheme: { googlePay: 'black', applePay: 'black' }, layout: { maxColumns: 1, overflow: 'never' } });
+    const ex = co.createExpressCheckoutElement({ buttonHeight: 50, buttonType: { googlePay: how === 'm' ? 'subscribe' : 'buy', applePay: how === 'm' ? 'subscribe' : 'buy' }, buttonTheme: { googlePay: 'black', applePay: 'black' }, layout: { maxColumns: 1, overflow: 'never' } });
     const ce = co.createContactDetailsElement(), pe = co.createPaymentElement({ layout: 'tabs' });
     ex.mount('#pay-ex'); ce.mount('#pay-ce'); pe.mount('#pay-pe');
     const wrap = card.querySelector('.pay-co');
