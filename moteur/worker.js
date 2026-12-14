@@ -6,7 +6,8 @@
  * Aucune page n'est enregistrée : tout est oublié après la réponse.
  * Code en un seul fichier, sans dépendance, pour pouvoir le coller depuis un téléphone.
  */
-const ORIGINS = ['https://matiuvu.github.io', 'http://localhost:8765'];
+const APP = 'https://app.c-plie.workers.dev'; // le site servi par Cloudflare (moteur/site.js)
+const ORIGINS = [APP, 'https://matiuvu.github.io', 'http://localhost:8765'];
 const MAX_PAGES = 20, MAX_BYTES = 24e6, PER_IP_PER_HOUR = 80;
 const LANGS = { fr: 'français', ar: 'arabe', en: 'anglais', es: 'espagnol', pt: 'portugais', tr: 'turc', ro: 'roumain', uk: 'ukrainien', ru: 'russe', zh: 'chinois simplifié', fa: 'dari', ps: 'pachto' };
 const hits = new Map(); // limite simple par adresse IP (au mieux : remise à zéro quand Cloudflare recycle le Worker)
@@ -14,7 +15,8 @@ const hits = new Map(); // limite simple par adresse IP (au mieux : remise à z�
 /* ---------- Paiement Stripe (formulaire intégré dans l'appli, Stripe vendeur officiel : Managed Payments) ----------
    Clés rangées dans Cloudflare : STRIPE_SK (secrète) et STRIPE_PK (publique). Rien n'est stocké ici :
    on demande toujours à Stripe si un paiement ou un abonnement est réel, donc impossible de tricher depuis le téléphone. */
-const SITE = 'https://matiuvu.github.io/c-plie-demo/';
+const SITE_GH = 'https://matiuvu.github.io/c-plie-demo/';
+const siteOf = req => (req.headers.get('Origin') === APP ? APP + '/' : SITE_GH); // retour après paiement : là d'où on vient
 let PRICES = null; // { u: price_…, m: price_… } trouvés une fois chez Stripe (1,99 € ponctuel, 4,99 €/mois)
 async function stripe(env, path, form) {
   const r = await fetch('https://api.stripe.com/v1/' + path, {
@@ -44,7 +46,7 @@ async function pay(path, req, env, out) {
         ui_mode: 'embedded_page', mode: how === 'm' ? 'subscription' : 'payment',
         'line_items[0][price]': P[how], 'line_items[0][quantity]': '1',
         'managed_payments[enabled]': 'true', redirect_on_completion: 'if_required',
-        return_url: SITE + '?sid={CHECKOUT_SESSION_ID}', locale: 'fr'
+        return_url: siteOf(req) + '?sid={CHECKOUT_SESSION_ID}', locale: 'fr'
       };
       if (typeof b.ref === 'string' && /^[\w-]{1,100}$/.test(b.ref)) f.client_reference_id = b.ref;
       if (typeof b.email === 'string' && b.email.length < 200 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) f.customer_email = b.email;
@@ -64,8 +66,12 @@ async function pay(path, req, env, out) {
     }
     if (path === '/pay/portal') { // gérer ou résilier l'abonnement (page Stripe)
       if (typeof b.customer !== 'string' || !/^cus_\w+$/.test(b.customer)) return out({ code: 'bad_request' }, 400);
-      const s = await stripe(env, 'billing_portal/sessions', { customer: b.customer, return_url: SITE, locale: 'fr' });
+      const s = await stripe(env, 'billing_portal/sessions', { customer: b.customer, return_url: siteOf(req), locale: 'fr' });
       return out({ url: s.url });
+    }
+    if (path === '/pay/domain') { // une fois : déclare le site Cloudflare à Stripe (Google Pay, Link)
+      const d = await stripe(env, 'payment_method_domains', { domain_name: new URL(APP).host });
+      return out({ domain: d.domain_name, google_pay: d.google_pay && d.google_pay.status, enabled: d.enabled });
     }
     return out({ code: 'not_found' }, 404);
   } catch (e) { return out({ code: 'stripe', detail: e.detail || null, msg: e.msg || null }, e.status === 404 ? 404 : 502); }

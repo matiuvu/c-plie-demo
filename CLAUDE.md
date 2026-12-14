@@ -105,6 +105,8 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 - Settings → Pages → Source : « Deploy from a branch », branche `main`, dossier `/ (root)`.
 - URL attendue : `https://matiuvu.github.io/c-plie-demo/`.
 - C'est là que l'utilisateur pourra tester pour de vrai l'ouverture de l'e-mail, l'import de PDF et la caméra.
+- **Adresse principale (à donner à l'utilisateur) : `https://app.c-plie.workers.dev/`** — worker Cloudflare `app` (`moteur/site.js`) qui sert la copie GitHub Pages en ajoutant `Permissions-Policy: payment` (sans lui, Chrome Android n'affiche pas Google Pay dans le paiement intégré) et `Cache-Control: no-cache`. Domaine déclaré chez Stripe (test). Après un push sur `main`, la nouvelle version y apparaît dès que GitHub Pages est à jour.
+- Moteur et paiements : worker Cloudflare `c-plie` (`moteur/worker.js`, généré). Déploiement par l'API Cloudflare (multipart, `keep_bindings`).
 
 ## Priorité immédiate
 

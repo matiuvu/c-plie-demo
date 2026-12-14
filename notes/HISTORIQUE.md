@@ -255,3 +255,8 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Bug : le paiement intégré plantait (Stripe veut un conteneur vide, le rond de chargement était dedans) → l'appli repartait vers buy.stripe.com. Corrigé.
 - Écran après paiement : titre « C-Plié » (et non « C'est plié »).
 - Lettre papier : carte « Pas d'imprimante ? » → panneau « Envoyer avec La Poste » (PDF, adresses à copier, bouton vers laposte.fr/lettre-recommandee-en-ligne). Le formulaire de La Poste ne peut pas être pré-rempli depuis une autre appli.
+
+## 14 déc. 2026 — Google Pay
+- Google Pay apparaissait sur la page Stripe hébergée mais pas dans le paiement intégré. Cause : Chrome Android exige l'en-tête `Permissions-Policy: payment`, impossible sur GitHub Pages.
+- Solution : le site est aussi servi par Cloudflare (`https://app.c-plie.workers.dev/`, worker `app`, `moteur/site.js`) avec cet en-tête et sans cache. Domaine déclaré chez Stripe (route `/pay/domain` du moteur). C'est désormais l'adresse à utiliser.
+- Icône La Poste : version jaune (enveloppe + timbre « R »), préférée par le fondateur. Pas de logo La Poste (règle : aucun logo officiel).
