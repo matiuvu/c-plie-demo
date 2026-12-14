@@ -708,7 +708,7 @@ async function payStart(how) {
     co.on('change', se => { const g = card.querySelector('.pay-go'); if (g && !g.classList.contains('busy')) g.disabled = !se.canConfirm; });
     const la = await co.loadActions();
     if (la.type !== 'success') throw new Error('actions');
-    const done = async r => { if (r && r.type === 'success') return payDone(j.id); payErr(r && r.error && r.error.message); };
+    const done = async r => { if (r && r.type === 'success') return payDone(j.id); console.warn('paiement refusé', JSON.stringify(r && r.error || r)); payErr(r && r.error && r.error.message); };
     ex.on('confirm', async ev => done(await la.actions.confirm({ expressCheckoutConfirmEvent: ev, redirect: 'if_required' })));
     PAYCO = { destroy() { [ex, ce, pe].forEach(e => { try { e.destroy(); } catch (x) {} }); }, confirm: async () => done(await la.actions.confirm({ redirect: 'if_required' })) };
   } catch (e) { // serveur ou Stripe injoignable : page de paiement Stripe classique
@@ -724,7 +724,7 @@ function payErr(msg) {
 async function payConfirm(g) {
   if (!PAYCO || !PAYCO.confirm) return;
   g.disabled = true; g.classList.add('busy'); const e = document.querySelector('#sheet .pay-err'); if (e) e.hidden = true;
-  try { await PAYCO.confirm(); } catch (x) { payErr(); }
+  try { await PAYCO.confirm(); } catch (x) { console.warn('paiement erreur', x && (x.message || x)); payErr(); }
 }
 async function payDone(sid) { // Stripe dit « fini » : on vérifie auprès du serveur avant de débloquer
   let r; try { r = await payApi('/pay/check', { sid }); } catch (e) {}
