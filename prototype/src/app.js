@@ -1419,7 +1419,7 @@ V.accueil = () => {
   const mine = dosSort(dosAll()), todo = mine.filter(x => x.st !== 'done'), soon = dosSoon(), total = dosTotal();
   const nxR = todo.find(x => x.due && dosLeft(x) >= -30);
   const sub = mine.length ? (todo.length ? `${todo.length === 1 ? 'Un courrier attend' : todo.length + ' courriers attendent'} une action.` : 'Tout est plié. Bravo !')
-    : 'Prends ton premier courrier en photo.';
+    : 'Une photo, et c\'est plié.';
   setTimeout(dosRoll, 0); // compteur animé, une fois l'écran inséré
   const done = mine.filter(x => x.st === 'done').length;
   // Tableau de bord : 2 tuiles (trouvé pour toi + prochaine échéance réelle), puis le scanner. Sans vrai courrier : scanner d'abord, compteur vide ensuite.
@@ -1441,22 +1441,22 @@ V.accueil = () => {
       <span class="dz-bar" aria-hidden="true">${mine.slice().sort((p, q) => ({ done: 0, ready: 1, todo: 2 }[p.st] - { done: 0, ready: 1, todo: 2 }[q.st])).map(x => `<i data-s="${x.st}"></i>`).join('')}</span>
     </button>${due}</div>`;
   }
-  const zero = `<div class="dz-gain zero"><span class="dz-gk">${I('sparkles', 14, 'currentColor', 2.2)}Trouvé pour toi</span><span class="dz-gn" dir="ltr"><b>0</b><i>€</i></span><span class="dz-gs">Ton compteur démarre à ton premier courrier. Frais en trop, aide oubliée, remboursement : je cherche pour toi.</span></div>`;
+  const zero = `<div class="dz-gain zero"><span class="dz-gk">${I('sparkles', 14, 'currentColor', 2.2)}Trouvé pour toi</span><span class="dz-gn" dir="ltr"><b>0</b><i>€</i></span><span class="dz-gs">Je cherche l'argent que tu peux garder.</span></div>`;
   return `
 <section class="screen light acc acc-home">
   <header class="homebar">${logo(22, '#1B1340')}<button class="iconbtn dz-bell ${soon.length ? 'on' : ''}" data-dosact="bell" aria-label="Rappels${soon.length ? ' : ' + soon.length + ' date' + (soon.length > 1 ? 's' : '') + ' proche' + (soon.length > 1 ? 's' : '') : ''}">${I(soon.length ? 'bell-ring' : 'bell', 19, 'currentColor', 1.9)}${soon.length ? `<span class="dz-dot">${soon.length}</span>` : ''}</button></header>
   <div class="scroll pad tabpad">
     <p class="ah-date">${JOURS[NOW0().getDay()]} ${fmtS(NOW0()).replace('.', '')}</p>
-    <h1 class="ah-h1">Bonjour ${esc(S.prof.nom.split(' ')[0])}</h1>
+    <h1 class="ah-h1">${new Date().getHours() >= 18 || new Date().getHours() < 5 ? 'Bonsoir' : 'Bonjour'} ${esc(S.prof.nom.split(' ')[0])}</h1>
     <p class="ah-sub">${sub}</p>
     ${tiles}
     <div class="ah-scan">
       <button class="ah-go" data-go="scan">
         <span class="ah-doc" aria-hidden="true"><span class="ah-sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="ah-cn"></span><span class="ah-sl"></span></span>
-        <span class="ah-t"><b>Scanner un courrier</b><small>Une photo, et c'est plié.</small></span>
+        <span class="ah-t"><b>Scanner un courrier</b><small>Tous tes papiers.</small></span>
         <span class="ah-cta">${I('camera', 17, 'currentColor', 2.2)}Ouvrir l'appareil</span>
       </button>
-      <div class="ah-foot"><p class="ah-all">Impôts, loyer, banque, santé… <b>tous tes courriers.</b></p>
+      <div class="ah-foot">
       <button class="ah-imp" data-act="importpick">${I('file-up', 15, 'currentColor', 2.2)}PDF</button></div>
     </div>
     ${mine.length ? '' : zero}
@@ -3799,7 +3799,7 @@ function authSheet(step, mail) {
     <button class="au-btn" disabled>Valider</button>
   </div>`;
   return `<div class="au">${top(0)}
-    <h3>Crée ton compte<span>Et garde chaque euro gagné.</span></h3>
+    <h3>Crée ton compte<span>Et ta paperasse, c'est plié.</span></h3>
     <button class="au-btn g" data-act="toast" data-msg="Maquette : bientôt">${G_LOGO}Continuer avec Google</button>
     <p class="au-or">ou avec ton e-mail</p>
     <label class="au-in"><small>Adresse e-mail</small><input type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.fr"></label>
