@@ -698,7 +698,7 @@ async function pwQuick() {
     ex.on('availablepaymentmethodschange', ({ paymentMethods }) => {
       const on = paymentMethods && (paymentMethods.googlePay || paymentMethods.applePay), s2 = document.getElementById('cv-ex'), b2 = document.querySelector('#sheet .cv-pay');
       if (!s2 || !b2) return;
-      s2.hidden = !on; b2.classList.toggle('cv-pay-alt', !!on);
+      console.info('portefeuilles', JSON.stringify(paymentMethods)); s2.classList.toggle('wait', !on); b2.classList.toggle('cv-pay-alt', !!on);
       if (on) b2.textContent = 'Autre moyen de paiement';
     });
     let saved = null;
@@ -838,7 +838,7 @@ function paywall() {
     <button class="linkbtn cv-alt" data-act="subscribe">${T('goPrem')}${I('arrow-right', 15, 'currentColor', 2.4)}</button>`
     : `${c === 'profil' ? '' : plans}
     ${list(inc)}
-    <div class="cv-ex" id="cv-ex" hidden></div>
+    <div class="cv-ex wait" id="cv-ex"></div>
     <button class="btn cv-pay" data-act="subscribe">${plan === 'm' ? T('payM') : T('payU')}</button>
     <p class="cv-after">${T('foot')}</p>`;
   return `<div class="pw cv-pw ${free ? 'is-free' : ''}" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${lg}">
