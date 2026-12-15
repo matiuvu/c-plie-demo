@@ -297,3 +297,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Pas encore fonctionnel : les dossiers « Prêts à envoyer » (exemples fictifs, il faudra stocker les papiers sur le téléphone).
 - 15 déc. (soir) : « Débloquer » ouvrait parfois le panneau carte au lieu de Google Pay. Cause probable : à l'ouverture du panneau, on redemande au téléphone si Google Pay est dispo ; si le client touche avant la réponse, on tombait sur le panneau carte. Corrigé : on attend la réponse (2 s max, le toucher reste valable) puis Google Pay s'ouvre. Diagnostic : `?diag=1`.
 - Google Pay s'ouvre bien directement (testé par le fondateur). Le cadre de diagnostic `?diag=1` n'est plus mémorisé : il disparaît dès qu'on rouvre le lien normal.
+- Page de paiement refaite en v8 (coffre violet + lettre, montant en dégradé menthe, formules en verre, icônes maison d'une seule couleur, bouton violet). Textes inchangés.
+- Google Pay plus rapide : préparé dès l'ouverture de l'appli (plus seulement sur l'écran du courrier), clé et stripe.js chargés en parallèle, et le téléphone se souvient que Google Pay marche (`cplie-wal`) : « Payer avec Google Pay » s'affiche tout de suite.

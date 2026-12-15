@@ -756,11 +756,14 @@ function pqLog(t) { // diagnostic visible (lien ?diag=1) : les étapes du paieme
 const WAL = { pk: null, pr: {}, kind: 'googlePay' };
 const pwHow = () => (S.plan || 'm') === 'm' || pwCtx() === 'profil' ? 'm' : 'u';
 const walOk = how => !!(WAL.pr[how] && WAL.pr[how].ok);
+// Le téléphone avait déjà dit « Google Pay OK » : on affiche le bouton tout de suite, sans attendre sa réponse (repli si finalement non)
+const walLikely = how => walOk(how) || (!!window.PaymentRequest && window.isSecureContext && !!ls.get('cplie-wal') && !(WAL.pr[how] && WAL.pr[how].ok === false));
+if (ls.get('cplie-wal') === 'applePay') WAL.kind = 'applePay';
 async function walPrep() {
   if (!window.isSecureContext || !window.PaymentRequest) return pqLog('wallet:non');
   try {
-    if (!WAL.pk) WAL.pk = (await payApi('/pay/pk')).pk;
-    await loadStripe();
+    const [k] = await Promise.all([WAL.pk ? null : payApi('/pay/pk'), loadStripe()]); // clé publique et stripe.js en même temps
+    if (!WAL.pk) WAL.pk = k.pk;
     ['m', 'u'].forEach(h => { if (!WAL.pr[h]) walMake(h); });
   } catch (e) { pqLog('wallet:' + (e && (e.message || e.code))); }
 }
@@ -769,14 +772,14 @@ function walMake(how) {
   const w = WAL.pr[how] = { pr, ok: null };
   pr.on('paymentmethod', ev => walPaid(how, ev));
   pr.on('cancel', () => { if (WAL.pr[how] === w) { delete WAL.pr[how]; walMake(how); } });
-  w.p = pr.canMakePayment(); w.p.then(r => { w.ok = !!(r && (r.googlePay || r.applePay)); if (r && r.applePay) WAL.kind = 'applePay'; pqLog(how + ':' + (w.ok ? (r.applePay ? 'apple' : 'google') : 'non')); pwWal(); }).catch(e => { w.ok = false; pqLog(how + ':erreur'); });
+  w.p = pr.canMakePayment(); w.p.then(r => { w.ok = !!(r && (r.googlePay || r.applePay)); if (r && r.applePay) WAL.kind = 'applePay'; ls.set('cplie-wal', w.ok ? WAL.kind : null); pqLog(how + ':' + (w.ok ? (r.applePay ? 'apple' : 'google') : 'non')); pwWal(); }).catch(e => { w.ok = false; pqLog(how + ':erreur'); });
 }
 const walName = () => WAL.kind === 'applePay' ? 'Apple Pay' : 'Google Pay';
 const walSub = () => `<small class="cv-wsub">Payer avec <b>${walName()}</b></small>`;
 const walHint = () => `<p class="cv-wal">${I('lock', 13, 'currentColor', 2.4)}<span>${pwHow() === 'm' ? 'Sans engagement' : 'Paiement unique'}</span><i>·</i><button class="linkbtn" data-act="paycard">Autre moyen de paiement</button></p>`;
 function pwWal() { // met à jour le panneau ouvert quand le portefeuille répond
   const pay = document.querySelector('#sheet .cv-pw .cv-pay[data-act="subscribe"]'); if (!pay) return;
-  const h = pay.parentElement.querySelector('.cv-wal'), on = walOk(pwHow()), sub = pay.querySelector('.cv-wsub'), ft = pay.parentElement.querySelector('.cv-after');
+  const h = pay.parentElement.querySelector('.cv-wal'), on = walLikely(pwHow()), sub = pay.querySelector('.cv-wsub'), ft = pay.parentElement.querySelector('.cv-after');
   if (on && !h) pay.insertAdjacentHTML('afterend', walHint()); else if (!on && h) h.remove();
   if (on && !sub) pay.insertAdjacentHTML('beforeend', walSub()); else if (!on && sub) sub.remove();
   pay.classList.toggle('cv-2l', on); if (ft) ft.hidden = on;
@@ -916,12 +919,12 @@ function paywall() {
   const plan = S.plan || 'm', { g, t, sens } = pwGain();
   const what = sens === 'recupere' ? T('rec') : sens === 'economise' ? T('eco') : T('ev');
   const roi = g >= 4 ? Math.floor(g / (plan === 'm' && c !== 'profil' ? 4.99 : 1.99)) : 0;
-  const hero = c === 'profil' ? `<div class="cv-hd"><span class="cv-seal">${I('crown', 22, '#1B1340', 2.2)}</span><div><h3>${T('premT')}</h3><p>${T('premS')}</p></div></div>`
-    : g ? `<div class="cv-win"><small class="cv-k">${T('ready')}</small><div class="cv-big" dir="ltr"><b data-cvc="${g}">${pwEur(g)}</b></div><p class="cv-what">${what} <span class="cv-for">${T('forP')(free ? `<em dir="ltr">0 €</em>` : plan === 'm' ? '4,99 €' : '1,99 €')}</span></p>${!free && roi >= 2 ? `<span class="cv-roi">${T('roiL')} <b dir="ltr">×${roi}</b></span>` : ''}</div>`
-    : `<div class="cv-win"><small class="cv-k">${T('ready')}</small>${t ? `<div class="cv-big t" dir="ltr"><b>≈ ${dur(t)}</b></div><p class="cv-what">${T('time')}</p>` : ''}</div>`;
+  const hero = c === 'profil' ? `<div class="cv-hd">${v8Tile('seal-check', 48, 'so')}<div><h3>${T('premT')}</h3><p>${T('premS')}</p></div></div>`
+    : g ? `<div class="cv-win v8w"><span class="gl" aria-hidden="true"><i></i><i></i></span>${v8Letter('−' + pwEur(g).replace(' €', '&nbsp;€'), T('plie') || 'Prête')}<small class="cv-k">${T('ready')}</small><div class="cv-big" dir="ltr"><b data-cvc="${g}">${pwEur(g)}</b></div><p class="cv-what">${what} <span class="cv-for">${T('forP')(free ? `<em dir="ltr">0 €</em>` : plan === 'm' ? '4,99 €' : '1,99 €')}</span></p>${!free && roi >= 2 ? `<span class="cv-roi">${T('roiL')} <b dir="ltr">×${roi}</b></span>` : ''}</div>`
+    : `<div class="cv-win v8w"><span class="gl" aria-hidden="true"><i></i><i></i></span>${v8Letter('', '')}<small class="cv-k">${T('ready')}</small>${t ? `<div class="cv-big t" dir="ltr"><b>≈ ${dur(t)}</b></div><p class="cv-what">${T('time')}</p>` : `<div class="cv-big t" dir="auto"><b>${T('plie')}</b></div><p class="cv-what">${T('incU')[1]}</p>`}</div>`;
   const inc = (plan === 'm' || free ? T('incM') : T('incU'));
-  const FI = ['scan-line', 'mail', 'shield-alert', 'receipt-euro', 'bell-ring', 'send'];
-  const feats = () => `<ul class="cv-feat">${T('feat').map(([b], i) => `<li><span class="cv-fi">${I(FI[i], 13, 'currentColor', 2.4)}</span>${b}</li>`).join('')}</ul>`;
+  const FI = ['file-text', 'envelope-simple', 'shield-check', 'receipt', 'bell-ringing', 'paper-plane-tilt'];
+  const feats = () => `<ul class="cv-feat">${T('feat').map(([b], i) => `<li style="--i:${i}">${v8Tile(FI[i], 34)}<span>${b}</span></li>`).join('')}</ul>`;
   const list = l => `<ul class="cv-inc">${l.map((x, i) => `<li style="--i:${i}"><i>${I('check', 12, 'currentColor', 3.2)}</i>${x}</li>`).join('')}</ul>`;
   const plans = `<div class="pw-plans cv-plans" role="radiogroup" aria-label="Formule">
       <button role="radio" aria-checked="${plan === 'm'}" class="pw-plan ${plan === 'm' ? 'on' : ''}" data-act="plan" data-p="m"><span class="pp-badge">${T('reco')}</span><b>${T('m')}</b><span class="pp-price" dir="ltr">4,99 €<small>${T('month')}</small></span><small>${T('day')}</small><i class="cv-rd"></i></button>
@@ -936,8 +939,8 @@ function paywall() {
     : `${c === 'profil' ? '' : plans}
     ${plan === 'm' || c === 'profil' ? feats() : list(inc)}
     ${(w => `<button class="btn cv-pay${w ? ' cv-2l' : ''}" data-act="subscribe"><span>${plan === 'm' || c === 'profil' ? T('payM') : T('payU')}</span>${w ? walSub() : ''}</button>${w ? walHint() : ''}
-    <p class="cv-after"${w ? ' hidden' : ''}>${plan === 'm' || c === 'profil' ? T('foot') : T('footU')}</p>`)(realPay() && walOk(pwHow()))}`;
-  return `<div class="pw cv-pw ${free ? 'is-free' : ''}" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${lg}">
+    <p class="cv-after"${w ? ' hidden' : ''}>${plan === 'm' || c === 'profil' ? T('foot') : T('footU')}</p>`)(realPay() && walLikely(pwHow()))}`;
+  return `<div class="pw cv-pw v8 v8pw ${free ? 'is-free' : ''}" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${lg}">
     ${realPay() ? `<div class="cv-demo cv-safe"><i></i>Paiement sécurisé par Stripe · mode test</div>` : `<div class="cv-demo"><i></i>${T('demo')}</div>`}
     ${hero}
     ${body}
@@ -1602,6 +1605,7 @@ function v8Steps(e) {
     : [['d', 'Courrier expliqué', 'En mots simples, sans jargon'], ['c', 'Tu choisis ta solution', '1 min · on te dit la meilleure'], ['', 'Ta réponse est prête', `${when} · on la rédige pour toi`]];
   return `<ol class="v8-tl">${L.map(s => `<li class="${s[0]}"><i></i><span class="t"><b>${s[1]}</b><small>${s[2]}</small></span>${s[0] === 'd' ? `<em class="ok">${I('check', 11, 'currentColor', 3.4)}</em>` : s[0] === 'c' ? '<em class="nw">En cours</em>' : ''}</li>`).join('')}</ol>`;
 }
+const v8Letter = (hl, seal) => `<span class="v8-lt" aria-hidden="true"><span class="b"></span><span class="p"><span class="h"><i></i><em></em></span><span class="l" style="width:70%"></span><span class="l" style="width:88%"></span>${hl ? `<span class="hl"><b>${hl}</b></span>` : '<span class="l" style="width:76%"></span>'}<span class="l" style="width:80%"></span><span class="l" style="width:55%"></span><svg class="sg2" viewBox="0 0 60 20"><path d="M2 14c6-9 9-10 10-6s-2 9 2 7 6-11 9-9-1 8 3 8 5-6 8-6 2 5 5 5 6-3 9-4 6 0 10-1"/></svg></span><span class="seal">${I('check', 11, 'currentColor', 3.4)}${seal}</span></span>`;
 function v8Now(e, demo) {
   const n = e.n, ring = n == null ? 0 : Math.max(.06, Math.min(1, n / 30)), cd = n == null ? 'Sans date' : n < 0 ? leftTxt(n) : n === 0 ? 'Aujourd\'hui' : n === 1 ? 'Demain' : `${n} jours`;
   const sg = e.real && e.real.sens === 'recupere' ? '+' : '−', hl = e.gain ? `${sg}${v8Eur(e.gain)}` : e.amt || '';
@@ -1609,7 +1613,7 @@ function v8Now(e, demo) {
   const sub = e.real ? e.title : e.org;
   return `<div class="v8-nx">
     <span class="v8-aura" aria-hidden="true"></span>
-    <span class="v8-lt" aria-hidden="true"><span class="b"></span><span class="p"><span class="h"><i></i><em></em></span><span class="l" style="width:70%"></span><span class="l" style="width:88%"></span>${hl ? `<span class="hl"><b>${hl}</b></span>` : '<span class="l" style="width:76%"></span>'}<span class="l" style="width:80%"></span><span class="l" style="width:55%"></span><svg class="sg2" viewBox="0 0 60 20"><path d="M2 14c6-9 9-10 10-6s-2 9 2 7 6-11 9-9-1 8 3 8 5-6 8-6 2 5 5 5 6-3 9-4 6 0 10-1"/></svg></span><span class="seal">${I('check', 11, 'currentColor', 3.4)}${e.st === 'ready' ? 'Prête' : 'Lu'}</span></span>
+    ${v8Letter(hl, e.st === 'ready' ? 'Prête' : 'Lu')}
     <span class="v8-live"><span class="lv"><i></i></span><b>Maintenant</b><span class="sp"></span><svg class="cdr" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="8"/><circle class="f" cx="10" cy="10" r="8" pathLength="100" style="--r:${Math.round(ring * 100)}"/></svg><span class="dd">${cd}</span></span>
     <h3 dir="auto">${title}</h3><p class="v8-np" dir="auto">${sub}${demo ? ' · exemple fictif' : ''}</p>
     ${e.gain ? `<div class="v8-ng"><b class="num">${sg}${fmtE(Math.round(e.gain * 100) / 100).replace(' €', '')}</b><span>€</span><small>${e.real ? (e.real.sens === 'recupere' ? 'à récupérer' : e.real.sens === 'economise' ? 'à économiser' : 'en moins') : 'en moins'}<br>${e.why || 'trouvés pour toi'}</small></div>` : e.amt ? `<div class="v8-ng amt"><small>Montant réclamé</small><b>${e.amt}</b></div>` : ''}
@@ -3726,9 +3730,9 @@ app.addEventListener('click', e => {
     case 'payconfirm': return payConfirm(b);
     case 'subscribe': { const how = pwHow(); if (!realPay()) return cvUnlocked(how);
       if (walOk(how)) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show:' + e.message); } } // 1 toucher : Google Pay / Apple Pay s'ouvre tout de suite
-      if (window.isSecureContext && window.PaymentRequest && !(WAL.pr[how] && WAL.pr[how].ok === false)) { // réponse du téléphone pas encore arrivée : on l'attend (max 2 s) au lieu d'ouvrir le panneau carte
+      if (window.isSecureContext && window.PaymentRequest && !(WAL.pr[how] && WAL.pr[how].ok === false)) { // réponse du téléphone pas encore arrivée : on l'attend (max ~4 s, le toucher reste valable 5 s) au lieu d'ouvrir le panneau carte
         const b = document.querySelector('#sheet .cv-pay'); if (b) b.classList.add('busy'); pqLog(how + ':attente');
-        return void walWait(how, 2000).then(ok => { if (b) b.classList.remove('busy'); if (ok) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show2:' + e.message); } } payStart(how); }); }
+        return void walWait(how, 3800).then(ok => { if (b) b.classList.remove('busy'); if (ok) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show2:' + e.message); } } payStart(how); }); }
       return payStart(how); }
     case 'paycard': return payStart(pwHow());
     case 'authcode': { const v = (document.querySelector('#sheet .au-in input') || {}).value; return authOpen('code', v); }
@@ -4052,6 +4056,7 @@ try { if (S.screen === 'bienvenue' && localStorage.getItem('cplie-entree') === '
 render(null);
 shareIn();
 pubBoot();
+if (window.isSecureContext && window.PaymentRequest && !S.premium) setTimeout(() => (window.requestIdleCallback || (f => f()))(() => walPrep()), 1500); // Google Pay prêt avant même d'arriver au paiement
 if (PAIDL) payBack(); else if (SID) payBackSid();
 else if (ls.get('cplie-cus')) payApi('/pay/premium', { customer: ls.get('cplie-cus') }).then(r => { // l'abonnement est-il toujours actif ?
   if (!!r.active === !!S.premium) return; S.premium = !!r.active; ls.set('cplie-premium', r.active ? '1' : null); rerender();

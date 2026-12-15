@@ -223,3 +223,61 @@ html.dark .v8-ti.mi{--p1:#7FF5CB;--p2:#2FD9A0;background:linear-gradient(150deg,
 .v8-clear{display:block;margin:26px auto 0;padding:10px 14px;border:0;background:none;color:var(--mute);font:600 13px 'Plus Jakarta Sans',sans-serif;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:370px){.v8 .odo{font-size:50px}.v8-nx h3{font-size:20px}.v8-ng b{font-size:36px}.v8-lt{right:8px;top:-26px;width:76px;height:100px}.v8-lt .p{gap:5px;padding:9px 8px}.v8-lt .seal{left:-14px;bottom:8px}.v8-live{padding:0 10px 0 8px;gap:6px}.v8-nx h3,.v8-np{max-width:calc(100% - 86px)}.v8-ps .psn{font-size:48px}.v8-stack{transform:scale(.88)}.v8-car{margin:0 -16px;padding:2px 16px 14px}}
 @media (prefers-reduced-motion:reduce){.v8 *,.v8 *::before,.v8 *::after{animation:none!important}.v8-lt .seal{transform:rotate(-12deg)}.v8-gsv .sg{stroke-dasharray:var(--l) 200}}
+.v8-ti.so{background:linear-gradient(150deg,#8F70FF,#4A1BE0);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 20px -10px rgba(74,27,224,.8)}
+/* ===== Page de paiement (panneau du bas) en v8 ===== */
+.v8pw{font-family:'Plus Jakarta Sans',Onest,system-ui,sans-serif;color:var(--ink);gap:14px}
+.v8pw .cv-demo{font-weight:700;background:var(--gcard);box-shadow:inset 0 0 0 1px var(--line),0 6px 14px -10px rgba(58,22,201,.4)}
+html.dark .v8pw .cv-demo{background:rgba(255,255,255,.06);color:var(--ink2)}
+.v8pw .cv-hd h3{font:700 23px 'Bricolage Grotesque',sans-serif!important;letter-spacing:-.035em}
+/* héros : le coffre violet */
+.v8pw .v8w{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:18px 18px 16px;padding-inline-end:116px;border-radius:26px;color:#F4F1FF;min-height:132px;
+ background:radial-gradient(120% 90% at 30% -10%,#6A44FF 0%,#4520D0 40%,#2C128F 75%,#22106E 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 44px -26px rgba(58,22,201,.9)}
+.v8pw .v8w::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;z-index:4;pointer-events:none;transform:none;animation:v8cmt 6s linear infinite;
+ background:conic-gradient(from var(--cmt),rgba(255,255,255,.1) 0deg,rgba(255,255,255,.1) 290deg,rgba(255,255,255,.75) 340deg,rgba(255,255,255,.1) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.v8pw .v8w .gl{position:absolute;inset:-20%;z-index:-1;filter:blur(36px);pointer-events:none}
+.v8pw .v8w .gl i{position:absolute;border-radius:50%}
+.v8pw .v8w .gl i:nth-child(1){width:55%;height:50%;left:-8%;top:50%;background:#8F70FF;opacity:.5;animation:v8a1 11s ease-in-out infinite alternate}
+.v8pw .v8w .gl i:nth-child(2){width:40%;height:40%;right:0;top:5%;background:#3EF0B0;opacity:.2;animation:v8a2 13s ease-in-out infinite alternate}
+.v8pw .v8w .cv-k{font:700 11px 'Plus Jakarta Sans',sans-serif;letter-spacing:.12em;color:rgba(244,241,255,.7)}
+.v8pw .v8w .cv-big b{font:700 50px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.05em;background:linear-gradient(135deg,#7FF7CF,#3EF0B0 45%,#10B981);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 16px rgba(62,240,176,.3))}
+.v8pw .v8w .cv-big.t b{font-size:42px;background:linear-gradient(135deg,#fff 30%,#C9BAFF);-webkit-background-clip:text;background-clip:text;filter:none}
+.v8pw .v8w .cv-what{font-size:14px!important;font-weight:600;color:rgba(244,241,255,.78)!important}
+.v8pw .v8w .cv-for{color:#fff}
+.v8pw .v8w .cv-roi{position:static;align-self:flex-start;margin-top:4px;font-weight:700;border-radius:99px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.v8pw .v8w .v8-lt{top:20px;right:18px;width:80px;height:102px;animation:v8ltf 5s ease-in-out infinite}
+.v8pw .v8w .v8-lt .p{gap:5px;padding:9px 8px}
+.v8pw .v8w .v8-lt .b{background:linear-gradient(160deg,rgba(201,186,255,.7),rgba(123,85,255,.6))}
+.v8pw .v8w .v8-lt .seal{left:-26px;bottom:10px;font-size:10.5px;box-shadow:0 8px 16px -6px rgba(22,185,133,.8),0 0 0 3px rgba(44,18,143,.9)}
+.v8pw .v8w .v8-lt .hl b{font-size:9.5px}
+/* formules : cartes en verre */
+.v8pw .cv-plans{gap:10px;margin-top:2px}
+.v8pw .pw-plan{position:relative;border-radius:20px;background:var(--gcard);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px var(--line),0 12px 26px -20px rgba(58,22,201,.4);padding:16px 13px 13px;gap:3px}
+html.dark .v8pw .pw-plan{background:rgba(255,255,255,.045)}
+.v8pw .pw-plan b{font:700 15px 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em}
+.v8pw .pp-price{font:700 26px 'Bricolage Grotesque',sans-serif!important;letter-spacing:-.04em;margin-top:2px}
+.v8pw .pp-price small{font:600 12.5px 'Plus Jakarta Sans',sans-serif;letter-spacing:0;margin-inline-start:2px}
+.v8pw .pw-plan>small{font-size:12px;font-weight:500}
+.v8pw .pw-plan.on{background:linear-gradient(160deg,rgba(143,112,255,.16),rgba(143,112,255,.04)) ,var(--gcard);box-shadow:inset 0 0 0 2px #7B55FF,0 16px 30px -16px rgba(91,46,245,.75)}
+html.dark .v8pw .pw-plan.on{background:linear-gradient(160deg,rgba(143,112,255,.26),rgba(143,112,255,.06));box-shadow:inset 0 0 0 2px #8F70FF,0 16px 30px -16px rgba(0,0,0,.8)}
+.v8pw .pw-plan.on .pp-price{background:linear-gradient(135deg,#7A55FF,#4A1BE0);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.dark .v8pw .pw-plan.on .pp-price{background:linear-gradient(135deg,#fff,#C9BAFF);-webkit-background-clip:text;background-clip:text}
+.v8pw .pp-badge{border-radius:99px;background:linear-gradient(135deg,#8F70FF,#5B2EF5);color:#fff;font:700 11px 'Plus Jakarta Sans',sans-serif;padding:4px 10px;box-shadow:0 6px 14px -6px rgba(91,46,245,.8)}
+.v8pw .cv-rd{box-shadow:inset 0 0 0 2px rgba(125,121,153,.45)}
+.v8pw .pw-plan.on .cv-rd{box-shadow:inset 0 0 0 5.5px #7B55FF;background:#fff}
+/* avantages : tuiles maison, une seule couleur */
+.v8pw .cv-feat{gap:12px 10px}
+.v8pw .cv-feat li{gap:10px;font-size:13.5px;font-weight:650;color:var(--ink);animation:cvUp .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.2s + var(--i) * 50ms)}
+html.dark .v8pw .cv-feat li{color:var(--ink)}
+.v8pw .cv-inc li{font-size:14px;font-weight:600}
+.v8pw .cv-inc li i{background:var(--mintt);color:#10B981}
+/* bouton payer */
+.v8pw .cv-pay{border-radius:20px;background:linear-gradient(150deg,#7A55FF,#4A1BE0);color:#fff;font:700 16px 'Plus Jakarta Sans',sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 16px 30px -14px rgba(74,27,224,.85);min-height:56px}
+html.dark .v8pw .cv-pay{background:linear-gradient(150deg,#8F70FF,#5B2EF5);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 16px 30px -14px rgba(91,46,245,.7)}
+.v8pw .cv-pay.cv-2l{min-height:62px}
+.v8pw .cv-pay .cv-wsub{font-weight:600;opacity:.9}
+.v8pw .cv-pay.busy{opacity:.85}
+.v8pw .cv-pay.busy::before{content:'';position:absolute;right:18px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:v8spin .7s linear infinite}
+@keyframes v8spin{to{transform:rotate(360deg)}}
+.v8pw .cv-wal .linkbtn{color:#5B2EF5}
+html.dark .v8pw .cv-wal .linkbtn{color:#C9BAFF}
+@media(max-width:370px){.v8pw .v8w{padding-inline-end:100px}.v8pw .v8w .v8-lt{right:12px;width:72px;height:94px}.v8pw .v8w .cv-big b{font-size:42px}.v8pw .v8w .cv-big.t b{font-size:36px}.v8pw .pp-price{font-size:23px!important}.v8pw .cv-feat li{font-size:12.5px;gap:8px}}
