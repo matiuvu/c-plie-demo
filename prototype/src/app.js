@@ -676,6 +676,13 @@ let PAYCO = null; // formulaire Stripe affiché
 const payApi = (path, body) => fetch(PAY_API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(r => r.json().then(j => r.ok ? j : Promise.reject(j)));
 let stripeJs = null;
 const loadStripe = () => stripeJs || (stripeJs = new Promise((ok, ko) => { if (window.Stripe) return ok(); const t = document.createElement('script'); t.src = 'https://js.stripe.com/endive/stripe.js'; t.onload = ok; t.onerror = () => { stripeJs = null; ko(new Error('stripe.js')); }; document.head.appendChild(t); }));
+/* Sessions de paiement préparées à l'avance (dès que le bouton « débloquer » apparaît) : le bouton Google Pay s'affiche bien plus vite */
+const PSESS = {};
+const paySess = how => { const c = PSESS[how]; if (c && Date.now() - c.t < 20 * 60e3) return c.p;
+  const p = payApi('/pay', { how, v: 'e', ref: 'cp' + Date.now().toString(36) }); PSESS[how] = { t: Date.now(), p }; p.catch(() => { delete PSESS[how]; }); return p; };
+function payWarm() { // écran du vrai courrier, solution pas encore payée : on prépare Stripe en douce
+  const R = S.real; if (!window.isSecureContext || S.premium || !R || !R.data || freeDemo(R) || R.bench || R.dossier || R.paid || R.data.courrier === false) return;
+  loadStripe().catch(() => {}); paySess('m'); paySess('u'); }
 function payDrop() { if (PAYCO) { try { PAYCO.destroy(); } catch (e) {} PAYCO = null; } quickDrop(); }
 /* Bouton Google Pay / Apple Pay DIRECTEMENT dans le panneau « Passer à Premium » : 1 toucher = la fenêtre Google Pay.
    (Aucun site ne peut l'ouvrir tout seul : le navigateur exige que le client touche ce bouton.) Sans portefeuille : bouton habituel → panneau carte. */
@@ -693,11 +700,12 @@ async function pwQuick() {
   if (!slot || !btn || !realPay() || !window.isSecureContext) return pqLog('stop:' + [!!slot, !!btn, realPay(), window.isSecureContext].join(','));
   pqLog('début');
   // Google Pay ne vérifie le téléphone que si le bouton est VISIBLE : on l'affiche tout de suite (chargement), le bouton violet revient si pas de portefeuille
-  const lbl = btn.textContent, show = st => { const s2 = document.getElementById('cv-ex'), b2 = document.querySelector('#sheet .cv-pay'); if (!s2 || !b2) return; s2.className = 'cv-gp ' + st; const alt = st !== 'off'; b2.classList.toggle('cv-pay-alt', alt); b2.textContent = alt ? 'Autre moyen de paiement' : lbl; };
-  show('load'); let seen = false; setTimeout(() => { if (!seen && document.getElementById('cv-ex')) { pqLog('délai'); show('off'); } }, 7000);
+  // Google Pay ne vérifie le téléphone que si le bouton est VISIBLE : emplacement affiché tout de suite (chargement) AU-DESSUS du bouton violet, qui ne bouge jamais
+  const show = st => { const s2 = document.getElementById('cv-ex'); if (s2) s2.className = 'cv-gp ' + st; };
+  show('load'); let seen = false; setTimeout(() => { if (!seen && document.getElementById('cv-ex')) { pqLog('délai'); show('off'); } }, 9000);
   const how = (S.plan || 'm') === 'm' || pwCtx() === 'profil' ? 'm' : 'u', me = ++quickN;
   try {
-    const [j] = await Promise.all([payApi('/pay', { how, v: 'e', ref: 'cp' + Date.now().toString(36) }), loadStripe()]);
+    const [j] = await Promise.all([paySess(how), loadStripe()]);
     pqLog('session:' + (j.clientSecret ? 'ok' : j.code));
     if (me !== quickN || !document.getElementById('cv-ex')) return pqLog('abandon');
     if (!j.clientSecret) { seen = true; show('off'); return pqLog('abandon'); }
@@ -708,8 +716,8 @@ async function pwQuick() {
     QUICK = { destroy() { try { ex.destroy(); } catch (e) {} } };
     ex.mount('#cv-ex'); pqLog('monté'); ex.on('ready', r => pqLog('prêt:' + JSON.stringify(r && r.availablePaymentMethods)));
     ex.on('availablepaymentmethodschange', ({ paymentMethods }) => {
-      const on = paymentMethods && (paymentMethods.googlePay || paymentMethods.applePay), s2 = document.getElementById('cv-ex'), b2 = document.querySelector('#sheet .cv-pay');
-      if (!s2 || !b2) return;
+      const on = paymentMethods && (paymentMethods.googlePay || paymentMethods.applePay);
+      if (!document.getElementById('cv-ex')) return;
       seen = true; pqLog('dispo:' + JSON.stringify(paymentMethods)); show(on ? 'on' : 'off');
     });
     let saved = null;
@@ -731,7 +739,7 @@ async function payStart(how) {
   const btn = document.querySelector('#sheet .cv-pay'); if (btn) { btn.disabled = true; btn.classList.add('busy'); }
   await paySave(how);
   try {
-    const [j] = await Promise.all([payApi('/pay', { how, v: 'e', ref: 'cp' + Date.now().toString(36) }), loadStripe()]);
+    const [j] = await Promise.all([paySess(how), loadStripe()]);
     if (!j.clientSecret) throw new Error(j.code || 'secret');
     payDrop();
     const card = document.querySelector('#sheet .sheet-card');
@@ -775,7 +783,7 @@ async function payConfirm(g) {
 }
 async function payDone(sid) { // Stripe dit « fini » : on vérifie auprès du serveur avant de débloquer
   let r; try { r = await payApi('/pay/check', { sid }); } catch (e) {}
-  payDrop();
+  payDrop(); if (r && r.paid) Object.keys(PSESS).forEach(k => delete PSESS[k]); // session utilisée : la prochaine sera neuve
   if (!r || !r.paid) { closeSheet(); return toast('Paiement non confirmé. Rien n\'a été débité.', false); }
   if (r.how === 'm') { S.premium = true; ls.set('cplie-premium', '1'); if (r.customer) ls.set('cplie-cus', r.customer); }
   payDB('readwrite', st => st.delete('k'));
@@ -3259,7 +3267,7 @@ function after(quiet) {
   if (S.screen === 'bienvenue') heroCycle();
   if (S.screen === 'lecture') lectureAnim();
   if (S.screen === 'dossier') dossierAnim();
-  if (S.screen === 'reel') winAnim();
+  if (S.screen === 'reel') { winAnim(); setTimeout(payWarm, 800); }
   if (S.screen === 'scan') camStart(); else camStop();
   app.classList.toggle('real', ['scan', 'lecture', 'reel', 'banc', 'dossier'].includes(S.screen));
   if (S.screen === 'analyse') {
