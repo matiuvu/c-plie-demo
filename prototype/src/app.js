@@ -122,6 +122,7 @@ function CI(n, size = 24, mode = 'contour', w = 1.8) {
     + parts.filter(p => p[0] === 'd').map(p => `<path d="${p[1]}" stroke="${out(p[1]) ? `url(#${g})` : '#fff'}"/>`).join('')
     + (n !== 'trouve' ? '<circle cx="19.6" cy="4.6" r="2.7" fill="#3EF0B0" stroke="var(--ring,#fff)" stroke-width="1.6"/>' : '') + '</svg>';
 }
+const ILL = __IL__; // illustrations animées : aucun-courrier, rien-a-surveiller, tout-est-plie, trouve-pour-toi
 const TABS = ['accueil', 'calendrier', null, 'historique', 'profil'];
 const tabbar = active => {
   const to = TABS.indexOf(active), from = S.tabFrom != null && S.tabFrom >= 0 ? S.tabFrom : to;
@@ -139,10 +140,9 @@ const V3 = { tx: 0, ty: 0, cx: 0, cy: 0, raf: 0, card: null };
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function v3Home() {
   const sc = app.querySelector('.screen:last-child'), card = sc && sc.querySelector('[data-tilt]'), scroll = sc && sc.querySelector('.scroll'), hb = sc && sc.querySelector('.homebar'), sky = sc && sc.querySelector('.v3-sky');
-  if (!card) return;
-  V3.card = card; V3.tx = V3.ty = 0;
   if (scroll) scroll.addEventListener('scroll', () => { const y = scroll.scrollTop; hb && hb.classList.toggle('v3-st', y > 24); if (sky) sky.style.transform = `translateY(${-y * .4}px)`; }, { passive: true });
-  if (RM()) return;
+  if (!card || RM()) return;
+  V3.card = card; V3.tx = V3.ty = 0;
   card.addEventListener('pointermove', e => { const r = card.getBoundingClientRect(); V3.tx = ((e.clientX - r.left) / r.width - .5) * 12; V3.ty = ((e.clientY - r.top) / r.height - .5) * 10; });
   ['pointerleave', 'pointerup', 'pointercancel'].forEach(k => card.addEventListener(k, () => { V3.tx = V3.ty = 0; }));
   if (!V3.raf) { const tick = () => {
@@ -242,7 +242,7 @@ V.bienvenue = () => `
 <section class="screen dark home-screen acc-wel cv-wel">
   <div class="aw-bg" aria-hidden="true"></div>
   <div class="welcome">
-    <div class="logo">${logo(24)}</div>
+    <div class="logo">${logo(24)}</div><button class="wl-skip" data-act="skipwel">Passer${I('chevron-right', 15, 'currentColor', 2.4)}</button>
     <h1>Ta paperasse, <em>enfin pliée.</em></h1>
     <p class="lead">Photographie n'importe quel courrier. Je t'explique, je repère les pièges et je prépare ta réponse.</p>
   </div>
@@ -1555,7 +1555,8 @@ V.calendrier = () => {
       <span class="pill ${e.real ? leftC(e.n) : urgC(e.n)}">${e.real ? leftTxt(e.n) : 'J-' + e.n}</span></button></li>`;
   const cnt = real.filter(e => e.n >= 0).length;
   return `
-<section class="screen light acc acc-cal">
+<section class="screen light acc acc-cal v3h">
+  <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="homebar"><h1 class="ah-h1">Mes échéances</h1><span></span></header>
   <div class="scroll pad tabpad">
     <p class="ah-sub">${real.length ? `${cnt} date${cnt > 1 ? 's' : ''} à ne pas rater.` : 'Les dates limites de tes courriers arrivent ici.'}</p>
@@ -1581,14 +1582,15 @@ V.historique = () => {
   const todo = ['recouv', 'amende', 'caf'].filter(k => !S.sent[k]), done = ['recouv', 'amende', 'caf'].filter(k => S.sent[k]).concat('impots');
   const mine = dosSort(dosAll()), mo = mine.filter(x => x.st !== 'done'), md = mine.filter(x => x.st === 'done').sort((a, b) => (b.at || '').localeCompare(a.at || ''));
   return `
-<section class="screen light acc acc-hist">
+<section class="screen light acc acc-hist v3h">
+  <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="homebar"><h1 class="ah-h1">Mes courriers</h1><span></span></header>
   <div class="scroll pad tabpad">
     <p class="ah-sub">${mine.length ? 'Tous tes courriers, rangés au même endroit.' : 'Tes courriers scannés seront rangés ici.'}</p>
     ${mine.length ? `${mo.length ? `<div class="sec"><h2>À traiter</h2><span class="ah-n">${mo.length}</span></div><div class="card list">${mo.map(dosRow).join('')}</div>` : ''}
       ${md.length ? `<div class="sec"><h2>Réglés</h2><span class="ah-n">${md.length}</span></div><div class="card list">${md.map(dosRow).join('')}</div>` : ''}
       <p class="ah-legal">${I('shield-check', 14, 'currentColor', 2)}<span>Gardés seulement sur ce téléphone : un résumé, jamais la photo.</span></p>`
-    : `<button class="dz-empty" data-go="scan"><span class="dz-eill" aria-hidden="true"><i></i><i></i><i></i></span><b>Aucun courrier pour l'instant</b><small>Scanne-en un : son résumé et sa date limite restent ici, sur ton téléphone.</small><span class="dz-ecta">${I('camera', 16, 'currentColor', 2.2)}Scanner un courrier</span></button>`}
+    : `<button class="dz-empty" data-go="scan"><span class="dz-eill v3-il" aria-hidden="true">${ILL['aucun-courrier']}</span><b>Aucun courrier pour l'instant</b><small>Scanne-en un : son résumé et sa date limite restent ici, sur ton téléphone.</small><span class="dz-ecta">${I('camera', 16, 'currentColor', 2.2)}Scanner un courrier</span></button>`}
     <div class="sec dz-exs"><h2>Exemples</h2>${exTag}</div>
     ${todo.length ? `<div class="dz-sub">À traiter</div><div class="card list dz-exl">${todo.map(docRow).join('')}</div>` : ''}
     <div class="dz-sub">Classés</div>
@@ -1611,14 +1613,15 @@ function premBlock() {
       <div class="cv-pf-foot"><span>Mode test : aucune vraie carte débitée</span><button class="cv-pf-off" data-act="unsub">Arrêter Premium</button></div>
     </div>`;
   return `<div class="cv-pf">
-      <div class="cv-pf-top"><span class="cv-pf-ic free">${I('sparkles', 18, 'currentColor', 2.2)}</span><div><small>Ton offre</small><b>Gratuit</b></div><span class="cv-pf-st ${S.freeUsed ? 'used' : ''}">${I('gift', 13, 'currentColor', 2.4)}1,99 € le courrier</span></div>
+      <div class="cv-pf-top"><span class="cv-pf-ic free">${CI('premium', 20, 'blanc', 2)}</span><div><small>Ton offre</small><b>Gratuit</b></div><span class="cv-pf-st ${S.freeUsed ? 'used' : ''}">${I('gift', 13, 'currentColor', 2.4)}1,99 € le courrier</span></div>
       <p class="cv-pf-p">L'analyse de tes courriers est gratuite. Les solutions clé en main : 1,99&nbsp;€ par courrier ou 4,99&nbsp;€/mois.</p>
       ${won}
-      <button class="btn cv-pf-go" data-act="paywall" data-from="profil">${I('crown', 17, 'currentColor', 2.2)}Découvrir Premium</button>
+      <button class="btn cv-pf-go" data-act="paywall" data-from="profil">${CI('premium', 18, 'blanc', 2)}Découvrir Premium</button>
     </div>`;
 }
 V.profil = () => `
-<section class="screen light acc acc-prof">
+<section class="screen light acc acc-prof v3h">
+  <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="homebar"><h1 class="ah-h1">Profil</h1><span></span></header>
   <div class="scroll pad tabpad">
     <div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration (fictif)</small></div></div>
@@ -1628,8 +1631,8 @@ V.profil = () => `
       ${installRow()}
       <div class="row static theme-row"><span class="fi violet">${I('moon', 18, 'currentColor', 2)}</span><span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage" style="--i:${['auto', 'light', 'dark'].indexOf(S.theme)}">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
       <div class="row static"><span class="fi violet">${I('type', 18, 'currentColor', 2)}</span><span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
-      <div class="row static"><span class="fi violet">${I('bell-ring', 18, 'currentColor', 2)}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
-      <button class="row" data-dosact="${dosAll().length ? 'clearask' : ''}" ${dosAll().length ? '' : 'disabled'}><span class="fi violet">${I('shield-check', 18, 'currentColor', 2)}</span><span class="rt"><b>Mes données</b><small>${dosAll().length ? `${dosAll().length} courrier${dosAll().length > 1 ? 's' : ''} gardé${dosAll().length > 1 ? 's' : ''} ici` : 'Rien de gardé ici'}</small></span>${dosAll().length ? `<span class="dz-clr">Tout effacer</span>` : ''}</button>
+      <div class="row static"><span class="fi violet">${CI('cloche', 19, 'contour', 2)}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
+      <button class="row" data-dosact="${dosAll().length ? 'clearask' : ''}" ${dosAll().length ? '' : 'disabled'}><span class="fi violet">${CI('protection', 19, 'contour', 2)}</span><span class="rt"><b>Mes données</b><small>${dosAll().length ? `${dosAll().length} courrier${dosAll().length > 1 ? 's' : ''} gardé${dosAll().length > 1 ? 's' : ''} ici` : 'Rien de gardé ici'}</small></span>${dosAll().length ? `<span class="dz-clr">Tout effacer</span>` : ''}</button>
       <button class="row" data-act="restart"><span class="fi violet">${I('undo-2', 18, 'currentColor', 2)}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>
     </div>
     <p class="ah-legal">${I('info', 14, 'currentColor', 2)}<span>C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</span></p>
@@ -3343,7 +3346,8 @@ function after(quiet) {
   mapStops.forEach(f => f()); mapStops = [];
   app.querySelectorAll('.screen:last-child .m3').forEach(mapInit);
   if (S.screen === 'bienvenue') heroCycle();
-  if (S.screen === 'accueil') v3Home();
+  if (['accueil', 'calendrier', 'historique', 'profil'].includes(S.screen)) v3Home();
+  if (S.screen === 'accueil') { try { localStorage.setItem('cplie-entree', '1'); } catch (e) {} }
   if (S.screen === 'lecture') lectureAnim();
   if (S.screen === 'dossier') dossierAnim();
   if (S.screen === 'reel') { winAnim(); setTimeout(payWarm, 800); }
@@ -3434,6 +3438,7 @@ app.addEventListener('click', e => {
   if (ds.cal) { S.calM += +ds.cal; if (S.calM < 0) { S.calM = 11; S.calY--; } if (S.calM > 11) { S.calM = 0; S.calY++; } S.selDay = null; return rerender(); }
   if (ds.months) { S.months = Math.max(2, Math.min(12, S.months + +ds.months)); return rerender(); }
   switch (ds.act) {
+    case 'skipwel': S.stack = []; S.screen = 'accueil'; return render(1);
     case 'back': return back();
     case 'toast': return toast(ds.msg, false);
     case 'quote': S.highlight = !S.highlight; return rerender();
@@ -3886,6 +3891,8 @@ function instChip() { // petit bouton « Installer l'appli » en haut de l'accue
 }
 const installRow = () => INSTALL ? `<button class="row" data-act="install"><span class="fi violet">${I('download', 18, 'currentColor', 2)}</span><span class="rt"><b>Installer C-Plié</b><small>Sur ton écran d'accueil, et dans « Partager »</small></span>${I('chevron-right', 18, 'currentColor', 2)}</button>` : '';
 if (ls.get('cplie-premium') === '1') S.premium = true;
+// Déjà venu : on ouvre directement l'appli (l'accueil). ?bienvenue pour revoir la page d'arrivée.
+try { if (S.screen === 'bienvenue' && localStorage.getItem('cplie-entree') === '1' && !/[?&]bienvenue\b/.test(location.search)) S.screen = 'accueil'; } catch (e) {}
 render(null);
 shareIn();
 pubBoot();

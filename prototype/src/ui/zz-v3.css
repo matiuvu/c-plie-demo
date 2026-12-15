@@ -131,3 +131,43 @@ html.dark .tb-ind::before{background:rgba(185,163,255,.12)}
 
 @media (prefers-reduced-motion:reduce){.v3-sky i,.v3-gl i,.ah-scan.v3::after,.v3-doc,.v3-laser,.v3-ok,.v3-spk,.v3-stage .br,.ah-scan.v3 .ah-cta::after,.tb-ind{animation:none!important}.v3-ok{transform:scale(1)}}
 @media (max-width:370px){.v3-stage{width:104px;height:128px;right:6px;top:14px}.ah-scan.v3 .ah-cta{padding:0 16px!important}.ah-scan.v3 .ah-t b{font-size:25px!important}}
+
+/* Page d'arrivée : « Passer » pour entrer dans l'appli sans scanner */
+.wl-skip{position:absolute;top:44px;right:16px;z-index:5;display:inline-flex;align-items:center;gap:2px;height:34px;padding:0 10px 0 14px;border-radius:99px;border:0;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:rgba(255,255,255,.9);font:700 13.5px Onest,sans-serif;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.wl-skip:active{transform:scale(.92)}
+[dir=rtl] .wl-skip{right:auto;left:16px}
+
+/* Illustrations maison (brand/scripts/illus_cplie.py → src/il.json) */
+.cil{display:block;max-width:100%;height:auto}
+.cil .il-up{animation:ilUp 4s ease-in-out infinite}.cil .il-fly{animation:ilFly 4s ease-in-out infinite;transform-origin:130px 80px}
+.cil .il-tw path{transform-box:fill-box;transform-origin:center;animation:ilTw 2.6s ease-in-out infinite}.cil .il-tw g:nth-child(2) path{animation-delay:.8s}.cil .il-tw g:nth-child(3) path{animation-delay:1.6s}
+.cil .il-pop{transform-box:fill-box;transform-origin:center;animation:ilPop 3s cubic-bezier(.34,1.56,.64,1) infinite}
+.cil .il-tr{animation:ilTr 1.4s linear infinite}
+@keyframes ilUp{50%{transform:translateY(-6px)}}@keyframes ilFly{50%{transform:translate(4px,-7px) rotate(-3deg)}}
+@keyframes ilTw{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.15);opacity:1}}
+@keyframes ilPop{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@keyframes ilTr{to{stroke-dashoffset:-22}}
+
+/* ---------- Onglets Échéances, Courriers, Profil ---------- */
+.v3h.acc-cal,.v3h.acc-hist,.v3h.acc-prof{background:var(--v3-bg)!important}
+.v3h .homebar{z-index:3}
+.v3h .homebar .ah-h1{font-size:34px!important}
+/* icônes de réglages : ronds dégradés violet/menthe (comme le compteur) */
+.acc .fi.violet,html.dark .screen.light.acc .fi.violet{width:38px;height:38px;border-radius:50%!important;background:linear-gradient(135deg,#E9E2FF,#D5FBEA)!important;color:#5122EE!important;box-shadow:none!important}
+html.dark .acc .fi.violet,html.dark .screen.light.acc .fi.violet{background:linear-gradient(135deg,#2A2256,#123D33)!important;color:#C9B8FF!important}
+.acc-prof .card.me{position:relative;overflow:hidden;isolation:isolate}
+.acc-prof .avatar{box-shadow:0 10px 22px -10px rgba(74,30,230,.8),0 0 0 3px var(--v3-card),0 0 0 4.5px rgba(106,61,255,.35)!important}
+/* carte de l'offre */
+.v3h .cv-pf{background:var(--v3-card)!important;box-shadow:var(--v3-sh)!important;border-radius:24px!important}
+.v3h .cv-pf-ic.free{border-radius:50%!important;background:radial-gradient(120% 90% at 10% 0%,#7E55FF,#5B2EF5 45%,#3A16C9)!important;box-shadow:0 8px 16px -8px rgba(74,30,230,.9)!important}
+.v3h .cv-pf-go{position:relative;overflow:hidden;border-radius:99px!important;background:radial-gradient(120% 140% at 10% 0%,#7E55FF 0%,#5B2EF5 45%,#3A16C9 100%)!important;box-shadow:0 14px 26px -14px rgba(74,30,230,.95)!important;gap:8px}
+.v3h .cv-pf-go::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.25),transparent);transform:skewX(-20deg);animation:v3shine 3.6s ease-in-out 1s infinite}
+/* état vide : illustration animée */
+.v3h .dz-empty{background:var(--v3-card)!important;box-shadow:var(--v3-sh)!important;border-radius:24px!important;border:0!important}
+.v3h .dz-eill.v3-il{width:150px;height:auto;margin:-6px 0 2px}
+.v3h .dz-eill.v3-il svg{width:100%;height:auto}
+.v3h .dz-ecta{border-radius:99px!important;background:radial-gradient(120% 140% at 10% 0%,#7E55FF 0%,#5B2EF5 45%,#3A16C9 100%)!important;box-shadow:0 12px 22px -12px rgba(74,30,230,.95)!important}
+/* sous-titres de section */
+.v3h .dz-sub,.v3h .sec h2+.ah-n{color:var(--v2-m)}
+/* calendrier : jour du jour en dégradé, cellules à échéance avec point */
+.acc-cal .cd.today{background:radial-gradient(120% 120% at 10% 0%,#7E55FF,#4318D1)!important;color:#fff!important;box-shadow:0 8px 16px -8px rgba(74,30,230,.9)!important}
+.acc-cal .ac-cal{overflow:hidden}

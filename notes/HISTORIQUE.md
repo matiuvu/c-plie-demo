@@ -287,3 +287,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Maquette : `maquettes/accueil-retenue.html`. Essai Blender (3D sur mesure) : pas au niveau, à confier plus tard à un designer.
 - « Retenue » monochrome : rejetée (« je préfère l'autre »). **Validé : la maquette v3 colorée avec les icônes maison, sans la pièce d'or.**
 - Appliqué à l'appli (15 déc.) : `prototype/src/ui/zz-v3.css` + `CI()` (icônes maison, `src/ci.json`) + `v3Home()` (inclinaison, en-tête en verre, ouverture animée de l'appareil, vibrations). Accueil + barre du bas de tous les onglets. Textes de l'accueil inchangés.
+- Le fondateur ne pouvait pas entrer dans l'appli (la page d'arrivée n'offrait que « Scanner » et « Voir un exemple »). Ajouté : bouton « Passer » sur la page d'arrivée, et ouverture directe sur l'accueil aux visites suivantes (`cplie-entree`, `?bienvenue` pour revoir la page d'arrivée).
+- Style v3 appliqué aux onglets Échéances, Mes courriers, Profil (fond aurore, en-tête en verre, icônes maison, illustration animée « aucun courrier », bouton Premium dégradé). Reste : pages de solution, paiement, scan.
