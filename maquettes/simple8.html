@@ -355,6 +355,36 @@ html.dark .tlx li.c>i{box-shadow:inset 0 0 0 2.5px #A48BFF}
 .tlx em.ok{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--mintt);color:var(--mint)}
 .tlx em.nw{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--vt);color:var(--vtx)}
 
+/* chiffres : dégradé menthe de l'appli */
+:root{--gg:linear-gradient(135deg,#2EE6A6 0%,#10B981 75%,#0EA674 100%)}
+html.dark{--gg:linear-gradient(135deg,#7FF7CF 0%,#3EF0B0 40%,#10B981 100%)}
+.nx-g b,.nx-g>span,.row .rt b,.gain b,.plie b.p,.sec small.g,.src b{background:var(--gg);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.src b{background:linear-gradient(135deg,#FFFFFF,#E4DBFF);-webkit-background-clip:text;background-clip:text}
+.nx-g b{filter:drop-shadow(0 6px 14px rgba(16,185,129,.25))}
+/* Maintenant : capsule en verre + halo */
+.nx{margin-top:30px;border-top-left-radius:26px}
+.nx-tab{display:none}
+.nx-aura{position:absolute;inset:-2px;z-index:-2;border-radius:28px;background:conic-gradient(from var(--cmt),#8F70FF,#3EF0B0,#C9BAFF,#5B2EF5,#8F70FF);filter:blur(14px);opacity:.38;animation:cmt 7s linear infinite}
+html.dark .nx-aura{opacity:.45}
+.nx::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:-1;background:inherit}
+.nxl{position:relative;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 9px;border-radius:99px;isolation:isolate;
+ background:rgba(255,255,255,.75);box-shadow:0 6px 16px -8px rgba(74,27,224,.35),inset 0 1px 0 rgba(255,255,255,1);backdrop-filter:blur(10px)}
+html.dark .nxl{background:rgba(255,255,255,.07);box-shadow:0 6px 16px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.nxl::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:conic-gradient(from var(--cmt),rgba(124,92,255,.25),#7B55FF 25%,#3EF0B0 40%,rgba(124,92,255,.25) 60%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:cmt 3.5s linear infinite}
+.nxl b{font:700 13.5px Brico,PJS,sans-serif;letter-spacing:-.01em;background:linear-gradient(90deg,#5B2EF5,#8F70FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.dark .nxl b{background:linear-gradient(90deg,#FFFFFF,#C9BAFF);-webkit-background-clip:text;background-clip:text}
+.nxl .sp{width:1px;height:14px;background:var(--line);margin:0 2px}
+html:not(.dark) .nxl .sp{background:rgba(26,22,64,.12)}
+.nxl .lv i{background:#10B981;box-shadow:0 0 8px rgba(16,185,129,.8)}.nxl .lv::before,.nxl .lv::after{border-color:#10B981}
+.cdr{transform:rotate(-90deg)}.cdr circle{fill:none;stroke-width:2.6;stroke:var(--line)}
+html:not(.dark) .cdr circle{stroke:#E4DFF2}
+html:not(.dark) .cdr .f,html.dark .cdr .f{stroke:#7B55FF;stroke-linecap:round;stroke-dasharray:60 100;animation:cdf 1.2s cubic-bezier(.2,.8,.2,1) .4s both}
+@keyframes cdf{from{stroke-dasharray:0 100}}
+.tlx li.d:not(:last-child)::after{background:linear-gradient(#7B55FF,#A48BFF)!important}
+html.dark .cdr .f{stroke:#A48BFF}
+.dd{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.nx h3{margin-top:14px}
+
 @media(max-width:370px){.psn{font-size:48px}.stack{transform:scale(.88)}.scroll{padding:0 16px 120px}.chips,.car{margin:10px -16px 0;padding-left:16px;padding-right:16px}.car{margin-top:0}.dt{font-size:31px}.odo{font-size:50px}.now h3{font-size:16px}.stp span{font-size:11px}.stp span:not(.c) .lb{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.in{opacity:1;transform:none}}
 </style></head><body><div class="ph">
@@ -370,7 +400,7 @@ html.dark .tlx li.c>i{box-shadow:inset 0 0 0 2.5px #A48BFF}
  </div>
  <div class="nx in" style="animation-delay:.14s">
   <div class="lt" aria-hidden="true"><span class="lt-b"></span><span class="lt-p"><span class="lt-h"><i></i><em></em></span><span class="lt-l" style="width:70%"></span><span class="lt-l" style="width:88%"></span><span class="lt-hl"><b>−184&nbsp;€</b></span><span class="lt-l" style="width:80%"></span><span class="lt-l" style="width:55%"></span><svg class="lt-sg" viewBox="0 0 60 20"><path d="M2 14c6-9 9-10 10-6s-2 9 2 7 6-11 9-9-1 8 3 8 5-6 8-6 2 5 5 5 6-3 9-4 6 0 10-1"/></svg></span><span class="lt-seal"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Prête</span></div>
-  <span class="nx-tab"><span class="lv"><i></i></span>Maintenant<em>J-12</em></span>
+  <span class="nx-aura"></span><span class="nxl"><span class="lv"><i></i></span><b>Maintenant</b><span class="sp"></span><svg class="cdr" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="8"/><circle class="f" cx="10" cy="10" r="8" pathLength="100"/></svg><span class="dd">12 jours</span></span>
   <h3>Ta lettre à Solvane est prête</h3>
   <p class="nx-p">Elle conteste ta facture d'énergie de 612&nbsp;€.</p>
   <div class="nx-g"><b class="num">−184</b><span>€</span><small>en moins<br>sur ta facture</small></div>
