@@ -128,7 +128,7 @@ const tabbar = active => {
   const to = TABS.indexOf(active), from = S.tabFrom != null && S.tabFrom >= 0 ? S.tabFrom : to;
   return `
   <nav class="tabbar" aria-label="Navigation principale"><span class="tb-ind" aria-hidden="true" style="--from:${from};--to:${to}"></span>
-    ${[['accueil', 'accueil', 'Accueil'], ['calendrier', 'echeances', 'Échéances'], null, ['historique', 'courriers', 'Historique'], ['profil', 'profil', 'Profil']].map(t => t ? `
+    ${[['accueil', 'accueil', 'Accueil'], ['calendrier', 'echeances', 'À faire'], null, ['historique', 'courriers', 'Papiers'], ['profil', 'profil', 'Profil']].map(t => t ? `
       <button class="tab ${active === t[0] ? 'on' : ''}" data-tab="${t[0]}" ${active === t[0] ? 'aria-current="page"' : ''}><span class="tb-i">${active === t[0] ? CI(t[1], 23, 'actif') : CI(t[1], 23)}</span><span>${t[2]}</span></button>` :
       `<button class="fab" data-go="scan" aria-label="Scanner un courrier"><span class="fab-i">${CI('scanner', 23, 'blanc', 2)}</span><span>Scanner</span></button>`).join('')}
   </nav>`;
@@ -1532,75 +1532,222 @@ V.accueil = () => {
 </section>`;
 };
 
-V.calendrier = () => {
-  if (!S.calNow) { const t = NOW0(); S.calY = t.getFullYear(); S.calM = t.getMonth(); S.calNow = 1; } // s'ouvre sur le mois en cours
-  const y = S.calY, m = S.calM, T0 = NOW0();
-  const first = new Date(y, m, 1), start = (first.getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
-  // Vrais courriers d'abord, puis les exemples fictifs
-  const real = dosOpen().filter(x => x.due).map(x => ({ date: dosDate(x), real: x, label: x.titre || x.type || 'Courrier', sub: dosOrg(x) + (x.montant ? ' · ' + esc(x.montant) : ''), n: dosLeft(x) }));
-  const demo = EVENTS.filter(e => !S.sent[e.doc]).map(e => ({ date: e.date, doc: e.doc, label: e.label, sub: DOCS[e.doc].org + ' · ' + e.amount, n: daysLeft(e.date) }));
-  const all = real.concat(demo);
-  const cells = [];
+/* ---------- Onglets « À faire » et « Mes papiers » (design v8, maquettes/simple8.html) ----------
+   Branchés sur les vrais courriers (dosAll). Tant qu'il n'y en a pas : les exemples fictifs de DOCS. */
+const PHX = __PH__; let phN = 0; // icônes Phosphor (MIT), version pleine
+function PH(n, size = 22, grad = false) {
+  const ps = PHX[n] || PHX['file-text'];
+  if (!grad) return `<svg width="${size}" height="${size}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${ps.map(d => `<path d="${d}"/>`).join('')}</svg>`;
+  const g = 'phg' + (++phN);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs>${ps.map(d => `<path d="${d}" fill="url(#${g})"/>`).join('')}</svg>`;
+}
+const v8Tile = (n, s = 42, cls = '') => `<span class="v8-ti ${cls}" style="--s:${s}px" aria-hidden="true">${cls.includes('so') ? PH(n, Math.round(s * .5)) : PH(n, Math.round(s * .52), true)}</span>`;
+// Thème d'un courrier (l'ordre compte : une relance de dette pour un opérateur reste une dette)
+const CATS = [
+  ['aides', 'Aides', 'hand-coins', /\b(caf|apl|allocation|aide au logement|prestation|rsa|msa|france travail|p[ôo]le emploi)\b/i],
+  ['impots', 'Impôts', 'receipt', /(imp[ôo]t|dgfip|fiscal|\btaxe)/i],
+  ['voiture', 'Voiture', 'car', /(amende|antai|radar|contravention|stationnement|v[ée]hicule|carte grise|fourri[èe]re|permis)/i],
+  ['dette', 'Dettes', 'envelope-simple', /(recouvrement|mise en demeure|huissier|commissaire de justice|cr[ée]ance|impay[ée]|\bdette)/i],
+  ['energie', 'Énergie', 'lightning', /([ée]nergie|[ée]lectricit|\bgaz\b|\bedf\b|engie|r[ée]gularisation)/i],
+  ['logement', 'Logement', 'house', /(loyer|\bbail|logement|charges locatives|syndic|habitation|bailleur)/i],
+  ['banque', 'Banque', 'bank', /(banque|bancaire|cr[ée]dit|\bpr[êe]t\b|compte courant|frais de tenue)/i],
+  ['sante', 'Santé', 'heart', /(sant[ée]|ameli|cpam|mutuelle|h[ôo]pital|m[ée]dical|soins)/i],
+  ['telecom', 'Téléphone', 'phone', /(t[ée]l[ée]com|internet|mobile|\bbox\b|op[ée]rateur|forfait)/i],
+  ['autre', 'Autres', 'file-text', /$^/]
+];
+const DEMO_CAT = { caf: 'aides', amende: 'voiture', recouv: 'dette', impots: 'impots' };
+const catOf = t => CATS.find(c => c[3].test(t)) || CATS[CATS.length - 1];
+const catK = k => CATS.find(c => c[0] === k) || CATS[CATS.length - 1];
+const v8Eur = n => fmtE(Math.round(n * 100) / 100).replace(' €', '&nbsp;€');
+// Courriers à faire : les vrais, sinon les exemples (marqués fictifs)
+function v8Todo() {
+  const real = dosOpen().map(x => ({ real: x, id: x.id, cat: catOf([x.org, x.type, x.titre].join(' ')), org: dosOrg(x), title: esc(x.titre || x.type || 'Courrier'),
+    gain: +x.gain > 0 ? +x.gain : 0, amt: x.montant ? esc(x.montant) : '', date: dosDate(x), n: dosLeft(x), st: x.st }));
+  if (dosAll().length) return { demo: false, items: real.sort((a, b) => (a.st === 'ready' ? 0 : 1) - (b.st === 'ready' ? 0 : 1) || (a.n ?? 999) - (b.n ?? 999)) };
+  const D = [
+    { doc: 'recouv', title: 'Réponds à Arvel', org: 'Arvel · relance de dette', gain: 69, st: 'ready', why: 'frais interdits' },
+    { doc: 'amende', title: 'Paie ton amende au bon prix', org: 'Radar · 45 € au lieu de 68 €', gain: 23, st: 'todo', why: 'en payant à temps' },
+    { doc: 'caf', title: 'Réponds à la CAF', org: 'CAF · trop-perçu d\'APL', gain: 0, amt: '487,32&nbsp;€', st: 'todo' }
+  ].filter(e => !S.sent[e.doc]).map(e => Object.assign(e, { id: e.doc, cat: catK(DEMO_CAT[e.doc]), date: DOCS[e.doc].deadline, n: daysLeft(DOCS[e.doc].deadline) }));
+  return { demo: true, items: D };
+}
+function v8Done(demo) {
+  if (!demo) return dosAll().filter(x => x.st === 'done').sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 4)
+    .map(x => ({ real: x, id: x.id, title: esc(x.titre || x.type || 'Courrier'), sub: dosOrg(x), gain: +x.gain > 0 ? +x.gain : 0, plus: x.sens === 'recupere' }));
+  return [{ doc: 'impots', title: 'Remboursement d\'impôt', sub: 'Impôts · rien à faire', gain: 214, plus: 1 }]
+    .concat(['recouv', 'amende', 'caf'].filter(k => S.sent[k]).map(k => ({ doc: k, title: DOCS[k].short, sub: DOCS[k].org + ' · ' + S.sent[k], gain: 0 })));
+}
+const v8Open = e => e.real ? `data-dos="${esc(e.id)}"` : `data-open="${e.doc}"`;
+// Jauge : un arc par source, proportionnel à ce qu'elle rapporte
+function v8Gauge(src) {
+  const R = 118, cx = 140, cy = 136, ARC = `M${cx - R} ${cy} A${R} ${R} 0 0 1 ${cx + R} ${cy}`;
+  let ticks = '';
+  for (let i = 0; i <= 40; i++) { const a = Math.PI + Math.PI * i / 40, l = i % 5 ? 2.5 : 5, r1 = R - 17, r2 = r1 - l; ticks += `<line x1="${(cx + r1 * Math.cos(a)).toFixed(1)}" y1="${(cy + r1 * Math.sin(a)).toFixed(1)}" x2="${(cx + r2 * Math.cos(a)).toFixed(1)}" y2="${(cy + r2 * Math.sin(a)).toFixed(1)}"/>`; }
+  const tot = src.reduce((a, s) => a + s.gain, 0), gap = 5, avail = 100 - 3.2 - gap * Math.max(0, src.length - 1);
+  let o = 1.6; const segs = src.map((s, i) => { const l = tot ? Math.max(4, avail * s.gain / tot) : 0, r = { k: s.id, c: `var(--g${i + 1})`, o, l }; o += l + gap; return r; });
+  const p = cls => segs.map((s, i) => `<path class="sg ${cls}" data-k="${esc(s.k)}" d="${ARC}" pathLength="100" style="stroke:${s.c};--l:${s.l.toFixed(1)};--o:${(-s.o).toFixed(1)};animation-delay:${(.3 + i * .16).toFixed(2)}s"/>`).join('');
+  return `<svg class="v8-gsv" viewBox="0 0 280 146" aria-hidden="true"><defs><filter id="v8gb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+    <g class="tks">${ticks}</g><path class="trk" d="${ARC}" pathLength="100"/><g filter="url(#v8gb)" class="glo">${p('gw')}</g>${p('')}<path class="run" d="${ARC}" pathLength="100"/></svg>`;
+}
+// Étapes de la carte « Maintenant »
+function v8Steps(e) {
+  const when = e.date ? `Avant le ${fmtS(e.date)}` : 'Quand tu veux';
+  const L = e.st === 'ready'
+    ? [['d', 'Réponse rédigée', 'Avec la bonne loi, à ton nom'], ['c', 'Tu relis', '1 min · tu peux tout modifier'], ['', 'Tu envoies', `${when} · par e-mail`]]
+    : [['d', 'Courrier expliqué', 'En mots simples, sans jargon'], ['c', 'Tu choisis ta solution', '1 min · on te dit la meilleure'], ['', 'Ta réponse est prête', `${when} · on la rédige pour toi`]];
+  return `<ol class="v8-tl">${L.map(s => `<li class="${s[0]}"><i></i><span class="t"><b>${s[1]}</b><small>${s[2]}</small></span>${s[0] === 'd' ? `<em class="ok">${I('check', 11, 'currentColor', 3.4)}</em>` : s[0] === 'c' ? '<em class="nw">En cours</em>' : ''}</li>`).join('')}</ol>`;
+}
+function v8Now(e, demo) {
+  const n = e.n, ring = n == null ? 0 : Math.max(.06, Math.min(1, n / 30)), cd = n == null ? 'Sans date' : n < 0 ? leftTxt(n) : n === 0 ? 'Aujourd\'hui' : n === 1 ? 'Demain' : `${n} jours`;
+  const sg = e.real && e.real.sens === 'recupere' ? '+' : '−', hl = e.gain ? `${sg}${v8Eur(e.gain)}` : e.amt || '';
+  const title = e.real ? (e.st === 'ready' ? `Ta réponse à ${e.org} est prête` : `Règle ton courrier ${e.org}`) : e.title;
+  const sub = e.real ? e.title : e.org;
+  return `<div class="v8-nx">
+    <span class="v8-aura" aria-hidden="true"></span>
+    <span class="v8-lt" aria-hidden="true"><span class="b"></span><span class="p"><span class="h"><i></i><em></em></span><span class="l" style="width:70%"></span><span class="l" style="width:88%"></span>${hl ? `<span class="hl"><b>${hl}</b></span>` : '<span class="l" style="width:76%"></span>'}<span class="l" style="width:80%"></span><span class="l" style="width:55%"></span><svg class="sg2" viewBox="0 0 60 20"><path d="M2 14c6-9 9-10 10-6s-2 9 2 7 6-11 9-9-1 8 3 8 5-6 8-6 2 5 5 5 6-3 9-4 6 0 10-1"/></svg></span><span class="seal">${I('check', 11, 'currentColor', 3.4)}${e.st === 'ready' ? 'Prête' : 'Lu'}</span></span>
+    <span class="v8-live"><span class="lv"><i></i></span><b>Maintenant</b><span class="sp"></span><svg class="cdr" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="8"/><circle class="f" cx="10" cy="10" r="8" pathLength="100" style="--r:${Math.round(ring * 100)}"/></svg><span class="dd">${cd}</span></span>
+    <h3 dir="auto">${title}</h3><p class="v8-np" dir="auto">${sub}${demo ? ' · exemple fictif' : ''}</p>
+    ${e.gain ? `<div class="v8-ng"><b class="num">${sg}${fmtE(Math.round(e.gain * 100) / 100).replace(' €', '')}</b><span>€</span><small>${e.real ? (e.real.sens === 'recupere' ? 'à récupérer' : e.real.sens === 'economise' ? 'à économiser' : 'en moins') : 'en moins'}<br>${e.why || 'trouvés pour toi'}</small></div>` : e.amt ? `<div class="v8-ng amt"><small>Montant réclamé</small><b>${e.amt}</b></div>` : ''}
+    ${v8Steps(e)}
+    <div class="v8-acts"><button class="v8-pb" ${v8Open(e)}>${PH('paper-plane-tilt', 18)}${e.st === 'ready' ? 'Relire et envoyer' : 'Voir les solutions'}</button><button class="v8-sb" data-v8="later">Plus tard</button></div>
+  </div>`;
+}
+function v8Row(e, swipe) {
+  const up = e.real && e.real.sens === 'recupere', right = e.gain ? `<b class="gg num">${up ? '+' : '−'}${v8Eur(e.gain)}</b><small>${up ? 'à récupérer' : 'en moins'}</small>` : e.amt ? `<b class="am">${e.amt}</b><small>${e.n != null ? leftTxt(e.n) : 'à vérifier'}</small>` : `<span class="pill ${e.n != null ? leftC(e.n) : 'u-calm'}">${e.n != null ? leftTxt(e.n) : DOS_ST[e.st][0]}</span>`;
+  const sub = [e.date ? `Avant le ${fmtS(e.date)}` : '', e.real ? e.org : e.org.split(' · ')[0]].filter(Boolean).join(' · ');
+  return `<div class="v8-row ${swipe ? 'sw' : ''}" data-k="${esc(e.id)}">${swipe ? `<div class="bg">${I('check', 18, 'currentColor', 3)}C'est plié</div>` : ''}
+    <button class="fg" ${v8Open(e)}>${v8Tile(e.cat[2])}<span class="tx"><b dir="auto">${e.real ? e.title : e.title}</b><small dir="auto">${sub}</small></span><span class="rt">${right}</span></button></div>`;
+}
+function v8Cal() { // calendrier du mois (dates limites), replié par défaut
+  if (!S.calNow) { const t = NOW0(); S.calY = t.getFullYear(); S.calM = t.getMonth(); S.calNow = 1; }
+  const y = S.calY, m = S.calM, T0 = NOW0(), first = new Date(y, m, 1), start = (first.getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
+  const real = dosOpen().filter(x => x.due).map(x => ({ date: dosDate(x), id: x.id, label: esc(x.titre || x.type || 'Courrier'), sub: dosOrg(x), n: dosLeft(x) }));
+  const demo = dosAll().length ? [] : EVENTS.filter(e => !S.sent[e.doc]).map(e => ({ date: e.date, doc: e.doc, label: e.label, sub: DOCS[e.doc].org + ' · ' + e.amount, n: daysLeft(e.date) }));
+  const all = real.concat(demo), cells = [];
   for (let i = 0; i < start; i++) cells.push('<span class="cd out"></span>');
   for (let d = 1; d <= nd; d++) {
-    const date = new Date(y, m, d), ev = all.filter(e => +e.date === +date), mineEv = ev.filter(e => e.real);
-    const isT = +date === +T0, sel = S.selDay === d, past = date < T0, w = ev.length ? Math.min(...ev.map(e => e.n)) : 0;
-    cells.push(`<button class="cd ${isT ? 'today' : ''} ${past ? 'past' : ''} ${ev.length ? 'ev ' + urgC(w) : ''} ${mineEv.length ? 'mine' : ''} ${sel ? 'sel' : ''}" data-day="${d}" aria-label="${d} ${MOIS_L[m]}${ev.length ? ', ' + ev.length + ' échéance' + (ev.length > 1 ? 's' : '') : ''}">${d}${ev.length ? '<i></i>' : ''}</button>`);
+    const date = new Date(y, m, d), ev = all.filter(e => +e.date === +date), w = ev.length ? Math.min(...ev.map(e => e.n)) : 0;
+    cells.push(`<button class="cd ${+date === +T0 ? 'today' : ''} ${date < T0 ? 'past' : ''} ${ev.length ? 'ev ' + urgC(w) : ''} ${S.selDay === d ? 'sel' : ''}" data-day="${d}" aria-label="${d} ${MOIS_L[m]}${ev.length ? ', ' + ev.length + ' échéance' + (ev.length > 1 ? 's' : '') : ''}">${d}${ev.length ? '<i></i>' : ''}</button>`);
   }
-  const pick = e => S.selDay ? e.date.getFullYear() === y && e.date.getMonth() === m && e.date.getDate() === S.selDay : e.real ? e.n >= -30 : e.date >= TODAY;
-  const lr = real.filter(pick).sort((a, b) => a.date - b.date), ld = demo.filter(pick);
-  const ev = (e, i, nx) => `<li style="--i:${i}"><button class="ac-ev ${nx ? 'next' : ''} ${e.real ? 'mine' : 'ex'}" ${e.real ? `data-dos="${esc(e.real.id)}"` : `data-open="${e.doc}"`}>
-      <span class="ac-d"><b>${e.date.getDate()}</b><small>${MOIS[e.date.getMonth()]}</small></span>
-      <span class="rt">${nx ? '<em>Prochaine échéance</em>' : ''}<b dir="auto">${esc(e.label)}</b><small>${e.sub}</small></span>
-      <span class="pill ${e.real ? leftC(e.n) : urgC(e.n)}">${e.real ? leftTxt(e.n) : 'J-' + e.n}</span></button></li>`;
-  const cnt = real.filter(e => e.n >= 0).length;
-  return `
-<section class="screen light acc acc-cal v3h">
-  <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
-  <header class="homebar"><h1 class="ah-h1">Mes échéances</h1><span></span></header>
-  <div class="scroll pad tabpad">
-    <p class="ah-sub">${real.length ? `${cnt} date${cnt > 1 ? 's' : ''} à ne pas rater.` : 'Les dates limites de tes courriers arrivent ici.'}</p>
-    <div class="card ac-cal">
+  const sel = S.selDay ? all.filter(e => e.date.getFullYear() === y && e.date.getMonth() === m && e.date.getDate() === S.selDay) : [];
+  return `<div class="v8-cal ac-cal">
       <div class="cal-nav"><button class="iconbtn clear" data-cal="-1" aria-label="Mois précédent">${I('chevron-left', 20, 'currentColor', 2.2)}</button><b>${MOIS_L[m]} <span>${y}</span></b><button class="iconbtn clear" data-cal="1" aria-label="Mois suivant">${I('chevron-right', 20, 'currentColor', 2.2)}</button></div>
       <div class="grid7">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="wd">${x}</span>`).join('')}${cells.join('')}</div>
+      ${S.selDay ? `<div class="v8-cday">${sel.length ? sel.map(e => `<button class="v8-cev" ${e.id ? `data-dos="${esc(e.id)}"` : `data-open="${e.doc}"`}><b dir="auto">${e.label}</b><small>${e.sub}</small></button>`).join('') : `<p>Rien le ${S.selDay} ${MOIS_L[m].toLowerCase()}.</p>`}</div>` : ''}
+    </div>`;
+}
+V.calendrier = () => {
+  const { demo, items } = v8Todo(), done = v8Done(demo);
+  const now = items[0], rest = items.slice(1);
+  const src = items.filter(e => e.gain > 0).sort((a, b) => b.gain - a.gain).slice(0, 3), total = Math.round(items.reduce((a, e) => a + e.gain, 0) * 100) / 100;
+  const nAll = demo ? 4 : dosAll().length, nDone = demo ? 1 + ['recouv', 'amende', 'caf'].filter(k => S.sent[k]).length : dosAll().filter(x => x.st === 'done').length;
+  const mins = items.reduce((a, e) => a + (e.st === 'ready' ? 2 : 3), 0);
+  const soon = rest.filter(e => e.n != null && e.n <= 31), later = rest.filter(e => !(e.n != null && e.n <= 31));
+  const sum = L => L.reduce((a, e) => a + e.gain, 0);
+  const T0 = NOW0();
+  return `
+<section class="screen light acc acc-cal v3h v8">
+  <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="homebar"><h1 class="ah-h1">À faire</h1><button class="iconbtn dz-bell" data-dosact="bell" aria-label="Rappels">${CI('cloche', 21)}</button></header>
+  <div class="scroll pad tabpad">
+    <p class="ah-date">${JOURS[T0.getDay()]} ${fmtS(T0).replace('.', '')}${demo ? ' · ' + exTag : ''}</p>
+    ${items.length ? `
+    <div class="v8-vault" data-tilt>
+      <span class="gl" aria-hidden="true"><i></i><i></i></span><span class="spec" aria-hidden="true"></span>
+      <div class="vt"><span>${total ? 'À récupérer pour toi' : 'Courriers à régler'}</span><em><i></i>${items.length} courrier${items.length > 1 ? 's' : ''}</em></div>
+      <div class="gauge">${v8Gauge(src)}<div class="gc"><small id="v8gl">${total ? 'Total trouvé' : 'Rien à payer en trop repéré'}</small><span class="ow" dir="ltr"><b class="odo" data-v8roll="${Math.round(total)}"></b><span class="cur">€</span></span></div></div>
+      ${src.length ? `<div class="srcs">${src.map((s, i) => `<button class="src" data-v8src="${esc(s.id)}" data-v="${Math.round(s.gain)}" data-n="${esc(s.cat[1])}" style="--c:var(--g${i + 1})"><span><i></i>${s.cat[1]}</span><b class="num">${v8Eur(s.gain)}</b></button>`).join('')}</div>` : ''}
+      <div class="vp"><span>${nDone} sur ${nAll} réglé${nDone > 1 ? 's' : ''}</span><span class="bar"><i style="--p:${Math.round(100 * nDone / Math.max(1, nAll))}%"></i></span><span>${mins} min</span></div>
     </div>
-    <div class="sec"><h2>${S.selDay ? `Le ${S.selDay} ${MOIS_L[m].toLowerCase()}` : 'À venir'}</h2>${S.selDay ? '<button class="lnk" data-day="0">Tout afficher</button>' : ''}</div>
-    ${lr.length ? `<ol class="ac-tl">${lr.map((e, i) => ev(e, i, i === 0 && !S.selDay)).join('')}</ol>` : !S.selDay ? `<div class="ac-empty">${I('calendar-days', 20, 'currentColor', 2)}<span>Scanne un courrier : je place sa date limite ici.</span></div>` : ''}
-    ${ld.length ? `<div class="sec dz-exs"><h2>Exemples</h2>${exTag}</div><ol class="ac-tl dz-exl">${ld.map((e, i) => ev(e, i + lr.length, false)).join('')}</ol>` : ''}
-    ${S.selDay && !lr.length && !ld.length ? `<div class="ac-empty">${I('calendar-days', 20, 'currentColor', 2)}<span>Rien ce jour-là.</span></div>` : ''}
-    <div class="card remind">
-      <span class="fi violet">${I('bell-ring', 18, 'currentColor', 2)}</span>
-      <span class="rt"><b>Rappels</b><small>${S.reminders ? 'Dans l\'appli, 7 jours avant' : 'Désactivés'}</small></span>
-      <button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button>
+    ${v8Now(now, demo)}
+    ${soon.length ? `<div class="v8-sec"><b>Ce mois-ci</b>${sum(soon) ? `<small class="gg num">${v8Eur(sum(soon))} en jeu</small>` : ''}</div><div class="v8-card">${soon.map(e => v8Row(e, !demo)).join('')}</div>` : ''}
+    ${later.length ? `<div class="v8-sec"><b>Plus tard</b><small>Rien d'urgent</small></div><div class="v8-card">${later.map(e => v8Row(e, !demo)).join('')}</div>` : ''}
+    ${rest.length && !demo ? `<p class="v8-hint">Glisse un courrier vers la droite quand c'est plié${I('arrow-right', 13, 'currentColor', 2)}</p>` : ''}`
+    : `<div class="dz-empty"><span class="dz-eill v3-il" aria-hidden="true">${ILL['tout-est-plie']}</span><b>Tout est plié</b><small>Rien à faire pour l'instant. Scanne ton prochain courrier : il arrivera ici.</small><button class="dz-ecta" data-go="scan">${I('camera', 16, 'currentColor', 2.2)}Scanner un courrier</button></div>`}
+    <div class="v8-sec"><b>Rappels</b></div>
+    <div class="v8-card">
+      <div class="v8-row"><button class="fg" data-v8="cal">${v8Tile('calendar-dots')}<span class="tx"><b>Calendrier</b><small>Toutes tes dates limites</small></span><span class="rt">${`<span class="v8-chev ${S.v8cal ? 'up' : ''}">${I('chevron-down', 18, 'currentColor', 2.2)}</span>`}</span></button></div>
+      ${S.v8cal ? v8Cal() : ''}
+      <div class="v8-row"><div class="fg">${v8Tile('bell-ringing')}<span class="tx"><b>Me prévenir</b><small>${S.reminders ? '7 jours avant, dans l\'appli' : 'Désactivé'}</small></span><span class="rt"><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></span></div></div>
     </div>
+    ${done.length ? `<div class="v8-sec"><b>C'est plié</b><small>${done.length} courrier${done.length > 1 ? 's' : ''}</small></div>
+    <div class="v8-card mint">${done.map((e, i) => `<div class="v8-row"><button class="fg" ${v8Open(e)}>${v8Tile('seal-check', 42, 'mi')}<span class="tx"><b dir="auto">${e.title}</b><small dir="auto">${e.sub}</small></span><span class="rt">${e.gain ? `<b class="gg num">${e.plus ? '+' : ''}${v8Eur(e.gain)}</b>` : `<span class="pill green">${I('check', 12, 'currentColor', 3)}Réglé</span>`}</span></button>${i === 0 ? '<span class="cf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : ''}</div>`).join('')}</div>` : ''}
   </div>
   ${tabbar('calendrier')}
 </section>`;
 };
-
+// Exemples de dossiers tout prêts (à venir : remplis avec tes vrais papiers)
+const V8_DOS = [['house', 'Location', 'Pour louer un logement', 3, 4, ['Avis d\'impôt', '3 dernières quittances', 'Pièce d\'identité'], 'Bulletins de salaire'],
+  ['hand-coins', 'CAF', 'Pour une demande d\'aide', 4, 4, ['Avis d\'impôt', 'Bail du logement', 'RIB', 'Attestation employeur'], null],
+  ['bank', 'Banque', 'Pour un prêt ou un compte', 2, 4, ['Avis d\'impôt', 'Justificatif de domicile'], '3 relevés de compte']];
 V.historique = () => {
-  const todo = ['recouv', 'amende', 'caf'].filter(k => !S.sent[k]), done = ['recouv', 'amende', 'caf'].filter(k => S.sent[k]).concat('impots');
-  const mine = dosSort(dosAll()), mo = mine.filter(x => x.st !== 'done'), md = mine.filter(x => x.st === 'done').sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+  const mine = dosSort(dosAll()), demo = !mine.length;
+  const L = demo ? ['recouv', 'amende', 'caf', 'impots'].map(k => ({ doc: k, id: k, cat: catK(DEMO_CAT[k]), title: DOCS[k].short, org: DOCS[k].org, done: k === 'impots' || !!S.sent[k], date: DOCS[k].deadline, n: DOCS[k].deadline ? daysLeft(DOCS[k].deadline) : null, gain: k === 'impots' ? 214 : 0, st: 'todo' }))
+    : mine.map(x => ({ real: x, id: x.id, cat: catOf([x.org, x.type, x.titre].join(' ')), title: esc(x.titre || x.type || 'Courrier'), org: dosOrg(x), done: x.st === 'done', date: dosDate(x), n: dosLeft(x), gain: +x.gain > 0 ? +x.gain : 0, st: x.st, amt: x.montant ? esc(x.montant) : '' }));
+  const f = S.v8cat, shown = f ? L.filter(e => e.cat[0] === f) : L, todo = shown.filter(e => !e.done), ok = shown.filter(e => e.done);
+  const cats = CATS.map(c => [c, L.filter(e => e.cat[0] === c[0]).length]).filter(c => c[1]);
+  const row = e => `<div class="v8-row" data-q="${esc((e.title + ' ' + e.org + ' ' + e.cat[1]).toLowerCase())}"><button class="fg" ${v8Open(e)}>${v8Tile(e.done ? 'seal-check' : e.cat[2], 42, e.done ? 'mi' : '')}<span class="tx"><b dir="auto">${e.title}</b><small dir="auto">${e.org}${e.date && !e.done ? ' · avant le ' + fmtS(e.date) : ''}</small></span><span class="rt">${e.done ? (e.gain ? `<b class="gg num">+${v8Eur(e.gain)}</b>` : `<span class="pill green">${I('check', 12, 'currentColor', 3)}Réglé</span>`) : e.real ? dosPill(e.real) : `<span class="pill ${urgC(e.n)}">J-${e.n}</span>`}</span></button></div>`;
   return `
-<section class="screen light acc acc-hist v3h">
+<section class="screen light acc acc-hist v3h v8">
   <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
-  <header class="homebar"><h1 class="ah-h1">Mes courriers</h1><span></span></header>
+  <header class="homebar"><h1 class="ah-h1">Mes papiers</h1><button class="iconbtn" data-go="scan" aria-label="Ajouter un papier">${I('plus', 21, 'currentColor', 2.2)}</button></header>
   <div class="scroll pad tabpad">
-    <p class="ah-sub">${mine.length ? 'Tous tes courriers, rangés au même endroit.' : 'Tes courriers scannés seront rangés ici.'}</p>
-    ${mine.length ? `${mo.length ? `<div class="sec"><h2>À traiter</h2><span class="ah-n">${mo.length}</span></div><div class="card list">${mo.map(dosRow).join('')}</div>` : ''}
-      ${md.length ? `<div class="sec"><h2>Réglés</h2><span class="ah-n">${md.length}</span></div><div class="card list">${md.map(dosRow).join('')}</div>` : ''}
-      <p class="ah-legal">${I('shield-check', 14, 'currentColor', 2)}<span>Gardés seulement sur ce téléphone : un résumé, jamais la photo.</span></p>`
-    : `<button class="dz-empty" data-go="scan"><span class="dz-eill v3-il" aria-hidden="true">${ILL['aucun-courrier']}</span><b>Aucun courrier pour l'instant</b><small>Scanne-en un : son résumé et sa date limite restent ici, sur ton téléphone.</small><span class="dz-ecta">${I('camera', 16, 'currentColor', 2.2)}Scanner un courrier</span></button>`}
-    <div class="sec dz-exs"><h2>Exemples</h2>${exTag}</div>
-    ${todo.length ? `<div class="dz-sub">À traiter</div><div class="card list dz-exl">${todo.map(docRow).join('')}</div>` : ''}
-    <div class="dz-sub">Classés</div>
-    <div class="card list dz-exl">${done.map(docRow).join('')}
-      <div class="row static">${sender('ameli', 42)}<span class="rt"><b>Relevé de soins</b><small><em>Ameli</em> · Pour info · 9 nov.</small></span><span class="pill grey">Rien à faire</span></div>
-    </div>
+    <div class="v8-ps"><div><span class="psn num">${L.length}</span><span class="psl">${demo ? 'papiers d\'exemple' : L.length > 1 ? 'papiers rangés' : 'papier rangé'}</span><span class="pst">${L.filter(e => !e.done).length} à traiter · ${L.filter(e => e.done).length} réglé${L.filter(e => e.done).length > 1 ? 's' : ''}</span></div><span class="v8-stack" aria-hidden="true"><i></i><i></i><i></i><em>${PH('seal-check', 20)}</em></span></div>
+    <p class="v8-sub">${PH('lock-simple', 14)}Gardés sur ton téléphone : un résumé, jamais la photo.</p>
+    <label class="v8-srch">${PH('magnifying-glass', 19)}<input type="search" class="v8-q" placeholder="Cherche un papier…" aria-label="Chercher un papier" autocomplete="off"></label>
+    <div class="v8-sec"><b>Mes dossiers</b>${f ? `<button class="lnk" data-v8cat="">Tout voir</button>` : `<small>Rangés tout seuls</small>`}</div>
+    <div class="v8-grid">${cats.map(([c, n]) => `<button class="v8-fo ${f === c[0] ? 'on' : ''}" data-v8cat="${f === c[0] ? '' : c[0]}"><span class="tp">${v8Tile(c[2], 40)}<em>${n} papier${n > 1 ? 's' : ''}</em></span><b>${c[1]}</b></button>`).join('')}</div>
+    ${todo.length ? `<div class="v8-sec"><b>À traiter</b><small>${todo.length}</small></div><div class="v8-card v8-list">${todo.map(row).join('')}</div>` : ''}
+    ${ok.length ? `<div class="v8-sec"><b>Réglés</b><small>${ok.length}</small></div><div class="v8-card v8-list">${ok.map(row).join('')}</div>` : ''}
+    <p class="v8-none" hidden>Aucun papier ne correspond.</p>
+    ${demo ? `<div class="v8-sec"><b>Prêts à envoyer</b>${exTag}</div>
+    <div class="v8-car">${V8_DOS.map(([ic, t, s, n, tot, have, miss]) => `<button class="v8-dos" data-v8="dossier"><span class="t">${v8Tile(ic, 42, 'gl')}<span class="ring"><svg viewBox="0 0 46 46" width="46" height="46"><circle class="a" cx="23" cy="23" r="19"/><circle class="f" cx="23" cy="23" r="19" style="--o:${Math.round(119 * (1 - n / tot))}"/></svg><b>${n}/${tot}</b></span></span>
+      <b class="h">Dossier ${t}</b><small>${s}</small><ul>${have.slice(0, 3).map(x => `<li><i>${I('check', 10, 'currentColor', 3.6)}</i>${x}</li>`).join('')}${miss ? `<li class="no"><i></i>${miss}<em>À ajouter</em></li>` : `<li><i>${I('check', 10, 'currentColor', 3.6)}</i>+ ${have.length - 3} autre</li>`}</ul></button>`).join('')}</div>` : ''}
+    <button class="v8-clear" data-dosact="clearask" ${demo ? 'hidden' : ''}>Tout effacer de ce téléphone</button>
   </div>
   ${tabbar('historique')}
 </section>`;
 };
+// Animations et gestes des 2 onglets (appelé par after)
+function v8After() {
+  const sc = app.querySelector('.screen:last-child'); if (!sc || !sc.classList.contains('v8')) return;
+  const od = sc.querySelector('[data-v8roll]');
+  const roll = to => { if (!od) return; const s = String(to); let c = [...od.children];
+    if (c.length !== s.length) { od.innerHTML = s.split('').map(() => '<span class="dg"><span>' + '0123456789'.split('').map(n => '<i>' + n + '</i>').join('') + '</span></span>').join(''); c = [...od.children]; od.offsetWidth; }
+    s.split('').forEach((d, i) => { const r = c[i].firstChild; r.style.transitionDelay = (RM() ? 0 : .25 + i * .1) + 's'; r.style.transform = 'translateY(' + (-d * 10) + '%)'; }); };
+  if (od) requestAnimationFrame(() => roll(+od.dataset.v8roll));
+  // toucher une source : l'arc s'allume, le montant change
+  let sel = null; const gl = sc.querySelector('#v8gl');
+  sc.querySelectorAll('[data-v8src]').forEach(b => b.addEventListener('click', () => { buzz(); sel = sel === b.dataset.v8src ? null : b.dataset.v8src;
+    sc.querySelectorAll('.src').forEach(x => x.classList.toggle('on', x.dataset.v8src === sel));
+    sc.querySelectorAll('.sg').forEach(p => { p.classList.toggle('dim', !!sel && p.dataset.k !== sel); p.classList.toggle('hi', !p.classList.contains('gw') && p.dataset.k === sel); });
+    if (gl) gl.textContent = sel ? b.dataset.n : 'Total trouvé'; roll(sel ? +b.dataset.v : +od.dataset.v8roll); }));
+  // glisser vers la droite = c'est plié (vrais courriers)
+  sc.querySelectorAll('.v8-row.sw').forEach(sw => { const fg = sw.querySelector('.fg'); let x0 = null, id, moved = 0;
+    fg.addEventListener('pointerdown', e => { x0 = e.clientX; id = e.pointerId; moved = 0; fg.style.transition = 'none'; });
+    fg.addEventListener('pointermove', e => { if (x0 == null || e.pointerId !== id) return; const dx = Math.max(0, e.clientX - x0); if (dx > 8) { moved = 1; sw.classList.add('mv'); fg.setPointerCapture(id); } fg.style.transform = `translateX(${dx}px)`; const arm = dx > sw.offsetWidth * .33; if (arm !== sw.classList.contains('arm')) { sw.classList.toggle('arm', arm); if (arm) buzz(); } });
+    const end = () => { if (x0 == null) return; x0 = null; fg.style.transition = 'transform .4s cubic-bezier(.2,.8,.2,1)';
+      if (sw.classList.contains('arm')) { fg.style.transform = 'translateX(105%)'; const x = dosGet(sw.dataset.k);
+        setTimeout(() => { if (x) { x.st = 'done'; dosPut(dosAll().map(y => y.id === x.id ? x : y)); toast(+x.gain > 0 ? `C'est plié. ${fmtE(+x.gain)} gardés dans ta poche.` : 'C\'est plié. Courrier classé.'); } rerender(); }, 280); }
+      else { fg.style.transform = ''; sw.classList.remove('mv'); } };
+    fg.addEventListener('pointerup', end); fg.addEventListener('pointercancel', end);
+    fg.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true); });
+  // recherche dans Mes papiers
+  const q = sc.querySelector('.v8-q');
+  if (q) q.addEventListener('input', () => { const t = q.value.trim().toLowerCase(); let any = 0;
+    sc.querySelectorAll('.v8-list .v8-row').forEach(r => { const on = !t || r.dataset.q.includes(t); r.hidden = !on; any += on; });
+    sc.querySelectorAll('.v8-list').forEach(l => { const v = [...l.children].some(r => !r.hidden); l.hidden = !v; const h = l.previousElementSibling; if (h && h.classList.contains('v8-sec')) h.hidden = !v; });
+    sc.querySelector('.v8-none').hidden = !!any; });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-v8],[data-v8cat]'); if (!b) return;
+  if (b.dataset.v8cat !== undefined) { S.v8cat = b.dataset.v8cat || null; return rerender(); }
+  switch (b.dataset.v8) {
+    case 'cal': S.v8cal = !S.v8cal; return rerender();
+    case 'later': return toast(S.reminders ? 'D\'accord. Je te le rappelle 7 jours avant la date limite.' : 'D\'accord. Active « Me prévenir » pour un rappel.', true);
+    case 'dossier': return toast('Bientôt : tes dossiers se rempliront tout seuls avec tes papiers.', false);
+  }
+});
 
 /* Bloc Premium du profil : état gratuit / premium, gains repérés (seulement ceux de tes courriers débloqués) */
 function premBlock() {
@@ -3347,6 +3494,7 @@ function after(quiet) {
   app.querySelectorAll('.screen:last-child .m3').forEach(mapInit);
   if (S.screen === 'bienvenue') heroCycle();
   if (['accueil', 'calendrier', 'historique', 'profil'].includes(S.screen)) v3Home();
+  if (['calendrier', 'historique'].includes(S.screen)) v8After();
   if (S.screen === 'accueil') { try { localStorage.setItem('cplie-entree', '1'); } catch (e) {} }
   if (S.screen === 'lecture') lectureAnim();
   if (S.screen === 'dossier') dossierAnim();

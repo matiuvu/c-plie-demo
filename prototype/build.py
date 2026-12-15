@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 icons = json.loads((SRC / 'icons.json').read_text())
 prompts = (SRC / 'prompts.js').read_text()
-js = (SRC / 'app.js').read_text().replace('__ICONS__', json.dumps(icons)).replace('__CI__', (SRC / 'ci.json').read_text()).replace('__IL__', (SRC / 'il.json').read_text()).replace('/*PROMPTS*/', prompts)
+js = (SRC / 'app.js').read_text().replace('__ICONS__', json.dumps(icons)).replace('__CI__', (SRC / 'ci.json').read_text()).replace('__IL__', (SRC / 'il.json').read_text()).replace('__PH__', (SRC / 'ph.json').read_text()).replace('/*PROMPTS*/', prompts)
 # Traductions de l'interface (41 langues), injectées juste après les dictionnaires de app.js
 js = js.replace('/*I18N*/', (SRC / 'i18n.js').read_text() if (SRC / 'i18n.js').exists() else '')
 
@@ -56,7 +56,8 @@ fontcss = ''.join(
     "@font-face{font-family:'%s';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:%s;font-display:swap}\n"
     % (fam, base64.b64encode(webfont(f, w)).decode(), '%d %d' % w)
     for fam, f, w in [('Bricolage Grotesque', 'bricolage-grotesque-latin-wght-normal.woff2', (400, 800)),
-                      ('Onest', 'onest-latin-wght-normal.woff2', (400, 900))] if (FONTS / f).exists())
+                      ('Onest', 'onest-latin-wght-normal.woff2', (400, 900)),
+                      ('Plus Jakarta Sans', 'plus-jakarta-sans-latin-wght-normal.woff2', (400, 800))] if (FONTS / f).exists())
 css = fontcss + (SRC / 'style.css').read_text()
 pc = (SRC / 'paper.css').read_text()
 pc = re.sub(r'(-?\d*\.?\d+)px', lambda m: ('%g' % round(float(m.group(1)) * 3, 2)) + 'px', pc)
