@@ -282,3 +282,6 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Il veut garder un effet waouh sur la carte Scanner (pas un simple bouton rond).
 - Maquette v3 en ligne : `maquettes/accueil.html` (inclinaison de la carte au gyroscope, en-tête qui se compacte, pastille qui glisse, ouverture animée de l'appareil photo, vibrations). Il l'aime, « on peut toujours faire plus pro ».
 - Jeu d'icônes C-Plié (16) et 4 illustrations : `brand/icones/`, générés par `brand/scripts/icones_cplie.py`, `illus_cplie.py`, `planche_icones.py`. Signature : coin plié + point menthe sur l'icône active.
+- Icônes maison (traits fins) rejetées : « simpliste ». Solar + 3D Fluent : rejetés aussi (« on voit que c'est fait vite avec l'IA »).
+- Diagnostic partagé : trop d'effets (dégradés violets, icônes colorées, étincelles) = signature « appli IA ». Direction validée : **la retenue** façon Revolut (noir/blanc/gris, icônes monochromes, violet seulement sur la carte Scanner qui garde son effet waouh).
+- Maquette : `maquettes/accueil-retenue.html`. Essai Blender (3D sur mesure) : pas au niveau, à confier plus tard à un designer.
