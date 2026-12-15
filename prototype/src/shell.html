@@ -27,7 +27,7 @@
 </div>
 <script>/*JS*/</script>
 <script>/* Appli installable + ouverture hors ligne : seulement sur le vrai site (pas dans l'appli Claude) */
-if ('serviceWorker' in navigator && (/(^|\.)github\.io$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
+if ('serviceWorker' in navigator && (/(^|\.)github\.io$/.test(location.hostname) || location.hostname === 'app.c-plie.workers.dev' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>

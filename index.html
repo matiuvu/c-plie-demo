@@ -1589,6 +1589,7 @@ V.profil = () => `
     ${premBlock()}
     <div class="sec"><h2>Réglages</h2></div>
     <div class="card list">
+      ${installRow()}
       <div class="row static theme-row"><span class="fi violet">${I('moon', 18, 'currentColor', 2)}</span><span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage" style="--i:${['auto', 'light', 'dark'].indexOf(S.theme)}">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
       <div class="row static"><span class="fi violet">${I('type', 18, 'currentColor', 2)}</span><span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
       <div class="row static"><span class="fi violet">${I('bell-ring', 18, 'currentColor', 2)}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
@@ -3959,6 +3960,7 @@ app.addEventListener('click', e => {
       if (walOk(how)) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show:' + e.message); } } // 1 toucher : Google Pay / Apple Pay s'ouvre tout de suite
       return payStart(how); }
     case 'paycard': return payStart(pwHow());
+    case 'install': if (INSTALL) { const e = INSTALL; INSTALL = null; e.prompt(); e.userChoice.finally(() => rerender()); } return;
     case 'usefree': return cvUnlocked('free');
     case 'unsub': if (ls.get('cplie-cus')) { toast('Ouverture de ton abonnement…'); return void payApi('/pay/portal', { customer: ls.get('cplie-cus') }).then(r => { location.href = r.url; }).catch(() => toast('Impossible pour le moment. Réessaie.', false)); } S.premium = false; ls.set('cplie-premium', null); toast('Premium arrêté sur ce téléphone (mode test)'); return rerender();
     case 'attdel': { const key = S.doc + S.sol + ds.k; (S.att[key] || []).splice(+ds.i, 1); return rerender(); }
@@ -4201,8 +4203,51 @@ function pubBoot() {
   }, { once: true });
   app.appendChild(o);
 }
+/* ---------- Reçu par « Partager » (Android) : texte d'un e-mail ou d'un SMS, PDF, photos ----------
+   Le texte est mis en page comme une feuille (image) : l'analyse le lit comme un courrier. */
+function textPages(text, title) {
+  const W = 1240, H = 1754, P = 110, FS = 30, LH = 46, maxW = W - 2 * P, out = [];
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  x.font = `${FS}px Onest, Arial, sans-serif`;
+  const lines = [];
+  (title ? title + '\n\n' : '').concat(text).replace(/\r/g, '').split('\n').forEach(par => {
+    if (!par.trim()) return lines.push('');
+    let cur = '';
+    par.split(/\s+/).forEach(w => { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+    lines.push(cur);
+  });
+  const per = Math.floor((H - 2 * P) / LH);
+  for (let p = 0; p < lines.length && p < 6 * per; p += per) {
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#16131F'; x.font = `${FS}px Onest, Arial, sans-serif`;
+    lines.slice(p, p + per).forEach((l, i) => x.fillText(l, P, P + FS + i * LH));
+    out.push(new Promise(r => cv.toBlob(b => r(new File([b], 'texte-partage-' + (out.length + 1) + '.png', { type: 'image/png' })), 'image/png')));
+  }
+  return Promise.all(out);
+}
+async function shareIn() {
+  if (!/[?&]partage=1\b/.test(location.search)) return;
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  try {
+    const c = await caches.open('cplie-share'), r = await c.match('/__partage/infos'); if (!r) return;
+    const inf = await r.json(), files = [];
+    for (let i = 0; i < inf.n; i++) { const f = await c.match('/__partage/f' + i); if (f) files.push(new File([await f.blob()], decodeURIComponent(f.headers.get('x-name') || 'fichier'), { type: f.headers.get('content-type') || '' })); }
+    for (const k of await c.keys()) await c.delete(k);
+    const txt = [inf.text, inf.url].filter(Boolean).join('\n').trim();
+    if (txt.length > 15) files.push(...await textPages(txt, inf.title));
+    if (!files.length) return toast('Rien à lire dans ce partage', false);
+    if (S.screen === 'bienvenue') { S.stack = []; S.screen = 'accueil'; render(null); }
+    toast('Reçu ! Je prépare la lecture…');
+    addFiles(files);
+  } catch (e) { console.warn('partage', e && e.message); }
+}
+/* Installer C-Plié sur l'écran d'accueil (Chrome Android) : l'appli apparaît alors dans « Partager » */
+let INSTALL = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (S.screen === 'profil') rerender(); });
+addEventListener('appinstalled', () => { INSTALL = null; toast('C-Plié est installé ✓'); if (S.screen === 'profil') rerender(); });
+const installRow = () => INSTALL ? `<button class="row" data-act="install"><span class="fi violet">${I('download', 18, 'currentColor', 2)}</span><span class="rt"><b>Installer C-Plié</b><small>Sur ton écran d'accueil, et dans « Partager »</small></span>${I('chevron-right', 18, 'currentColor', 2)}</button>` : '';
 if (ls.get('cplie-premium') === '1') S.premium = true;
 render(null);
+shareIn();
 pubBoot();
 if (PAIDL) payBack(); else if (SID) payBackSid();
 else if (ls.get('cplie-cus')) payApi('/pay/premium', { customer: ls.get('cplie-cus') }).then(r => { // l'abonnement est-il toujours actif ?
@@ -4211,7 +4256,7 @@ else if (ls.get('cplie-cus')) payApi('/pay/premium', { customer: ls.get('cplie-c
 
 </script>
 <script>/* Appli installable + ouverture hors ligne : seulement sur le vrai site (pas dans l'appli Claude) */
-if ('serviceWorker' in navigator && (/(^|\.)github\.io$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
+if ('serviceWorker' in navigator && (/(^|\.)github\.io$/.test(location.hostname) || location.hostname === 'app.c-plie.workers.dev' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>

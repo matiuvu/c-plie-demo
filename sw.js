@@ -1,7 +1,7 @@
 /* C-Plié IA — service worker « réseau d'abord ».
    Réseau disponible : on sert TOUJOURS la version en ligne (jamais une vieille copie), et on la garde en réserve.
    Hors ligne : on sert la dernière copie gardée, pour que l'appli s'ouvre quand même. */
-const CACHE = 'cplie-v1';
+const CACHE = 'cplie-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/favicon.svg', 'assets/icon-192.png', 'assets/syne-800.woff2',
   'assets/fonts/caveat-600-latin.woff2', 'demo/courrier-fictif.jpg', 'demo/avis-saisie.jpg'];
 
@@ -19,6 +19,20 @@ const key = req => { const u = new URL(req.url); if (req.mode !== 'navigate') re
 
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
+  // « Partager » d'Android vers C-Plié (texte d'un e-mail, SMS, PDF, photos) : on range le contenu sur le téléphone, puis l'appli l'ouvre
+  if (req.method === 'POST' && url.origin === location.origin && url.searchParams.has('partage')) {
+    e.respondWith((async () => {
+      try {
+        const fd = await req.formData(), c = await caches.open('cplie-share');
+        for (const k of await c.keys()) await c.delete(k);
+        const files = fd.getAll('f').filter(f => f && f.size);
+        await c.put('/__partage/infos', new Response(JSON.stringify({ title: fd.get('title') || '', text: fd.get('text') || '', url: fd.get('url') || '', n: files.length, t: Date.now() })));
+        for (let i = 0; i < files.length; i++) await c.put('/__partage/f' + i, new Response(files[i], { headers: { 'content-type': files[i].type || 'application/octet-stream', 'x-name': encodeURIComponent(files[i].name || 'fichier') } }));
+      } catch (err) {}
+      return Response.redirect('./?partage=1', 303);
+    })());
+    return;
+  }
   if (req.method !== 'GET' || url.origin !== location.origin || req.headers.has('range')) return;
   const page = req.mode === 'navigate';
   e.respondWith((async () => {
