@@ -99,3 +99,26 @@ html.dark .acc{--a-bg:#0B0A12;--a-s1:#16141F;--a-s2:rgba(255,255,255,.07);--a-in
 .acc .dz-eill i{background:var(--v2-f)!important;box-shadow:none!important}
 .acc .dz-eill i:nth-child(3){background:linear-gradient(180deg,var(--v2-bg) 0 30%,rgba(91,46,245,.25) 30% 36%,var(--v2-bg) 36%)!important;border:1px solid var(--v2-line)}
 .acc .ac-cal .cd.today{width:36px;height:36px;justify-self:center;padding:0}
+
+/* ---------- Analyse (résultat d'un courrier) : mêmes règles, textes inchangés ---------- */
+.rl-screen{--rl-bg:var(--v2-bg);--rl-surf:var(--v2-card);--rl-surf2:var(--v2-f);--rl-sh:none;--rl-r:22px;background:var(--v2-bg)!important}
+html.dark .rl-screen{--rl-bg:#0B0A12;--rl-surf:#16141F;--rl-surf2:rgba(255,255,255,.07);--rk:#fff;--rk2:rgba(255,255,255,.78);--rk3:rgba(255,255,255,.55);background:#0B0A12!important}
+.rl-screen .topbar .iconbtn,.rl-screen .rl-lang{box-shadow:none!important;background:var(--v2-card)!important}
+.rl-screen .rl-title,.rl-screen .rl-h{letter-spacing:-.035em!important}
+/* carte du gain : fond sombre uni, chiffre vert, sans halo */
+.rl-screen .ds-win{background:#0E0C17!important;box-shadow:none!important;border-radius:24px!important}
+html.dark .rl-screen .ds-win{background:#16141F!important}
+.rl-screen .ds-win .rw-sheen,.rl-screen .ds-win .ds-burst{display:none!important}
+.rl-screen .ds-wn b{background:none!important;color:#4FE0A8!important;-webkit-text-fill-color:#4FE0A8}
+/* encadrés */
+.rl-screen .rl-read{border-image:none!important;border-inline-start:3px solid var(--v2-acc)!important}
+.rl-screen .rl-risk{box-shadow:none!important;border-radius:20px!important}
+.rl-screen .rl-lock{box-shadow:none!important}
+html.dark .rl-screen .rl-lock{box-shadow:none!important}
+.rl-screen .lk-win{background:var(--v2-acc)!important}
+.rl-screen .vg-share{border:0!important;background:var(--v2-card)!important;border-radius:99px!important}
+.rl-screen .rl-more{box-shadow:none!important;border:0!important;background:var(--v2-card)!important}
+/* bouton du bas : pilule violette unie */
+.rl-screen .rl-cta,html.dark .rl-screen .rl-cta{border-radius:99px!important;background:var(--v2-acc)!important;box-shadow:none!important}
+.rl-screen .rl-cta::before,.rl-screen .rl-cta::after{display:none!important}
+.rl-screen .rc-go{border-radius:99px!important;box-shadow:none!important}
