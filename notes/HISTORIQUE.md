@@ -285,3 +285,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Icônes maison (traits fins) rejetées : « simpliste ». Solar + 3D Fluent : rejetés aussi (« on voit que c'est fait vite avec l'IA »).
 - Diagnostic partagé : trop d'effets (dégradés violets, icônes colorées, étincelles) = signature « appli IA ». Direction validée : **la retenue** façon Revolut (noir/blanc/gris, icônes monochromes, violet seulement sur la carte Scanner qui garde son effet waouh).
 - Maquette : `maquettes/accueil-retenue.html`. Essai Blender (3D sur mesure) : pas au niveau, à confier plus tard à un designer.
+- « Retenue » monochrome : rejetée (« je préfère l'autre »). **Validé : la maquette v3 colorée avec les icônes maison, sans la pièce d'or.**
+- Appliqué à l'appli (15 déc.) : `prototype/src/ui/zz-v3.css` + `CI()` (icônes maison, `src/ci.json`) + `v3Home()` (inclinaison, en-tête en verre, ouverture animée de l'appareil, vibrations). Accueil + barre du bas de tous les onglets. Textes de l'accueil inchangés.

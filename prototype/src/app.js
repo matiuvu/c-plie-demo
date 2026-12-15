@@ -106,12 +106,71 @@ const hdr = (title, back = true, right = '') => `
     ${back ? `<button class="iconbtn" data-act="back" aria-label="Retour">${I('chevron-left', 22, 'currentColor', 2.2)}</button>` : '<span></span>'}
     <h2>${title}</h2>${right || '<span></span>'}
   </header>`;
-const tabbar = active => `
-  <nav class="tabbar" aria-label="Navigation principale">
-    ${[['accueil', 'house', 'Accueil'], ['calendrier', 'calendar-days', 'Échéances'], null, ['historique', 'history', 'Historique'], ['profil', 'user', 'Profil']].map(t => t ? `
-      <button class="tab ${active === t[0] ? 'on' : ''}" data-tab="${t[0]}" ${active === t[0] ? 'aria-current="page"' : ''}><span class="tb-i">${I(t[1], 21, 'currentColor', active === t[0] ? 2.2 : 1.8)}</span><span>${t[2]}</span></button>` :
-      `<button class="fab" data-go="scan" aria-label="Scanner un courrier"><span class="fab-i">${I('scan-line', 22, '#fff', 2.2)}</span><span>Scanner</span></button>`).join('')}
+
+/* ---------- Icônes maison C-Plié (brand/scripts/icones_cplie.py → src/ci.json) ----------
+   contour : trait fin ; actif : forme pleine en dégradé violet + point menthe du logo ; blanc : sur fond violet. */
+const CIX = __CI__;
+let ciN = 0;
+function CI(n, size = 24, mode = 'contour', w = 1.8) {
+  const parts = CIX[n]; if (!parts) return I('circle', size);
+  const a = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="${w}" aria-hidden="true"`;
+  if (mode !== 'actif') { const c = mode === 'blanc' ? '#fff' : 'currentColor'; return `<svg class="ci" ${a}>${parts.map(p => `<path d="${p[1]}" stroke="${c}"/>`).join('')}</svg>`; }
+  const g = 'cig' + (++ciN), ring = n === 'rechercher';
+  const out = d => (n === 'courriers' && d.startsWith('M9 3.5')) || (n === 'trouve' && d.startsWith('M19.5')) || (n === 'scanner' && d.startsWith('M3.5')) || ring;
+  return `<svg class="ci on" ${a}><defs><linearGradient id="${g}" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9C7BFF"/><stop offset="1" stop-color="#4A1BE0"/></linearGradient></defs>`
+    + parts.filter(p => p[0] === 'b').map(p => `<path d="${p[1]}" fill="url(#${g})" fill-opacity="${ring ? .22 : 1}" stroke="url(#${g})"/>`).join('')
+    + parts.filter(p => p[0] === 'd').map(p => `<path d="${p[1]}" stroke="${out(p[1]) ? `url(#${g})` : '#fff'}"/>`).join('')
+    + (n !== 'trouve' ? '<circle cx="19.6" cy="4.6" r="2.7" fill="#3EF0B0" stroke="var(--ring,#fff)" stroke-width="1.6"/>' : '') + '</svg>';
+}
+const TABS = ['accueil', 'calendrier', null, 'historique', 'profil'];
+const tabbar = active => {
+  const to = TABS.indexOf(active), from = S.tabFrom != null && S.tabFrom >= 0 ? S.tabFrom : to;
+  return `
+  <nav class="tabbar" aria-label="Navigation principale"><span class="tb-ind" aria-hidden="true" style="--from:${from};--to:${to}"></span>
+    ${[['accueil', 'accueil', 'Accueil'], ['calendrier', 'echeances', 'Échéances'], null, ['historique', 'courriers', 'Historique'], ['profil', 'profil', 'Profil']].map(t => t ? `
+      <button class="tab ${active === t[0] ? 'on' : ''}" data-tab="${t[0]}" ${active === t[0] ? 'aria-current="page"' : ''}><span class="tb-i">${active === t[0] ? CI(t[1], 23, 'actif') : CI(t[1], 23)}</span><span>${t[2]}</span></button>` :
+      `<button class="fab" data-go="scan" aria-label="Scanner un courrier"><span class="fab-i">${CI('scanner', 23, 'blanc', 2)}</span><span>Scanner</span></button>`).join('')}
   </nav>`;
+};
+
+
+/* ---------- Accueil v3 : carte qui s'incline (doigt + gyroscope), en-tête en verre au défilement, ouverture animée de l'appareil ---------- */
+const V3 = { tx: 0, ty: 0, cx: 0, cy: 0, raf: 0, card: null };
+const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function v3Home() {
+  const sc = app.querySelector('.screen:last-child'), card = sc && sc.querySelector('[data-tilt]'), scroll = sc && sc.querySelector('.scroll'), hb = sc && sc.querySelector('.homebar'), sky = sc && sc.querySelector('.v3-sky');
+  if (!card) return;
+  V3.card = card; V3.tx = V3.ty = 0;
+  if (scroll) scroll.addEventListener('scroll', () => { const y = scroll.scrollTop; hb && hb.classList.toggle('v3-st', y > 24); if (sky) sky.style.transform = `translateY(${-y * .4}px)`; }, { passive: true });
+  if (RM()) return;
+  card.addEventListener('pointermove', e => { const r = card.getBoundingClientRect(); V3.tx = ((e.clientX - r.left) / r.width - .5) * 12; V3.ty = ((e.clientY - r.top) / r.height - .5) * 10; });
+  ['pointerleave', 'pointerup', 'pointercancel'].forEach(k => card.addEventListener(k, () => { V3.tx = V3.ty = 0; }));
+  if (!V3.raf) { const tick = () => {
+      const c = V3.card; if (!c || !c.isConnected) { V3.raf = 0; return; }
+      V3.cx += (V3.tx - V3.cx) * .12; V3.cy += (V3.ty - V3.cy) * .12;
+      c.style.setProperty('--rx', (-V3.cy).toFixed(2) + 'deg'); c.style.setProperty('--ry', V3.cx.toFixed(2) + 'deg');
+      c.style.setProperty('--mx', (50 + V3.cx * 6) + '%'); c.style.setProperty('--my', (30 + V3.cy * 6) + '%');
+      V3.raf = requestAnimationFrame(tick); };
+    V3.raf = requestAnimationFrame(tick); }
+}
+addEventListener('deviceorientation', e => { if (e.gamma == null || S.screen !== 'accueil') return; V3.tx = Math.max(-7, Math.min(7, e.gamma / 4)); V3.ty = Math.max(-6, Math.min(6, (e.beta - 45) / 5)); });
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(7); } catch (e) {} };
+document.addEventListener('pointerdown', e => { if (e.target.closest('.tab,.fab,.ah-cta,.ah-imp,.acc .row,.dz-bell')) buzz(); }, { passive: true });
+// La carte Scanner (ou le bouton Scanner du bas) s'agrandit jusqu'à devenir l'écran photo.
+document.addEventListener('click', e => {
+  const src = e.target.closest('.acc-home .ah-go, .acc .fab'); if (!src || RM() || S.screen === 'scan') return;
+  e.stopPropagation(); e.preventDefault();
+  const from = src.closest('.ah-scan') || src.querySelector('.fab-i') || src, r = from.getBoundingClientRect(), R = app.getBoundingClientRect();
+  const m = document.createElement('div'); m.className = 'v3-morph';
+  const rad = getComputedStyle(from).borderRadius || '24px', box = (x, y, w, h, br) => ({ left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: br });
+  Object.assign(m.style, box(r.left - R.left, r.top - R.top, r.width, r.height, rad)); app.appendChild(m);
+  m.animate([box(r.left - R.left, r.top - R.top, r.width, r.height, rad), box(0, 0, R.width, R.height, '0px')], { duration: 460, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+  requestAnimationFrame(() => m.classList.add('on'));
+  setTimeout(() => {
+    S.fileName = null; resetPages(); S.stack.push(S.screen); S.screen = 'scan'; render(null);
+    app.appendChild(m); m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).onfinish = () => m.remove();
+  }, 470);
+}, true);
 
 /* ---------- Illustration de la page d'accueil ---------- */
 /* 4 courriers fictifs qui défilent : l'appli sert pour toute la paperasse. */
@@ -1441,23 +1500,27 @@ V.accueil = () => {
       <span class="dz-bar" aria-hidden="true">${mine.slice().sort((p, q) => ({ done: 0, ready: 1, todo: 2 }[p.st] - { done: 0, ready: 1, todo: 2 }[q.st])).map(x => `<i data-s="${x.st}"></i>`).join('')}</span>
     </button>${due}</div>`;
   }
-  const zero = `<div class="dz-gain zero"><span class="dz-gk">${I('sparkles', 14, 'currentColor', 2.2)}Trouvé pour toi</span><span class="dz-gn" dir="ltr"><b>0</b><i>€</i></span><span class="dz-gs">Ton compteur démarre à ton premier courrier. Frais en trop, aide oubliée, remboursement : je cherche pour toi.</span></div>`;
+  const zero = `<div class="dz-gain zero"><span class="dz-gk"><span class="v3-gk">${CI('trouve', 15, 'contour', 2)}</span>Trouvé pour toi</span><span class="dz-gn" dir="ltr"><b>0</b><i>€</i></span><span class="dz-gs">Ton compteur démarre à ton premier courrier. Frais en trop, aide oubliée, remboursement : je cherche pour toi.</span></div>`;
   return `
-<section class="screen light acc acc-home">
-  <header class="homebar">${logo(22, '#1B1340')}<button class="iconbtn dz-bell ${soon.length ? 'on' : ''}" data-dosact="bell" aria-label="Rappels${soon.length ? ' : ' + soon.length + ' date' + (soon.length > 1 ? 's' : '') + ' proche' + (soon.length > 1 ? 's' : '') : ''}">${I(soon.length ? 'bell-ring' : 'bell', 19, 'currentColor', 1.9)}${soon.length ? `<span class="dz-dot">${soon.length}</span>` : ''}</button></header>
+<section class="screen light acc acc-home v3h">
+  <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="homebar">${logo(22, '#1B1340')}<button class="iconbtn dz-bell ${soon.length ? 'on' : ''}" data-dosact="bell" aria-label="Rappels${soon.length ? ' : ' + soon.length + ' date' + (soon.length > 1 ? 's' : '') + ' proche' + (soon.length > 1 ? 's' : '') : ''}">${CI('cloche', 21)}${soon.length ? `<span class="dz-dot">${soon.length}</span>` : ''}</button></header>
   <div class="scroll pad tabpad">
     <p class="ah-date">${JOURS[NOW0().getDay()]} ${fmtS(NOW0()).replace('.', '')}</p>
     <h1 class="ah-h1">Bonjour ${esc(S.prof.nom.split(' ')[0])}</h1>
     <p class="ah-sub">${sub}</p>
     ${tiles}
-    <div class="ah-scan">
+    <div class="ah-scan v3" data-tilt>
+      <span class="v3-gl" aria-hidden="true"><i></i><i></i></span><span class="v3-spec" aria-hidden="true"></span>
       <button class="ah-go" data-go="scan">
-        <span class="ah-doc" aria-hidden="true"><span class="ah-sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="ah-cn"></span><span class="ah-sl"></span></span>
+        <span class="v3-stage" aria-hidden="true"><span class="br a"></span><span class="br b"></span><span class="br c"></span><span class="br d"></span>
+          <span class="v3-doc"><u></u><i></i><i></i><i></i><i></i><i></i><i></i><s></s><span class="v3-laser"></span></span>
+          <span class="v3-ok">${I('check', 16, 'currentColor', 3.2)}</span><span class="v3-spk s1">${I('sparkles', 14, '#fff', 2)}</span><span class="v3-spk s2">${I('sparkles', 11, '#fff', 2)}</span></span>
         <span class="ah-t"><b>Scanner un courrier</b><small>Une photo, et c'est plié.</small></span>
-        <span class="ah-cta">${I('camera', 17, 'currentColor', 2.2)}Ouvrir l'appareil</span>
+        <span class="ah-cta">${CI('appareil', 20, 'contour', 2)}Ouvrir l'appareil</span>
       </button>
       <div class="ah-foot"><p class="ah-all">Impôts, loyer, banque, santé… <b>tous tes courriers.</b></p>
-      <button class="ah-imp" data-act="importpick">${I('file-up', 15, 'currentColor', 2.2)}PDF</button></div>
+      <button class="ah-imp" data-act="importpick">${CI('importer', 17, 'blanc', 2)}PDF</button></div>
     </div>
     ${mine.length ? '' : zero}
     ${mine.length ? `<div class="sec"><h2>Mes courriers</h2><button class="lnk" data-tab="historique">Tout voir</button></div>
@@ -3274,11 +3337,13 @@ function closeSheet() { const s = document.getElementById('sheet'); s.classList.
 
 let timers = [];
 function after(quiet) {
+  S.tabFrom = null;
   timers.forEach(clearTimeout); timers = [];
   sayStop(); if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
   mapStops.forEach(f => f()); mapStops = [];
   app.querySelectorAll('.screen:last-child .m3').forEach(mapInit);
   if (S.screen === 'bienvenue') heroCycle();
+  if (S.screen === 'accueil') v3Home();
   if (S.screen === 'lecture') lectureAnim();
   if (S.screen === 'dossier') dossierAnim();
   if (S.screen === 'reel') { winAnim(); setTimeout(payWarm, 800); }
@@ -3361,7 +3426,7 @@ app.addEventListener('click', e => {
   const ds = b.dataset;
   if (ds.go && (ds.go === 'solutions' || ds.go === 'reponse') && S.screen === 'resultat' && !unlocked()) { S.after = ds.go; return (sheet(paywall()), pwQuick()); }
   if (ds.go) { if (ds.close) closeSheet(); if (ds.go === 'scan') { S.fileName = null; if (S.screen !== 'scan') resetPages(); } if (ds.reset) S.stack = []; return go(ds.go, ds.go === 'accueil' && ds.reset ? 0 : 1); }
-  if (ds.tab) { S.stack = []; const from = S.screen; S.screen = ds.tab; S.selDay = null; return render(0); }
+  if (ds.tab) { S.stack = []; const from = S.screen; S.tabFrom = TABS.indexOf(from); S.screen = ds.tab; S.selDay = null; return render(0); }
   if (ds.sol !== undefined) { S.sol = +ds.sol; return rerender(); }
   if (ds.scan) { S.scanDoc = ds.scan; return rerender(); }
   if (ds.open) { S.doc = ds.open; if (S.sent[ds.open]) return toast('Ce courrier est déjà réglé'); return startDemoReal(ds.open); } // exemples : le nouveau parcours (scanner → gain → solution)
