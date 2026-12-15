@@ -769,7 +769,7 @@ function walMake(how) {
   const w = WAL.pr[how] = { pr, ok: null };
   pr.on('paymentmethod', ev => walPaid(how, ev));
   pr.on('cancel', () => { if (WAL.pr[how] === w) { delete WAL.pr[how]; walMake(how); } });
-  pr.canMakePayment().then(r => { w.ok = !!(r && (r.googlePay || r.applePay)); if (r && r.applePay) WAL.kind = 'applePay'; pqLog(how + ':' + (w.ok ? (r.applePay ? 'apple' : 'google') : 'non')); pwWal(); }).catch(e => { w.ok = false; pqLog(how + ':erreur'); });
+  w.p = pr.canMakePayment(); w.p.then(r => { w.ok = !!(r && (r.googlePay || r.applePay)); if (r && r.applePay) WAL.kind = 'applePay'; pqLog(how + ':' + (w.ok ? (r.applePay ? 'apple' : 'google') : 'non')); pwWal(); }).catch(e => { w.ok = false; pqLog(how + ':erreur'); });
 }
 const walName = () => WAL.kind === 'applePay' ? 'Apple Pay' : 'Google Pay';
 const walSub = () => `<small class="cv-wsub">Payer avec <b>${walName()}</b></small>`;
@@ -780,6 +780,11 @@ function pwWal() { // met à jour le panneau ouvert quand le portefeuille répon
   if (on && !h) pay.insertAdjacentHTML('afterend', walHint()); else if (!on && h) h.remove();
   if (on && !sub) pay.insertAdjacentHTML('beforeend', walSub()); else if (!on && sub) sub.remove();
   pay.classList.toggle('cv-2l', on); if (ft) ft.hidden = on;
+}
+async function walWait(how, ms) { // le téléphone n'a pas encore répondu : on attend un peu (le toucher reste valable ~5 s)
+  const t0 = Date.now(); if (!WAL.pr[how]) walPrep();
+  while (Date.now() - t0 < ms) { const w = WAL.pr[how]; if (w && w.ok !== null) return w.ok; await new Promise(z => setTimeout(z, 80)); }
+  return walOk(how);
 }
 function pwQuick() { // panneau ouvert : si le téléphone avait répondu « non » (souvent : trop tôt après le chargement), on redemande
   ['m', 'u'].forEach(h => { const w = WAL.pr[h]; if (w && w.ok === false) { delete WAL.pr[h]; pqLog(h + ':redemande'); } });
@@ -3721,6 +3726,9 @@ app.addEventListener('click', e => {
     case 'payconfirm': return payConfirm(b);
     case 'subscribe': { const how = pwHow(); if (!realPay()) return cvUnlocked(how);
       if (walOk(how)) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show:' + e.message); } } // 1 toucher : Google Pay / Apple Pay s'ouvre tout de suite
+      if (window.isSecureContext && window.PaymentRequest && !(WAL.pr[how] && WAL.pr[how].ok === false)) { // réponse du téléphone pas encore arrivée : on l'attend (max 2 s) au lieu d'ouvrir le panneau carte
+        const b = document.querySelector('#sheet .cv-pay'); if (b) b.classList.add('busy'); pqLog(how + ':attente');
+        return void walWait(how, 2000).then(ok => { if (b) b.classList.remove('busy'); if (ok) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show2:' + e.message); } } payStart(how); }); }
       return payStart(how); }
     case 'paycard': return payStart(pwHow());
     case 'authcode': { const v = (document.querySelector('#sheet .au-in input') || {}).value; return authOpen('code', v); }

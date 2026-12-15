@@ -295,3 +295,4 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Onglets renommés « À faire » et « Papiers » ; coffre avec jauge, carte « Maintenant » (lettre, capsule vivante, ligne de temps), chiffres en dégradé menthe, dossiers par thème, recherche, glisser pour marquer réglé.
 - Styles : `prototype/src/ui/zz-v8.css` ; icônes Phosphor (MIT) dans `prototype/src/ph.json` ; police Plus Jakarta Sans (OFL).
 - Pas encore fonctionnel : les dossiers « Prêts à envoyer » (exemples fictifs, il faudra stocker les papiers sur le téléphone).
+- 15 déc. (soir) : « Débloquer » ouvrait parfois le panneau carte au lieu de Google Pay. Cause probable : à l'ouverture du panneau, on redemande au téléphone si Google Pay est dispo ; si le client touche avant la réponse, on tombait sur le panneau carte. Corrigé : on attend la réponse (2 s max, le toucher reste valable) puis Google Pay s'ouvre. Diagnostic : `?diag=1`.
