@@ -122,3 +122,17 @@ html.dark .rl-screen .rl-lock{box-shadow:none!important}
 .rl-screen .rl-cta,html.dark .rl-screen .rl-cta{border-radius:99px!important;background:var(--v2-acc)!important;box-shadow:none!important}
 .rl-screen .rl-cta::before,.rl-screen .rl-cta::after{display:none!important}
 .rl-screen .rc-go{border-radius:99px!important;box-shadow:none!important}
+
+/* ---------- Animation signature : un trait de lumière fait le tour de la carte du gain ---------- */
+@property --cmt{syntax:'<angle>';inherits:false;initial-value:0deg}
+.rl-screen .ds-win::after{content:'';position:absolute;inset:0;z-index:3;border-radius:inherit;padding:1.6px;pointer-events:none;
+  background:conic-gradient(from var(--cmt),transparent 0 62%,rgba(79,224,168,.15) 74%,#4FE0A8 86%,#fff 88.5%,rgba(255,255,255,0) 89%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:cmtSpin 3.6s linear infinite}
+/* reflet doux qui suit le trait, à l'intérieur de la carte */
+.rl-screen .ds-win{isolation:isolate}
+.rl-screen .ds-win > .rw-k::after{content:none}
+@keyframes cmtSpin{to{--cmt:360deg}}
+/* fine bordure fixe pour que la carte reste nette entre deux passages */
+.rl-screen .ds-win{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
+@media (prefers-reduced-motion:reduce){.rl-screen .ds-win::after{animation:none;opacity:.5}}
