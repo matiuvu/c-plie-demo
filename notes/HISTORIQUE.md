@@ -276,3 +276,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - E-mails : refus de « une capture suffit ». Choix : 1) appli installable + C-Plié dans « Partager » (fait le 15 déc. : texte d'e-mail/SMS mis en page puis analysé, PDF, photos ; bouton « Installer C-Plié » dans Profil) ; 2) « Transférer à C-Plié » avec le nom de domaine (le jour où l'IA est branchée) ; 3) plus tard, module C-Plié dans Gmail. Gmail ne permet pas de partager un e-mail entier (seulement texte sélectionné et pièces jointes).
 - 15 déc. : l'utilisateur trouve l'appli « trop simpliste, pas pro (rien à voir avec Revolut) ». Page pilote validée (fenêtre de compte) → règles « design v2 » dans `prototype/src/ui/zz-v2.css` (titres à gauche gros et serrés, aplats, pilules, cartes blanches sur fond gris clair, montants en texte simple, pas de lueurs). Appliqué à l'accueil ; à étendre page par page. Accroche compte : « Crée ton compte / Et garde chaque euro gagné. »
 - Accueil : NE PAS toucher aux textes (l'utilisateur les aime). La règle « peu de texte » vise surtout l'analyse.
+
+## 15 déc. 2026 — Icônes et illustrations maison
+- Maquette accueil v1 « copie Revolut » : rejetée (« on perd notre style »). Mélange Revolut + nos couleurs : validé (« c'est nettement mieux »).
+- Il veut garder un effet waouh sur la carte Scanner (pas un simple bouton rond).
+- Maquette v3 en ligne : `maquettes/accueil.html` (inclinaison de la carte au gyroscope, en-tête qui se compacte, pastille qui glisse, ouverture animée de l'appareil photo, vibrations). Il l'aime, « on peut toujours faire plus pro ».
+- Jeu d'icônes C-Plié (16) et 4 illustrations : `brand/icones/`, générés par `brand/scripts/icones_cplie.py`, `illus_cplie.py`, `planche_icones.py`. Signature : coin plié + point menthe sur l'icône active.

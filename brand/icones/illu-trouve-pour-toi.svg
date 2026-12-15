@@ -1,0 +1,15 @@
+<svg class="cil" viewBox="0 0 200 160" width="200" height="160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<linearGradient id="itv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9C7BFF"/><stop offset="1" stop-color="#4A1BE0"/></linearGradient>
+<linearGradient id="itl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEE9FF"/></linearGradient>
+<linearGradient id="itm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DF7CB"/><stop offset="1" stop-color="#14C98C"/></linearGradient>
+<linearGradient id="ito" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#FFB020"/></linearGradient>
+<radialGradient id="ith" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#B9A3FF" stop-opacity=".45"/><stop offset="1" stop-color="#B9A3FF" stop-opacity="0"/></radialGradient>
+<filter id="its" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2A0E9E" flood-opacity=".28"/></filter>
+</defs><ellipse cx="100" cy="82" rx="88" ry="70" fill="url(#ith)"/>
+<ellipse cx="100" cy="142" rx="50" ry="6" fill="#2A0E9E" opacity=".12"/>
+<g filter="url(#its)">
+<ellipse cx="82" cy="126" rx="30" ry="9" fill="#C77700"/><rect x="52" y="112" width="60" height="14" fill="#E39500"/><ellipse cx="82" cy="112" rx="30" ry="9" fill="url(#ito)"/>
+<ellipse cx="82" cy="104" rx="30" ry="9" fill="#C77700"/><rect x="52" y="90" width="60" height="14" fill="#E39500"/><ellipse cx="82" cy="90" rx="30" ry="9" fill="url(#ito)"/>
+<g class="il-up"><circle cx="122" cy="68" r="30" fill="url(#itv)"/><circle cx="122" cy="68" r="23" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
+<path d="M131 58a11 11 0 1 0 0 20M110 65h14M110 71h14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></g>
+<g class="il-tw"><g transform="translate(160 34) scale(1.3)"><path d="M0-7C.6-2.4 2.4-.6 7 0 2.4.6.6 2.4 0 7-.6 2.4-2.4.6-7 0-2.4-.6-.6-2.4 0-7z" fill="#3EF0B0"/></g><g transform="translate(48 64) scale(0.9)"><path d="M0-7C.6-2.4 2.4-.6 7 0 2.4.6.6 2.4 0 7-.6 2.4-2.4.6-7 0-2.4-.6-.6-2.4 0-7z" fill="#B9A3FF"/></g><g transform="translate(164 104) scale(0.8)"><path d="M0-7C.6-2.4 2.4-.6 7 0 2.4.6.6 2.4 0 7-.6 2.4-2.4.6-7 0-2.4-.6-.6-2.4 0-7z" fill="#FFC94A"/></g></g></svg>
