@@ -58,7 +58,27 @@ async function pay(path, req, env, out) {
       const s = await stripe(env, 'checkout/sessions', f);
       return out(b.page === 1 ? { url: s.url, id: s.id } : { clientSecret: s.client_secret, id: s.id, pk: env.STRIPE_PK });
     }
+    if (path === '/pay/pk') return out({ pk: env.STRIPE_PK }); // clé publique (préparation de Google Pay / Apple Pay)
+    if (path === '/pay/wallet') { // Google Pay / Apple Pay ouvert par le bouton de l'appli : on encaisse avec la carte du portefeuille
+      const how = b.how === 'm' ? 'm' : 'u';
+      if (typeof b.pm !== 'string' || !/^pm_\w+$/.test(b.pm)) return out({ code: 'bad_request' }, 400);
+      const email = typeof b.email === 'string' && b.email.length < 200 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email) ? b.email : null;
+      const ref = typeof b.ref === 'string' && /^[\w-]{1,100}$/.test(b.ref) ? b.ref : '';
+      if (how === 'u') {
+        const pi = await stripe(env, 'payment_intents', { amount: '199', currency: 'eur', payment_method: b.pm, confirm: 'true', 'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never', description: 'C-Plié · solution d\'un courrier', ...(email ? { receipt_email: email } : {}), 'metadata[how]': 'u', 'metadata[ref]': ref });
+        return out(pi.status === 'succeeded' ? { paid: true, how, id: pi.id } : pi.status === 'requires_action' ? { action: pi.client_secret, id: pi.id } : { paid: false, code: pi.status });
+      }
+      const P = await prices(env);
+      const cus = await stripe(env, 'customers', { ...(email ? { email } : {}), 'metadata[ref]': ref });
+      const pm = await stripe(env, 'payment_methods/' + b.pm + '/attach', { customer: cus.id });
+      const sub = await stripe(env, 'subscriptions', { customer: cus.id, 'items[0][price]': P.m, default_payment_method: pm.id, payment_behavior: 'allow_incomplete', 'expand[0]': 'latest_invoice.confirmation_secret', 'metadata[ref]': ref });
+      if (sub.status === 'active' || sub.status === 'trialing') return out({ paid: true, how, id: sub.id, customer: cus.id });
+      const cs = sub.latest_invoice && sub.latest_invoice.confirmation_secret && sub.latest_invoice.confirmation_secret.client_secret;
+      return out(cs && sub.status === 'incomplete' ? { action: cs, id: sub.id } : { paid: false, code: sub.status });
+    }
     if (path === '/pay/check') { // le paiement est-il vraiment passé ? (demandé à Stripe)
+      if (typeof b.sid === 'string' && /^pi_\w+$/.test(b.sid)) { const pi = await stripe(env, 'payment_intents/' + b.sid); return out({ paid: pi.status === 'succeeded', how: 'u', customer: null, test: !pi.livemode }); }
+      if (typeof b.sid === 'string' && /^sub_\w+$/.test(b.sid)) { const sb = await stripe(env, 'subscriptions/' + b.sid); const ok = sb.status === 'active' || sb.status === 'trialing'; return out({ paid: ok, how: 'm', customer: ok ? sb.customer : null, test: !sb.livemode }); }
       if (typeof b.sid !== 'string' || !/^cs_[\w]+$/.test(b.sid)) return out({ code: 'bad_request' }, 400);
       const s = await stripe(env, 'checkout/sessions/' + b.sid);
       const paid = s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required');

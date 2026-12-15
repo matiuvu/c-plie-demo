@@ -682,56 +682,59 @@ const paySess = how => { const c = PSESS[how]; if (c && Date.now() - c.t < 20 * 
   const p = payApi('/pay', { how, v: 'e', ref: 'cp' + Date.now().toString(36) }); PSESS[how] = { t: Date.now(), p }; p.catch(() => { delete PSESS[how]; }); return p; };
 function payWarm() { // écran du vrai courrier, solution pas encore payée : on prépare Stripe en douce
   const R = S.real; if (!window.isSecureContext || S.premium || !R || !R.data || freeDemo(R) || R.bench || R.dossier || R.paid || R.data.courrier === false) return;
-  loadStripe().catch(() => {}); paySess('m'); paySess('u'); }
+  walPrep(); paySess('m'); paySess('u'); }
 function payDrop() { if (PAYCO) { try { PAYCO.destroy(); } catch (e) {} PAYCO = null; } quickDrop(); }
-/* Bouton Google Pay / Apple Pay DIRECTEMENT dans le panneau « Passer à Premium » : 1 toucher = la fenêtre Google Pay.
-   (Aucun site ne peut l'ouvrir tout seul : le navigateur exige que le client touche ce bouton.) Sans portefeuille : bouton habituel → panneau carte. */
-let QUICK = null, quickN = 0;
+/* Google Pay / Apple Pay en 1 toucher : le bouton « Passer à Premium / Débloquer » ouvre DIRECTEMENT le portefeuille du téléphone.
+   Tout est préparé à l'avance (écran du courrier) ; le navigateur exige seulement que le client touche un bouton.
+   Sans portefeuille (ou en cas de souci) : le panneau carte habituel. */
 const DIAG = (() => { try { const q = new URLSearchParams(location.search).get('diag'); if (q === '1') localStorage.setItem('cplie-diag', '1'); if (q === '0') localStorage.removeItem('cplie-diag'); return localStorage.getItem('cplie-diag') === '1'; } catch (e) { return false; } })();
 function pqLog(t) { // diagnostic visible (lien ?diag=1) : les étapes du bouton 1 toucher
   if (!DIAG) return; const pw = document.querySelector('#sheet .cv-pw'); if (!pw) return;
   let d = pw.querySelector('.cv-diag'); if (!d) { d = document.createElement('p'); d.className = 'cv-diag'; pw.appendChild(d); }
   d.textContent += (d.textContent ? ' · ' : '') + t;
 }
-function quickDrop() { if (QUICK) { try { QUICK.destroy(); } catch (e) {} QUICK = null; } }
-async function pwQuick() {
-  quickDrop();
-  const slot = document.getElementById('cv-ex'), btn = document.querySelector('#sheet .cv-pay');
-  if (!slot || !btn || !realPay() || !window.isSecureContext) return pqLog('stop:' + [!!slot, !!btn, realPay(), window.isSecureContext].join(','));
-  pqLog('début');
-  // Google Pay ne vérifie le téléphone que si le bouton est VISIBLE : on l'affiche tout de suite (chargement), le bouton violet revient si pas de portefeuille
-  // Google Pay ne vérifie le téléphone que si le bouton est VISIBLE : emplacement affiché tout de suite (chargement) AU-DESSUS du bouton violet, qui ne bouge jamais
-  const show = st => { const s2 = document.getElementById('cv-ex'); if (s2) s2.className = 'cv-gp ' + st; };
-  show('load'); let seen = false; setTimeout(() => { if (!seen && document.getElementById('cv-ex')) { pqLog('délai'); show('off'); } }, 9000);
-  const how = (S.plan || 'm') === 'm' || pwCtx() === 'profil' ? 'm' : 'u', me = ++quickN;
+const WAL = { pk: null, pr: {}, kind: 'googlePay' };
+const pwHow = () => (S.plan || 'm') === 'm' || pwCtx() === 'profil' ? 'm' : 'u';
+const walOk = how => !!(WAL.pr[how] && WAL.pr[how].ok);
+async function walPrep() {
+  if (!window.isSecureContext || !window.PaymentRequest) return pqLog('wallet:non');
   try {
-    const [j] = await Promise.all([paySess(how), loadStripe()]);
-    pqLog('session:' + (j.clientSecret ? 'ok' : j.code));
-    if (me !== quickN || !document.getElementById('cv-ex')) return pqLog('abandon');
-    if (!j.clientSecret) { seen = true; show('off'); return pqLog('abandon'); }
-    const co = Stripe(j.pk).initCheckoutElementsSdk({ clientSecret: j.clientSecret, elementsOptions: { appearance: { variables: { borderRadius: '16px' } } } });
-    const wt = document.documentElement.classList.contains('dark') ? 'white' : 'black';
-    const bt = how === 'm' ? 'subscribe' : 'buy';
-    const ex = co.createExpressCheckoutElement({ buttonHeight: 54, buttonType: { googlePay: bt, applePay: bt }, buttonTheme: { googlePay: wt, applePay: wt }, paymentMethods: { link: 'never', paypal: 'never', amazonPay: 'never', klarna: 'never' }, layout: { maxColumns: 1, overflow: 'never' } });
-    QUICK = { destroy() { try { ex.destroy(); } catch (e) {} } };
-    ex.mount('#cv-ex'); pqLog('monté'); ex.on('ready', r => pqLog('prêt:' + JSON.stringify(r && r.availablePaymentMethods)));
-    ex.on('availablepaymentmethodschange', ({ paymentMethods }) => {
-      const on = paymentMethods && (paymentMethods.googlePay || paymentMethods.applePay);
-      if (!document.getElementById('cv-ex')) return;
-      seen = true; pqLog('dispo:' + JSON.stringify(paymentMethods)); show(on ? 'on' : 'off');
-    });
-    let saved = null;
-    ex.on('click', ev => { saved = paySave(how); ev.resolve(); });
-    const la = await co.loadActions();
-    if (la.type !== 'success') return;
-    ex.on('confirm', async ev => {
-      await (saved || paySave(how));
-      const r = await la.actions.confirm({ expressCheckoutConfirmEvent: ev, redirect: 'if_required' });
-      if (r && r.type === 'success') { closeSheet(); return payDone(j.id); }
-      console.warn('paiement refusé', JSON.stringify(r && r.error || r)); toast((r && r.error && r.error.message) || 'Paiement non abouti. Rien n\'a été débité.', false);
-    });
-  } catch (e) { show('off'); pqLog('erreur:' + (e && e.message)); console.warn('bouton 1 toucher indisponible', e && e.message); }
+    if (!WAL.pk) WAL.pk = (await payApi('/pay/pk')).pk;
+    await loadStripe();
+    ['m', 'u'].forEach(h => { if (!WAL.pr[h]) walMake(h); });
+  } catch (e) { pqLog('wallet:' + (e && (e.message || e.code))); }
 }
+function walMake(how) {
+  const pr = Stripe(WAL.pk).paymentRequest({ country: 'FR', currency: 'eur', total: { label: how === 'm' ? 'C-Plié Premium · par mois' : 'C-Plié · solution de ce courrier', amount: how === 'm' ? 499 : 199 }, requestPayerEmail: true, disableWallets: ['link', 'browserCard'] });
+  const w = WAL.pr[how] = { pr, ok: null };
+  pr.on('paymentmethod', ev => walPaid(how, ev));
+  pr.on('cancel', () => { if (WAL.pr[how] === w) { delete WAL.pr[how]; walMake(how); } });
+  pr.canMakePayment().then(r => { w.ok = !!(r && (r.googlePay || r.applePay)); if (r && r.applePay) WAL.kind = 'applePay'; pqLog(how + ':' + (w.ok ? (r.applePay ? 'apple' : 'google') : 'non')); pwWal(); }).catch(e => { w.ok = false; pqLog(how + ':erreur'); });
+}
+const walName = () => WAL.kind === 'applePay' ? 'Apple Pay' : 'Google Pay';
+const walHint = () => `<p class="cv-wal">${I('zap', 14, 'currentColor', 2.4)}<span>1 toucher avec ${walName()}</span><i>·</i><button class="linkbtn" data-act="paycard">Autre moyen</button></p>`;
+function pwWal() { // met à jour le panneau ouvert quand le portefeuille répond
+  const pay = document.querySelector('#sheet .cv-pw .cv-pay[data-act="subscribe"]'); if (!pay) return;
+  const h = pay.parentElement.querySelector('.cv-wal'), on = walOk(pwHow());
+  if (on && !h) pay.insertAdjacentHTML('afterend', walHint()); else if (!on && h) h.remove();
+}
+function pwQuick() { walPrep(); pwWal(); }
+async function walPaid(how, ev) {
+  const fail = m => { try { ev.complete('fail'); } catch (x) {} toast(m || 'Paiement refusé. Rien n\'a été débité.', false); };
+  try {
+    await paySave(how);
+    const r = await payApi('/pay/wallet', { how, pm: ev.paymentMethod.id, email: ev.payerEmail || '', ref: 'cp' + Date.now().toString(36) });
+    if (r.paid) { ev.complete('success'); closeSheet(); return payFinish(r); }
+    if (!r.action) return fail();
+    ev.complete('success'); // la banque demande une vérification (3D Secure) : fenêtre Stripe
+    const x = await Stripe(WAL.pk).confirmCardPayment(r.action);
+    if (x.error) return toast(x.error.message || 'Vérification non aboutie. Rien n\'a été débité.', false);
+    let c; for (let i = 0; i < 5; i++) { try { c = await payApi('/pay/check', { sid: r.id }); } catch (e) {} if (c && c.paid) break; await new Promise(z => setTimeout(z, 1200)); }
+    closeSheet(); payFinish(c);
+  } catch (e) { console.warn('google pay', e && (e.msg || e.message || e.code)); fail(e && e.msg); }
+  finally { delete WAL.pr[how]; if (WAL.pk) walMake(how); }
+}
+function quickDrop() {}
 /* Paiement DANS l'appli, Stripe classique (« Checkout elements ») :
    en haut le bouton 1 toucher (Google Pay / Apple Pay / Link, selon le téléphone), en dessous l'e-mail + la carte. */
 const PAY_LOOK = { theme: 'stripe', variables: { colorPrimary: '#5B2EF5', colorText: '#15112B', colorTextSecondary: '#6A6485', colorDanger: '#D6342B', borderRadius: '12px', fontFamily: 'Onest, system-ui, sans-serif', spacingUnit: '4px' }, rules: { '.Input': { boxShadow: 'none', borderColor: 'rgba(21,17,43,.14)' }, '.Input:focus': { borderColor: '#5B2EF5', boxShadow: '0 0 0 3px rgba(91,46,245,.15)' } } };
@@ -783,6 +786,9 @@ async function payConfirm(g) {
 }
 async function payDone(sid) { // Stripe dit « fini » : on vérifie auprès du serveur avant de débloquer
   let r; try { r = await payApi('/pay/check', { sid }); } catch (e) {}
+  payFinish(r);
+}
+function payFinish(r) {
   payDrop(); if (r && r.paid) Object.keys(PSESS).forEach(k => delete PSESS[k]); // session utilisée : la prochaine sera neuve
   if (!r || !r.paid) { closeSheet(); return toast('Paiement non confirmé. Rien n\'a été débité.', false); }
   if (r.how === 'm') { S.premium = true; ls.set('cplie-premium', '1'); if (r.customer) ls.set('cplie-cus', r.customer); }
@@ -857,8 +863,7 @@ function paywall() {
     <button class="linkbtn cv-alt" data-act="subscribe">${T('goPrem')}${I('arrow-right', 15, 'currentColor', 2.4)}</button>`
     : `${c === 'profil' ? '' : plans}
     ${list(inc)}
-    <div class="cv-gp off" id="cv-ex"></div>
-    <button class="btn cv-pay" data-act="subscribe">${plan === 'm' ? T('payM') : T('payU')}</button>
+    <button class="btn cv-pay" data-act="subscribe">${plan === 'm' ? T('payM') : T('payU')}</button>${realPay() && walOk(pwHow()) ? walHint() : ''}
     <p class="cv-after">${T('foot')}</p>`;
   return `<div class="pw cv-pw ${free ? 'is-free' : ''}" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${lg}">
     ${realPay() ? `<div class="cv-demo cv-safe"><i></i>Paiement sécurisé par Stripe · mode test</div>` : `<div class="cv-demo"><i></i>${T('demo')}</div>`}
@@ -3486,7 +3491,10 @@ app.addEventListener('click', e => {
     case 'plan': { S.plan = ds.p; const c = document.querySelector('#sheet .sheet-card'); if (!c) return (sheet(paywall()), pwQuick()); c.innerHTML = paywall(); c.firstElementChild.classList.add('cv-still'); pwQuick(); return; }
     case 'paycancel': payDrop(); return closeSheet();
     case 'payconfirm': return payConfirm(b);
-    case 'subscribe': { const how = (S.plan || 'm') === 'm' || pwCtx() === 'profil' ? 'm' : 'u'; return realPay() ? payStart(how) : cvUnlocked(how); }
+    case 'subscribe': { const how = pwHow(); if (!realPay()) return cvUnlocked(how);
+      if (walOk(how)) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show:' + e.message); } } // 1 toucher : Google Pay / Apple Pay s'ouvre tout de suite
+      return payStart(how); }
+    case 'paycard': return payStart(pwHow());
     case 'usefree': return cvUnlocked('free');
     case 'unsub': if (ls.get('cplie-cus')) { toast('Ouverture de ton abonnement…'); return void payApi('/pay/portal', { customer: ls.get('cplie-cus') }).then(r => { location.href = r.url; }).catch(() => toast('Impossible pour le moment. Réessaie.', false)); } S.premium = false; ls.set('cplie-premium', null); toast('Premium arrêté sur ce téléphone (mode test)'); return rerender();
     case 'attdel': { const key = S.doc + S.sol + ds.k; (S.att[key] || []).splice(+ds.i, 1); return rerender(); }

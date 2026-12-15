@@ -266,3 +266,8 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Conséquence : C-Plié devient le vendeur officiel (TVA, factures, litiges). **À valider avec le père du fondateur avant le passage en réel** (statut, TVA). Ne pas inventer de règle fiscale.
 - Google Pay était sur « off » dans la configuration principale des moyens de paiement Stripe (test) : activé par l'API. Klarna et Amazon Pay retirés (`allowed_payment_method_types` = card + link) pour un panneau simple.
 - Google Pay marche (testé par le fondateur). Demande : « Passer à Premium » doit ouvrir Google Pay directement. Impossible d'ouvrir le portefeuille sans que le client touche le vrai bouton (règle des navigateurs). Solution : le bouton Google Pay / Apple Pay (Express Checkout) remplace le bouton principal du panneau d'abonnement (`pwQuick()`), noir (blanc en mode sombre) ; l'ancien bouton devient « Autre moyen de paiement » (panneau carte). Sans portefeuille : rien ne change.
+
+### 15 déc. 2026 — Google Pay en 1 toucher, comme une appli
+- Le bouton Google Pay de Stripe (Express Checkout) mettait plus de 9 s à apparaître sur le téléphone, puis apparaissait/disparaissait : refusé par l'utilisateur (« regarde Snapchat »).
+- Nouveau : le bouton violet « Passer à Premium / Débloquer ce courrier » ouvre DIRECTEMENT Google Pay / Apple Pay (Stripe `paymentRequest`, préparé dès l'écran du courrier). Petite ligne « 1 toucher avec Google Pay · Autre moyen » (= panneau carte).
+- Serveur : `/pay/pk`, `/pay/wallet` (PaymentIntent 1,99 € ou client + abonnement 4,99 €), `/pay/check` accepte aussi `pi_` et `sub_`. 3D Secure géré.

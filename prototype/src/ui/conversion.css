@@ -244,12 +244,13 @@ html.dark .cl-g{color:#5EF2BE}
 #sheet .pay-go:disabled{opacity:.45;box-shadow:none}
 #sheet .pay-go.busy{opacity:.7}
 /* Panneau « Passer à Premium » : bouton Google Pay / Apple Pay en premier */
-.cv-gp{margin:4px 0 10px;min-height:54px;animation:payIn .4s cubic-bezier(.2,.8,.2,1) both}
-.cv-gp.off{display:none}
-.cv-gp.load{position:relative;border-radius:16px;background:#0B0B10;overflow:hidden}
-html.dark .cv-gp.load{background:#fff}
-.cv-gp.load::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.16) 50%,transparent 70%);background-size:220% 100%;animation:cvSk 1.2s linear infinite;pointer-events:none}
-html.dark .cv-gp.load::after{background-image:linear-gradient(100deg,transparent 30%,rgba(0,0,0,.08) 50%,transparent 70%)}
-@keyframes cvSk{from{background-position:120% 0}to{background-position:-120% 0}}
 html.dark .cv-pay.cv-pay-alt{color:#F4F1FF}
 .cv-diag{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#FFF3D6;color:#5A3A00;font:11px/1.4 ui-monospace,monospace;word-break:break-all;text-align:left}
+
+/* Google Pay / Apple Pay en 1 toucher : petite ligne sous le bouton */
+.cv-wal{display:flex;align-items:center;justify-content:center;gap:6px;margin:-2px 0 0!important;font-size:13px!important;font-weight:600;color:var(--dk,#15112B);animation:payIn .4s cubic-bezier(.2,.8,.2,1) both}
+.cv-wal svg{color:#0E9F6E;flex:none}
+.cv-wal i{font-style:normal;color:var(--mute)}
+.cv-wal .linkbtn{background:none!important;border:0!important;box-shadow:none!important;width:auto;height:auto;padding:6px 2px;font-size:13px;font-weight:700;color:var(--violet,#5B2EF5);text-decoration:underline;text-underline-offset:3px;min-height:0}
+html.dark .cv-wal{color:#fff}
+html.dark .cv-wal .linkbtn{color:#B9A6FF}
