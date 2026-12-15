@@ -3505,6 +3505,8 @@ app.addEventListener('click', e => {
       if (walOk(how)) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show:' + e.message); } } // 1 toucher : Google Pay / Apple Pay s'ouvre tout de suite
       return payStart(how); }
     case 'paycard': return payStart(pwHow());
+    case 'authcode': { const v = (document.querySelector('#sheet .au-in input') || {}).value; return sheet(authSheet('code', v)); }
+    case 'authback': return sheet(authSheet());
     case 'install': if (INSTALL) { const e = INSTALL; INSTALL = null; e.prompt(); e.userChoice.finally(() => { rerender(); instChip(); }); } return;
     case 'usefree': return cvUnlocked('free');
     case 'unsub': if (ls.get('cplie-cus')) { toast('Ouverture de ton abonnement…'); return void payApi('/pay/portal', { customer: ls.get('cplie-cus') }).then(r => { location.href = r.url; }).catch(() => toast('Impossible pour le moment. Réessaie.', false)); } S.premium = false; ls.set('cplie-premium', null); toast('Premium arrêté sur ce téléphone (mode test)'); return rerender();
@@ -3784,6 +3786,30 @@ async function shareIn() {
     toast('Reçu ! Je prépare la lecture…');
     addFiles(files);
   } catch (e) { console.warn('partage', e && e.message); }
+}
+/* ---------- Compte (MAQUETTE : pas encore branché) ----------
+   Demandé juste avant le paiement : Google en 1 toucher, ou e-mail + code à 6 chiffres (sans mot de passe). */
+const G_LOGO = `<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+function authSheet(step, mail) {
+  if (step === 'code') return `<div class="au">
+    <button class="au-back" data-act="authback" aria-label="Retour">${I('chevron-left', 20, 'currentColor', 2.4)}</button>
+    <span class="au-ic m">${I('mail', 24, 'currentColor', 2.2)}</span>
+    <h3>Regarde tes e-mails</h3>
+    <p class="au-s">J'ai envoyé un code à 6 chiffres à<br><b>${esc(mail || 'ines.moreau@exemple.fr')}</b></p>
+    <div class="au-code" aria-label="Code à 6 chiffres">${[4, 8, 1, '', '', ''].map((d, i) => `<span class="${d !== '' ? 'f' : i === 3 ? 'cur' : ''}">${d}</span>`).join('')}</div>
+    <p class="au-hint">Pas reçu ? <button class="linkbtn" data-act="toast" data-msg="Maquette : bientôt">Renvoyer le code</button></p>
+  </div>`;
+  return `<div class="au">
+    <span class="au-lg">${brandIcon(52)}</span>
+    <h3>Garde ta solution</h3>
+    <p class="au-s">Crée ton compte en 10 secondes. Ta solution et ton Premium te suivent sur tous tes appareils.</p>
+    <button class="au-g" data-act="toast" data-msg="Maquette : bientôt">${G_LOGO}<span>Continuer avec Google</span></button>
+    <p class="au-or"><span>ou</span></p>
+    <label class="au-in">${I('mail', 18, 'currentColor', 2)}<input type="email" inputmode="email" autocomplete="email" placeholder="Ton adresse e-mail"></label>
+    <button class="btn au-go" data-act="authcode">Recevoir mon code</button>
+    <ul class="au-tr"><li>${I('key-round', 13, 'currentColor', 2.4)}Sans mot de passe</li><li>${I('shield-check', 13, 'currentColor', 2.4)}Tes courriers restent sur ton téléphone</li></ul>
+    <p class="au-leg">En continuant, tu acceptes les conditions d'utilisation et la politique de confidentialité de C-Plié.</p>
+  </div>`;
 }
 /* Installer C-Plié sur l'écran d'accueil (Chrome Android) : l'appli apparaît alors dans « Partager » */
 let INSTALL = null;
