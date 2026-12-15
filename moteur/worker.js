@@ -74,7 +74,7 @@ async function pay(path, req, env, out) {
       const sub = await stripe(env, 'subscriptions', { customer: cus.id, 'items[0][price]': P.m, default_payment_method: pm.id, payment_behavior: 'allow_incomplete', 'expand[0]': 'latest_invoice.confirmation_secret', 'metadata[ref]': ref });
       if (sub.status === 'active' || sub.status === 'trialing') return out({ paid: true, how, id: sub.id, customer: cus.id });
       const cs = sub.latest_invoice && sub.latest_invoice.confirmation_secret && sub.latest_invoice.confirmation_secret.client_secret;
-      return out(cs && sub.status === 'incomplete' ? { action: cs, id: sub.id } : { paid: false, code: sub.status });
+      return out(cs && sub.status === 'incomplete' ? { action: cs, id: sub.id, pm: pm.id } : { paid: false, code: sub.status });
     }
     if (path === '/pay/check') { // le paiement est-il vraiment passé ? (demandé à Stripe)
       if (typeof b.sid === 'string' && /^pi_\w+$/.test(b.sid)) { const pi = await stripe(env, 'payment_intents/' + b.sid); return out({ paid: pi.status === 'succeeded', how: 'u', customer: null, test: !pi.livemode }); }

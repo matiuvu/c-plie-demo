@@ -248,9 +248,13 @@ html.dark .cv-pay.cv-pay-alt{color:#F4F1FF}
 .cv-diag{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#FFF3D6;color:#5A3A00;font:11px/1.4 ui-monospace,monospace;word-break:break-all;text-align:left}
 
 /* Google Pay / Apple Pay en 1 toucher : petite ligne sous le bouton */
-.cv-wal{display:flex;align-items:center;justify-content:center;gap:6px;margin:-2px 0 0!important;font-size:13px!important;font-weight:600;color:var(--dk,#15112B);animation:payIn .4s cubic-bezier(.2,.8,.2,1) both}
-.cv-wal svg{color:#0E9F6E;flex:none}
+.cv-wal{display:flex;align-items:center;justify-content:center;gap:6px;margin:-2px 0 0!important;font-size:12.5px!important;font-weight:600;color:var(--mute);animation:payIn .4s cubic-bezier(.2,.8,.2,1) both}
+.cv-wal svg{color:var(--mute);flex:none}
 .cv-wal i{font-style:normal;color:var(--mute)}
 .cv-wal .linkbtn{background:none!important;border:0!important;box-shadow:none!important;width:auto;height:auto;padding:6px 2px;font-size:13px;font-weight:700;color:var(--violet,#5B2EF5);text-decoration:underline;text-underline-offset:3px;min-height:0}
-html.dark .cv-wal{color:#fff}
+html.dark .cv-wal{color:rgba(255,255,255,.7)}
 html.dark .cv-wal .linkbtn{color:#B9A6FF}
+/* bouton sur 2 lignes : « Passer à Premium » + « Payer avec Google Pay » */
+.cv-pay.cv-2l{flex-direction:column;gap:1px;height:auto;min-height:60px;padding-top:9px;padding-bottom:9px}
+.cv-pay .cv-wsub{display:block;font-size:12.5px;font-weight:600;opacity:.88;letter-spacing:.01em}
+.cv-pay .cv-wsub b{font-weight:800}
