@@ -63,3 +63,39 @@ html.dark .acc-home .ah-scan{background:#4B22E0!important}
 .acc .fab{background:none!important;box-shadow:none!important}
 .acc .fab .fab-i{width:48px!important;height:34px!important;border-radius:99px!important;background:var(--v2-acc)!important;box-shadow:none!important}
 .fab > span:last-child{color:var(--v2-t)!important}
+
+/* ---------- Tous les écrans « onglets » (accueil, échéances, courriers, profil) ---------- */
+.acc{--a-bg:var(--v2-bg);--a-s1:var(--v2-card);--a-s2:var(--v2-f);--a-sh:none;--a-ring:none;--a-line:var(--v2-line)}
+html.dark .acc{--a-bg:#0B0A12;--a-s1:#16141F;--a-s2:rgba(255,255,255,.07);--a-ink:#fff;--a-mute:rgba(255,255,255,.55);--a-faint:rgba(255,255,255,.4)}
+.acc.light,html.dark .acc.light{background:var(--v2-bg)!important}
+.acc .homebar .iconbtn{box-shadow:none!important;background:var(--v2-card)!important}
+.acc .homebar .logo-l .brand-ic{filter:none!important}
+.acc .ah-h1{font:800 32px/1.05 'Bricolage Grotesque',Onest,system-ui,sans-serif!important;letter-spacing:-.035em!important;color:var(--v2-t)!important}
+.acc .ah-sub{color:var(--v2-m)!important}
+.acc .card{box-shadow:none!important;border:0!important;border-radius:22px!important;background:var(--v2-card)!important}
+.acc .card::before,.acc .card::after,.acc-prof .me::before{display:none!important}
+/* états vides : carte pleine, plus de pointillés */
+.acc .ac-empty,.acc .dz-empty{border:0!important;background:var(--v2-card)!important}
+/* boutons : pilule, violet uni, sans lueur */
+.acc .btn{border-radius:99px!important;background:var(--v2-acc)!important;box-shadow:none!important}
+.acc .btn::before,.acc .btn::after{display:none!important}
+.acc .btn.ghost{background:var(--v2-f)!important;color:var(--v2-t)!important}
+/* icônes de réglages : rondes, teinte légère */
+.acc .fi{border-radius:50%!important;box-shadow:none!important}
+/* calendrier : aujourd'hui = rond violet */
+.acc .ac-cal .cd.today{background:var(--v2-acc)!important;color:#fff!important;border-radius:50%!important}
+/* échéances : dates à gauche en aplat, J-xx en texte */
+.acc .ac-d{background:var(--v2-f)!important;box-shadow:none!important;border:0!important}
+.acc .ac-ev .pill,.acc .ac-tl .pill{background:none!important;border:0!important;padding:0!important;font-size:15px!important;font-weight:700!important}
+.acc .ac-ev .pill.u-red{color:var(--v2-bad)!important}.acc .ac-ev .pill.u-amber{color:var(--v2-warn)!important}.acc .ac-ev .pill.u-calm{color:var(--v2-m)!important}
+/* profil */
+.acc-prof .avatar{background:var(--v2-acc)!important;box-shadow:none!important}
+.acc-prof .avatar::before,.acc-prof .avatar::after{display:none!important}
+.acc .cv-pf{box-shadow:none!important;background:var(--v2-card)!important}
+.acc .cv-pf::before,.acc .cv-pf::after{display:none!important}
+.acc .seg3{background:var(--v2-f)!important;border-radius:99px!important;box-shadow:none!important}
+.acc .seg3 > *{border-radius:99px!important}
+.acc .dz-ex,.acc .pill.grey{background:var(--v2-f)!important;color:var(--v2-m)!important;border:0!important}
+.acc .dz-eill i{background:var(--v2-f)!important;box-shadow:none!important}
+.acc .dz-eill i:nth-child(3){background:linear-gradient(180deg,var(--v2-bg) 0 30%,rgba(91,46,245,.25) 30% 36%,var(--v2-bg) 36%)!important;border:1px solid var(--v2-line)}
+.acc .ac-cal .cd.today{width:36px;height:36px;justify-self:center;padding:0}
