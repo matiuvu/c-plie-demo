@@ -746,7 +746,7 @@ function payDrop() { if (PAYCO) { try { PAYCO.destroy(); } catch (e) {} PAYCO = 
 /* Google Pay / Apple Pay en 1 toucher : le bouton « Passer à Premium / Débloquer » ouvre DIRECTEMENT le portefeuille du téléphone.
    Tout est préparé à l'avance (écran du courrier) ; le navigateur exige seulement que le client touche un bouton.
    Sans portefeuille (ou en cas de souci) : le panneau carte habituel. */
-const DIAG = (() => { try { const q = new URLSearchParams(location.search).get('diag'); if (q === '1') localStorage.setItem('cplie-diag', '1'); if (q === '0') localStorage.removeItem('cplie-diag'); return localStorage.getItem('cplie-diag') === '1'; } catch (e) { return false; } })();
+const DIAG = (() => { try { localStorage.removeItem('cplie-diag'); return new URLSearchParams(location.search).get('diag') === '1'; } catch (e) { return false; } })(); // seulement avec le lien ?diag=1, jamais mémorisé
 const PQ = [];
 function pqLog(t) { // diagnostic visible (lien ?diag=1) : les étapes du paiement 1 toucher (gardées même avant l'ouverture du panneau)
   if (!DIAG) return; if (t) PQ.push(t); const pw = document.querySelector('#sheet .cv-pw'); if (!pw) return;

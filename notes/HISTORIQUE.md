@@ -296,3 +296,4 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Styles : `prototype/src/ui/zz-v8.css` ; icônes Phosphor (MIT) dans `prototype/src/ph.json` ; police Plus Jakarta Sans (OFL).
 - Pas encore fonctionnel : les dossiers « Prêts à envoyer » (exemples fictifs, il faudra stocker les papiers sur le téléphone).
 - 15 déc. (soir) : « Débloquer » ouvrait parfois le panneau carte au lieu de Google Pay. Cause probable : à l'ouverture du panneau, on redemande au téléphone si Google Pay est dispo ; si le client touche avant la réponse, on tombait sur le panneau carte. Corrigé : on attend la réponse (2 s max, le toucher reste valable) puis Google Pay s'ouvre. Diagnostic : `?diag=1`.
+- Google Pay s'ouvre bien directement (testé par le fondateur). Le cadre de diagnostic `?diag=1` n'est plus mémorisé : il disparaît dès qu'on rouvre le lien normal.
