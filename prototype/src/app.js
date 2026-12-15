@@ -3282,6 +3282,7 @@ function after(quiet) {
   if (S.screen === 'lecture') lectureAnim();
   if (S.screen === 'dossier') dossierAnim();
   if (S.screen === 'reel') { winAnim(); setTimeout(payWarm, 800); }
+  if (typeof instChip === 'function') instChip();
   if (S.screen === 'scan') camStart(); else camStop();
   app.classList.toggle('real', ['scan', 'lecture', 'reel', 'banc', 'dossier'].includes(S.screen));
   if (S.screen === 'analyse') {
@@ -3504,7 +3505,7 @@ app.addEventListener('click', e => {
       if (walOk(how)) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show:' + e.message); } } // 1 toucher : Google Pay / Apple Pay s'ouvre tout de suite
       return payStart(how); }
     case 'paycard': return payStart(pwHow());
-    case 'install': if (INSTALL) { const e = INSTALL; INSTALL = null; e.prompt(); e.userChoice.finally(() => rerender()); } return;
+    case 'install': if (INSTALL) { const e = INSTALL; INSTALL = null; e.prompt(); e.userChoice.finally(() => { rerender(); instChip(); }); } return;
     case 'usefree': return cvUnlocked('free');
     case 'unsub': if (ls.get('cplie-cus')) { toast('Ouverture de ton abonnement…'); return void payApi('/pay/portal', { customer: ls.get('cplie-cus') }).then(r => { location.href = r.url; }).catch(() => toast('Impossible pour le moment. Réessaie.', false)); } S.premium = false; ls.set('cplie-premium', null); toast('Premium arrêté sur ce téléphone (mode test)'); return rerender();
     case 'attdel': { const key = S.doc + S.sol + ds.k; (S.att[key] || []).splice(+ds.i, 1); return rerender(); }
@@ -3786,8 +3787,14 @@ async function shareIn() {
 }
 /* Installer C-Plié sur l'écran d'accueil (Chrome Android) : l'appli apparaît alors dans « Partager » */
 let INSTALL = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (S.screen === 'profil') rerender(); });
-addEventListener('appinstalled', () => { INSTALL = null; toast('C-Plié est installé ✓'); if (S.screen === 'profil') rerender(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (S.screen === 'profil') rerender(); instChip(); });
+addEventListener('appinstalled', () => { INSTALL = null; toast('C-Plié est installé ✓'); if (S.screen === 'profil') rerender(); instChip(); });
+function instChip() { // petit bouton « Installer l'appli » en haut de l'accueil (si Chrome le propose)
+  let c = app.querySelector('.inst-chip'); const on = !!INSTALL && ['bienvenue', 'accueil'].includes(S.screen);
+  if (!on) return c && c.remove();
+  if (!c) { c = document.createElement('button'); c.className = 'inst-chip'; c.dataset.act = 'install'; c.innerHTML = `${I('download', 15, 'currentColor', 2.4)}<span>Installer l'appli</span>`; app.appendChild(c); }
+  c.classList.toggle('lt', S.screen === 'accueil'); c.querySelector('span').textContent = S.screen === 'accueil' ? 'Installer' : 'Installer l\'appli';
+}
 const installRow = () => INSTALL ? `<button class="row" data-act="install"><span class="fi violet">${I('download', 18, 'currentColor', 2)}</span><span class="rt"><b>Installer C-Plié</b><small>Sur ton écran d'accueil, et dans « Partager »</small></span>${I('chevron-right', 18, 'currentColor', 2)}</button>` : '';
 if (ls.get('cplie-premium') === '1') S.premium = true;
 render(null);

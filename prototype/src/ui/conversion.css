@@ -265,3 +265,9 @@ html.dark .cv-wal .linkbtn{color:#B9A6FF}
 .cv-feat li:nth-child(3) .cv-fi{background:linear-gradient(135deg,#FF7A59,#E5484D)}
 .cv-feat li:nth-child(4) .cv-fi{background:linear-gradient(135deg,#21C08B,#0E9F6E)}
 html.dark .cv-feat li{color:#fff}
+
+/* Bouton « Installer l'appli » (en haut à droite de l'accueil) */
+.inst-chip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 37px);right:16px;z-index:40;display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:700 13px/1 Onest,system-ui,sans-serif;animation:payIn .4s cubic-bezier(.2,.8,.2,1) both}
+.inst-chip.lt{top:calc(env(safe-area-inset-top,0px) + 45px);right:66px;background:#fff;color:#5B2EF5;border-color:rgba(91,46,245,.22);box-shadow:0 6px 16px -8px rgba(91,46,245,.5)}
+html.dark .inst-chip.lt{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)}
+.inst-chip:active{transform:scale(.96)}
