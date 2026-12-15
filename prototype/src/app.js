@@ -680,25 +680,33 @@ function payDrop() { if (PAYCO) { try { PAYCO.destroy(); } catch (e) {} PAYCO = 
 /* Bouton Google Pay / Apple Pay DIRECTEMENT dans le panneau « Passer à Premium » : 1 toucher = la fenêtre Google Pay.
    (Aucun site ne peut l'ouvrir tout seul : le navigateur exige que le client touche ce bouton.) Sans portefeuille : bouton habituel → panneau carte. */
 let QUICK = null, quickN = 0;
+const DIAG = (() => { try { const q = new URLSearchParams(location.search).get('diag'); if (q === '1') localStorage.setItem('cplie-diag', '1'); if (q === '0') localStorage.removeItem('cplie-diag'); return localStorage.getItem('cplie-diag') === '1'; } catch (e) { return false; } })();
+function pqLog(t) { // diagnostic visible (lien ?diag=1) : les étapes du bouton 1 toucher
+  if (!DIAG) return; const pw = document.querySelector('#sheet .cv-pw'); if (!pw) return;
+  let d = pw.querySelector('.cv-diag'); if (!d) { d = document.createElement('p'); d.className = 'cv-diag'; pw.appendChild(d); }
+  d.textContent += (d.textContent ? ' · ' : '') + t;
+}
 function quickDrop() { if (QUICK) { try { QUICK.destroy(); } catch (e) {} QUICK = null; } }
 async function pwQuick() {
   quickDrop();
   const slot = document.getElementById('cv-ex'), btn = document.querySelector('#sheet .cv-pay');
-  if (!slot || !btn || !realPay() || !window.isSecureContext) return;
+  if (!slot || !btn || !realPay() || !window.isSecureContext) return pqLog('stop:' + [!!slot, !!btn, realPay(), window.isSecureContext].join(','));
+  pqLog('début');
   const how = (S.plan || 'm') === 'm' || pwCtx() === 'profil' ? 'm' : 'u', me = ++quickN;
   try {
     const [j] = await Promise.all([payApi('/pay', { how, v: 'e', ref: 'cp' + Date.now().toString(36) }), loadStripe()]);
-    if (me !== quickN || !document.getElementById('cv-ex') || !j.clientSecret) return;
+    pqLog('session:' + (j.clientSecret ? 'ok' : j.code));
+    if (me !== quickN || !document.getElementById('cv-ex') || !j.clientSecret) return pqLog('abandon');
     const co = Stripe(j.pk).initCheckoutElementsSdk({ clientSecret: j.clientSecret, elementsOptions: { appearance: { variables: { borderRadius: '16px' } } } });
     const wt = document.documentElement.classList.contains('dark') ? 'white' : 'black';
     const bt = how === 'm' ? 'subscribe' : 'buy';
     const ex = co.createExpressCheckoutElement({ buttonHeight: 54, buttonType: { googlePay: bt, applePay: bt }, buttonTheme: { googlePay: wt, applePay: wt }, paymentMethods: { link: 'never', paypal: 'never', amazonPay: 'never', klarna: 'never' }, layout: { maxColumns: 1, overflow: 'never' } });
     QUICK = { destroy() { try { ex.destroy(); } catch (e) {} } };
-    ex.mount('#cv-ex');
+    ex.mount('#cv-ex'); pqLog('monté'); ex.on('ready', r => pqLog('prêt:' + JSON.stringify(r && r.availablePaymentMethods)));
     ex.on('availablepaymentmethodschange', ({ paymentMethods }) => {
       const on = paymentMethods && (paymentMethods.googlePay || paymentMethods.applePay), s2 = document.getElementById('cv-ex'), b2 = document.querySelector('#sheet .cv-pay');
       if (!s2 || !b2) return;
-      console.info('portefeuilles', JSON.stringify(paymentMethods)); s2.classList.toggle('wait', !on); b2.classList.toggle('cv-pay-alt', !!on);
+      pqLog('dispo:' + JSON.stringify(paymentMethods)); s2.classList.toggle('wait', !on); b2.classList.toggle('cv-pay-alt', !!on);
       if (on) b2.textContent = 'Autre moyen de paiement';
     });
     let saved = null;
@@ -711,7 +719,7 @@ async function pwQuick() {
       if (r && r.type === 'success') { closeSheet(); return payDone(j.id); }
       console.warn('paiement refusé', JSON.stringify(r && r.error || r)); toast((r && r.error && r.error.message) || 'Paiement non abouti. Rien n\'a été débité.', false);
     });
-  } catch (e) { console.warn('bouton 1 toucher indisponible', e && e.message); }
+  } catch (e) { pqLog('erreur:' + (e && e.message)); console.warn('bouton 1 toucher indisponible', e && e.message); }
 }
 /* Paiement DANS l'appli, Stripe classique (« Checkout elements ») :
    en haut le bouton 1 toucher (Google Pay / Apple Pay / Link, selon le téléphone), en dessous l'e-mail + la carte. */
