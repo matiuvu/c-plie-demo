@@ -3799,7 +3799,7 @@ function authSheet(step, mail) {
     <button class="au-btn" disabled>Valider</button>
   </div>`;
   return `<div class="au">${top(0)}
-    <h3>Crée ton compte<span>Ta solution te suit partout.</span></h3>
+    <h3>Crée ton compte<span>Et garde chaque euro gagné.</span></h3>
     <button class="au-btn g" data-act="toast" data-msg="Maquette : bientôt">${G_LOGO}Continuer avec Google</button>
     <p class="au-or">ou avec ton e-mail</p>
     <label class="au-in"><small>Adresse e-mail</small><input type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.fr"></label>
