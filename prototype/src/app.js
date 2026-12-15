@@ -692,11 +692,15 @@ async function pwQuick() {
   const slot = document.getElementById('cv-ex'), btn = document.querySelector('#sheet .cv-pay');
   if (!slot || !btn || !realPay() || !window.isSecureContext) return pqLog('stop:' + [!!slot, !!btn, realPay(), window.isSecureContext].join(','));
   pqLog('début');
+  // Google Pay ne vérifie le téléphone que si le bouton est VISIBLE : on l'affiche tout de suite (chargement), le bouton violet revient si pas de portefeuille
+  const lbl = btn.textContent, show = st => { const s2 = document.getElementById('cv-ex'), b2 = document.querySelector('#sheet .cv-pay'); if (!s2 || !b2) return; s2.className = 'cv-gp ' + st; const alt = st !== 'off'; b2.classList.toggle('cv-pay-alt', alt); b2.textContent = alt ? 'Autre moyen de paiement' : lbl; };
+  show('load'); let seen = false; setTimeout(() => { if (!seen && document.getElementById('cv-ex')) { pqLog('délai'); show('off'); } }, 7000);
   const how = (S.plan || 'm') === 'm' || pwCtx() === 'profil' ? 'm' : 'u', me = ++quickN;
   try {
     const [j] = await Promise.all([payApi('/pay', { how, v: 'e', ref: 'cp' + Date.now().toString(36) }), loadStripe()]);
     pqLog('session:' + (j.clientSecret ? 'ok' : j.code));
-    if (me !== quickN || !document.getElementById('cv-ex') || !j.clientSecret) return pqLog('abandon');
+    if (me !== quickN || !document.getElementById('cv-ex')) return pqLog('abandon');
+    if (!j.clientSecret) { seen = true; show('off'); return pqLog('abandon'); }
     const co = Stripe(j.pk).initCheckoutElementsSdk({ clientSecret: j.clientSecret, elementsOptions: { appearance: { variables: { borderRadius: '16px' } } } });
     const wt = document.documentElement.classList.contains('dark') ? 'white' : 'black';
     const bt = how === 'm' ? 'subscribe' : 'buy';
@@ -706,8 +710,7 @@ async function pwQuick() {
     ex.on('availablepaymentmethodschange', ({ paymentMethods }) => {
       const on = paymentMethods && (paymentMethods.googlePay || paymentMethods.applePay), s2 = document.getElementById('cv-ex'), b2 = document.querySelector('#sheet .cv-pay');
       if (!s2 || !b2) return;
-      pqLog('dispo:' + JSON.stringify(paymentMethods)); s2.classList.toggle('wait', !on); b2.classList.toggle('cv-pay-alt', !!on);
-      if (on) b2.textContent = 'Autre moyen de paiement';
+      seen = true; pqLog('dispo:' + JSON.stringify(paymentMethods)); show(on ? 'on' : 'off');
     });
     let saved = null;
     ex.on('click', ev => { saved = paySave(how); ev.resolve(); });
@@ -719,7 +722,7 @@ async function pwQuick() {
       if (r && r.type === 'success') { closeSheet(); return payDone(j.id); }
       console.warn('paiement refusé', JSON.stringify(r && r.error || r)); toast((r && r.error && r.error.message) || 'Paiement non abouti. Rien n\'a été débité.', false);
     });
-  } catch (e) { pqLog('erreur:' + (e && e.message)); console.warn('bouton 1 toucher indisponible', e && e.message); }
+  } catch (e) { show('off'); pqLog('erreur:' + (e && e.message)); console.warn('bouton 1 toucher indisponible', e && e.message); }
 }
 /* Paiement DANS l'appli, Stripe classique (« Checkout elements ») :
    en haut le bouton 1 toucher (Google Pay / Apple Pay / Link, selon le téléphone), en dessous l'e-mail + la carte. */
@@ -846,7 +849,7 @@ function paywall() {
     <button class="linkbtn cv-alt" data-act="subscribe">${T('goPrem')}${I('arrow-right', 15, 'currentColor', 2.4)}</button>`
     : `${c === 'profil' ? '' : plans}
     ${list(inc)}
-    <div class="cv-ex wait" id="cv-ex"></div>
+    <div class="cv-gp off" id="cv-ex"></div>
     <button class="btn cv-pay" data-act="subscribe">${plan === 'm' ? T('payM') : T('payU')}</button>
     <p class="cv-after">${T('foot')}</p>`;
   return `<div class="pw cv-pw ${free ? 'is-free' : ''}" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${lg}">
