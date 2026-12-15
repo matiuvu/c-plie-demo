@@ -271,3 +271,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Le bouton Google Pay de Stripe (Express Checkout) mettait plus de 9 s à apparaître sur le téléphone, puis apparaissait/disparaissait : refusé par l'utilisateur (« regarde Snapchat »).
 - Nouveau : le bouton violet « Passer à Premium / Débloquer ce courrier » ouvre DIRECTEMENT Google Pay / Apple Pay (Stripe `paymentRequest`, préparé dès l'écran du courrier). Petite ligne « 1 toucher avec Google Pay · Autre moyen » (= panneau carte).
 - Serveur : `/pay/pk`, `/pay/wallet` (PaymentIntent 1,99 € ou client + abonnement 4,99 €), `/pay/check` accepte aussi `pi_` et `sub_`. 3D Secure géré.
+- Paywall Premium refait : rentabilité aussi sur Premium (×250), grille de 6 avantages animés (illimité, e-mails par capture, anti-arnaque, frais cachés, rappels, réponses prêtes), « Rentable dès 3 courriers/mois · 0,16 €/jour ». Tout existe déjà dans l'appli (anti-arnaque et frais non dus = consignes de l'IA). Idée à faire : coller le texte d'un e-mail directement.
+- Google Pay qui disparaissait après rechargement : on redemande au téléphone à l'ouverture du panneau.
