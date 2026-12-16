@@ -195,7 +195,7 @@ document.addEventListener('click', e => {
   requestAnimationFrame(() => m.classList.add('on'));
   setTimeout(() => {
     S.fileName = null; resetPages(); S.stack.push(S.screen); S.screen = 'scan'; render(null);
-    app.appendChild(m); m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).onfinish = () => m.remove();
+    m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).onfinish = () => m.remove();
   }, 470);
 }, true);
 
@@ -397,7 +397,7 @@ function resetPages() { S.pages.forEach(p => { if (!S.real || !S.real.pages.incl
 /* Appareil photo en direct. Sur Android, la 1re demande peut échouer (fenêtre d'autorisation fermée, appli mise en pause
    par la question du système) : on ne renonce jamais, on retente au toucher et au retour sur l'appli. */
 let CAM = null, CAM_ST = '', CAM_P = null, CAM_PQ = null;
-const camOn = () => { const sc = app.querySelector('.screen:last-child'); return S.screen === 'scan' && sc && sc.classList.contains('rs') ? sc : null; };
+const camOn = () => { const l = app.querySelectorAll('.screen'), sc = l[l.length - 1]; return S.screen === 'scan' && sc && sc.classList.contains('rs') ? sc : null; }; // le dernier écran, même si l'animation d'entrée est posée par-dessus
 const camCls = () => CAM_ST === 'live' ? 'live' : CAM_ST === 'none' || (!CAM_ST && window.claude) ? 'nocam' : CAM_ST === 'wait' || !CAM_ST ? 'wait' : 'perm';
 function camSet(st) {
   CAM_ST = st; const sc = camOn(); if (!sc) return;
