@@ -303,3 +303,4 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 ## 16 déc. 2026 — IA branchée
 - Clé ANTHROPIC_API_KEY ajoutée par le fondateur dans le worker Cloudflare `c-plie` (secret). Testé avec un faux courrier Lumio Télécom : analyse complète en ~24 s. 20 $ de crédit sur platform.claude.com.
 - Nom de domaine reporté (pas de carte sous la main). À prendre : c-plie.fr SANS accent (un brouillon « c-plié.fr » a été ajouté par erreur dans Cloudflare, rien acheté). Chemin : Domaines → Enregistrements → Enregistrer des domaines ; si pas de .fr chez Cloudflare : c-plie.com ou OVHcloud.
+- 16 déc. : page Solution (« Régler ce courrier », V.dossier) en v8 : coffre violet avec capsule « Dossier prêt », montant à payer en dégradé menthe, plan en ligne de temps violette, cartes en verre, bouton violet avec reflet. Styles : `prototype/src/ui/zz-v9-sol.css`. L'onglet « classeur » et le papier qui dépassait ont été retirés (même rejet que dans À faire).

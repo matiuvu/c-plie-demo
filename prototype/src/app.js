@@ -3138,11 +3138,10 @@ V.dossier = () => {
     const showTr = m && D.tr && m.traduction, P = m && isPaper(m);
     main = `
     <div class="ds-hero">
-      <i class="ds-peek" aria-hidden="true"></i>
-      <div class="ds-tab"><span class="ds-seal2">${brandIcon(22)}<i>${I('check', 9, '#fff', 4)}</i></span><span>${dui(20)}</span></div>
-      <div class="ds-hin">
-        <i class="ds-sweep" aria-hidden="true"></i>
-        <div class="ds-hk"><small class="ds-hl">${dui(3)}</small>${sayBtnHTML('sol', 'dk')}</div>
+      <div class="ds-hin v8s">
+        <span class="gl" aria-hidden="true"><i></i><i></i></span><i class="ds-sweep" aria-hidden="true"></i>
+        <div class="ds-hk"><span class="v8s-live"><span class="lv"><i></i></span><b>${dui(20)}</b></span>${sayBtnHTML('sol', 'dk')}</div>
+        <small class="ds-hl">${dui(3)}</small>
         <h1>${esc(String(s.verdict))}</h1>
         ${s.pourquoi ? `<p>${esc(String(s.pourquoi))}</p>` : ''}
         ${s.a_payer || s.date_limite ? `<div class="ds-figs">${s.a_payer ? `<div class="ds-fig ${String(s.a_payer).length > 18 ? 'long' : ''}"><small>${dui(4)}</small><b>${esc(String(s.a_payer))}</b>${s.a_payer_quand ? `<span>${esc(String(s.a_payer_quand))}</span>` : ''}</div>` : ''}${s.date_limite ? `<div class="ds-fig ${String(s.date_limite).length > 18 ? 'long' : ''}"><small>${dui(5)}</small><b>${esc(String(s.date_limite))}</b>${s.date_conseil ? `<span>${esc(String(s.date_conseil))}</span>` : ''}</div>` : ''}</div>` : ''}
@@ -3171,7 +3170,7 @@ V.dossier = () => {
   } else main = '';
   const steps = Math.max(3, n + 2);
   return `
-<section class="screen light ds ${D.busy ? 'is-busy' : D.cur ? 'is-q' : s ? 'is-sol' : ''} ${still ? 'still' : ''}">
+<section class="screen light ds v8 ${D.busy ? 'is-busy' : D.cur ? 'is-q' : s ? 'is-sol' : ''} ${still ? 'still' : ''}">
   ${hdr(R.bench ? esc(R.bench) : dui(0), true)}
   ${!s && !D.err ? `<div class="ds-prog" style="--n:${steps}">${Array.from({ length: steps }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'cur' : ''}"></i>`).join('')}</div>` : ''}
   <div class="scroll pad">
