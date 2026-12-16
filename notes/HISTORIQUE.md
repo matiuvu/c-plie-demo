@@ -299,3 +299,7 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Google Pay s'ouvre bien directement (testé par le fondateur). Le cadre de diagnostic `?diag=1` n'est plus mémorisé : il disparaît dès qu'on rouvre le lien normal.
 - Page de paiement refaite en v8 (coffre violet + lettre, montant en dégradé menthe, formules en verre, icônes maison d'une seule couleur, bouton violet). Textes inchangés.
 - Google Pay plus rapide : préparé dès l'ouverture de l'appli (plus seulement sur l'écran du courrier), clé et stripe.js chargés en parallèle, et le téléphone se souvient que Google Pay marche (`cplie-wal`) : « Payer avec Google Pay » s'affiche tout de suite.
+
+## 16 déc. 2026 — IA branchée
+- Clé ANTHROPIC_API_KEY ajoutée par le fondateur dans le worker Cloudflare `c-plie` (secret). Testé avec un faux courrier Lumio Télécom : analyse complète en ~24 s. 20 $ de crédit sur platform.claude.com.
+- Nom de domaine reporté (pas de carte sous la main). À prendre : c-plie.fr SANS accent (un brouillon « c-plié.fr » a été ajouté par erreur dans Cloudflare, rien acheté). Chemin : Domaines → Enregistrements → Enregistrer des domaines ; si pas de .fr chez Cloudflare : c-plie.com ou OVHcloud.
