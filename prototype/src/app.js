@@ -156,9 +156,9 @@ function v3Home() {
 addEventListener('deviceorientation', e => { if (e.gamma == null || S.screen !== 'accueil') return; V3.tx = Math.max(-7, Math.min(7, e.gamma / 4)); V3.ty = Math.max(-6, Math.min(6, (e.beta - 45) / 5)); });
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(7); } catch (e) {} };
 document.addEventListener('pointerdown', e => { if (e.target.closest('.tab,.fab,.ah-cta,.ah-imp,.acc .row,.dz-bell')) buzz(); }, { passive: true });
-// La carte Scanner (ou le bouton Scanner du bas) s'agrandit jusqu'à devenir l'écran photo.
+// La carte Scanner (ou le bouton Scanner du bas, ou « Scanner mon premier courrier ») s'agrandit jusqu'à devenir l'écran photo.
 document.addEventListener('click', e => {
-  const src = e.target.closest('.acc-home .ah-go, .acc .fab'); if (!src || RM() || S.screen === 'scan') return;
+  const src = e.target.closest('.acc-home .ah-go, .acc .fab, .aw-cta'); if (!src || RM() || S.screen === 'scan') return; // même entrée partout, y compris depuis la page d'arrivée
   e.stopPropagation(); e.preventDefault();
   const from = src.closest('.ah-scan') || src.querySelector('.fab-i') || src, r = from.getBoundingClientRect(), R = app.getBoundingClientRect();
   const m = document.createElement('div'); m.className = 'v3-morph';
@@ -271,7 +271,7 @@ V.scan = () => `
     <img class="rs-last" alt="Dernière page ajoutée" ${S.pages.length ? `src="${S.pages[S.pages.length - 1].url}"` : ''}>
     <button class="rs-nocam" data-act="snap"><span class="rs-ic">${I('camera', 26, '#fff', 1.9)}</span><b>Prends ton courrier en photo</b><span>Une photo par page, à plat et bien éclairée.</span><em>${I('plus', 15, 'currentColor', 2.6)}Ajouter une page</em></button>
     <div class="rs-guide"><i></i><i></i><i></i><i></i><span class="scanline"></span></div>
-    <div class="rs-wait" aria-live="polite"><span class="rs-wspin"></span><span class="rs-w1">Ouverture de l'appareil photo…</span><span class="rs-w2">Touche <b>Autoriser</b> pour ouvrir l'appareil photo</span></div>
+    <div class="rs-wait" aria-live="polite"><span class="rs-wspin"><i></i></span><span class="rs-w1">Ouverture de l'appareil photo…</span><span class="rs-w2">Touche <b>Autoriser</b> pour ouvrir l'appareil photo</span></div>
     <div class="rs-perm" data-perm>${permHTML()}</div>
     <div class="rs-view" data-view>${viewHTML()}</div>
   </div>
