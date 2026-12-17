@@ -315,3 +315,8 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - N'aime pas les chiffres de Bricolage (le 6 et le 9) → chiffres en Onest partout (sous-police `brand/fonts/web/onest-chiffres.woff2`, ajoutée par build.py avec unicode-range sur Bricolage et Plus Jakarta Sans).
 - Correctif : les chiffres Onest ne s'appliquaient pas (graisses déclarées différentes, 400 900 contre 400 800) → mêmes graisses, vérifié par mesure.
 - « C'est plié » final : dégradé du logo (#D9CCFF → #9C85FF → #3EF0B0), demandé par l'utilisateur.
+
+## 17 déc. 2026 — Accueil et Profil en v8
+- Accueil : carte « Scanner un courrier » en coffre violet avec reflet qui tourne, tuiles « Trouvé pour toi » / « Échéance » en verre (montant menthe), listes en verre avec icônes de catégorie (Phosphor) comme « Papiers », plus de pastilles de couleur par organisme. Textes inchangés.
+- Profil : carte identité en verre, offre « Gratuit / Premium » en coffre violet avec bouton blanc, réglages avec icônes Phosphor, segment et interrupteurs v8.
+- Icônes Phosphor ajoutées à ph.json : moon, text-aa, arrow-counter-clockwise, download-simple, crown, sparkle, gift, diamond, camera-plus, file-arrow-up, calendar-blank.

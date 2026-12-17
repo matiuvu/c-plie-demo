@@ -1343,7 +1343,7 @@ V.regle = () => {
 
 const fmtS = d => `${d.getDate() === 1 ? '1er' : d.getDate()} ${MOIS[d.getMonth()]}`; // « 2 janv. »
 const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-function docRow(id) {
+function docRow(id, v8) {
   const d = DOCS[id];
   let badge;
   if (S.sent[id]) badge = `<span class="pill green">${S.sent[id]}</span>`;
@@ -1351,7 +1351,7 @@ function docRow(id) {
   else if (d.sens === 'recevoir') badge = `<span class="pill green">+${fmtE(d.amount)}</span>`;
   else { const n = daysLeft(d.deadline); badge = `<span class="pill ${n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm'}">J-${n}</span>`; }
   const sub = S.sent[id] ? 'Réglé le 5 déc.' : id === 'recouv' ? '289 € réclamés' : d.sens === 'recevoir' ? 'Remboursement' : `${d.sens === 'payer' ? fmtE(d.amount) + ' · ' : ''}avant le ${fmtS(d.deadline)}`;
-  return `<button class="row" data-open="${id}">${sender(d.kind, 42)}<span class="rt"><b>${d.short}</b><small><em>${d.org}</em> · ${sub}</small></span>${badge}</button>`;
+  return `<button class="row" data-open="${id}">${v8 ? v8Tile(catK(DEMO_CAT[id] || 'autre')[2]) : sender(d.kind, 42)}<span class="rt"><b>${d.short}</b><small><em>${d.org}</em> · ${sub}</small></span>${badge}</button>`;
 }
 const urgC = n => n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm';
 /* ---------- Mes vrais courriers : mémoire locale (zone accueil) ----------
@@ -1411,9 +1411,9 @@ function dosPill(x) {
   const n = dosLeft(x); if (n != null) return `<span class="pill ${leftC(n)}">${leftTxt(n)}</span>`;
   return `<span class="pill ${DOS_ST[x.st][1]}">${DOS_ST[x.st][0]}</span>`;
 }
-function dosRow(x) {
+function dosRow(x, v8) {
   const d = dosDate(x), bits = [x.montant ? esc(x.montant) : '', d && x.st !== 'done' ? 'avant le ' + fmtS(d) : '', x.st === 'ready' ? 'réponse prête' : ''].filter(Boolean);
-  return `<button class="row dz-row ${x.st}" data-dos="${esc(x.id)}">${dosBadge(x)}<span class="rt"><b dir="auto">${esc(x.titre || x.type || 'Courrier')}</b><small><em dir="auto">${dosOrg(x)}</em>${bits.length ? ' · ' + bits.join(' · ') : ''}</small></span>${dosPill(x)}</button>`;
+  return `<button class="row dz-row ${x.st}" data-dos="${esc(x.id)}">${v8 ? v8Tile(catOf([x.org, x.type, x.titre].join(' '))[2]) : dosBadge(x)}<span class="rt"><b dir="auto">${esc(x.titre || x.type || 'Courrier')}</b><small><em dir="auto">${dosOrg(x)}</em>${bits.length ? ' · ' + bits.join(' · ') : ''}</small></span>${dosPill(x)}</button>`;
 }
 const exTag = '<span class="dz-ex">Exemples fictifs</span>';
 /* Compteur « trouvé pour toi » : monte depuis la dernière valeur vue (effet « ça grimpe ») */
@@ -1510,7 +1510,7 @@ V.accueil = () => {
   }
   const zero = `<div class="dz-gain zero"><span class="dz-gk"><span class="v3-gk">${CI('trouve', 15, 'contour', 2)}</span>Trouvé pour toi</span><span class="dz-gn" dir="ltr"><b>0</b><i>€</i></span><span class="dz-gs">Ton compteur démarre à ton premier courrier. Frais en trop, aide oubliée, remboursement : je cherche pour toi.</span></div>`;
   return `
-<section class="screen light acc acc-home v3h">
+<section class="screen light acc acc-home v3h v8">
   <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="homebar">${logo(22, '#1B1340')}<button class="iconbtn dz-bell ${soon.length ? 'on' : ''}" data-dosact="bell" aria-label="Rappels${soon.length ? ' : ' + soon.length + ' date' + (soon.length > 1 ? 's' : '') + ' proche' + (soon.length > 1 ? 's' : '') : ''}">${CI('cloche', 21)}${soon.length ? `<span class="dz-dot">${soon.length}</span>` : ''}</button></header>
   <div class="scroll pad tabpad">
@@ -1525,16 +1525,16 @@ V.accueil = () => {
           <span class="v3-doc"><u></u><i></i><i></i><i></i><i></i><i></i><i></i><s></s><span class="v3-laser"></span></span>
           <span class="v3-ok">${I('check', 16, 'currentColor', 3.2)}</span><span class="v3-spk s1">${I('sparkles', 14, '#fff', 2)}</span><span class="v3-spk s2">${I('sparkles', 11, '#fff', 2)}</span></span>
         <span class="ah-t"><b>Scanner un courrier</b><small>Une photo, et c'est plié.</small></span>
-        <span class="ah-cta">${CI('appareil', 20, 'contour', 2)}Ouvrir l'appareil</span>
+        <span class="ah-cta">${PH('camera', 20)}Ouvrir l'appareil</span>
       </button>
       <div class="ah-foot"><p class="ah-all">Impôts, loyer, banque, santé… <b>tous tes courriers.</b></p>
       <button class="ah-imp" data-act="importpick">${CI('importer', 17, 'blanc', 2)}PDF</button></div>
     </div>
     ${mine.length ? '' : zero}
     ${mine.length ? `<div class="sec"><h2>Mes courriers</h2><button class="lnk" data-tab="historique">Tout voir</button></div>
-    <div class="card list">${mine.slice(0, 3).map(dosRow).join('')}</div>` : ''}
+    <div class="card list v8-lst">${mine.slice(0, 3).map(x => dosRow(x, 1)).join('')}</div>` : ''}
     <div class="sec"><h2>${mine.length ? 'Pour découvrir' : 'Mes courriers'}</h2>${exTag}</div>
-    <div class="card list dz-exl">${(mine.length ? ['recouv', 'amende'] : ['recouv', 'amende', 'caf', 'impots']).map(docRow).join('')}</div>
+    <div class="card list dz-exl v8-lst">${(mine.length ? ['recouv', 'amende'] : ['recouv', 'amende', 'caf', 'impots']).map(k => docRow(k, 1)).join('')}</div>
   </div>
   ${tabbar('accueil')}
 </section>`;
@@ -1762,34 +1762,34 @@ document.addEventListener('click', e => {
 function premBlock() {
   const G = S.gains || [], g = G.reduce((a, x) => a + (x.g || 0), 0), t = G.reduce((a, x) => a + (x.t || 0), 0);
   const won = G.length ? `<div class="cv-pf-won"><div><small>Repéré pour toi</small><b dir="ltr">${g ? pwEur(Math.round(g * 100) / 100) : '≈ ' + dur(t)}</b></div><span>${G.length} courrier${G.length > 1 ? 's' : ''} débloqué${G.length > 1 ? 's' : ''}<em>estimation de l'analyse</em></span></div>` : '';
-  if (S.premium) return `<div class="cv-pf on">
-      <div class="cv-pf-top"><span class="cv-pf-ic">${I('crown', 18, '#1B1340', 2.2)}</span><div><small>Ton offre</small><b>Premium</b></div><span class="cv-pf-st"><i></i>Actif</span></div>
+  if (S.premium) return `<div class="cv-pf on v8w2"><span class="gl" aria-hidden="true"><i></i><i></i></span>
+      <div class="cv-pf-top">${v8Tile('crown', 42, 'so')}<div><small>Ton offre</small><b>Premium</b></div><span class="cv-pf-st"><i></i>Actif</span></div>
       <p class="cv-pf-p">Solutions, lettres et rappels pour tous tes courriers. 4,99&nbsp;€/mois, sans engagement.</p>
       ${won}
       <div class="cv-pf-foot"><span>Mode test : aucune vraie carte débitée</span><button class="cv-pf-off" data-act="unsub">Arrêter Premium</button></div>
     </div>`;
-  return `<div class="cv-pf">
-      <div class="cv-pf-top"><span class="cv-pf-ic free">${CI('premium', 20, 'blanc', 2)}</span><div><small>Ton offre</small><b>Gratuit</b></div><span class="cv-pf-st ${S.freeUsed ? 'used' : ''}">${I('gift', 13, 'currentColor', 2.4)}1,99 € le courrier</span></div>
+  return `<div class="cv-pf v8w2"><span class="gl" aria-hidden="true"><i></i><i></i></span>
+      <div class="cv-pf-top">${v8Tile('diamond', 42, 'so')}<div><small>Ton offre</small><b>Gratuit</b></div><span class="cv-pf-st ${S.freeUsed ? 'used' : ''}">${I('gift', 13, 'currentColor', 2.4)}1,99 € le courrier</span></div>
       <p class="cv-pf-p">L'analyse de tes courriers est gratuite. Les solutions clé en main : 1,99&nbsp;€ par courrier ou 4,99&nbsp;€/mois.</p>
       ${won}
-      <button class="btn cv-pf-go" data-act="paywall" data-from="profil">${CI('premium', 18, 'blanc', 2)}Découvrir Premium</button>
+      <button class="btn cv-pf-go" data-act="paywall" data-from="profil">${PH('sparkle', 18)}Découvrir Premium</button>
     </div>`;
 }
 V.profil = () => `
-<section class="screen light acc acc-prof v3h">
+<section class="screen light acc acc-prof v3h v8">
   <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="homebar"><h1 class="ah-h1">Profil</h1><span></span></header>
   <div class="scroll pad tabpad">
     <div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration (fictif)</small></div></div>
     ${premBlock()}
     <div class="sec"><h2>Réglages</h2></div>
-    <div class="card list">
+    <div class="card list v8-lst">
       ${installRow()}
-      <div class="row static theme-row"><span class="fi violet">${I('moon', 18, 'currentColor', 2)}</span><span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage" style="--i:${['auto', 'light', 'dark'].indexOf(S.theme)}">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
-      <div class="row static"><span class="fi violet">${I('type', 18, 'currentColor', 2)}</span><span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
-      <div class="row static"><span class="fi violet">${CI('cloche', 19, 'contour', 2)}</span><span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
-      <button class="row" data-dosact="${dosAll().length ? 'clearask' : ''}" ${dosAll().length ? '' : 'disabled'}><span class="fi violet">${CI('protection', 19, 'contour', 2)}</span><span class="rt"><b>Mes données</b><small>${dosAll().length ? `${dosAll().length} courrier${dosAll().length > 1 ? 's' : ''} gardé${dosAll().length > 1 ? 's' : ''} ici` : 'Rien de gardé ici'}</small></span>${dosAll().length ? `<span class="dz-clr">Tout effacer</span>` : ''}</button>
-      <button class="row" data-act="restart"><span class="fi violet">${I('undo-2', 18, 'currentColor', 2)}</span><span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>
+      <div class="row static theme-row">${v8Tile('moon', 40)}<span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage" style="--i:${['auto', 'light', 'dark'].indexOf(S.theme)}">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
+      <div class="row static">${v8Tile('text-aa', 40)}<span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
+      <div class="row static">${v8Tile('bell-ringing', 40)}<span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
+      <button class="row" data-dosact="${dosAll().length ? 'clearask' : ''}" ${dosAll().length ? '' : 'disabled'}>${v8Tile('shield-check', 40)}<span class="rt"><b>Mes données</b><small>${dosAll().length ? `${dosAll().length} courrier${dosAll().length > 1 ? 's' : ''} gardé${dosAll().length > 1 ? 's' : ''} ici` : 'Rien de gardé ici'}</small></span>${dosAll().length ? `<span class="dz-clr">Tout effacer</span>` : ''}</button>
+      <button class="row" data-act="restart">${v8Tile('arrow-counter-clockwise', 40)}<span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>
     </div>
     <p class="ah-legal">${I('info', 14, 'currentColor', 2)}<span>C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</span></p>
   </div>
@@ -4048,7 +4048,7 @@ function instChip() { // petit bouton « Installer l'appli » en haut de l'accue
   if (!c) { c = document.createElement('button'); c.className = 'inst-chip'; c.dataset.act = 'install'; c.innerHTML = `${I('download', 15, 'currentColor', 2.4)}<span>Installer l'appli</span>`; app.appendChild(c); }
   c.classList.toggle('lt', S.screen === 'accueil'); c.querySelector('span').textContent = S.screen === 'accueil' ? 'Installer' : 'Installer l\'appli';
 }
-const installRow = () => INSTALL ? `<button class="row" data-act="install"><span class="fi violet">${I('download', 18, 'currentColor', 2)}</span><span class="rt"><b>Installer C-Plié</b><small>Sur ton écran d'accueil, et dans « Partager »</small></span>${I('chevron-right', 18, 'currentColor', 2)}</button>` : '';
+const installRow = () => INSTALL ? `<button class="row" data-act="install">${v8Tile('download-simple', 40)}<span class="rt"><b>Installer C-Plié</b><small>Sur ton écran d'accueil, et dans « Partager »</small></span>${I('chevron-right', 18, 'currentColor', 2)}</button>` : '';
 if (ls.get('cplie-premium') === '1') S.premium = true;
 // Déjà venu : on ouvre directement l'appli (l'accueil). ?bienvenue pour revoir la page d'arrivée.
 try { if (S.screen === 'bienvenue' && localStorage.getItem('cplie-entree') === '1' && !/[?&]bienvenue\b/.test(location.search)) S.screen = 'accueil'; } catch (e) {}
