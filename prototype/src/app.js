@@ -155,7 +155,29 @@ function v3Home() {
 }
 addEventListener('deviceorientation', e => { if (e.gamma == null || S.screen !== 'accueil') return; V3.tx = Math.max(-7, Math.min(7, e.gamma / 4)); V3.ty = Math.max(-6, Math.min(6, (e.beta - 45) / 5)); });
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(7); } catch (e) {} };
-document.addEventListener('pointerdown', e => { if (e.target.closest('.tab,.fab,.ah-cta,.ah-imp,.acc .row,.dz-bell')) buzz(); }, { passive: true });
+document.addEventListener('pointerdown', e => { if (e.target.closest('.tab,.fab,.ah-cta,.ah-imp,.acc .row,.dz-bell,.btn,.v8-pb,.rl-cta,.rl-lock,.cv-pay,.cv-pf-go,.send-opt,.seg3 button,.switch')) buzz(); }, { passive: true });
+const hap = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+/* « C'est plié » : la lettre se plie en 3, devient un avion en papier, s'envole, puis le tampon tombe. Toucher = passer. */
+function plieFX(gain, sub) {
+  if (document.querySelector('.pf')) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, el = document.createElement('div');
+  const line = w => `<i style="width:${w}%"></i>`;
+  el.className = 'pf' + (calm ? ' calm' : ''); el.setAttribute('role', 'status');
+  el.innerHTML = `<span class="pf-bg"></span>
+    <span class="pf-stage" aria-hidden="true">
+      <span class="pf-lt"><span class="pf-p p1"><span class="pf-hd"><b></b><em></em></span>${line(62)}${line(84)}</span><span class="pf-p p2">${line(90)}<span class="pf-hl"></span>${line(76)}${line(88)}</span><span class="pf-p p3">${line(70)}${line(52)}<svg viewBox="0 0 60 20"><path d="M2 14c6-9 9-10 10-6s-2 9 2 7 6-11 9-9-1 8 3 8 5-6 8-6 2 5 5 5 6-3 9-4 6 0 10-1"/></svg></span></span>
+      <span class="pf-pl"><svg viewBox="0 0 64 64"><defs><linearGradient id="pfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#D9CCFF"/></linearGradient></defs><path d="M4 30 60 6 44 58 30 40Z" fill="url(#pfg)"/><path d="M30 40 60 6 22 36Z" fill="#B49CFF"/><path d="M22 36 30 40 26 52Z" fill="#7A55FF"/></svg></span>
+      <svg class="pf-trail" viewBox="0 0 300 300"><path d="M150 190 C 190 150, 120 110, 170 70 S 260 20, 330 -40" pathLength="100"/></svg>
+    </span>
+    <span class="pf-stamp" aria-hidden="true"><span class="pf-ring"></span><span class="pf-st"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>PLIÉ</b></span>${Array.from({ length: 16 }, (_, k) => `<i style="--a:${k * 22.5}deg;--d:${70 + (k % 3) * 26}px"></i>`).join('')}</span>
+    <span class="pf-tx"><b>C'est plié.</b>${gain > 0 ? `<span class="pf-g"><em dir="ltr">${fmtE(Math.round(gain * 100) / 100)}</em> gardés dans ta poche</span>` : `<span class="pf-g">${sub || 'Courrier classé. Une corvée de moins.'}</span>`}</span>
+    <span class="pf-tap">Touche pour continuer</span>`;
+  document.body.appendChild(el);
+  const T = calm ? [] : [[420, 9], [820, 9], [1300, 16], [2150, [22, 50, 30]]], ts = T.map(([t, v]) => setTimeout(() => hap(v), t));
+  if (calm) hap(20);
+  let done = 0; const close = () => { if (done) return; done = 1; ts.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => el.remove(), 450); };
+  el.addEventListener('click', close); setTimeout(close, calm ? 2200 : 4300);
+}
 // La carte Scanner (ou le bouton Scanner du bas, ou « Scanner mon premier courrier ») s'agrandit jusqu'à devenir l'écran photo.
 document.addEventListener('click', e => {
   const src = e.target.closest('.acc-home .ah-go, .acc .fab, .aw-cta'); if (!src || RM() || S.screen === 'scan') return; // même entrée partout, y compris depuis la page d'arrivée
@@ -866,7 +888,7 @@ function payFinish(r) {
   if (!r || !r.paid) { closeSheet(); return toast('Paiement non confirmé. Rien n\'a été débité.', false); }
   if (r.how === 'm') { S.premium = true; ls.set('cplie-premium', '1'); if (r.customer) ls.set('cplie-cus', r.customer); }
   payDB('readwrite', st => st.delete('k'));
-  S.justPaid = r.how; cvUnlocked(r.how);
+  S.justPaid = r.how; hap([16, 40, 24]); cvUnlocked(r.how);
 }
 async function paySave(how) {
   const R = S.real, c = pwCtx();
@@ -1472,7 +1494,7 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
   switch (ds.dosact) {
     case 'bell': return dosBellSheet();
     case 'st': { if (!x || x.st === ds.v) return; const was = x.st; x.st = ds.v; dosPut(dosAll().map(y => y.id === x.id ? x : y));
-      if (ds.v === 'done') toast(+x.gain > 0 && was !== 'done' ? `C'est plié. ${fmtE(+x.gain)} gardés dans ta poche.` : 'C\'est plié. Courrier classé.');
+      if (ds.v === 'done' && was !== 'done') plieFX(+x.gain > 0 && x.sens !== 'payer' ? +x.gain : 0);
       return rerender(); }
     case 'live': { const D = S.real && S.real.dossier; return go(D && (D.sol || D.cur || D.busy) ? 'dossier' : 'reel', 1); }
     case 'del': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>Retirer ce courrier ?</h3><p>Son résumé sera effacé de ce téléphone. Le vrai courrier n'est pas touché.</p><button class="btn" data-dosact="delok">Retirer</button><button class="btn ghost" data-act="close">Garder</button>`);
@@ -1737,7 +1759,7 @@ function v8After() {
     fg.addEventListener('pointermove', e => { if (x0 == null || e.pointerId !== id) return; const dx = Math.max(0, e.clientX - x0); if (dx > 8) { moved = 1; sw.classList.add('mv'); fg.setPointerCapture(id); } fg.style.transform = `translateX(${dx}px)`; const arm = dx > sw.offsetWidth * .33; if (arm !== sw.classList.contains('arm')) { sw.classList.toggle('arm', arm); if (arm) buzz(); } });
     const end = () => { if (x0 == null) return; x0 = null; fg.style.transition = 'transform .4s cubic-bezier(.2,.8,.2,1)';
       if (sw.classList.contains('arm')) { fg.style.transform = 'translateX(105%)'; const x = dosGet(sw.dataset.k);
-        setTimeout(() => { if (x) { x.st = 'done'; dosPut(dosAll().map(y => y.id === x.id ? x : y)); toast(+x.gain > 0 ? `C'est plié. ${fmtE(+x.gain)} gardés dans ta poche.` : 'C\'est plié. Courrier classé.'); } rerender(); }, 280); }
+        setTimeout(() => { if (x) { x.st = 'done'; dosPut(dosAll().map(y => y.id === x.id ? x : y)); plieFX(+x.gain > 0 ? +x.gain : 0); } rerender(); }, 280); }
       else { fg.style.transform = ''; sw.classList.remove('mv'); } };
     fg.addEventListener('pointerup', end); fg.addEventListener('pointercancel', end);
     fg.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true); });
@@ -3506,7 +3528,7 @@ function after(quiet) {
   if (S.screen === 'accueil') { try { localStorage.setItem('cplie-entree', '1'); } catch (e) {} }
   if (S.screen === 'lecture') lectureAnim();
   if (S.screen === 'dossier') dossierAnim();
-  if (S.screen === 'reel') { winAnim(); setTimeout(payWarm, 800); }
+  if (S.screen === 'reel') { winAnim(); setTimeout(payWarm, 800); const rv = app.querySelector('.screen:last-child .rv'); if (rv && !matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
   if (typeof instChip === 'function') instChip();
   if (S.screen === 'scan') camStart(); else camStop();
   app.classList.toggle('real', ['scan', 'lecture', 'reel', 'banc', 'dossier'].includes(S.screen));
@@ -3607,7 +3629,7 @@ app.addEventListener('click', e => {
       (navigator.clipboard ? navigator.clipboard.writeText(letterPlain()) : Promise.reject()).then(() => toast('Lettre complète copiée')).catch(() => toast('Lettre prête à copier (démo)'));
       return;
     }
-    case 'sent': closeSheet(); S.sent[S.doc] = 'Envoyée'; return go('regle', 0);
+    case 'sent': closeSheet(); S.sent[S.doc] = 'Envoyée'; plieFX(S.doc === 'recouv' ? 69 : 0, 'Lettre envoyée. Une corvée de moins.'); return go('regle', 0);
     case 'send': return sheet(sendSheet());
     case 'copyopen': { try { navigator.clipboard && navigator.clipboard.writeText(letterPlain()); } catch (e) {} toast('Lettre complète copiée : colle-la dans ta messagerie CAF'); return; }
     case 'snap': return snap();

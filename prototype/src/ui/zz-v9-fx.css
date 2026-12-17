@@ -1,0 +1,61 @@
+/* ===== « C'est plié » : la lettre se plie, s'envole en avion de papier, le tampon tombe ===== */
+.pf{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',Onest,system-ui,sans-serif;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.pf.out{animation:pfOut .45s ease forwards}
+@keyframes pfOut{to{opacity:0;filter:blur(6px)}}
+.pf-bg{position:absolute;inset:0;background:radial-gradient(80% 55% at 50% 40%,rgba(106,68,255,.55),transparent 70%),radial-gradient(120% 80% at 50% 0%,#24124F,#0E0824 60%,#06040F);animation:pfFade .3s ease both}
+@keyframes pfFade{from{opacity:0}}
+.pf-stage{position:relative;width:300px;height:300px;flex:none;margin-top:-40px}
+/* la lettre en 3 volets */
+.pf-lt{position:absolute;left:50px;top:22px;width:200px;height:255px;perspective:900px;transform-style:preserve-3d;transform-origin:50% 50%;
+ animation:pfIn .45s cubic-bezier(.2,.9,.3,1.2) both,pfShrink .3s cubic-bezier(.5,0,.8,.4) 1.08s forwards}
+@keyframes pfIn{from{transform:scale(.7) translateY(30px);opacity:0}}
+@keyframes pfShrink{to{transform:scale(.3) rotate(-24deg);opacity:0}}
+.pf-p{position:absolute;left:0;width:200px;height:85px;padding:12px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:9px;background:#FCFBFF;transform-style:preserve-3d;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pf-p::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,#E9E2FF,#CFC2FF);transform:rotateX(180deg) translateZ(.5px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pf-p.p1{top:0;border-radius:10px 10px 0 0;transform-origin:50% 100%;animation:pfF1 .38s cubic-bezier(.6,0,.3,1) .72s forwards;z-index:3}
+.pf-p.p2{top:85px;z-index:1;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.pf-p.p3{top:170px;border-radius:0 0 10px 10px;transform-origin:50% 0;animation:pfF3 .38s cubic-bezier(.6,0,.3,1) .32s forwards;z-index:2}
+@keyframes pfF3{to{transform:translateZ(1px) rotateX(180deg)}}
+@keyframes pfF1{to{transform:translateZ(2px) rotateX(-180deg)}}
+.pf-p i{display:block;height:6px;border-radius:3px;background:#E4DEF5}
+.pf-hd{display:flex;justify-content:space-between;align-items:center}
+.pf-hd b{width:46px;height:10px;border-radius:3px;background:linear-gradient(90deg,#8F70FF,#5B2EF5)}
+.pf-hd em{width:24px;height:24px;border-radius:50%;background:#EEE9FF}
+.pf-hl{height:14px;border-radius:4px;background:linear-gradient(90deg,rgba(143,112,255,.28),rgba(62,240,176,.3))}
+.pf-p svg{width:58px;height:18px;margin-top:-2px;align-self:flex-end}
+.pf-p svg path{fill:none;stroke:#5B2EF5;stroke-width:2;stroke-linecap:round}
+/* l'avion en papier */
+.pf-pl{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;opacity:0;offset-path:path('M150 150 C 200 130, 120 90, 175 62 S 262 20, 340 -50');offset-rotate:auto 25deg;offset-distance:0%;
+ animation:pfPlane .26s cubic-bezier(.2,.9,.3,1.3) 1.12s forwards,pfFly .85s cubic-bezier(.55,0,.75,.5) 1.38s forwards;filter:drop-shadow(0 10px 18px rgba(20,8,80,.7))}
+.pf-pl svg{width:100%;height:100%}
+@keyframes pfPlane{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+@keyframes pfFly{0%{offset-distance:0%;opacity:1;transform:scale(1)}85%{opacity:1}100%{offset-distance:100%;opacity:0;transform:scale(.6)}}
+.pf-trail{position:absolute;inset:0;width:300px;height:300px;overflow:visible;pointer-events:none}
+.pf-trail path{fill:none;stroke:rgba(201,186,255,.85);stroke-width:3;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:pfTrail .85s cubic-bezier(.55,0,.75,.5) 1.4s forwards,pfFade2 .6s ease 2.1s forwards}
+@keyframes pfTrail{to{stroke-dashoffset:0}}
+@keyframes pfFade2{to{opacity:0}}
+/* le tampon */
+.pf-stamp{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-185px 0 0 -75px;opacity:0;animation:pfStamp .42s cubic-bezier(.3,1.6,.5,1) 2.1s forwards}
+@keyframes pfStamp{0%{opacity:0;transform:scale(2.6) rotate(8deg)}60%{opacity:1}100%{opacity:1;transform:scale(1) rotate(-12deg)}}
+.pf-st{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;
+ background:radial-gradient(circle at 35% 25%,#8F70FF,#4A1BE0 70%);box-shadow:0 0 0 5px rgba(255,255,255,.08),0 24px 50px -14px rgba(74,27,224,.95),inset 0 1px 0 rgba(255,255,255,.3)}
+.pf-st::before{content:'';position:absolute;inset:7px;border-radius:50%;padding:2.5px;background:linear-gradient(90deg,#D9CCFF,#9C85FF 45%,#3EF0B0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.9}
+.pf-st svg{color:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+.pf-st b{font:800 26px 'Bricolage Grotesque',sans-serif;letter-spacing:.06em;background:linear-gradient(90deg,#D9CCFF,#9C85FF 45%,#3EF0B0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pf-ring{position:absolute;inset:0;border-radius:50%;border:2px solid #B49CFF;opacity:0;animation:pfRing .9s cubic-bezier(.2,.8,.2,1) 2.3s}
+@keyframes pfRing{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(2.2)}}
+.pf-stamp>i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#C9BAFF;opacity:0;animation:pfBurst .8s cubic-bezier(.2,.8,.2,1) 2.32s}
+.pf-stamp>i:nth-of-type(3n){background:#3EF0B0}
+.pf-stamp>i:nth-of-type(3n+1){background:#fff;width:5px;height:5px}
+@keyframes pfBurst{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--d) - 40px)) scale(.4)}}
+/* les mots */
+.pf-tx{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:-30px;padding:0 28px;text-align:center;opacity:0;animation:pfUp .5s cubic-bezier(.2,.9,.3,1) 2.4s forwards}
+@keyframes pfUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pf-tx>b{font:700 40px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.045em;background:linear-gradient(90deg,#D9CCFF,#9C85FF 45%,#3EF0B0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pf-g{font-size:16px;font-weight:600;color:rgba(244,241,255,.8)}
+.pf-g em{font:700 18px 'Bricolage Grotesque',sans-serif;font-style:normal;background:linear-gradient(135deg,#9BFADB,#3EF0B0 45%,#10B981);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pf-tap{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:12.5px;font-weight:600;color:rgba(244,241,255,.45);opacity:0;animation:pfUp .5s ease 3s forwards}
+/* mouvement réduit : seulement le tampon et les mots */
+.pf.calm .pf-lt,.pf.calm .pf-pl,.pf.calm .pf-trail{display:none}
+.pf.calm .pf-stamp,.pf.calm .pf-tx,.pf.calm .pf-tap{animation:pfFade .3s ease both;opacity:1}
+.pf.calm .pf-stamp{transform:rotate(-12deg)}

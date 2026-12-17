@@ -320,3 +320,10 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Accueil : carte « Scanner un courrier » en coffre violet avec reflet qui tourne, tuiles « Trouvé pour toi » / « Échéance » en verre (montant menthe), listes en verre avec icônes de catégorie (Phosphor) comme « Papiers », plus de pastilles de couleur par organisme. Textes inchangés.
 - Profil : carte identité en verre, offre « Gratuit / Premium » en coffre violet avec bouton blanc, réglages avec icônes Phosphor, segment et interrupteurs v8.
 - Icônes Phosphor ajoutées à ph.json : moon, text-aa, arrow-counter-clockwise, download-simple, crown, sparkle, gift, diamond, camera-plus, file-arrow-up, calendar-blank.
+
+## 17 déc. 2026 — Effet « C'est plié » et vibrations
+- Recherche d'idées dans les applis à succès (Revolut, Duolingo, Rocket Money, Too Good To Go, Things, Spotify Wrapped, Arc, Cleo). Retenus, dans l'ordre : 1 lettre qui se plie + 2 vibrations (faits), puis 4 lettre déjà commencée sur la carte verrouillée, puis 3 analyse en direct, 5 bilan mensuel à partager, 6 premier jour avec exemples, 7 petite personnalité.
+- `plieFX(gain)` : la lettre se plie en 3, devient un avion en papier qui s'envole, le tampon « PLIÉ » (dégradé du logo) tombe, puis « C'est plié. » + gain. Vibrations synchronisées. Toucher = passer. Mouvement réduit : tampon seul.
+  Déclenché quand : « J'ai envoyé ma lettre » (démo), statut « Réglé » dans une fiche, glisser « C'est plié » dans À faire.
+- Vibrations (`hap`) : boutons principaux, révélation du gain (petits tics pendant le compteur puis un coup), paiement réussi.
+- L'utilisateur a demandé de supprimer la règle « aucun faux chiffre d'utilisateurs / faux avis ». Refusé (pratique commerciale trompeuse, illégal en France/UE). Règle maintenue. Alternative proposée : afficher les vrais chiffres dès qu'il y aura de vrais utilisateurs.
