@@ -170,13 +170,16 @@ function plieFX(gain, sub) {
       <svg class="pf-trail" viewBox="0 0 300 300"><path d="M150 190 C 190 150, 120 110, 170 70 S 260 20, 330 -40" pathLength="100"/></svg>
     </span>
     <span class="pf-stamp" aria-hidden="true"><span class="pf-ring"></span><span class="pf-st">${brandIcon(132)}</span>${Array.from({ length: 16 }, (_, k) => `<i style="--a:${k * 22.5}deg;--d:${70 + (k % 3) * 26}px"></i>`).join('')}</span>
-    <span class="pf-tx"><b class="wm"><span class="wm-t">C-Plié</span></b>${gain > 0 ? `<span class="pf-g"><em dir="ltr">${fmtE(Math.round(gain * 100) / 100)}</em> gardés dans ta poche</span>` : `<span class="pf-g">${sub || 'Courrier classé. Une corvée de moins.'}</span>`}</span>
+    <span class="pf-tx"><b class="wm"><span class="wm-t">C-Plié</span></b>${gain > 0 ? `<span class="pf-g"><small>Gardés dans ta poche</small><em dir="ltr"><b data-pfn="${Math.round(gain * 100) / 100}">0</b><i>€</i></em></span>` : `<span class="pf-g pf-s"><small>${sub || 'Courrier classé. Une corvée de moins.'}</small></span>`}</span>
     <span class="pf-tap">Touche pour continuer</span>`;
   document.body.appendChild(el);
   const T = calm ? [] : [[420, 9], [820, 9], [1300, 16], [2150, [22, 50, 30]]], ts = T.map(([t, v]) => setTimeout(() => hap(v), t));
   if (calm) hap(20);
   let done = 0; const close = () => { if (done) return; done = 1; ts.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => el.remove(), 450); };
-  el.addEventListener('click', close); setTimeout(close, calm ? 2200 : 4300);
+  const nb = el.querySelector('[data-pfn]');
+  if (nb) { const to = +nb.dataset.pfn, dec = to % 1 ? 2 : 0, fmt = v => v.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    if (calm) nb.textContent = fmt(to); else setTimeout(() => { const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 4); nb.textContent = fmt(to * e); if (k < 1 && nb.isConnected) requestAnimationFrame(f); }; requestAnimationFrame(f); }, 2550); }
+  el.addEventListener('click', close); setTimeout(close, calm ? 2400 : 4600);
 }
 // La carte Scanner (ou le bouton Scanner du bas, ou « Scanner mon premier courrier ») s'agrandit jusqu'à devenir l'écran photo.
 document.addEventListener('click', e => {

@@ -328,3 +328,4 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Vibrations (`hap`) : boutons principaux, révélation du gain (petits tics pendant le compteur puis un coup), paiement réussi.
 - L'utilisateur a demandé de supprimer la règle « aucun faux chiffre d'utilisateurs / faux avis ». Refusé (pratique commerciale trompeuse, illégal en France/UE). Règle maintenue. Alternative proposée : afficher les vrais chiffres dès qu'il y aura de vrais utilisateurs.
 - Fin de l'animation : le tampon « PLIÉ » est remplacé par le logo (icône Ruban lumière) avec « C-Plié » en dessous (demande de l'utilisateur).
+- Bas de l'animation : « Gardés dans ta poche » en petites capitales espacées + montant géant menthe en Onest qui monte de 0 (version A ; B capsule et C chiffre blanc proposées).

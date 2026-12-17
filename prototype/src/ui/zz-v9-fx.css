@@ -50,8 +50,12 @@
 @keyframes pfUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .pf-tx>b.wm{font-size:46px;letter-spacing:-.03em}
 .pf-tx>b.wm .wm-t{background-image:linear-gradient(100deg,#D9CCFF,#9C85FF 45%,#3EF0B0)}
-.pf-g{font-size:16px;font-weight:600;color:rgba(244,241,255,.8)}
-.pf-g em{font:700 18px 'Bricolage Grotesque',sans-serif;font-style:normal;background:linear-gradient(135deg,#9BFADB,#3EF0B0 45%,#10B981);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pf-g{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:10px}
+.pf-g small{font:700 11.5px 'Plus Jakarta Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(214,204,255,.7)}
+.pf-g.pf-s small{font-size:13px;letter-spacing:.04em;text-transform:none;font-weight:600;max-width:260px;line-height:1.45}
+.pf-g em{display:flex;align-items:baseline;gap:4px;font-style:normal;font-family:Onest,'Plus Jakarta Sans',sans-serif;font-weight:800;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.pf-g em b{font-size:54px;font-weight:800;background:linear-gradient(180deg,#F2FFF9 10%,#7FF7CF 55%,#3EF0B0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 24px rgba(62,240,176,.35))}
+.pf-g em i{font-style:normal;font-size:26px;color:#3EF0B0}
 .pf-tap{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:12.5px;font-weight:600;color:rgba(244,241,255,.45);opacity:0;animation:pfUp .5s ease 3s forwards}
 /* mouvement réduit : seulement le tampon et les mots */
 .pf.calm .pf-lt,.pf.calm .pf-pl,.pf.calm .pf-trail{display:none}
