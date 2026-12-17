@@ -36,26 +36,24 @@
 @keyframes pfFade2{to{opacity:0}}
 /* le tampon */
 .pf-stamp{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-185px 0 0 -75px;opacity:0;animation:pfStamp .42s cubic-bezier(.3,1.6,.5,1) 2.1s forwards}
-@keyframes pfStamp{0%{opacity:0;transform:scale(2.6) rotate(8deg)}60%{opacity:1}100%{opacity:1;transform:scale(1) rotate(-12deg)}}
-.pf-st{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;
- background:radial-gradient(circle at 35% 25%,#8F70FF,#4A1BE0 70%);box-shadow:0 0 0 5px rgba(255,255,255,.08),0 24px 50px -14px rgba(74,27,224,.95),inset 0 1px 0 rgba(255,255,255,.3)}
-.pf-st::before{content:'';position:absolute;inset:7px;border-radius:50%;padding:2.5px;background:linear-gradient(90deg,#D9CCFF,#9C85FF 45%,#3EF0B0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.9}
-.pf-st svg{color:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
-.pf-st b{font:800 26px 'Bricolage Grotesque',sans-serif;letter-spacing:.06em;background:linear-gradient(90deg,#D9CCFF,#9C85FF 45%,#3EF0B0);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pf-ring{position:absolute;inset:0;border-radius:50%;border:2px solid #B49CFF;opacity:0;animation:pfRing .9s cubic-bezier(.2,.8,.2,1) 2.3s}
+@keyframes pfStamp{0%{opacity:0;transform:scale(2.4) rotate(10deg)}60%{opacity:1}100%{opacity:1;transform:scale(1) rotate(0)}}
+.pf-st{position:absolute;inset:9px;border-radius:30px;filter:drop-shadow(0 24px 40px rgba(74,27,224,.85)) drop-shadow(0 0 30px rgba(143,112,255,.45))}
+.pf-st .brand-ic{display:block;width:100%;height:100%}
+.pf-ring{position:absolute;inset:6px;border-radius:34px;border:2px solid #B49CFF;opacity:0;animation:pfRing .9s cubic-bezier(.2,.8,.2,1) 2.3s}
 @keyframes pfRing{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(2.2)}}
 .pf-stamp>i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#C9BAFF;opacity:0;animation:pfBurst .8s cubic-bezier(.2,.8,.2,1) 2.32s}
 .pf-stamp>i:nth-of-type(3n){background:#3EF0B0}
 .pf-stamp>i:nth-of-type(3n+1){background:#fff;width:5px;height:5px}
 @keyframes pfBurst{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--d) - 40px)) scale(.4)}}
 /* les mots */
-.pf-tx{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:-30px;padding:0 28px;text-align:center;opacity:0;animation:pfUp .5s cubic-bezier(.2,.9,.3,1) 2.4s forwards}
+.pf-tx{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:-78px;padding:0 28px;text-align:center;opacity:0;animation:pfUp .5s cubic-bezier(.2,.9,.3,1) 2.4s forwards}
 @keyframes pfUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.pf-tx>b{font:700 40px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.045em;background:linear-gradient(90deg,#D9CCFF,#9C85FF 45%,#3EF0B0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pf-tx>b.wm{font-size:46px;letter-spacing:-.03em}
+.pf-tx>b.wm .wm-t{background-image:linear-gradient(100deg,#D9CCFF,#9C85FF 45%,#3EF0B0)}
 .pf-g{font-size:16px;font-weight:600;color:rgba(244,241,255,.8)}
 .pf-g em{font:700 18px 'Bricolage Grotesque',sans-serif;font-style:normal;background:linear-gradient(135deg,#9BFADB,#3EF0B0 45%,#10B981);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pf-tap{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:12.5px;font-weight:600;color:rgba(244,241,255,.45);opacity:0;animation:pfUp .5s ease 3s forwards}
 /* mouvement réduit : seulement le tampon et les mots */
 .pf.calm .pf-lt,.pf.calm .pf-pl,.pf.calm .pf-trail{display:none}
 .pf.calm .pf-stamp,.pf.calm .pf-tx,.pf.calm .pf-tap{animation:pfFade .3s ease both;opacity:1}
-.pf.calm .pf-stamp{transform:rotate(-12deg)}
+

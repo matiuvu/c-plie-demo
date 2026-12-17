@@ -169,8 +169,8 @@ function plieFX(gain, sub) {
       <span class="pf-pl"><svg viewBox="0 0 64 64"><defs><linearGradient id="pfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#D9CCFF"/></linearGradient></defs><path d="M4 30 60 6 44 58 30 40Z" fill="url(#pfg)"/><path d="M30 40 60 6 22 36Z" fill="#B49CFF"/><path d="M22 36 30 40 26 52Z" fill="#7A55FF"/></svg></span>
       <svg class="pf-trail" viewBox="0 0 300 300"><path d="M150 190 C 190 150, 120 110, 170 70 S 260 20, 330 -40" pathLength="100"/></svg>
     </span>
-    <span class="pf-stamp" aria-hidden="true"><span class="pf-ring"></span><span class="pf-st"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>PLIÉ</b></span>${Array.from({ length: 16 }, (_, k) => `<i style="--a:${k * 22.5}deg;--d:${70 + (k % 3) * 26}px"></i>`).join('')}</span>
-    <span class="pf-tx"><b>C'est plié.</b>${gain > 0 ? `<span class="pf-g"><em dir="ltr">${fmtE(Math.round(gain * 100) / 100)}</em> gardés dans ta poche</span>` : `<span class="pf-g">${sub || 'Courrier classé. Une corvée de moins.'}</span>`}</span>
+    <span class="pf-stamp" aria-hidden="true"><span class="pf-ring"></span><span class="pf-st">${brandIcon(132)}</span>${Array.from({ length: 16 }, (_, k) => `<i style="--a:${k * 22.5}deg;--d:${70 + (k % 3) * 26}px"></i>`).join('')}</span>
+    <span class="pf-tx"><b class="wm"><span class="wm-t">C-Plié</span></b>${gain > 0 ? `<span class="pf-g"><em dir="ltr">${fmtE(Math.round(gain * 100) / 100)}</em> gardés dans ta poche</span>` : `<span class="pf-g">${sub || 'Courrier classé. Une corvée de moins.'}</span>`}</span>
     <span class="pf-tap">Touche pour continuer</span>`;
   document.body.appendChild(el);
   const T = calm ? [] : [[420, 9], [820, 9], [1300, 16], [2150, [22, 50, 30]]], ts = T.map(([t, v]) => setTimeout(() => hap(v), t));
