@@ -306,3 +306,8 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - 16 déc. : page Solution (« Régler ce courrier », V.dossier) en v8 : coffre violet avec capsule « Dossier prêt », montant à payer en dégradé menthe, plan en ligne de temps violette, cartes en verre, bouton violet avec reflet. Styles : `prototype/src/ui/zz-v9-sol.css`. L'onglet « classeur » et le papier qui dépassait ont été retirés (même rejet que dans À faire).
 - 16 déc. : Scanner en v8 (fond nuit violette, coins du cadre violet → menthe qui respirent, faisceau menthe, déclencheur à anneau dégradé tournant, capsules en verre, carte « appareil photo bloqué » en verre). Styles : `prototype/src/ui/zz-v9-scan.css`. « Scanner mon premier courrier » (page d'arrivée) a maintenant la même animation que la carte Scanner de l'accueil (la carte s'agrandit jusqu'à l'écran photo).
 - 16 déc. : BUG caméra bloquée sur « Ouverture de l'appareil photo… » après l'animation d'entrée. Cause : l'animation (div `.v3-morph`) était remise à la fin de la page, donc l'écran Scanner n'était plus « le dernier » (`:last-child`) et le flux caméra était coupé dès son arrivée. Corrigé (`camOn()` prend le dernier `.screen`, l'animation n'est plus déplacée). Testé avec une fausse caméra depuis l'accueil et la page d'arrivée.
+
+## 17 déc. 2026 — Écrans d'analyse en v8
+- Lecture (rayons X) : nuit violette comme le scanner, barre de progression violet → menthe, titres Bricolage, sceau menthe.
+- Résultat « Ton courrier » : gain dans le coffre violet (montant menthe), cartes en verre, options en ligne de temps, solution verrouillée violette avec cadenas menthe, bouton du bas en dégradé avec reflet.
+- Icône vide (« eye » absente d'icons.json) remplacée par « sparkles » dans le bouton démo.

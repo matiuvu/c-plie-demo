@@ -2443,7 +2443,7 @@ function gainCard(d, R) {
   const done = R.won; R.won = true; const dec = g % 1 ? 2 : 0;
   const roi = Math.floor(g / 4.99), C = gui('cplx');
   return `<div class="ds-win rl-win ${done ? 'done' : ''}" data-win>
-    <span class="rw-sheen" aria-hidden="true"></span>
+    <span class="rw-sheen" aria-hidden="true"></span><span class="gl" aria-hidden="true"><i></i><i></i></span>
     <div class="rw-k"><span class="rw-dot"></span>${gui('gainT')}</div>
     ${g ? `<div class="rw-amt"><small>${gui('upTo')}</small><div class="ds-wn" dir="ltr"><b data-count="${g}" data-dec="${dec}">${done ? rlEur(g, dec) : '0'}</b><span>€</span></div></div><p class="rw-what">${gui(G.sens === 'recupere' ? 'recupere' : G.sens === 'economise' ? 'economise' : 'evite')}</p>`
     : `<div class="rw-amt"><div class="ds-wn t" dir="ltr"><b>≈ ${dur(t)}</b></div></div><p class="rw-what">${gui('time')}</p>`}
@@ -2509,7 +2509,7 @@ V.reel = () => {
       <span class="lk-win" aria-hidden="true"><span class="lk-paper"><span class="lk-to"><small>À l'attention de</small><b>${esc(org)}</b></span><span class="lk-obj"><small>Objet :</small><i></i></span><i></i><i></i><i></i><i></i><i></i><u></u></span><span class="lk-glass"></span><span class="lk-pad">${I('lock', 18, '#fff', 2.4)}</span></span>
       <span class="lk-t"><small>${gui('sol')}</small><b>${rui('lockT')}</b>
         <span class="lk-list">${rui('lk').map(x => `<span>${I('check', 13, 'currentColor', 3)}${x}</span>`).join('')}</span>
-        <em>${I(freeDemo(R) ? 'eye' : 'lock', 13, 'currentColor', 2.4)}${freeDemo(R) ? gui('demoFree') : rui('price2')}</em></span>
+        <em>${I(freeDemo(R) ? 'sparkles' : 'lock', 13, 'currentColor', 2.4)}${freeDemo(R) ? gui('demoFree') : rui('price2')}</em></span>
     </button>` : ''}
     ${more ? `<details class="rl-more"><summary><span>${[A(d.a_verifier).length ? ui(3) : '', A(d.references).length ? ui(4) : ''].filter(Boolean).join(' · ')}</span><em>${more}</em>${I('chevron-down', 16, 'currentColor', 2.4)}</summary><div class="rl-more-in">
       ${A(d.a_verifier).length ? `<ul class="rl-chk">${A(d.a_verifier).map(x => `<li>${I('file-search', 15, 'currentColor', 2.2)}<span>${esc(String(x))}</span></li>`).join('')}</ul>` : ''}
@@ -2517,13 +2517,13 @@ V.reel = () => {
     </div></details>` : ''}
     ${d.confiance_note ? `<p class="rl-conf">${I('info', 14, 'currentColor', 2.2)}${esc(String(d.confiance_note))}</p>` : ''}`;
   return `
-<section class="screen light rl-screen ${first ? 'rl-in' : ''} ${rv ? 'rl-rv' : ''}">
+<section class="screen light rl-screen v8 ${first ? 'rl-in' : ''} ${rv ? 'rl-rv' : ''}">
   ${hdr(R.bench ? esc(R.bench) : esc(rui('title')), true, langs)}
   <div class="scroll pad">
     <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"><div class="rl-meta">${I('badge-check', 14, 'currentColor', 2.4)}${S.real && S.real.demo ? 'Exemple fictif' : rui('real')}${pg ? ` · ${pg} ${rui('pages')}` : ''}</div>${body}</div>
     <p class="rl-legal">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. Ta photo n'est pas gardée par C-Plié.</p>
   </div>
-  <div class="dock" dir="${L[3] ? 'rtl' : 'ltr'}">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : !locked ? `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${dui(8)}${I('arrow-right', 18, '#fff', 2.4)}</button>` : `<button class="btn ds-go rl-cta" data-act="regler"><span class="rc-t"><b>${freeDemo(R) ? gui('ctaDemo') : gui('cta')}</b><small>${freeDemo(R) ? I('eye', 13, 'currentColor', 2.4) + gui('demoFree') : I('lock', 13, 'currentColor', 2.4) + gui('priceU')}</small></span><i class="rc-go">${I('arrow-right', 18, 'currentColor', 2.6)}</i></button>`}</div>
+  <div class="dock" dir="${L[3] ? 'rtl' : 'ltr'}">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : !locked ? `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${dui(8)}${I('arrow-right', 18, '#fff', 2.4)}</button>` : `<button class="btn ds-go rl-cta" data-act="regler"><span class="rc-t"><b>${freeDemo(R) ? gui('ctaDemo') : gui('cta')}</b><small>${freeDemo(R) ? I('sparkles', 13, 'currentColor', 2.4) + gui('demoFree') : I('lock', 13, 'currentColor', 2.4) + gui('priceU')}</small></span><i class="rc-go">${I('arrow-right', 18, 'currentColor', 2.6)}</i></button>`}</div>
   ${rv}
 </section>`;
 };
@@ -2531,7 +2531,7 @@ const LECT = ['Je repère les montants et les dates…', 'Je cherche ce qui cloc
 V.lecture = () => {
   const P = S.real ? S.real.pages : [], L = langOf(S.real && S.real.lang), lg = `dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"`;
   return `
-<section class="screen dark an-screen rx-screen">
+<section class="screen dark an-screen rx-screen v8">
   <div class="rx-top">
     <button class="iconbtn rx-x" data-act="realstop" aria-label="${gui('cancel')}">${I('x', 19, '#fff', 2.2)}</button>
     <div class="an-prog" aria-hidden="true"><i></i></div>
