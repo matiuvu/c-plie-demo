@@ -313,3 +313,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Icône vide (« eye » absente d'icons.json) remplacée par « sparkles » dans le bouton démo.
 - Retour utilisateur : n'aime pas le vert du « C'est plié » final de l'analyse → texte blanc/lavande, sceau, coins et barre en violet.
 - N'aime pas les chiffres de Bricolage (le 6 et le 9) → chiffres en Onest partout (sous-police `brand/fonts/web/onest-chiffres.woff2`, ajoutée par build.py avec unicode-range sur Bricolage et Plus Jakarta Sans).
+- Correctif : les chiffres Onest ne s'appliquaient pas (graisses déclarées différentes, 400 900 contre 400 800) → mêmes graisses, vérifié par mesure.
+- « C'est plié » final : dégradé du logo (#D9CCFF → #9C85FF → #3EF0B0), demandé par l'utilisateur.
