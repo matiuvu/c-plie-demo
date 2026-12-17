@@ -330,3 +330,7 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Fin de l'animation : le tampon « PLIÉ » est remplacé par le logo (icône Ruban lumière) avec « C-Plié » en dessous (demande de l'utilisateur).
 - Bas de l'animation : « Gardés dans ta poche » en petites capitales espacées + montant géant menthe en Onest qui monte de 0 (version A ; B capsule et C chiffre blanc proposées).
 - Fin de l'animation refaite façon « reçu de banque » (maquette 1 choisie, sans titre « C'est plié ») : logo + C-Plié, phrase (« Ta lettre est partie chez … » / « Courrier de … réglé. »), carte reçu (montant, heure, statut ● Plié), boutons « Terminé » et « Partager mon gain » (partage texte + lien). Plus de fermeture automatique.
+
+## 17 déc. 2026 — « Plié » = l'écran de célébration Premium
+- Il a aimé l'écran après paiement (enveloppe + sceau + « C-Plié »). On le réutilise pour « plié » : en bas, le gain, l'heure d'envoi et « Statut ✓ Plié », puis les boutons « Terminé » et « Partager mon gain ».
+- Vrai dossier : après « Envoyer mon e-mail », un bouton « C'est envoyé · c'est plié » apparaît. Au retour dans l'appli, on lui demande « Ta lettre est partie ? » (Oui, c'est plié / Pas encore).

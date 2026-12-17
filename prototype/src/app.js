@@ -157,40 +157,25 @@ addEventListener('deviceorientation', e => { if (e.gamma == null || S.screen !==
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(7); } catch (e) {} };
 document.addEventListener('pointerdown', e => { if (e.target.closest('.tab,.fab,.ah-cta,.ah-imp,.acc .row,.dz-bell,.btn,.v8-pb,.rl-cta,.rl-lock,.cv-pay,.cv-pf-go,.send-opt,.seg3 button,.switch')) buzz(); }, { passive: true });
 const hap = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
-/* « C'est plié » : la lettre se plie en 3, devient un avion en papier, s'envole ; puis le logo tombe et un reçu s'affiche.
-   o = { gain, org, lbl (libellé du montant), sent (lettre envoyée) } */
+/* « C'est plié » : même écran que la fin du paiement (papier qui se plie en enveloppe, logo, C-Plié), avec le reçu de l'envoi.
+   o = { gain, org, lbl, sent } ; then = suite (navigation) quand on touche « Terminé ». */
 const plieOf = x => ({ gain: +x.gain || 0, org: dosOrg(x).replace(/&amp;/g, '&'), lbl: x.sens === 'recupere' ? 'À récupérer' : x.sens === 'economise' ? 'Économisé' : 'Évité' });
-function plieFX(o = {}) {
-  if (document.querySelector('.pf')) return;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, el = document.createElement('div'), g = +o.gain > 0 ? Math.round(+o.gain * 100) / 100 : 0;
-  const line = w => `<i style="width:${w}%"></i>`, now = new Date(), hh = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  const org = esc(String(o.org || 'l\'organisme')), lead = o.sent ? `Ta lettre est partie chez ${org}.` : `Courrier de ${org} réglé.`;
-  const rows = [g ? [esc(o.lbl || 'Gardés dans ta poche'), `<b class="pf-v" dir="ltr">${fmtE(g)}</b>`] : null, [o.sent ? 'Envoyée' : 'Réglé', `<b>Aujourd'hui, ${hh}</b>`], ['Statut', '<span class="pf-ok"><i></i>Plié</span>']].filter(Boolean);
-  el.className = 'pf' + (calm ? ' calm' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', lead);
-  el.innerHTML = `<span class="pf-bg"></span>
-    <span class="pf-stage" aria-hidden="true">
-      <span class="pf-lt"><span class="pf-p p1"><span class="pf-hd"><b></b><em></em></span>${line(62)}${line(84)}</span><span class="pf-p p2">${line(90)}<span class="pf-hl"></span>${line(76)}${line(88)}</span><span class="pf-p p3">${line(70)}${line(52)}<svg viewBox="0 0 60 20"><path d="M2 14c6-9 9-10 10-6s-2 9 2 7 6-11 9-9-1 8 3 8 5-6 8-6 2 5 5 5 6-3 9-4 6 0 10-1"/></svg></span></span>
-      <span class="pf-pl"><svg viewBox="0 0 64 64"><defs><linearGradient id="pfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#D9CCFF"/></linearGradient></defs><path d="M4 30 60 6 44 58 30 40Z" fill="url(#pfg)"/><path d="M30 40 60 6 22 36Z" fill="#B49CFF"/><path d="M22 36 30 40 26 52Z" fill="#7A55FF"/></svg></span>
-      <svg class="pf-trail" viewBox="0 0 300 300"><path d="M150 150 C 200 130, 120 90, 175 62 S 262 20, 340 -50" pathLength="100"/></svg>
-    </span>
-    <span class="pf-end">
-      <span class="pf-logo" aria-hidden="true"><span class="pf-ring"></span><span class="pf-st">${brandIcon(76)}</span>${Array.from({ length: 14 }, (_, k) => `<i style="--a:${k * 25.7}deg;--d:${56 + (k % 3) * 20}px"></i>`).join('')}</span>
-      <b class="wm pf-wm"><span class="wm-t">C-Plié</span></b>
-      <p class="pf-lead">${lead}</p>
-      <span class="pf-card">${rows.map((r, i) => `<span class="pf-r" style="--i:${i}"><span>${r[0]}</span>${r[1]}</span>`).join('')}</span>
-    </span>
-    <span class="pf-bt"><button class="pf-done" data-pf="done">Terminé</button>${g ? `<button class="pf-share" data-pf="share">${I('share', 17, 'currentColor', 2.2)}Partager mon gain</button>` : ''}</span>`;
-  document.body.appendChild(el);
-  const T = calm ? [] : [[420, 9], [820, 9], [1300, 16], [2150, [22, 50, 30]]], ts = T.map(([t, v]) => setTimeout(() => hap(v), t));
-  if (calm) hap(20);
-  let done = 0; const close = () => { if (done) return; done = 1; ts.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => el.remove(), 450); };
-  el.addEventListener('click', async e => {
-    const b = e.target.closest('[data-pf]'); if (!b) return;
-    if (b.dataset.pf === 'done') return close();
-    const t = `J'ai gardé ${fmtE(g)} dans ma poche grâce à C-Plié, l'appli qui règle tes courriers.`, url = location.origin + location.pathname;
-    try { if (navigator.share) return await navigator.share({ title: 'C-Plié', text: t, url }); } catch (er) { if (er && er.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(t + ' ' + url); toast('Texte copié : colle-le où tu veux.'); } catch (er) { toast('Partage impossible ici.', false); }
+function shareText(t) {
+  const url = location.origin + location.pathname;
+  (navigator.share ? navigator.share({ title: 'C-Plié', text: t, url }) : Promise.reject({ name: 'x' })).catch(er => {
+    if (er && er.name === 'AbortError') return;
+    (navigator.clipboard ? navigator.clipboard.writeText(t + ' ' + url) : Promise.reject()).then(() => toast('Texte copié : colle-le où tu veux.')).catch(() => toast('Partage impossible ici.', false));
   });
+}
+function plieFX(o = {}, then) {
+  if (document.querySelector('.cv-cel')) return then && then();
+  const g = +o.gain > 0 ? Math.round(+o.gain * 100) / 100 : 0, org = esc(String(o.org || 'l\'organisme'));
+  const hh = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const row = (k, v) => `<div class="cl-row"><span>${k}</span><b>${v}</b></div>`;
+  const rowsHTML = (g ? `<div class="cl-row"><span>${esc(o.lbl || 'Gardés')}</span><b class="cl-g" dir="ltr">${pwEur(g)}</b></div>` : '')
+    + row(o.sent ? 'Envoyée' : 'Réglé', `Aujourd'hui, ${hh}`) + row('Statut', `${I('check', 14, 'currentColor', 2.8)}Plié`);
+  cvCelebrate({ sub: o.sent ? `Ta lettre est partie chez ${org}.` : `Courrier de ${org} réglé.`, rowsHTML, cta: 'Terminé', hap: 1,
+    share: g ? `J'ai gardé ${fmtE(g)} dans ma poche grâce à C-Plié, l'appli qui règle tes courriers.` : '' }, then);
 }
 // La carte Scanner (ou le bouton Scanner du bas, ou « Scanner mon premier courrier ») s'agrandit jusqu'à devenir l'écran photo.
 document.addEventListener('click', e => {
@@ -1002,7 +987,7 @@ function cvCelebrate(o, then) {
   const el = document.createElement('div');
   el.className = 'cv-cel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', C.t); el.dir = langOf(lg)[3] ? 'rtl' : 'ltr';
   const face = `<i class="cl-l w1"></i><i class="cl-l"></i><i class="cl-l w2"></i>`;
-  const rows = [
+  const rows = o.rowsHTML || [
     o.g ? `<div class="cl-row"><span>${C.on}</span><b class="cl-g" dir="ltr">${pwEur(o.g)}<small>${o.gl || ''}</small></b></div>` : '',
     o.prem ? `<div class="cl-row"><span>${C.offer}</span><b class="cl-p">${I('crown', 14, 'currentColor', 2.2)}${C.premOn}</b></div>` : '',
     o.pay ? `<div class="cl-row"><span>${C.pay}</span><b>${I('check', 14, 'currentColor', 2.8)}${o.pay}</b></div>` : ''
@@ -1024,11 +1009,14 @@ function cvCelebrate(o, then) {
     </div>
     <div class="cl-foot">
       <button class="btn cl-go">${o.cta || C.go}${I('arrow-right', 18, '#fff', 2.4)}</button>
+      ${o.share ? `<button class="btn ghost cl-sh">${I('share', 18, 'currentColor', 2.2)}Partager mon gain</button>` : ''}
       ${o.test ? `<small>${C.test}</small>` : ''}
     </div>`;
   const end = () => { if (done) return; done = true; el.classList.add('bye'); then && then(); setTimeout(() => el.remove(), 420); };
   el.querySelector('.cl-go').addEventListener('click', end);
+  const sh = el.querySelector('.cl-sh'); if (sh) sh.addEventListener('click', () => shareText(o.share));
   host.appendChild(el);
+  if (o.hap) setTimeout(() => hap([16, 40, 24]), 1100);
 }
 /* Après paiement / courrier offert : où aller */
 function cvUnlocked(how) {
@@ -1508,8 +1496,7 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
   switch (ds.dosact) {
     case 'bell': return dosBellSheet();
     case 'st': { if (!x || x.st === ds.v) return; const was = x.st; x.st = ds.v; dosPut(dosAll().map(y => y.id === x.id ? x : y));
-      if (ds.v === 'done' && was !== 'done') plieFX(plieOf(x));
-      return rerender(); }
+      rerender(); if (ds.v === 'done' && was !== 'done') plieFX(plieOf(x)); return; }
     case 'live': { const D = S.real && S.real.dossier; return go(D && (D.sol || D.cur || D.busy) ? 'dossier' : 'reel', 1); }
     case 'del': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>Retirer ce courrier ?</h3><p>Son résumé sera effacé de ce téléphone. Le vrai courrier n'est pas touché.</p><button class="btn" data-dosact="delok">Retirer</button><button class="btn ghost" data-act="close">Garder</button>`);
     case 'delok': dosPut(dosAll().filter(y => y.id !== S.dosId)); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
@@ -1773,7 +1760,7 @@ function v8After() {
     fg.addEventListener('pointermove', e => { if (x0 == null || e.pointerId !== id) return; const dx = Math.max(0, e.clientX - x0); if (dx > 8) { moved = 1; sw.classList.add('mv'); fg.setPointerCapture(id); } fg.style.transform = `translateX(${dx}px)`; const arm = dx > sw.offsetWidth * .33; if (arm !== sw.classList.contains('arm')) { sw.classList.toggle('arm', arm); if (arm) buzz(); } });
     const end = () => { if (x0 == null) return; x0 = null; fg.style.transition = 'transform .4s cubic-bezier(.2,.8,.2,1)';
       if (sw.classList.contains('arm')) { fg.style.transform = 'translateX(105%)'; const x = dosGet(sw.dataset.k);
-        setTimeout(() => { if (x) { x.st = 'done'; dosPut(dosAll().map(y => y.id === x.id ? x : y)); plieFX(plieOf(x)); } rerender(); }, 280); }
+        setTimeout(() => { if (x) { x.st = 'done'; dosPut(dosAll().map(y => y.id === x.id ? x : y)); } rerender(); if (x) plieFX(plieOf(x)); }, 280); }
       else { fg.style.transform = ''; sw.classList.remove('mv'); } };
     fg.addEventListener('pointerup', end); fg.addEventListener('pointercancel', end);
     fg.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true); });
@@ -3137,6 +3124,19 @@ function dPrint() {
   if (!z) { z = document.createElement('div'); z.id = 'printzone'; document.body.appendChild(z); }
   z.textContent = letterFull(m); window.print();
 }
+/* Après « Envoyer » : au retour dans l'appli, on propose de dire que c'est plié */
+function dTried() { const D = S.real && S.real.dossier; if (!D || D.tried) return; D.tried = Date.now(); setTimeout(() => { if (S.screen === 'dossier' && !document.hidden) rerender(); }, 1200); }
+function dPlie() {
+  closeSheet(); const R = S.real, d = (R && R.data) || {}, s = R && R.dossier && R.dossier.sol, x = R && R.dosId && dosGet(R.dosId);
+  if (x && x.st !== 'done') { x.st = 'done'; dosPut(dosAll().map(y => y.id === x.id ? x : y)); }
+  const g = s && +s.gain_euros > 0 ? +s.gain_euros : gainOf(d).g, sens = (s && s.gain_sens) || (d.gain && d.gain.sens);
+  if (R && R.dossier) R.dossier.plie = 1;
+  plieFX({ gain: g, org: String(d.organisme || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(), lbl: sens === 'recupere' ? 'À récupérer' : sens === 'economise' ? 'Économisé' : 'Évité', sent: 1 }, () => go('accueil', -1));
+}
+document.addEventListener('visibilitychange', () => {
+  const D = S.real && S.real.dossier; if (document.hidden || S.screen !== 'dossier' || !D || !D.tried || D.asked || D.plie || Date.now() - D.tried > 3600e3) return;
+  D.asked = 1; setTimeout(() => sheet(`<div class="sh-ic">${I('send', 24, '#6A3DFF', 2.2)}</div><h3>Ta lettre est partie ?</h3><p>Si tu l'as envoyée, on range ce courrier : c'est plié.</p><button class="btn" data-act="dplie">${I('check', 18, '#fff', 2.6)}Oui, c'est plié</button><button class="btn ghost" data-act="dnot">Pas encore</button>`), 450);
+});
 function checkHoles(go) { // avant d'envoyer : il reste des [cases] à remplir ?
   const m = S.real.dossier.sol.message, h = holes(curText(m)), u = [...new Set(h)];
   if (!h.length) return go();
@@ -3214,7 +3214,7 @@ V.dossier = () => {
     <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${main}</div>
     ${s ? `<p class="rl-legal" dir="${L[3] ? 'rtl' : 'ltr'}">${duk('legal')}</p>` : ''}
   </div>
-  ${s ? `<div class="dock">${s.message && s.message.corps ? (([a, ic, t]) => `<button class="btn ds-send" data-act="${a}">${I(ic, 20, '#fff')}<span>${t}</span></button>`)(dMain(s.message)) : `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>`}</div>` : ''}
+  ${s ? `<div class="dock ${D.tried ? 'ds-two' : ''}">${s.message && s.message.corps ? (([a, ic, t]) => D.tried ? `<button class="btn ds-plie" data-act="dplie">${I('check', 20, '#fff', 2.6)}<span>C'est envoyé · c'est plié</span></button><button class="ds-again" data-act="${a}">${I(ic, 16, 'currentColor', 2.2)}${t}</button>` : `<button class="btn ds-send" data-act="${a}">${I(ic, 20, '#fff')}<span>${t}</span></button>`)(dMain(s.message)) : `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>`}</div>` : ''}
 </section>`;
 };
 /* Le gain du courrier : l'argent économisé (compteur animé), sinon le temps et la complexité évités */
@@ -3643,7 +3643,7 @@ app.addEventListener('click', e => {
       (navigator.clipboard ? navigator.clipboard.writeText(letterPlain()) : Promise.reject()).then(() => toast('Lettre complète copiée')).catch(() => toast('Lettre prête à copier (démo)'));
       return;
     }
-    case 'sent': closeSheet(); S.sent[S.doc] = 'Envoyée'; plieFX({ gain: S.doc === 'recouv' ? 69 : 0, lbl: 'Frais refusés', org: (DOCS[S.doc] || {}).org, sent: 1 }); return go('regle', 0);
+    case 'sent': closeSheet(); S.sent[S.doc] = 'Envoyée'; return plieFX({ gain: S.doc === 'recouv' ? 69 : 0, lbl: 'Frais refusés', org: (DOCS[S.doc] || {}).org, sent: 1 }, () => go('regle', 0));
     case 'send': return sheet(sendSheet());
     case 'copyopen': { try { navigator.clipboard && navigator.clipboard.writeText(letterPlain()); } catch (e) {} toast('Lettre complète copiée : colle-la dans ta messagerie CAF'); return; }
     case 'snap': return snap();
@@ -3700,16 +3700,18 @@ app.addEventListener('click', e => {
     case 'dmens': { const D = S.real && S.real.dossier, m = D && D.cur && D.cur.mens; if (!m) return; const [each, last] = mensTxt(m, m.v); return answer(`Je choisis de payer ${eur(m.montant)} en ${m.v} mensualités : ${last !== each ? `${m.v - 1} de ${eur(each)} puis une de ${eur(last)}` : `${eur(each)} par mois`}`); }
     case 'ddoc': { const D = S.real.dossier; D.done[ds.i] = !D.done[ds.i]; b.classList.toggle('on', !!D.done[ds.i]); return; }
     case 'dtr': { S.real.dossier.tr = !S.real.dossier.tr; return rerender(); }
-    case 'dcopy': { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; (navigator.clipboard ? navigator.clipboard.writeText(msgText(m)) : Promise.reject()).then(() => toast(duk('copied'))).catch(() => toast(duk('noCopy'), false)); return; }
-    case 'dpdf': return checkHoles(() => dPdf());
+    case 'dcopy': { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; dTried(); (navigator.clipboard ? navigator.clipboard.writeText(msgText(m)) : Promise.reject()).then(() => toast(duk('copied'))).catch(() => toast(duk('noCopy'), false)); return; }
+    case 'dpdf': return checkHoles(() => { dTried(); dPdf(); });
     case 'dposte': return checkHoles(() => dPoste());
     case 'lppdf': return dPdf();
     case 'lpcopy': { const m = S.real.dossier.sol.message, t = lpAddr(m, ds.k); try { navigator.clipboard.writeText(t); } catch (e) {} b.classList.add('ok'); b.innerHTML = I('check', 15, 'currentColor', 2.6) + 'Copié'; return toast(ds.k === 'to' ? 'Adresse du destinataire copiée' : 'Ton adresse copiée'); }
-    case 'dpdfshare': return checkHoles(() => dPdf('share'));
+    case 'dpdfshare': return checkHoles(() => { dTried(); dPdf('share'); });
+    case 'dplie': return dPlie();
+    case 'dnot': return closeSheet();
     case 'dprint': return checkHoles(dPrint);
     case 'dfill': { closeSheet(); const mk = app.querySelector('.screen:last-child .ds-body .ds-m'); if (mk) { mk.scrollIntoView({ block: 'center', behavior: 'smooth' }); const r = document.createRange(); r.selectNodeContents(mk); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); mk.closest('.ds-body').focus(); } return; }
     case 'dholesgo': { closeSheet(); const f = S.afterHoles; S.afterHoles = null; return f && f(); }
-    case 'dmail': return checkHoles(dMail);
+    case 'dmail': return checkHoles(() => { dTried(); dMail(); });
     case 'dcopyobj': { const m = S.real.dossier.sol.message; (navigator.clipboard ? navigator.clipboard.writeText(String(m.objet || '')) : Promise.reject()).then(() => toast(duk('objCopied'))).catch(() => toast(duk('noCopyObj'), false)); return; }
     case 'dmode': { const m = S.real.dossier.sol.message; if (m.mode === ds.v) return; m.mode = ds.v; return rerender(); }
     case 'dshare': return dShare();

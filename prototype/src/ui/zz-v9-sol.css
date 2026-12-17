@@ -66,3 +66,10 @@ html.dark .ds.v8 .ds-send,html.dark .ds.v8 .dock .btn{background:linear-gradient
 .ds.v8 .ds-send::after{content:'';position:absolute;top:0;bottom:0;width:35%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.25),transparent);transform:skewX(-20deg);animation:v8sh 4s ease-in-out 1.5s infinite}
 @media(max-width:370px){.ds.v8 .ds-hero h1{font-size:23px!important}.ds.v8 .ds-fig b{font-size:21px!important}}
 @media (prefers-reduced-motion:reduce){.ds.v8 .v8s *,.ds.v8 .ds-hin.v8s::after,.ds.v8 .ds-send::after,.ds.v8 .ds-plan li:first-child .ds-dot{animation:none!important}}
+/* Après l'envoi : « C'est envoyé · c'est plié » + renvoyer en petit */
+.ds.v8 .dock.ds-two{flex-direction:column;align-items:stretch;gap:6px}
+.ds.v8 .ds-plie{position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(150deg,#7A55FF,#4A1BE0)!important;font:700 16px 'Plus Jakarta Sans',sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 16px 30px -14px rgba(74,27,224,.85)!important;animation:dsPl .5s cubic-bezier(.3,1.5,.5,1)}
+html.dark .ds.v8 .ds-plie{background:linear-gradient(150deg,#8F70FF,#5B2EF5)!important}
+.ds.v8 .ds-plie::after{content:'';position:absolute;top:0;bottom:0;width:35%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.25),transparent);transform:skewX(-20deg);animation:v8sh 4s ease-in-out 1s infinite}
+@keyframes dsPl{from{transform:scale(.92);opacity:0}}
+.ds.v8 .ds-again{display:flex;align-items:center;justify-content:center;gap:7px;height:38px;border:0;background:none;color:var(--vtx);font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
