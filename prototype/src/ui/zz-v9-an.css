@@ -1,19 +1,21 @@
 /* ===== Analyse (lecture rayons X) et résultat (« Ton courrier ») en v8 ===== */
 /* --- Lecture : même nuit violette que le scanner --- */
-.rx-screen.v8{background:radial-gradient(120% 60% at 50% 0%,#24124F 0%,#0E0824 55%,#06040F 100%)!important;font-family:'Plus Jakarta Sans',Onest,system-ui,sans-serif}
+.rx-screen.v8{--sc-ok:#C9BAFF;background:radial-gradient(120% 60% at 50% 0%,#24124F 0%,#0E0824 55%,#06040F 100%)!important;font-family:'Plus Jakarta Sans',Onest,system-ui,sans-serif}
 .rx-screen.v8 .rx-x{border-radius:50%;background:rgba(255,255,255,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 8px 20px -10px rgba(0,0,0,.8)!important}
 .rx-screen.v8 .an-prog{height:6px;border-radius:99px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .rx-screen.v8 .an-prog i{border-radius:99px;background:linear-gradient(90deg,#7A55FF,#B49CFF 60%,#3EF0B0);box-shadow:0 0 14px rgba(143,112,255,.7)}
 .rx-screen.v8 .an-prog i::after{width:10px;height:10px;margin-top:-5px;right:-2px;box-shadow:0 0 0 3px rgba(62,240,176,.25),0 0 14px 3px rgba(62,240,176,.7)}
-.rx-screen.v8.fin .an-prog i{background:linear-gradient(90deg,#3EF0B0,#10B981)}
+.rx-screen.v8.fin .an-prog i{background:linear-gradient(90deg,#7A55FF,#C9BAFF);box-shadow:0 0 14px rgba(143,112,255,.8)}
 .rx-screen.v8 .an-pct{font:700 15px 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:#fff;background:linear-gradient(135deg,#fff,#C9BAFF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.rx-screen.v8 .rx-eye .as em{color:#9BFADB}
+.rx-screen.v8 .rx-eye .as em{color:#C9BAFF}
 .rx-screen.v8 .rx-eye .as span{color:rgba(244,241,255,.7)}
 .rx-screen.v8 .an-status{font-family:'Bricolage Grotesque',sans-serif!important;font-weight:700!important;letter-spacing:-.035em!important;color:#fff!important}
-.rx-screen.v8.fin .an-status{background:linear-gradient(135deg,#7FF7CF,#3EF0B0 45%,#10B981);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.rx-screen.v8 .rx-seal{background:linear-gradient(150deg,#3EF0B0,#10B981)!important;box-shadow:0 0 0 6px rgba(62,240,176,.15),0 14px 30px -8px rgba(16,185,129,.8)!important}
+.rx-screen.v8.fin .an-status,.rx-screen.v8 .an-status.id{color:#fff!important;background:linear-gradient(135deg,#fff 30%,#C9BAFF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.rx-screen.v8 .rx-seal{background:linear-gradient(150deg,#8F70FF,#4A1BE0)!important;box-shadow:0 0 0 6px rgba(143,112,255,.2),0 14px 30px -8px rgba(74,27,224,.9)!important}
+.rx-screen.v8 .rx-seal::before,.rx-screen.v8 .rx-seal::after{border-color:#A48BFF!important}
+.rx-screen.v8 .an-status.id::before{background-color:#7A55FF!important}
 .rx-screen.v8 .rx-priv{display:flex;align-items:flex-start;gap:8px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:rgba(244,241,255,.7)!important;backdrop-filter:blur(10px)}
-.rx-screen.v8 .rx-priv svg{flex:none;margin-top:1px;color:#3EF0B0}
+.rx-screen.v8 .rx-priv svg{flex:none;margin-top:1px;color:#C9BAFF}
 
 /* --- Résultat : fond, textes --- */
 .rl-screen.v8{--rl-bg:#F5F3FC;--rk:var(--ink);--rk2:var(--ink2);--rk3:var(--mute);--rl-line:var(--line);--rl-surf:var(--gcard);--ra:#5B2EF5;--ra-soft:var(--vt);--rl-r:22px;--rl-text:'Plus Jakarta Sans',Onest,system-ui,sans-serif;font-family:var(--rl-text);
@@ -97,3 +99,4 @@ html.dark .rl-screen.v8 .dock .btn,html.dark .rl-screen.v8 .rl-cta{background:li
 .rl-screen.v8 .rc-go{border-radius:50%!important;background:rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)!important}
 .rl-screen.v8 .rl-legal{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.rl-screen.v8 .ds-win::after,.rl-screen.v8 .ds-win .gl i,.rl-screen.v8 .rl-cta::after{animation:none!important}}
+.rx-screen.v8 .rx-stage.fin .rx-kpath{stroke:#B49CFF!important;filter:drop-shadow(0 0 7px rgba(143,112,255,.9))!important}

@@ -311,3 +311,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Lecture (rayons X) : nuit violette comme le scanner, barre de progression violet → menthe, titres Bricolage, sceau menthe.
 - Résultat « Ton courrier » : gain dans le coffre violet (montant menthe), cartes en verre, options en ligne de temps, solution verrouillée violette avec cadenas menthe, bouton du bas en dégradé avec reflet.
 - Icône vide (« eye » absente d'icons.json) remplacée par « sparkles » dans le bouton démo.
+- Retour utilisateur : n'aime pas le vert du « C'est plié » final de l'analyse → texte blanc/lavande, sceau, coins et barre en violet.
+- N'aime pas les chiffres de Bricolage (le 6 et le 9) → chiffres en Onest partout (sous-police `brand/fonts/web/onest-chiffres.woff2`, ajoutée par build.py avec unicode-range sur Bricolage et Plus Jakarta Sans).
