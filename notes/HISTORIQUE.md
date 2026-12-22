@@ -343,3 +343,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Rappel du fondateur : micro-entreprise APRÈS les premières ventes (stratégie vue avec son père, avocat). Noté dans CLAUDE.md et la feuille de route.
 - Boutons v3 : violet métallisé (bandes de lumière claires et foncées, comme du métal poli) à essayer. « Débloquer ma solution clé en main » remis (il tient à « clé en main ») : taille adaptée à l'écran, passe sur 2 lignes si le téléphone grossit le texte.
 - Idée 4 faite : la carte verrouillée montre la lettre déjà commencée (destinataire, « Objet : Dossier … » lu par l'analyse, « Madame, Monsieur, », puis « Je fais suite à votre courrier » qui se tape tout seul) ; la suite est floutée, cadenas en bas à droite. L'objet vient seulement de l'analyse (référence ou type), rien d'inventé.
+
+## 22 déc. 2026 — IA vraiment branchée sur le site + analyse en direct
+- Découverte : `ENGINE_URL` était resté vide, donc le site public n'appelait jamais l'IA (seuls les exemples marchaient). Branché sur `https://c-plie.c-plie.workers.dev`.
+- Analyse en direct : le worker demande la réponse à Claude « au fil de l'eau » (`stream`) et renvoie le texte morceau par morceau. Pendant la lecture, l'appli affiche ce qui est déjà trouvé : le titre s'écrit dans le grand texte, puis 3 pastilles en verre (organisme · nature, montant en menthe, date limite) avec un curseur tant que le champ s'écrit. En cas de refus ou de réponse coupée : nouvelle demande, sans le direct.
+- Testé en vrai avec le courrier fictif Caf : les premières infos arrivent vers 14-15 s, tout est fini vers 27-33 s. Les exemples fictifs « s'écrivent » aussi (simulé).
+- Worker redéployé par l'API Cloudflare (keep_bindings : clé Anthropic et clés Stripe conservées).

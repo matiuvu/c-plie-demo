@@ -133,16 +133,33 @@ export default {
       content = [...pages.map(p => ({ type: 'image', source: { type: 'base64', media_type: p.type, data: p.data } })), { type: 'text', text: realPrompt(lang, pages.length) }];
     }
 
+    const live = !!body.stream && !body.step; // analyse en direct : le texte est renvoyé au fil de l'eau
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
       body: JSON.stringify({
         model: 'claude-opus-5-5', max_tokens: 16000,
         output_config: { effort: 'medium' },
-        fallbacks: 'default', // si le modèle refuse par prudence, l'API réessaie sur un autre modèle
+        ...(live ? { stream: true } : { fallbacks: 'default' }), // sans direct : si le modèle refuse par prudence, l'API réessaie sur un autre modèle (en direct, l'appli redemande sans direct)
         messages: [{ role: 'user', content }]
       })
     });
+    if (live && r.ok && r.body) {
+      const enc = new TextEncoder(), dec = new TextDecoder(); let buf = '';
+      const ts = new TransformStream({
+        transform(chunk, ctl) {
+          buf += dec.decode(chunk, { stream: true }); let i;
+          while ((i = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+            if (!line.startsWith('data:')) continue;
+            let ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
+            if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') ctl.enqueue(enc.encode(ev.delta.text));
+            else if ((ev.type === 'message_delta' && ev.delta && ev.delta.stop_reason === 'refusal') || ev.type === 'error') ctl.enqueue(enc.encode('\u0000' + (ev.type === 'error' ? 'api' : 'refused')));
+          }
+        }
+      });
+      return new Response(r.body.pipeThrough(ts), { headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' } });
+    }
     const res = await r.json().catch(() => ({}));
     if (!r.ok) return out({ code: r.status === 429 ? 'rate_limited' : r.status === 400 ? 'image_rejected' : 'api', detail: res.error && res.error.type }, r.status === 429 ? 429 : 502);
     if (res.stop_reason === 'refusal') return out({ code: 'refused' }, 422);

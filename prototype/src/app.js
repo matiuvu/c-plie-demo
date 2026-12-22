@@ -2211,17 +2211,53 @@ function sendSheet() {
 // Hors de l'appli Claude (GitHub Pages), SAMPLE reste null : la démo marche comme avant.
 let SAMPLE = null, SAMPLE_IMG = false, SAMPLE_MAX = 0;
 // Moteur du site public : l'adresse du Worker Cloudflare (moteur/worker.js). Vide = pas encore installé.
-const ENGINE_URL = '';
+const ENGINE_URL = 'https://c-plie.c-plie.workers.dev';
 const canAnalyse = () => SAMPLE_IMG || !!ENGINE_URL;
 const b64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(blob); });
-async function engineJSON(lang, pages, signal) { // même réponse que SAMPLE.json, mais via le Worker
+async function engineJSON(lang, pages, signal, onPart) { // même réponse que SAMPLE.json, mais via le Worker ; avec onPart, le texte arrive au fil de l'eau
   const images = await Promise.all(pages.map(async p => ({ type: p.blob.type || 'image/jpeg', data: await b64(p.blob) })));
-  let r;
-  try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, images }), signal }); }
-  catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; }
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.data) throw { code: j.code || 'api' };
-  return j.data;
+  const call = async live => {
+    let r;
+    try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, images, stream: live ? 1 : 0 }), signal }); }
+    catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; }
+    if (live && r.ok && r.body && /text\/plain/.test(r.headers.get('Content-Type') || '')) {
+      const rd = r.body.getReader(), dec = new TextDecoder(); let t = '', last = 0;
+      try { for (;;) { const { done, value } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }); const now = Date.now(); if (now - last > 90) { last = now; try { onPart(t); } catch (e) {} } } }
+      catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; }
+      try { onPart(t); } catch (e) {}
+      if (t.includes('\u0000')) throw { code: 'retry' };
+      const a = t.indexOf('{'), b = t.lastIndexOf('}');
+      try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { throw { code: 'retry' }; }
+    }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.data) throw { code: j.code || 'api' };
+    return j.data;
+  };
+  if (!onPart || !window.TextDecoder) return call(false);
+  try { return await call(true); } catch (e) { if (e && e.code === 'retry') return call(false); throw e; } // refus ou texte coupé : une fois sans le direct
+}
+/* Analyse en direct : on lit le JSON pendant qu'il s'écrit (champs encore ouverts compris) */
+function liveField(t, k) {
+  const m = t.match(new RegExp('"' + k + '"\\s*:\\s*(null|"((?:[^"\\\\]|\\\\.)*)(")?)')); if (!m) return null;
+  if (m[1] === 'null') return { v: '', done: true };
+  let v = m[2].replace(/\\+$/, ''); try { v = JSON.parse('"' + v + '"'); } catch (e) {}
+  return { v: v.replace(/\s+/g, ' ').trim(), done: !!m[3] };
+}
+const LIVE_F = [['organisme', 'building-2'], ['type', 'file-text'], ['montant', 'euro'], ['date_limite', 'calendar-days']];
+function liveFeed(t) {
+  const sc = app.querySelector('.screen:last-child'); if (!sc || !sc.classList.contains('rx-screen')) return;
+  const X = sc._rx, box = sc.querySelector('.an-live'); if (!box) return;
+  const nice = v => /fictif/i.test(v) ? v : rxNice(v.replace(/\s*\(.*$/, '') || v)[0];
+  LIVE_F.forEach(([k, ic]) => {
+    let f = liveField(t, k); if (!f || !f.v) return;
+    if (k === 'type') return;
+    if (k === 'organisme') { const ty = liveField(t, 'type'); f = { v: nice(f.v) + (ty && ty.v ? ' · ' + nice(ty.v).toLowerCase() : ''), done: !!(ty && ty.done) }; }
+    let row = box.querySelector(`[data-k="${k}"]`);
+    if (!row) { box.insertAdjacentHTML('beforeend', `<div class="lv-r" data-k="${k}"><i>${I(ic, 14, 'currentColor', 2.3)}</i><b dir="auto"></b></div>`); row = box.lastElementChild; sc.classList.add('live'); hap(5); }
+    const b = row.querySelector('b'), v = f.v.slice(0, 80); if (b.textContent !== v) b.textContent = v; row.classList.toggle('done', f.done);
+  });
+  const ti = liveField(t, 'titre');
+  if (ti && ti.v && X && !X.found) { X.liveT = 1; const st = sc.querySelector('.an-status'); if (st.textContent !== ti.v) { st.textContent = ti.v; st.classList.add('typing', 'lv2'); } if (ti.done) st.classList.remove('typing'); }
 }
 if (window.claude && claude.use) claude.use('sample').then(async s => {
   if (!s) return; SAMPLE = s;
@@ -2383,12 +2419,15 @@ async function runReal() {
     const key = R.demo ? null : await pagesKey(R.pages), hit = key && ACACHE.get(key); let d;
     if (R.demo) { // exemple fictif : traduit s'il existe dans cette langue, sinon en français (et on le dit)
       if (R.lang !== 'fr' && !demoTr(demoKind(R), R.lang)) { R.lang = 'fr'; toast('L\'exemple existe en français ; avec ton propre courrier, l\'IA répond dans ta langue', false); }
-      d = await demoWait(R.seen ? 1200 : 2200, R.ctl.signal, demoA(R)); // la scène du scanner dure ~2,6 s avant les trouvailles : l'exemple arrive juste à temps
+      const dj = JSON.stringify(demoA(R)), ms = R.seen ? 1200 : 2200, t0 = Date.now(); // l'exemple « s'écrit » aussi en direct
+      const feed = () => { if (S.real !== R || S.screen !== 'lecture' || R.data) return; const k = Math.min(1, (Date.now() - t0) / (ms * .9)); liveFeed(dj.slice(0, Math.round(Math.min(dj.length, 700) * k))); if (k < 1) timers.push(setTimeout(feed, 90)); };
+      if (!R.seen) timers.push(setTimeout(feed, 300));
+      d = await demoWait(ms, R.ctl.signal, demoA(R)); // la scène du scanner dure ~2,6 s avant les trouvailles : l'exemple arrive juste à temps
     }
     else if (hit && hit.lang === R.lang) d = JSON.parse(JSON.stringify(hit.data));
     else if (hit && SAMPLE) d = await translateData(hit.data, R.lang, R.ctl.signal);
     else {
-      d = SAMPLE_IMG ? await SAMPLE.json(realPrompt(langOf(R.lang)[2], R.pages.length), { images: R.pages.map(p => p.blob), modelTier: 'complex', signal: R.ctl.signal }) : await engineJSON(R.lang, R.pages, R.ctl.signal);
+      d = SAMPLE_IMG ? await SAMPLE.json(realPrompt(langOf(R.lang)[2], R.pages.length), { images: R.pages.map(p => p.blob), modelTier: 'complex', signal: R.ctl.signal }) : await engineJSON(R.lang, R.pages, R.ctl.signal, t => { if (S.real === R && S.screen === 'lecture') liveFeed(t); });
       if (key && d && typeof d === 'object') ACACHE.set(key, { lang: R.lang, data: JSON.parse(JSON.stringify(d)) });
     }
     if (S.real !== R) return;
@@ -2577,7 +2616,7 @@ V.lecture = () => {
     <div class="rx-seal">${I('check', 28, '#fff', 3.2)}</div>
     ${P.length > 1 ? `<span class="rx-pgn" data-lpg>1 / ${P.length}</span>` : ''}
   </div>
-  <div class="rx-foot"><p class="rx-priv" ${lg}>${I('shield-check', 13, 'currentColor', 2.4)}<span>${S.real && S.real.demo ? gui('privDemo') : gui('priv')(P.length > 1, SAMPLE_IMG)}</span></p></div>
+  <div class="rx-foot"><div class="an-live" ${lg} aria-live="polite"></div><p class="rx-priv" ${lg}>${I('shield-check', 13, 'currentColor', 2.4)}<span>${S.real && S.real.demo ? gui('privDemo') : gui('priv')(P.length > 1, SAMPLE_IMG)}</span></p></div>
 </section>`;
 };
 /* ---- Géométrie du scanner : homographie (4 coins → 4 coins), projection d'un point, matrice CSS ---- */
@@ -2773,16 +2812,16 @@ function lectureAnim() {
     const B = p.bands, mk = sc.querySelector('.rx-pg[data-pg="0"] .rx-marks');
     mk.innerHTML = B.map((b, k) => b.s.map(s => `<i class="rx-ln" data-k="${k}" style="top:${(b.t + b.h).toFixed(2)}%;left:${s.l.toFixed(2)}%;width:${s.w.toFixed(2)}%"></i>`).join('')).join('');
     const SWP = red ? 300 : 860; pe.classList.add('swp'); pe.style.setProperty('--swp', SWP + 'ms');
-    B.forEach((b, k) => timers.push(setTimeout(() => { if (!alive()) return; mk.querySelectorAll(`.rx-ln[data-k="${k}"]`).forEach(e => e.classList.add('rd')); X.lines++; if (!X.found) rxSay(st, gui('lines')(X.lines)); }, (b.t + b.h / 2) / 100 * SWP)));
+    B.forEach((b, k) => timers.push(setTimeout(() => { if (!alive()) return; mk.querySelectorAll(`.rx-ln[data-k="${k}"]`).forEach(e => e.classList.add('rd')); X.lines++; if (!X.found && !X.liveT) rxSay(st, gui('lines')(X.lines)); }, (b.t + b.h / 2) / 100 * SWP)));
     await wait(SWP + 80); if (!alive()) return;
     X.step(1); X.intro = true; stg.classList.add('rd');
     for (let i = 1; i < (S.real.pages || []).length; i++) rxPage(sc, i, alive); // autres pages : préparées en fond
     if (X.go) return X.go();
     // 4. L'IA n'a pas encore répondu : la caméra parcourt la feuille, lentement, et les phrases avancent sans jamais boucler
-    rxSay(st, gui('lect')[0]);
+    if (!X.liveT) rxSay(st, gui('lect')[0]);
     let n = 0; const tour = () => {
       if (!alive() || X.go) return;
-      const LT = gui('lect'), k = n++; if (k && k < LT.length) rxSay(st, LT[k]);
+      const LT = gui('lect'), k = n++; if (k && k < LT.length && !X.liveT) rxSay(st, LT[k]);
       const npg = S.real.pages.length; if (npg > 1 && k % 2 === 1) rxShow(sc, (X.pg + 1) % npg);
       const y = [.28, .62, .45, .8][k % 4]; cam.classList.add('drift');
       cam.style.transform = `translate3d(${(X.SW / 2 - 1.14 * (X.fx + X.pw / 2)).toFixed(1)}px,${(X.SH / 2 - 1.14 * (X.fy + X.ph * y)).toFixed(1)}px,0) scale(1.14)`;
@@ -2798,7 +2837,7 @@ function rxShow(sc, i) {
   const lp = sc.querySelector('[data-lpg]'); if (lp) lp.textContent = `${i + 1} / ${sc.querySelectorAll('.rx-pg').length}`;
 }
 /* Change la phrase d'état ; petite transition seulement quand la phrase change (pas pour le compteur de lignes) */
-function rxSay(st, t) { if (!st || st.textContent === t) return; const k = s => s.replace(/\d+/g, ''); const sw = k(st.textContent) !== k(t); st.textContent = t; fitSay(st); if (sw) { st.classList.remove('sw'); void st.offsetWidth; st.classList.add('sw'); } }
+function rxSay(st, t) { if (!st || st.textContent === t) return; st.classList.remove('lv2', 'typing'); const k = s => s.replace(/\d+/g, ''); const sw = k(st.textContent) !== k(t); st.textContent = t; fitSay(st); if (sw) { st.classList.remove('sw'); void st.offsetWidth; st.classList.add('sw'); } }
 const ZCOL = { organisme: 'v', montant: 'r', date: 'y', reference: 'b', danger: 'r' };
 /* Textes trouvés par l'IA, mis en forme pour l'étiquette : MAJUSCULES adoucies, partie principale + précision */
 function rxNice(v) {

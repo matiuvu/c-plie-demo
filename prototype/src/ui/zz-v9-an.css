@@ -116,3 +116,18 @@ html.dark .rl-screen.v8 .dock .btn,html.dark .rl-screen.v8 .rl-cta{background:li
 @keyframes lkCar{50%{opacity:0}}
 .lk-v2 .lk-paper>i{margin-top:3px}
 @media (prefers-reduced-motion:reduce){.lk-v2 .lk-ty span{animation:none;max-width:none}}
+/* Analyse en direct : ce que l'IA a déjà trouvé apparaît pendant la lecture (2 × 2 pastilles en verre) */
+.rx-screen .an-live{display:none}
+.rx-screen.live .an-live{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rx-screen.live .rx-priv{display:none!important}
+.lv-r{display:flex;align-items:center;gap:8px;min-width:0;height:38px;padding:0 11px 0 7px;border-radius:13px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(201,186,255,.16);animation:lvIn .45s cubic-bezier(.2,1.3,.4,1) both}
+.lv-r i{flex:none;display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:rgba(156,133,255,.2);color:#C9BAFF}
+.lv-r b{min-width:0;flex:1;font:600 13px/1.2 'Plus Jakarta Sans',system-ui,sans-serif;color:#F1EDFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-r:not(.done) b::after{content:'';display:inline-block;width:1.5px;height:12px;margin-left:2px;vertical-align:-1px;background:#3EF0B0;animation:lkCar 1s steps(1) infinite}
+.lv-r.done i{background:linear-gradient(150deg,rgba(62,240,176,.28),rgba(156,133,255,.22));color:#7DF5CB}
+.lv-r[data-k="montant"] b{color:#7DF5CB}
+@keyframes lvIn{from{opacity:0;transform:translateY(8px) scale(.94)}}
+.an-status.typing::after{content:'';display:inline-block;width:3px;height:.8em;margin-left:4px;vertical-align:-.05em;border-radius:2px;background:#3EF0B0;animation:lkCar 1s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){.lv-r{animation:none}}
+.rx-screen .an-status.lv2{white-space:normal!important;font-size:21px!important;line-height:1.18;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.lv-r[data-k="organisme"]{grid-column:1/-1}
