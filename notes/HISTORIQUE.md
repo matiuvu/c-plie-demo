@@ -334,3 +334,8 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 ## 17 déc. 2026 — « Plié » = l'écran de célébration Premium
 - Il a aimé l'écran après paiement (enveloppe + sceau + « C-Plié »). On le réutilise pour « plié » : en bas, le gain, l'heure d'envoi et « Statut ✓ Plié », puis les boutons « Terminé » et « Partager mon gain ».
 - Vrai dossier : après « Envoyer mon e-mail », un bouton « C'est envoyé · c'est plié » apparaît. Au retour dans l'appli, on lui demande « Ta lettre est partie ? » (Oui, c'est plié / Pas encore).
+
+## 22 déc. 2026 — Boutons « pro »
+- Il trouvait les boutons violets « trop IA, simples ». Nouveau style partout (ui/zz-zbtn.css) : pilule, violet électrique plus vif avec relief (reflet en haut, ombre en bas, halo), reflet qui traverse toutes les 5 s. Boutons secondaires : verre + liseré dégradé du logo (violet → menthe).
+- Il a validé l'écran « plié » (après paiement et après envoi de la lettre).
+- Google Pay absent une fois : cause côté téléphone (le site et le serveur répondent bien). Réglages à vérifier donnés.
