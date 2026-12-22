@@ -3073,7 +3073,17 @@ function fieldsOf(m) {
     return { k, cle: h, aide: c && c.aide ? String(c.aide) : STDH[k] ? gui(STDH[k]) : bare(h), ex: c && c.exemple ? String(c.exemple) : '' };
   });
 }
-const bodyHTML = m => esc(rawText(m)).replace(/\[[^\]\n]{1,90}\]/g, x => { const v = ((m.fill || {})[hkey(x)] || '').trim(); return v ? `<mark class="ds-m ok">${esc(v)}</mark>` : `<mark class="ds-m">${x}</mark>`; });
+const markHTML = (m, t) => esc(t).replace(/\[[^\]\n]{1,90}\]/g, x => { const v = ((m.fill || {})[hkey(x)] || '').trim(); return v ? `<mark class="ds-m ok">${esc(v)}</mark>` : `<mark class="ds-m">${x}</mark>`; });
+/* Version papier : mise en page d'une vraie lettre française (expéditeur à gauche, destinataire, lieu, date et signature à droite, objet en gras), pour pouvoir la recopier à la main sans se tromper */
+const bodyHTML = m => {
+  if (!isPaper(m)) return markHTML(m, rawText(m));
+  const R = letterRight(m), right = l => R.has(applyFill(m, l).trim());
+  return rawText(m).replace(/\r/g, '').split(/\n\s*\n/).map(p => {
+    const ls = p.split('\n'), first = ls.find(l => l.trim()) || '';
+    const cls = /^\s*objet\s*:/i.test(first) ? 'lp-obj' : /^\s*lettre recommandée/i.test(first) ? 'lp-rec' : first && right(first) ? (R.sig && applyFill(m, first).trim() === R.sig ? 'lp-r lp-sig' : 'lp-r') : '';
+    return `<div class="lp ${cls}">${markHTML(m, p)}</div>`;
+  }).join('');
+};
 function fillHTML(m, R) {
   const F = fieldsOf(m); if (!F.length) return '';
   const n = F.filter(f => ((m.fill || {})[f.k] || '').trim()).length;
@@ -3188,7 +3198,7 @@ function stLetterOf(i) {
 function stLetter(i) {
   const x = stLetterOf(i); if (!x) return;
   sheet(`<div class="stl"><div class="stl-hd"><span class="stl-ic">${I('file-text', 20, 'currentColor', 2.2)}</span><div><h3>Lettre prête</h3><p>${esc(String(x.l.destinataire || ''))}</p></div></div>
-    <div class="stl-paper" dir="ltr" lang="fr">${esc(x.text)}</div>
+    <div class="stl-paper" dir="ltr" lang="fr">${x.text.split(/\n\s*\n/).map(p => { const f = (p.split('\n')[0] || '').trim(); return `<div class="lp ${/^objet\s*:/i.test(f) ? 'lp-obj' : x.right.has(f) ? 'lp-r' : ''}">${esc(p)}</div>`; }).join('')}</div>
     ${holes(x.text).length ? `<p class="stl-note">${I('pencil', 13, 'currentColor', 2.4)}Remplace les passages entre [crochets] avant d'envoyer.</p>` : ''}
     <div class="stl-acts">${x.l.email ? `<button class="btn" data-act="dstlm" data-i="${i}">${I('mail', 18, '#fff', 2.2)}Envoyer par e-mail</button>` : `<button class="btn" data-act="dstlp" data-i="${i}">${I('file-down', 18, '#fff', 2.2)}Télécharger en PDF</button>`}
     <div class="stl-2"><button class="btn ghost" data-act="dstlc" data-i="${i}">${I('copy', 17, 'currentColor', 2.2)}Copier</button>${x.l.email ? `<button class="btn ghost" data-act="dstlp" data-i="${i}">${I('file-down', 17, 'currentColor', 2.2)}PDF</button>` : ''}</div></div></div>`);
@@ -3895,7 +3905,7 @@ app.addEventListener('input', e => {
   if (e.target.matches('[data-fill]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; const F = fieldsOf(m), f = F[+e.target.dataset.fill]; if (!f) return;
     (m.fill = m.fill || {})[f.k] = e.target.value; const sc = e.target.closest('.screen'), bd = sc.querySelector('[data-dbody]'); if (bd) bd.innerHTML = bodyHTML(m);
     e.target.closest('.ds-f').classList.toggle('ok', !!e.target.value.trim()); const fn = sc.querySelector('[data-fn]'); if (fn) fn.textContent = `${F.filter(x => (m.fill[x.k] || '').trim()).length} / ${F.length}`; return; }
-  if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) { if (isPaper(m)) m.paper = e.target.innerText; else m.corps = e.target.innerText; } return; }
+  if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) { if (isPaper(m)) { const ps = [...e.target.children].filter(c => c.classList.contains('lp')); m.paper = ps.length ? ps.map(c => c.innerText.replace(/\n+$/, '')).join('\n\n') : e.target.innerText; } else m.corps = e.target.innerText; } return; }
   if (e.target.matches('[data-edit]')) {
     const k = e.target.dataset.edit, v = e.target.value;
     if (k === 'nom' || k === 'adr') S.prof[k] = v; else S.ov[S.doc + k] = v;
