@@ -341,3 +341,4 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Google Pay absent une fois : cause côté téléphone (le site et le serveur répondent bien). Réglages à vérifier donnés.
 - Boutons v2 : moins d'effets « IA » : violet net, liseré lumineux en haut, halo plus serré. Le bouton « Débloquer » était disproportionné : texte raccourci (« Débloquer ma solution »), une seule ligne, flèche dans une pastille ronde.
 - Rappel du fondateur : micro-entreprise APRÈS les premières ventes (stratégie vue avec son père, avocat). Noté dans CLAUDE.md et la feuille de route.
+- Boutons v3 : violet métallisé (bandes de lumière claires et foncées, comme du métal poli) à essayer. « Débloquer ma solution clé en main » remis (il tient à « clé en main ») : taille adaptée à l'écran, passe sur 2 lignes si le téléphone grossit le texte.
