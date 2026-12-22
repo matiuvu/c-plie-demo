@@ -2547,6 +2547,12 @@ function lkObj(d) { // objet de la lettre (aperçu verrouillé) : uniquement ce 
   if (r) return 'Dossier ' + String(r.valeur).slice(0, 28);
   const t = String(d.type || '').trim(); return t ? 'Votre ' + t.charAt(0).toLowerCase() + t.slice(1, 40) : 'Votre courrier';
 }
+const latePara = d => { // une date du courrier est passée : l'IA le dit, sinon le code le calcule
+  if (d.date_passee) return String(d.date_passee);
+  const p = pastDates(d); if (!p.length) return '';
+  const fd = x => new Date(x + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  return p.map(x => `${String(x.quoi || 'La date').replace(/^./, c => c.toUpperCase())} : ${fd(x.date)}`).join(' · ') + '. Ce qui est proposé doit partir d\'aujourd\'hui : la solution en tient compte.';
+};
 V.reel = () => {
   const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [];
   const org = String(d.organisme || '?'), col = ORGC[[...org].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
@@ -2565,6 +2571,7 @@ V.reel = () => {
       <h1 class="rl-title">${esc(String(d.titre || ''))}</h1>
       <div class="rl-tags">${urg ? `<span class="rl-urg ${urg[0]}"><i></i>${esc(rui('urg')[d.urgence])}</span>` : ''}${R.data ? sayBtnHTML('reel', 'rl-say') : ''}</div>
     </div>
+    ${latePara(d) ? `<div class="rl-risk rl-late"><i>${I('triangle-alert', 16, 'currentColor', 2.4)}</i><div><b>Date déjà passée</b><p>${esc(latePara(d))}</p></div></div>` : ''}
     ${gainCard(d, R)}
     ${shareGainBtn(d)}
     ${d.montant || d.date_limite ? `<div class="rl-facts">${d.montant ? fact(d.sens === 'recevoir' ? 'in' : d.sens === 'payer' ? 'out' : '', 'euro', sens, d.montant) : ''}${d.date_limite ? fact('dl', 'calendar-days', ui(8), d.date_limite) : ''}</div>` : ''}
@@ -3169,6 +3176,30 @@ function dPrint() {
   z.textContent = letterFull(m); window.print();
 }
 /* Après « Envoyer » : au retour dans l'appli, on propose de dire que c'est plié */
+/* Lettre prête pour une étape (autre destinataire que la lettre principale : greffe, service, employeur…) */
+function stLetterOf(i) {
+  const D = S.real && S.real.dossier, e = D && D.sol && (D.sol.etapes || [])[i], l = e && e.lettre; if (!l || !l.corps) return null;
+  const main = D.sol.message || {}, me = String(main.expediteur || '').trim();
+  const to = [l.destinataire, l.adresse_postale].filter(Boolean).join('\n');
+  const lieu = main.ville ? `À ${main.ville}, le ${DATE_FR()}` : `Le ${DATE_FR()}`;
+  const text = [me, to, lieu, l.objet ? 'Objet : ' + l.objet : '', fillDate(l.corps)].filter(Boolean).join('\n\n');
+  return { l, text, right: new Set([...to.split('\n'), lieu].map(x => x.trim()).filter(Boolean)) };
+}
+function stLetter(i) {
+  const x = stLetterOf(i); if (!x) return;
+  sheet(`<div class="stl"><div class="stl-hd"><span class="stl-ic">${I('file-text', 20, 'currentColor', 2.2)}</span><div><h3>Lettre prête</h3><p>${esc(String(x.l.destinataire || ''))}</p></div></div>
+    <div class="stl-paper" dir="ltr" lang="fr">${esc(x.text)}</div>
+    ${holes(x.text).length ? `<p class="stl-note">${I('pencil', 13, 'currentColor', 2.4)}Remplace les passages entre [crochets] avant d'envoyer.</p>` : ''}
+    <div class="stl-acts">${x.l.email ? `<button class="btn" data-act="dstlm" data-i="${i}">${I('mail', 18, '#fff', 2.2)}Envoyer par e-mail</button>` : `<button class="btn" data-act="dstlp" data-i="${i}">${I('file-down', 18, '#fff', 2.2)}Télécharger en PDF</button>`}
+    <div class="stl-2"><button class="btn ghost" data-act="dstlc" data-i="${i}">${I('copy', 17, 'currentColor', 2.2)}Copier</button>${x.l.email ? `<button class="btn ghost" data-act="dstlp" data-i="${i}">${I('file-down', 17, 'currentColor', 2.2)}PDF</button>` : ''}</div></div></div>`);
+}
+async function stLetterGo(a, i) {
+  const x = stLetterOf(i); if (!x) return;
+  if (a === 'dstlm') { location.href = `mailto:${x.l.email}?subject=${encodeURIComponent(x.l.objet || '')}&body=${encodeURIComponent(fillDate(x.l.corps))}`; return; }
+  if (a === 'dstlc') { try { await navigator.clipboard.writeText(x.text); toast('Lettre copiée.'); } catch (e) { toast('Copie impossible ici.', false); } return; }
+  const blob = letterPDF(x.text, x.right), name = pdfName(x.l), A = document.createElement('a');
+  A.href = URL.createObjectURL(blob); A.download = name; document.body.appendChild(A); A.click(); A.remove(); setTimeout(() => URL.revokeObjectURL(A.href), 60000); toast(duk('pdfReady'));
+}
 function dTried() { const D = S.real && S.real.dossier; if (!D || D.tried) return; D.tried = Date.now(); setTimeout(() => { if (S.screen === 'dossier' && !document.hidden) rerender(); }, 1200); }
 function dPlie() {
   closeSheet(); const R = S.real, d = (R && R.data) || {}, s = R && R.dossier && R.dossier.sol, x = R && R.dosId && dosGet(R.dosId);
@@ -3228,7 +3259,7 @@ V.dossier = () => {
         ${s.gain ? `<div class="ds-gain"><span>${I('trending-down', 15, 'currentColor', 2.6)}</span><b>${esc(String(s.gain))}</b></div>` : ''}
       </div>
     </div>
-    ${A(s.etapes).length ? `<h3 class="ds-h">${dui(6)}</h3><ol class="ds-plan">${A(s.etapes).map((e, i) => { const u = safeUrl(e.lien); return `<li style="--d:${i}"><span class="ds-dot" dir="ltr">${i + 1}</span><div>${e.quand ? `<em>${I(STEPI[e.type] || 'check', 12, 'currentColor', 2.6)}${esc(String(e.quand))}</em>` : ''}<b>${esc(String(e.titre || ''))}</b><p>${esc(String(e.detail || ''))}</p>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${I('external-link', 14, 'currentColor', 2.4)}${esc(u.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a>` : ''}</div></li>`; }).join('')}</ol>` : ''}
+    ${A(s.etapes).length ? `<h3 class="ds-h">${dui(6)}</h3><ol class="ds-plan">${A(s.etapes).map((e, i) => { const u = safeUrl(e.lien); return `<li style="--d:${i}"><span class="ds-dot" dir="ltr">${i + 1}</span><div>${e.quand ? `<em>${I(STEPI[e.type] || 'check', 12, 'currentColor', 2.6)}${esc(String(e.quand))}</em>` : ''}<b>${esc(String(e.titre || ''))}</b><p>${esc(String(e.detail || ''))}</p>${e.lettre && e.lettre.corps ? `<button class="ds-stl" data-act="dstl" data-i="${i}">${I('file-text', 15, 'currentColor', 2.3)}<span>Lettre prête${e.lettre.destinataire ? ' · ' + esc(String(e.lettre.destinataire).split(/\s[–—-]\s/).pop().slice(0, 40)) : ''}</span>${I('chevron-right', 15, 'currentColor', 2.4)}</button>` : ''}${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${I('external-link', 14, 'currentColor', 2.4)}${esc(u.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a>` : ''}</div></li>`; }).join('')}</ol>` : ''}
     ${A(s.documents).length ? `<h3 class="ds-h">${dui(7)}</h3><div class="ds-docs">${A(s.documents).map((x, i) => `<button class="ds-doc ${D.done[i] ? 'on' : ''}" data-act="ddoc" data-i="${i}"><span class="ds-box">${I('check', 14, '#fff', 3)}</span><span><b>${esc(String(x.nom || ''))}${x.obligatoire === false ? ` <small>(${duk('ifHave')})</small>` : ''}</b><small>${esc(String(x.detail || ''))}</small></span></button>`).join('')}</div>` : ''}
     ${m ? `<h3 class="ds-h">${dui(8)}</h3>
     <div class="ds-letter">
@@ -3751,6 +3782,8 @@ app.addEventListener('click', e => {
     case 'lpcopy': { const m = S.real.dossier.sol.message, t = lpAddr(m, ds.k); try { navigator.clipboard.writeText(t); } catch (e) {} b.classList.add('ok'); b.innerHTML = I('check', 15, 'currentColor', 2.6) + 'Copié'; return toast(ds.k === 'to' ? 'Adresse du destinataire copiée' : 'Ton adresse copiée'); }
     case 'dpdfshare': return checkHoles(() => { dTried(); dPdf('share'); });
     case 'dplie': return dPlie();
+    case 'dstl': return stLetter(+ds.i);
+    case 'dstlm': case 'dstlc': case 'dstlp': return stLetterGo(ds.act, +ds.i);
     case 'dnot': return closeSheet();
     case 'dprint': return checkHoles(dPrint);
     case 'dfill': { closeSheet(); const mk = app.querySelector('.screen:last-child .ds-body .ds-m'); if (mk) { mk.scrollIntoView({ block: 'center', behavior: 'smooth' }); const r = document.createRange(); r.selectNodeContents(mk); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); mk.closest('.ds-body').focus(); } return; }

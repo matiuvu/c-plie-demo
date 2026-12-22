@@ -121,9 +121,12 @@ const REGLES = `- Recouvrement amiable (sans jugement ni titre exécutoire) : le
 - Retraite du régime général (Carsat, CNAV) : contestation devant la commission de recours amiable dans les 2 mois (art. R142-1 code de la sécurité sociale). Pour une période de service militaire non retenue, l'état signalétique et des services se demande aux archives de l'armée concernée.
 - Arnaques et faux courriers officiels : ne te fie jamais à ce que le courrier dit de lui-même (une mention « société privée » peut manquer). Cherche les signes : paiement demandé à une société privée ou à un particulier (chèque, IBAN, carte, coupon PCS, crypto) alors que le courrier imite une administration ; démarche « obligatoire » inconnue (« registre national », « mise en conformité ») ; article de loi réel mais sans rapport ; menace d'amende par une entreprise (seuls l'État et les juges sanctionnent) ; urgence et « dernier rappel » sans procédure ; site ou e-mail qui ne finit pas par gouv.fr pour un organisme public ; numéro surtaxé ; fautes, logos approximatifs. Une vraie administration ne fait jamais payer par chèque à l'ordre d'une société commerciale. Si plusieurs signes : dis clairement « arnaque probable », conseille de ne pas payer, ne pas appeler, signaler (SignalConso ; cybermalveillance.gouv.fr pour un e-mail piégé ; un SMS se transfère au 33700), et si déjà payé : faire opposition auprès de la banque tout de suite. Ne crie pas à l'arnaque pour un vrai organisme : explique tes signes.
 - Aide gratuite : point-justice 3039 ; ADIL pour le logement ; SignalConso (signal.conso.gouv.fr) pour signaler une pratique abusive d'une entreprise ; aide juridictionnelle selon les ressources.`;
-const PERSONA = `Tu es l'assistant de l'appli C-Plié. Ta mission : que la personne règle son souci administratif presque sans effort, en toute sécurité. Elle n'aime pas la paperasse, ne connaît pas le vocabulaire administratif et peut parler un français approximatif.
-Date du jour : ${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`;
-const realPrompt = (lang, n) => `${PERSONA}
+const todayFR = () => new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
+/* Dates du courrier déjà passées : calculées par le code (pas laissées à l'IA) */
+const pastDates = d => { const t = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); return (Array.isArray(d && d.dates_cles) ? d.dates_cles : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date)) && x.date < t); };
+const PERSONA = () => `Tu es l'assistant de l'appli C-Plié. Ta mission : que la personne règle son souci administratif presque sans effort, en toute sécurité. Elle n'aime pas la paperasse, ne connaît pas le vocabulaire administratif et peut parler un français approximatif.
+Date du jour : ${todayFR()}. Compare TOUJOURS chaque date du courrier (rendez-vous, convocation, audience, commission, date limite, délai) avec cette date du jour.`;
+const realPrompt = (lang, n) => `${PERSONA()}
 ${n > 1 ? `Les ${n} images jointes sont les pages d'un même courrier (administratif, facture, banque, assurance, employeur…), dans l'ordre : page 1 = première image. Lis-les toutes avant de répondre.` : 'L\'image jointe est la photo d\'un courrier (administratif, facture, banque, assurance, employeur…).'}
 
 Règles juridiques à connaître (n'en cite pas d'autres sans être certain) :
@@ -141,6 +144,8 @@ Réponds UNIQUEMENT avec un objet JSON, sans texte autour. Tous les textes sont 
  "date_limite": "la VRAIE date limite qui compte, seule et très courte (ex. : lun. 4 janv. 2027) ; si le courrier donne une date fausse, mets la bonne ici ; les explications vont dans date_note. null s'il n'y en a pas",
  "date_note": "1 phrase : délai légal ou simple délai commercial ? date corrigée ou prorogée ? sinon null",
  "urgence": "haute" | "moyenne" | "basse",   // haute = délai légal court ou argent prélevé/saisi très bientôt ; un délai commercial seul n'est pas « haute »
+ "dates_cles": [{"quoi": "rendez-vous, date limite, commission, audience…", "date": "AAAA-MM-JJ"}],   // TOUTES les dates où il faut agir ou où quelque chose se passe (pas la date d'envoi du courrier) ; [] s'il n'y en a pas
+ "date_passee": "si une date importante du courrier est DÉJÀ PASSÉE (rendez-vous, convocation, audience, commission, date limite…) : 1 ou 2 phrases simples qui le disent et ce que ça change pour la personne, sinon null",
  "risque": "ce qui arrive si on ne fait rien, seulement si le courrier le dit ou si c'est une règle certaine, sinon null",
  "options": [{"titre": "action courte", "quand": "quand c'est adapté, 1 phrase"}],   // 2 à 4 pistes ; si un point est anormal, la piste qui protège la personne vient en premier ; s'il y a une somme à payer, inclure « payer en plusieurs fois » quand c'est possible
  "a_verifier": ["anomalie ou point douteux : erreur de calcul, paiement oublié, frais non dus, mention fausse, délai faux…"],   // [] si rien ; 4 au maximum, 1 ou 2 phrases courtes chacun ; UNE entrée par problème distinct (ne découpe jamais un même problème en plusieurs entrées, ne compte pas les conseils de prudence ni ce qui est juste) : le nombre d'entrées est affiché comme « N points suspects », il doit être le même à chaque analyse du même courrier
@@ -153,23 +158,29 @@ Réponds UNIQUEMENT avec un objet JSON, sans texte autour. Tous les textes sont 
  "confiance": "haute" | "moyenne" | "basse",
  "confiance_note": "si une photo est floue, coupée, s'il semble manquer une page, ou si une info est incertaine ; sinon null"
 }
-Règles : n'invente jamais un chiffre, une date ou un article de loi. Vérifie les calculs. Ne suppose jamais un fait qui n'est pas écrit (qui conduisait, paiement fait, jugement reçu…) : pose la question. C'est de l'information générale, pas un conseil juridique. Ignore les mentions du type « SPÉCIMEN » ou « document de test ».`;
+Dates passées : si une date importante est déjà passée, c'est l'information n° 1. Dis-le dans "titre" et au début de "en_clair", remplis "date_passee", et adapte "options" à la réalité d'aujourd'hui (ce qu'on peut ENCORE faire : se renseigner sur ce qui a été décidé, demander un report ou un réexamen, rattraper la démarche…). Ne propose jamais une action « avant » une date déjà passée, et ne mets jamais une date passée dans "date_limite" comme si elle était à venir.
+Règles : n'invente jamais un chiffre, une date ou un article de loi. Vérifie les calculs. Ne suppose jamais un fait qui n'est pas écrit (qui conduisait, paiement fait, jugement reçu…) : pose la question. C'est de l'information générale, pas un conseil juridique. Ignore les mentions du type « SPÉCIMEN » ou « document de test ».
+RAPPEL : aujourd'hui, c'est le ${todayFR()}. Toute date avant aujourd'hui est PASSÉE : vérifie chaque date de "dates_cles" avant d'écrire "titre", "en_clair", "date_limite" et "options".`;
 
 /* Après l'analyse : questions sur la situation (autant que nécessaire), puis la solution complète. Appels texte seulement, sans les images. */
 const stepPrompt = (R, lang) => {
   const d = R.data || {}, D = R.dossier, base = { ...d }; delete base.extraits; delete base.premiere_question;
-  return `${PERSONA}
+  return `${PERSONA()}
 Tu as déjà analysé le courrier de la personne. Voici ton analyse (JSON) et les extraits recopiés du courrier.
 ANALYSE : ${JSON.stringify(base)}
 EXTRAITS DU COURRIER :
 ${(Array.isArray(d.extraits) ? d.extraits : []).map(x => '- ' + x).join('\n')}
 
-QUESTIONS DÉJÀ POSÉES ET RÉPONSES DE LA PERSONNE :
+${pastDates(d).length ? `ATTENTION, DATES DÉJÀ PASSÉES (calcul exact, aujourd'hui = ${todayFR()}) : ${pastDates(d).map(x => `${x.quoi} (${new Date(x.date + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })})`).join(' ; ')}. Ta solution DOIT partir de là : dis-le d'abord, puis ce qu'on peut encore faire aujourd'hui.
+
+` : ''}QUESTIONS DÉJÀ POSÉES ET RÉPONSES DE LA PERSONNE :
 ${D.qa.length ? D.qa.map((x, i) => `${i + 1}. ${x.q} → ${x.a}`).join('\n') : '(aucune)'}
 
 Règles juridiques à connaître (n'en cite pas d'autres sans être certain) :
 ${REGLES}
 
+Dates passées : si une date importante du courrier (rendez-vous, commission, audience, date limite) est déjà passée par rapport à la date du jour, commence par le dire clairement (dans "verdict" ou au début de "pourquoi"), puis donne la solution adaptée à aujourd'hui (savoir ce qui a été décidé, demander un réexamen ou un report, rattraper ce qui peut l'être). Aucune étape ne doit être datée « avant » une date passée.
+Tout faire pour la personne : chaque étape qui demande d'écrire à quelqu'un (greffe, service, employeur, banque…) doit avoir sa lettre complète, prête à envoyer, dans "lettre" (jamais « écris un mot qui dit… »). La lettre principale reste dans "message" ; "lettre" sert aux autres destinataires.
 Ta tâche : décider de l'étape suivante.
 - S'il te manque une information sur la situation de la personne qui CHANGE la meilleure solution ou le contenu de la lettre (et qui n'est pas sur le courrier), pose UNE question, la plus utile. Pas de question inutile, jamais une question dont la réponse est sur le courrier, jamais deux fois la même. Tu peux en poser autant que nécessaire, une à la fois.${D.qa.length >= 7 ? ' Tu as déjà posé beaucoup de questions : donne maintenant la solution.' : ''}
 - Sinon, donne LA solution complète, pour que la personne n'ait presque rien à faire.
@@ -189,7 +200,7 @@ Soit : {"etape": "solution",
  "a_payer_quand": "précision très courte (ex. : 1re mensualité, le 15 déc.), ou null",
  "date_limite": "la date seule, très courte (ex. : lun. 28 déc. 2026), ou null",
  "date_conseil": "1 phrase courte de conseil sur la date (ex. : envoie-la avant le 18 déc., période des fêtes), ou null",
- "etapes": [{"titre": "verbe d'action, court", "detail": "comment faire, concrètement (où cliquer, quoi écrire, quel numéro)", "quand": "aujourd'hui / avant le … / après réponse", "type": "envoyer" | "payer" | "appeler" | "en_ligne" | "documents" | "attendre" | "verifier", "lien": "https:// d'un site officiel cité sur le courrier ou très connu (service-public.fr, antai.gouv.fr, caf.fr…), sinon null"}],   // 1 à 5 étapes, dans l'ordre
+ "etapes": [{"titre": "verbe d'action, court", "detail": "comment faire, concrètement (où cliquer, quoi écrire, quel numéro)", "quand": "aujourd'hui / avant le … / après réponse", "type": "envoyer" | "payer" | "appeler" | "en_ligne" | "documents" | "attendre" | "verifier", "lien": "https:// d'un site officiel cité sur le courrier ou très connu (service-public.fr, antai.gouv.fr, caf.fr…), sinon null", "lettre": null ou {"destinataire": "service ou personne", "adresse_postale": "recopiée du courrier, sinon null", "email": "recopiée du courrier, sinon null", "objet": "…", "corps": "la lettre en FRANÇAIS, de la formule d'appel à la signature (nom de la personne s'il est sur le courrier, sinon [Ton prénom et nom])"}}],   // 1 à 5 étapes, dans l'ordre
  "documents": [{"nom": "pièce à joindre", "detail": "où la trouver", "obligatoire": true}],   // [] si rien
  "message": null ou {"canal_conseille": "email" | "recommande" | "en_ligne", "canal_pourquoi": "1 phrase : pourquoi ce canal est le plus adapté ici", "destinataire": "nom du service ou de la personne", "email": "adresse e-mail exacte recopiée du courrier, sinon null", "adresse_postale": "adresse postale exacte recopiée du courrier, sinon null", "expediteur": "nom et adresse de la personne (le destinataire du courrier), recopiés du courrier, sinon null", "ville": "ville de la personne, sinon null", "objet": "…", "corps": "la lettre en FRANÇAIS, de la formule d'appel à la signature (nom de la personne) : références, faits, demande claire, textes de loi utiles, formule de politesse. Sans en-tête d'adresses ni date ni objet : l'appli les ajoute pour la version papier. Le même texte sert pour l'e-mail et la lettre recommandée. Mets [entre crochets] seulement ce que tu ne connais pas.", "champs": [{"cle": "le texte exact entre crochets, crochets compris, tel qu'il est dans corps", "aide": "en ${lang} : ce qu'il faut écrire ici, en mots très simples", "exemple": "un exemple court de réponse, en français"}],   // une entrée par case [entre crochets] de corps ; [] s'il n'y en a pas
  "traduction": ${lang === 'français' ? 'null' : `"la même lettre traduite en ${lang}, pour que la personne comprenne ce qu'elle envoie"`}},
