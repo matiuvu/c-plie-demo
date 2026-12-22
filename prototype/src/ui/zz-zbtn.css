@@ -1,38 +1,46 @@
-/* ---------- Boutons « pro » (22 déc. 2026) : violet électrique, relief verre, halo ; secondaire en verre avec liseré dégradé du logo ---------- */
+/* ---------- Boutons « pro » v2 (22 déc. 2026) : violet électrique net, liseré lumineux en haut, halo serré ; secondaire en verre avec liseré dégradé du logo ---------- */
 html body .btn.btn:not(.ghost):not(:disabled):not(.aw-cta):not(.off){
   border-radius:999px!important;min-height:56px;
-  background:radial-gradient(120% 140% at 50% -40%,#B49BFF 0%,rgba(180,155,255,0) 55%),linear-gradient(180deg,#8457FF 0%,#6A2EFF 52%,#5518F0 100%)!important;
-  color:#fff!important;font:700 16px/1.2 'Plus Jakarta Sans',system-ui,sans-serif!important;letter-spacing:-.01em;
-  text-shadow:0 1px 1px rgba(40,0,120,.35);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(35,0,120,.35),0 0 0 1px rgba(98,40,255,.9),0 10px 26px -8px rgba(106,46,255,.75),0 2px 6px -2px rgba(60,10,180,.5)!important;
-  filter:none;transition:transform .16s cubic-bezier(.3,1.4,.5,1),box-shadow .2s,filter .2s}
+  background:linear-gradient(180deg,#8150FF 0%,#6229FF 55%,#561BF7 100%)!important;
+  color:#fff!important;font:700 16px/1.2 'Plus Jakarta Sans',system-ui,sans-serif!important;letter-spacing:-.012em;text-shadow:none;
+  box-shadow:0 1px 1px rgba(30,0,110,.35),0 6px 14px -6px rgba(86,27,247,.55),0 16px 34px -14px rgba(98,41,255,.7)!important;
+  filter:none;transition:transform .16s cubic-bezier(.3,1.4,.5,1),filter .2s}
 html.dark body .btn.btn:not(.ghost):not(:disabled):not(.aw-cta):not(.off){
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(35,0,120,.35),0 0 0 1px rgba(150,115,255,.55),0 12px 34px -8px rgba(120,70,255,.9),0 0 46px -12px rgba(140,100,255,.7)!important}
-/* reflet qui traverse le bouton de temps en temps */
+  box-shadow:0 1px 1px rgba(0,0,0,.5),0 8px 18px -8px rgba(98,41,255,.8),0 0 40px -14px rgba(140,100,255,.85)!important}
+/* liseré : lumineux en haut, qui s'efface vers le bas (style verre poli) */
+html body .btn.btn:not(.ghost):not(:disabled):not(.aw-cta):not(.off)::before{
+  content:''!important;display:block!important;position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.12) 45%,rgba(255,255,255,.04))!important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transform:none!important;animation:none!important}
+/* lumière douce en haut + reflet qui traverse de temps en temps */
 html body .btn.btn:not(.ghost):not(:disabled):not(.aw-cta):not(.off)::after{
   content:''!important;display:block!important;position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.34) 50%,transparent 65%)!important;
-  background-size:250% 100%!important;background-repeat:no-repeat!important;background-position:130% 0;transform:none!important;width:auto!important;left:0!important;top:0!important;bottom:0!important;
-  animation:zbSh 5s ease-in-out 1.2s infinite!important}
-@keyframes zbSh{0%,72%{background-position:130% 0}100%{background-position:-30% 0}}
-html body .btn.btn:not(.ghost):not(:disabled):not(.aw-cta):not(.off)::before{display:none!important}
-html body .btn.btn:not(.ghost):not(:disabled):not(.aw-cta):not(.off):active{transform:scale(.965);filter:brightness(1.08)}
-html body .btn.btn:not(.ghost):not(:disabled):not(.aw-cta):not(.off) svg{filter:drop-shadow(0 1px 1px rgba(40,0,120,.35))}
+  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.26) 50%,transparent 62%) no-repeat,radial-gradient(90% 70% at 50% -20%,rgba(255,255,255,.22),transparent 70%)!important;
+  background-size:260% 100%,100% 100%!important;background-position:130% 0,0 0;transform:none!important;width:auto!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
+  animation:zbSh 6s ease-in-out 1.4s infinite!important}
+@keyframes zbSh{0%,75%{background-position:130% 0,0 0}100%{background-position:-30% 0,0 0}}
+html body .btn.btn:not(.ghost):not(:disabled):not(.aw-cta):not(.off):active{transform:scale(.965);filter:brightness(1.1)}
+
+/* gros bouton « Débloquer » (2 lignes) : texte proportionné, flèche dans une pastille ronde */
+html body .rl-screen .btn.rl-cta.rl-cta{min-height:64px;padding:9px 9px 9px 22px}
+.rl-screen.v8 .rl-cta .rc-t b,.rl-screen .rl-cta .rc-t b{font:700 16px/1.2 'Plus Jakarta Sans',sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rl-screen .rl-cta .rc-t small{font:600 12.5px/1.2 'Plus Jakarta Sans',sans-serif!important;color:rgba(255,255,255,.78)!important;white-space:nowrap}
+.rl-screen .rl-cta .rc-go{width:46px!important;height:46px!important;border-radius:50%!important;background:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.14)!important;position:relative;z-index:2}
 
 /* secondaire : verre + liseré dégradé (violet → menthe du logo) */
 html body .btn.btn.ghost:not(:disabled){
   position:relative;border-radius:999px!important;min-height:54px;
-  background:rgba(255,255,255,.72)!important;color:#4A1BE0!important;
-  font:700 15.5px/1.2 'Plus Jakarta Sans',system-ui,sans-serif!important;letter-spacing:-.01em;
-  box-shadow:0 8px 22px -14px rgba(74,27,224,.45)!important}
+  background:rgba(255,255,255,.8)!important;color:#4A1BE0!important;
+  font:700 15.5px/1.2 'Plus Jakarta Sans',system-ui,sans-serif!important;letter-spacing:-.012em;
+  box-shadow:0 6px 18px -12px rgba(74,27,224,.4)!important}
 html body .btn.btn.ghost:not(:disabled)::after{
   content:''!important;display:block!important;position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
   background:linear-gradient(110deg,#9C85FF,#6A2EFF 45%,#3EF0B0)!important;
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:none!important;transform:none!important;opacity:.85}
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:none!important;transform:none!important;opacity:.8}
 html.dark body .btn.btn.ghost:not(:disabled){
-  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03))!important;color:#F1EDFF!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 26px -16px rgba(0,0,0,.8)!important;backdrop-filter:blur(10px)}
-html.dark body .btn.btn.ghost:not(:disabled)::after{opacity:.7}
+  background:rgba(255,255,255,.05)!important;color:#F1EDFF!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important}
+html.dark body .btn.btn.ghost:not(:disabled)::after{opacity:.6}
 html.dark body .btn.btn.ghost:not(:disabled) svg{stroke:#C9BAFF}
 html body .btn.btn.ghost:not(:disabled):active{transform:scale(.965);filter:none}
 

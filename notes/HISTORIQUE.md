@@ -339,3 +339,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Il trouvait les boutons violets « trop IA, simples ». Nouveau style partout (ui/zz-zbtn.css) : pilule, violet électrique plus vif avec relief (reflet en haut, ombre en bas, halo), reflet qui traverse toutes les 5 s. Boutons secondaires : verre + liseré dégradé du logo (violet → menthe).
 - Il a validé l'écran « plié » (après paiement et après envoi de la lettre).
 - Google Pay absent une fois : cause côté téléphone (le site et le serveur répondent bien). Réglages à vérifier donnés.
+- Boutons v2 : moins d'effets « IA » : violet net, liseré lumineux en haut, halo plus serré. Le bouton « Débloquer » était disproportionné : texte raccourci (« Débloquer ma solution »), une seule ligne, flèche dans une pastille ronde.
+- Rappel du fondateur : micro-entreprise APRÈS les premières ventes (stratégie vue avec son père, avocat). Noté dans CLAUDE.md et la feuille de route.

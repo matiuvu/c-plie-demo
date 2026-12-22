@@ -26,6 +26,7 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
   - **1,99 €** par courrier ; abonnement Premium **4,99 €/mois** (le fondateur hésite avec 6,99 € : prix à confirmer).
   - **Rien d'offert** (décision du 12 déc. 2026 : le gratuit baisse la conversion). Seule l'analyse reste gratuite.
   - La démo (courriers fictifs) montre la solution débloquée, avec un bouton « Voir la solution (démo gratuite) ».
+  - **Stratégie validée avec son père (avocat) : la micro-entreprise se crée APRÈS les premières ventes** (« pas de vente, pas d'entreprise »). Ne plus la proposer comme première étape.
 - **Ressort de vente** : on montre le danger (l'argent perdu, la majoration), puis la solution, qui est verrouillée derrière Premium. Le gain doit sauter aux yeux (« Tu allais payer 69 € de trop »).
 
 ## Règles non négociables
