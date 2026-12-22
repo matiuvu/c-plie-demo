@@ -3053,11 +3053,13 @@ function normMsg(m) { // e-mail ET recommandé toujours possibles ; l'IA dit leq
   return m;
 }
 const isPaper = m => m.mode === 'paper';
+/* Bloc d'adresse : une info par ligne (nom, rue, code postal + ville), comme sur une vraie enveloppe */
+const blk = t => String(t || '').split('\n').flatMap(l => l.includes(',') ? l.split(/\s*,\s+/) : [l]).flatMap(l => l.split(/\s+(?=\d{5}\s+\S)/)).map(l => l.trim()).filter(Boolean).join('\n');
 function paperText(m) { // version papier : en-têtes ajoutés par l'appli autour du même texte
   if (m.paper != null) return m.paper;
   const c = fillDate(m.corps);
   if (/^\s*objet\s*:/im.test(c)) return m.paper = c; // ancienne réponse, déjà complète
-  return m.paper = [String(m.expediteur || '[Ton prénom et nom]\n[Ton adresse]').trim(), [m.destinataire, m.postale || '[Adresse postale]'].filter(Boolean).join('\n'),
+  return m.paper = [blk(m.expediteur || '[Ton prénom et nom]\n[Ton adresse]'), blk([m.destinataire, m.postale || '[Adresse postale]'].filter(Boolean).join('\n')),
     `À ${m.ville || '[ta ville]'}, le ${DATE_FR()}`, m.conseil === 'recommande' || m.mode === 'paper' ? 'Lettre recommandée avec avis de réception' : '', m.objet ? 'Objet : ' + m.objet : '', c].filter(Boolean).join('\n\n');
 }
 const rawText = m => isPaper(m) ? paperText(m) : fillDate(m.corps);
@@ -3081,7 +3083,7 @@ const bodyHTML = m => {
   return rawText(m).replace(/\r/g, '').split(/\n\s*\n/).map(p => {
     const ls = p.split('\n'), first = ls.find(l => l.trim()) || '';
     const cls = /^\s*objet\s*:/i.test(first) ? 'lp-obj' : /^\s*lettre recommandée/i.test(first) ? 'lp-rec' : first && right(first) ? (R.sig && applyFill(m, first).trim() === R.sig ? 'lp-r lp-sig' : 'lp-r') : '';
-    return `<div class="lp ${cls}">${markHTML(m, p)}</div>`;
+    return `<div class="lpar ${cls}">${markHTML(m, p)}</div>`;
   }).join('');
 };
 function fillHTML(m, R) {
@@ -3145,7 +3147,7 @@ function letterPDF(text, right) { // right : lignes à placer dans la colonne de
 const letterFull = m => applyFill(m, paperText(m));
 function letterRight(m) { // destinataire, « À …, le … » et signature à droite (norme courante des lettres françaises, fenêtre d'enveloppe à droite)
   const R = new Set(), full = letterFull(m), paras = full.split('\n');
-  [m.destinataire, m.postale || m.adresse_postale].filter(Boolean).forEach(b => String(b).split('\n').forEach(l => l.trim() && R.add(applyFill(m, l).trim())));
+  [m.destinataire, m.postale || m.adresse_postale].filter(Boolean).forEach(b => [String(b), blk(b)].forEach(x => x.split('\n').forEach(l => l.trim() && R.add(applyFill(m, l).trim()))));
   paras.forEach(l => { if (/^\s*À .+, le /.test(l)) R.add(l.trim()); });
   const i = paras.map(l => /salutations|agréer|sentiments/i.test(l)).lastIndexOf(true);
   if (i >= 0) paras.slice(i + 1).forEach(l => { if (!l.trim()) return; if (!R.sig) R.sig = l.trim(); R.add(l.trim()); });
@@ -3189,8 +3191,8 @@ function dPrint() {
 /* Lettre prête pour une étape (autre destinataire que la lettre principale : greffe, service, employeur…) */
 function stLetterOf(i) {
   const D = S.real && S.real.dossier, e = D && D.sol && (D.sol.etapes || [])[i], l = e && e.lettre; if (!l || !l.corps) return null;
-  const main = D.sol.message || {}, me = String(main.expediteur || '').trim();
-  const to = [l.destinataire, l.adresse_postale].filter(Boolean).join('\n');
+  const main = D.sol.message || {}, me = blk(main.expediteur);
+  const to = blk([l.destinataire, l.adresse_postale].filter(Boolean).join('\n'));
   const lieu = main.ville ? `À ${main.ville}, le ${DATE_FR()}` : `Le ${DATE_FR()}`;
   const text = [me, to, lieu, l.objet ? 'Objet : ' + l.objet : '', fillDate(l.corps)].filter(Boolean).join('\n\n');
   return { l, text, right: new Set([...to.split('\n'), lieu].map(x => x.trim()).filter(Boolean)) };
@@ -3198,7 +3200,7 @@ function stLetterOf(i) {
 function stLetter(i) {
   const x = stLetterOf(i); if (!x) return;
   sheet(`<div class="stl"><div class="stl-hd"><span class="stl-ic">${I('file-text', 20, 'currentColor', 2.2)}</span><div><h3>Lettre prête</h3><p>${esc(String(x.l.destinataire || ''))}</p></div></div>
-    <div class="stl-paper" dir="ltr" lang="fr">${x.text.split(/\n\s*\n/).map(p => { const f = (p.split('\n')[0] || '').trim(); return `<div class="lp ${/^objet\s*:/i.test(f) ? 'lp-obj' : x.right.has(f) ? 'lp-r' : ''}">${esc(p)}</div>`; }).join('')}</div>
+    <div class="stl-paper" dir="ltr" lang="fr">${x.text.split(/\n\s*\n/).map(p => { const f = (p.split('\n')[0] || '').trim(); return `<div class="lpar ${/^objet\s*:/i.test(f) ? 'lp-obj' : x.right.has(f) ? 'lp-r' : ''}">${esc(p)}</div>`; }).join('')}</div>
     ${holes(x.text).length ? `<p class="stl-note">${I('pencil', 13, 'currentColor', 2.4)}Remplace les passages entre [crochets] avant d'envoyer.</p>` : ''}
     <div class="stl-acts">${x.l.email ? `<button class="btn" data-act="dstlm" data-i="${i}">${I('mail', 18, '#fff', 2.2)}Envoyer par e-mail</button>` : `<button class="btn" data-act="dstlp" data-i="${i}">${I('file-down', 18, '#fff', 2.2)}Télécharger en PDF</button>`}
     <div class="stl-2"><button class="btn ghost" data-act="dstlc" data-i="${i}">${I('copy', 17, 'currentColor', 2.2)}Copier</button>${x.l.email ? `<button class="btn ghost" data-act="dstlp" data-i="${i}">${I('file-down', 17, 'currentColor', 2.2)}PDF</button>` : ''}</div></div></div>`);
@@ -3905,7 +3907,7 @@ app.addEventListener('input', e => {
   if (e.target.matches('[data-fill]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; const F = fieldsOf(m), f = F[+e.target.dataset.fill]; if (!f) return;
     (m.fill = m.fill || {})[f.k] = e.target.value; const sc = e.target.closest('.screen'), bd = sc.querySelector('[data-dbody]'); if (bd) bd.innerHTML = bodyHTML(m);
     e.target.closest('.ds-f').classList.toggle('ok', !!e.target.value.trim()); const fn = sc.querySelector('[data-fn]'); if (fn) fn.textContent = `${F.filter(x => (m.fill[x.k] || '').trim()).length} / ${F.length}`; return; }
-  if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) { if (isPaper(m)) { const ps = [...e.target.children].filter(c => c.classList.contains('lp')); m.paper = ps.length ? ps.map(c => c.innerText.replace(/\n+$/, '')).join('\n\n') : e.target.innerText; } else m.corps = e.target.innerText; } return; }
+  if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) { if (isPaper(m)) { const ps = [...e.target.children].filter(c => c.classList.contains('lpar')); m.paper = ps.length ? ps.map(c => c.innerText.replace(/\n+$/, '')).join('\n\n') : e.target.innerText; } else m.corps = e.target.innerText; } return; }
   if (e.target.matches('[data-edit]')) {
     const k = e.target.dataset.edit, v = e.target.value;
     if (k === 'nom' || k === 'adr') S.prof[k] = v; else S.ov[S.doc + k] = v;
