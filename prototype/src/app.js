@@ -2503,6 +2503,11 @@ function radarReal(d) { // vraie amende radar : compteur + lieu sur Maps
   return `<div class="rl-sec rl-radar"><h3 class="rl-h"><span class="rl-hn">${I('gauge', 15, 'currentColor', 2.4)}</span>Ton excès de vitesse</h3><div class="rd-dash">${speedo(R)}</div>
     ${pts > 0 || lieu ? `<div class="rd-row">${pts > 0 ? `<div class="rd-pts"><b dir="ltr">−${pts}</b><span>point${pts > 1 ? 's' : ''} sur ton permis si tu paies</span></div>` : ''}${lieu ? `<a class="rd-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lieu)}" target="_blank" rel="noopener"><i class="rd-pin">${I('map-pin', 18, '#fff', 2.2)}</i><span><b>Voir le lieu sur Maps</b><small>${esc(lieu)}</small></span>${I('external-link', 15, 'currentColor', 2.2)}</a>` : ''}</div>` : ''}</div>`;
 }
+function lkObj(d) { // objet de la lettre (aperçu verrouillé) : uniquement ce que l'analyse a lu, rien d'inventé
+  const r = (Array.isArray(d.references) ? d.references : []).find(x => x && x.valeur && /r[ée]f|dossier|n°|num[ée]ro|contrat|avis/i.test(String(x.nom || '')));
+  if (r) return 'Dossier ' + String(r.valeur).slice(0, 28);
+  const t = String(d.type || '').trim(); return t ? 'Votre ' + t.charAt(0).toLowerCase() + t.slice(1, 40) : 'Votre courrier';
+}
 V.reel = () => {
   const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [];
   const org = String(d.organisme || '?'), col = ORGC[[...org].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
@@ -2529,7 +2534,7 @@ V.reel = () => {
     ${d.risque ? `<div class="rl-risk"><i>${I('triangle-alert', 16, 'currentColor', 2.4)}</i><div><b>${ui(1)}</b><p>${esc(String(d.risque))}</p></div></div>` : ''}
     ${opts.length ? `<div class="rl-sec">${sec(0, 'route', ui(2))}<ol class="rl-opts">${opts.map((o, i) => `<li class="rl-opt"><span>${i + 1}</span><div><b>${esc(String(o.titre || ''))}</b>${o.quand ? `<small>${esc(String(o.quand))}</small>` : ''}</div></li>`).join('')}</ol></div>` : ''}
     ${R.data && locked ? `<button class="rl-lock" data-act="regler">
-      <span class="lk-win" aria-hidden="true"><span class="lk-paper"><span class="lk-to"><small>À l'attention de</small><b>${esc(org)}</b></span><span class="lk-obj"><small>Objet :</small><i></i></span><i></i><i></i><i></i><i></i><i></i><u></u></span><span class="lk-glass"></span><span class="lk-pad">${I('lock', 18, '#fff', 2.4)}</span></span>
+      <span class="lk-win lk-v2" aria-hidden="true"><span class="lk-paper"><span class="lk-to"><small>À l'attention de</small><b>${esc(org)}</b></span><span class="lk-obj"><small>Objet :</small><b>${esc(lkObj(d))}</b></span><span class="lk-hi">Madame, Monsieur,</span><span class="lk-ty"><span>Je fais suite à votre courrier</span></span><i></i><i></i><i></i><u></u></span><span class="lk-glass"></span><span class="lk-pad">${I('lock', 18, '#fff', 2.4)}</span></span>
       <span class="lk-t"><small>${gui('sol')}</small><b>${rui('lockT')}</b>
         <span class="lk-list">${rui('lk').map(x => `<span>${I('check', 13, 'currentColor', 3)}${x}</span>`).join('')}</span>
         <em>${I(freeDemo(R) ? 'sparkles' : 'lock', 13, 'currentColor', 2.4)}${freeDemo(R) ? gui('demoFree') : rui('price2')}</em></span>
