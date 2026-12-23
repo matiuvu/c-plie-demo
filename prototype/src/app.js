@@ -1393,9 +1393,10 @@ V.regle = () => {
 const fmtS = d => `${d.getDate() === 1 ? '1er' : d.getDate()} ${MOIS[d.getMonth()]}`; // « 2 janv. »
 const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 function docRow(id, v8) {
-  const d = DOCS[id];
+  const d = DOCS[id], ex = dosGet('ex-' + id);
   let badge;
-  if (S.sent[id]) badge = `<span class="pill green">${S.sent[id]}</span>`;
+  if (ex && ex.st !== 'todo') badge = `<span class="pill ${ex.st === 'done' ? 'green' : 'u-calm'}">${DOS_ST[ex.st][0]}</span>`;
+  else if (S.sent[id]) badge = `<span class="pill green">${S.sent[id]}</span>`;
   else if (id === 'recouv') badge = `<span class="pill green">−69 €</span>`;
   else if (d.sens === 'recevoir') badge = `<span class="pill green">+${fmtE(d.amount)}</span>`;
   else { const n = daysLeft(d.deadline); badge = `<span class="pill ${n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm'}">J-${n}</span>`; }
@@ -1405,13 +1406,13 @@ function docRow(id, v8) {
 const urgC = n => n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm';
 /* ---------- Mes vrais courriers : mémoire locale (zone accueil) ----------
    Un RÉSUMÉ par vraie analyse, gardé seulement sur ce téléphone (localStorage 'cplie-dossiers').
-   Jamais l'image, jamais le texte du courrier. Pas pour les démos (S.real.demo) ni le banc d'essai.
+   L'image n'y est pas (voir docDB, seulement si la personne le veut). Les démos vont à part (EX_K) ; jamais le banc d'essai.
    Statut : todo (à traiter) → ready (réponse prête) → done (réglé, mis par la personne). */
 const DOS_K = 'cplie-dossiers';
 const NOW0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }; // le vrai jour (les exemples restent au 5 déc. fictif)
 function dosAll() { try { const a = JSON.parse(localStorage.getItem(DOS_K) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id) : []; } catch (e) { return []; } }
 function dosPut(a) { try { localStorage.setItem(DOS_K, JSON.stringify(a.slice(0, 200))); } catch (e) {} }
-/* La réponse complète (analyse, questions, solution, lettre modifiée) : rangée à part, sur ce téléphone, jamais la photo */
+/* La réponse complète (analyse, questions, solution, lettre modifiée) : rangée à part, sur ce téléphone */
 const REP_K = 'cplie-rep';
 function repAll() { try { const o = JSON.parse(localStorage.getItem(REP_K) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
 const repGet = id => repAll()[id] || null;
@@ -1420,9 +1421,9 @@ function repPut(o) { // 60 courriers au plus ; si le téléphone manque de place
   for (;;) { try { localStorage.setItem(REP_K, JSON.stringify(o)); return; } catch (e) { if (k.length < 2) return; delete o[k.pop()]; } }
 }
 function repSave(R) {
-  if (!R || R.demo || R.bench || !R.dosId || !R.data || !dosGet(R.dosId)) return;
+  if (!R || R.bench || !R.dosId || !R.data || !dosGet(R.dosId)) return;
   const o = repAll(), old = o[R.dosId] || {}, D = R.dossier, keep = D && (D.sol || D.cur || D.qa.length);
-  o[R.dosId] = { t: Date.now(), lang: R.lang, data: R.data, paid: R.paid || old.paid ? 1 : 0, dossier: keep ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false } : old.dossier || null };
+  o[R.dosId] = { t: Date.now(), lang: R.lang, demo: R.demo || undefined, data: R.data, paid: R.paid || old.paid ? 1 : 0, dossier: keep ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false } : old.dossier || null };
   repPut(o);
 }
 function ansState(x) { // que peut-on rouvrir pour ce courrier ? 'sol' (réponse prête), 'data' (analyse seule), '' (rien de gardé)
@@ -1431,15 +1432,52 @@ function ansState(x) { // que peut-on rouvrir pour ce courrier ? 'sol' (réponse
 }
 function openAnswer(x) { // depuis la fiche : la réponse toute prête, en un toucher
   const r = repGet(x.id), live = S.real && S.real.dosId === x.id && S.real.data;
-  if (!live && r) { realFree(); S.real = { data: r.data, lang: r.lang || 'fr', dosId: x.id, dosH: x.h, pages: [], seen: true, paid: !!r.paid, solSaved: r.dossier && r.dossier.sol, dossier: r.dossier && (r.dossier.sol || r.dossier.cur) ? { ...r.dossier, err: null, busy: false } : null }; }
+  if (!live && r) { realFree(); S.real = { data: r.data, lang: r.lang || 'fr', demo: r.demo || undefined, dosId: x.id, dosH: x.h || '', pages: [], seen: true, paid: !!r.paid, solSaved: r.dossier && r.dossier.sol, dossier: r.dossier && (r.dossier.sol || r.dossier.cur) ? { ...r.dossier, err: null, busy: false } : null }; }
   else if (live && r && r.dossier && r.dossier.sol && !S.real.dossier) S.real.dossier = { ...r.dossier, err: null, busy: false };
-  else if (!live) return sheet(`<div class="sh-ic">${I('scan-line', 24, '#6A3DFF', 2.2)}</div><h3>Rescanne ce courrier une fois</h3><p>Il date d'avant la mise à jour : seule sa fiche était gardée. Après, ta réponse restera ici, à portée de doigt.</p><button class="btn" data-act="close" data-go="scan">${I('camera', 19, '#fff', 2.2)}Rescanner</button>`);
+  else if (!live) return sheet(`<div class="sh-ic">${I('scan-line', 24, '#6A3DFF', 2.2)}</div><h3>Tu as encore ce courrier ?</h3><p>Il date d'avant la mise à jour : seule sa fiche était gardée.</p><button class="btn" data-act="close" data-go="scan">${I('camera', 19, '#fff', 2.2)}Oui, je le rescanne</button><button class="btn ghost" data-dosact="nodoc">Non, je continue sans</button><p class="small">Sans le courrier, l'IA part de ta fiche et te pose plus de questions.</p>`);
+  const R0 = S.real; if (!R0.pages.length && (x.doc || x.demo)) docPages(x).then(P => { if (S.real !== R0 || !P.length) return; R0.pages = P.map(p => ({ blob: p.blob, quad: p.quad || undefined, url: URL.createObjectURL(p.blob) })); if (S.screen === 'reel') rerender(); });
   const R = S.real; if (R.dossier && (R.dossier.sol || R.dossier.cur || R.dossier.busy)) return go('dossier', 1);
   return S.premium || R.paid ? openDossier() : go('reel', 1);
 }
+function openNoDoc(x) { // le papier est perdu : on repart de ce que dit la fiche, l'IA demande le reste
+  realFree(); S.real = { lang: x.lang || 'fr', dosId: x.id, dosH: x.h || '', pages: [], seen: true, dossier: null, data: {
+    organisme: x.org || '', type: x.type || '', titre: x.titre || '', montant: x.montant || null, date_limite: x.dl || (x.due ? dayFR(x.due) : null), urgence: x.urg || null, references: (x.refs || []).map(v => ({ nom: 'Référence', valeur: v })), a_verifier: x.pts || [], options: [],
+    en_clair: 'Le courrier d\'origine n\'est plus disponible. Seules les informations de cette fiche sont connues : il faut demander à la personne ce qui manque, sans rien supposer.' } };
+  closeSheet(); return S.premium ? openDossier() : go('reel', 1);
+}
 let repT = 0; const repSoon = () => { if (S.screen !== 'dossier') return; clearTimeout(repT); const R = S.real; repT = setTimeout(() => repSave(R), 700); }; // lettre modifiée : gardée aussi
 document.addEventListener('input', repSoon); document.addEventListener('click', repSoon);
-const dosGet = id => dosAll().find(x => x.id === id);
+/* Exemples fictifs essayés : une fiche chacun, rangée à part. Jamais comptés dans « Trouvé pour toi », jamais envoyés à l'IA. */
+const EX_K = 'cplie-ex';
+function exAll() { try { const a = JSON.parse(localStorage.getItem(EX_K) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id) : []; } catch (e) { return []; } }
+const exPut = a => { try { localStorage.setItem(EX_K, JSON.stringify(a)); } catch (e) {} };
+const dosGet = id => dosAll().find(x => x.id === id) || exAll().find(x => x.id === id);
+const dosUpd = x => x.demo ? exPut(exAll().map(y => y.id === x.id ? x : y)) : dosPut(dosAll().map(y => y.id === x.id ? x : y));
+/* Photos gardées, seulement si la personne le veut (réglage 'cplie-garde'), dans la mémoire du téléphone (IndexedDB) */
+const docDB = (mode, fn) => new Promise(res => { try { const o = indexedDB.open('cplie-docs', 1); o.onupgradeneeded = () => o.result.createObjectStore('s'); o.onerror = () => res(null); o.onsuccess = () => { try { const t = o.result.transaction('s', mode), q = fn(t.objectStore('s')); t.oncomplete = () => { res(q && q.result !== undefined ? q.result : true); o.result.close(); }; t.onerror = t.onabort = () => { res(null); o.result.close(); }; } catch (e) { res(null); } }; } catch (e) { res(null); } });
+const docPref = () => ls.get('cplie-garde'); // '1' oui, '0' non, rien = pas encore demandé
+async function docKeep(R) {
+  if (!R || R.demo || R.bench || !R.dosId || !(R.pages || []).length) return false;
+  const id = R.dosId, pages = R.pages.map(p => ({ blob: p.blob, quad: p.quad || null })), ok = await docDB('readwrite', st => st.put({ t: Date.now(), pages }, id));
+  if (!ok) { toast('Plus assez de place sur ce téléphone : la photo n\'est pas gardée', false); return false; }
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // demande au téléphone de ne pas faire le ménage tout seul
+  const x = dosGet(id); if (!x) { docDel([id]); return false; } x.doc = pages.length; dosUpd(x); return true;
+}
+const docDel = ids => docDB('readwrite', st => { ids.forEach(i => st.delete(i)); });
+async function docPages(x) { // les pages d'un courrier : photo gardée, ou image de l'exemple
+  if (x.demo) { try { const q = await fetch(DEMOS[x.demo].img); return q.ok ? [{ blob: await q.blob(), quad: DEMOS[x.demo].quad }] : []; } catch (e) { return []; } }
+  const v = x.doc ? await docDB('readonly', st => st.get(x.id)) : null; return v && Array.isArray(v.pages) ? v.pages : [];
+}
+async function docSheet(x) {
+  const P = await docPages(x); if (!P.length) return toast('Photo introuvable sur ce téléphone', false);
+  const U = P.map(p => URL.createObjectURL(p.blob));
+  sheet(`<h3>${x.demo ? 'Le courrier d\'exemple' : 'Ton courrier'}</h3><p class="small">Touche la page pour zoomer.</p><div class="dv">${U.map((u, i) => `<button class="dv-p" data-dosact="zoom" aria-label="Zoomer sur la page ${i + 1}"><img src="${u}" alt="Page ${i + 1}"></button>`).join('')}</div>${x.demo ? '' : `<button class="btn ghost" data-dosact="docdel">Effacer cette photo</button>`}`);
+}
+function keepCard(R) { // proposé une seule fois, puis la réponse est retenue (modifiable dans Profil)
+  if (!R || R.demo || R.bench || !R.data || !(R.pages || []).length || !dosGet(R.dosId)) return '';
+  const p = docPref(); if (p === '1') return `<p class="rl-kept">${I('check', 14, 'currentColor', 3)}Courrier gardé sur ton téléphone</p>`; if (p === '0') return '';
+  return `<div class="rl-suite rl-keep"><div class="rs-h"><i>${I('file-text', 19, '#fff', 2.2)}</i><div><b>Garder tes courriers ici ?</b></div></div><p>Tu pourras les revoir sans les rescanner. Les photos restent sur ton téléphone.</p><div class="rs-b"><button data-dosact="keepyes">Oui, les garder</button><button data-dosact="keepno">Non merci</button></div></div>`;
+}
 const dosDate = x => { if (!x || !x.due) return null; const [y, m, d] = x.due.split('-').map(Number); return new Date(y, m - 1, d); };
 const dosLeft = x => { const d = dosDate(x); return d ? Math.round((d - NOW0()) / 86400000) : null; };
 const MOIS_RE = { janv: 0, jan: 0, fevr: 1, fev: 1, feb: 1, mars: 2, mar: 2, avr: 3, apr: 3, mai: 4, may: 4, juin: 5, jun: 5, juil: 6, jul: 6, aout: 7, aug: 7, sept: 8, sep: 8, oct: 9, nov: 10, dec: 11 };
@@ -1456,14 +1494,14 @@ function parseDue(s) { // « 18 décembre 2026, délai… », « 18/12/2026 », 
 }
 async function dosSave(R) { // crochet appelé par runReal (analyse prête) et nextStep (solution prête)
   try {
-    if (!R || R.demo || R.bench || !R.data || R.data.courrier === false) return;
+    if (!R || R.bench || !R.data || R.data.courrier === false) return;
     const d = R.data, s = R.dossier && R.dossier.sol, str = (v, n) => String(v == null ? '' : v).slice(0, n);
-    if (R.dosH === undefined) R.dosH = (await pagesKey(R.pages) || '').slice(0, 16); // empreinte : reconnaître le même courrier rescanné
-    const all = dosAll(), u = d.suite && typeof d.suite === 'object' ? d.suite : null, tgt = u && all.find(x => x.id === String(u.id)), grp = tgt ? affOf(tgt) : [];
+    if (R.demo) { R.demo = demoKind(R); R.dosId = 'ex-' + R.demo; R.dosH = ''; } else if (R.dosH === undefined) R.dosH = (await pagesKey(R.pages) || '').slice(0, 16); // empreinte : reconnaître le même courrier rescanné
+    const all = R.demo ? exAll() : dosAll(), u = !R.demo && d.suite && typeof d.suite === 'object' ? d.suite : null, tgt = u && all.find(x => x.id === String(u.id)), grp = tgt ? affOf(tgt) : [];
     const again = u && u.etat === 'meme_courrier' && (grp.find(x => x.dc && x.dc === d.date_courrier) || (grp.length === 1 && grp[0])); // même courrier, repris en photo : on retrouve sa fiche
     const old = all.find(x => x.id === R.dosId) || (R.dosH && all.find(x => x.h === R.dosH)) || again;
     const { g } = gainOf(d), gs = s && +s.gain_euros > 0 ? Math.round(+s.gain_euros * 100) / 100 : 0;
-    const x = Object.assign(old || { id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: new Date().toISOString(), st: 'todo' }, {
+    const x = Object.assign(old || { ...(R.demo ? { demo: R.demo } : {}), id: R.demo ? R.dosId : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: new Date().toISOString(), st: 'todo' }, {
       h: R.dosH, org: str(d.organisme, 80), type: str(d.type, 60), titre: str(d.titre, 140), montant: str(d.montant, 40), dl: str(d.date_limite, 90),
       due: parseDue(d.date_limite) || parseDue(s && s.date_limite) || (old && old.due) || null,
       gain: gs || g, sens: str((s && s.gain_sens) || (d.gain && d.gain.sens) || '', 12), urg: str(d.urgence, 10), lang: R.lang || 'fr'
@@ -1476,16 +1514,16 @@ async function dosSave(R) { // crochet appelé par runReal (analyse prête) et n
     if (!old && tgt && u.etat !== 'meme_courrier') { x.aff = tgt.aff || tgt.id; x.suite = { p: str(u.pourquoi, 200), n: str(u.nouveau, 300), e: str(u.etat, 14) }; } // suite d'une affaire : reconnue toute seule
     if (s) { x.verdict = str(s.verdict, 160); if (x.st === 'todo') x.st = 'ready'; if (!x.plan || !old || s !== R.solSaved) { x.plan = L(s.etapes).slice(0, 5).map(y => ({ t: str(y.titre, 90), q: str(y.quand, 60) })); R.solSaved = s; } }
     R.dosId = x.id;
-    dosPut([x].concat(all.filter(y => y.id !== x.id)));
+    (R.demo ? exPut : dosPut)([x].concat(all.filter(y => y.id !== x.id)));
     if (old && (repGet(old.id) || {}).paid) R.paid = true; // déjà payé : on ne repaie pas en rescannant
-    repSave(R);
+    repSave(R); if (docPref() === '1' && (R.pages || []).length && !R.docOk) { R.docOk = 1; docKeep(R); }
     if (['accueil', 'historique', 'calendrier', 'fiche'].includes(S.screen)) rerender();
   } catch (e) {}
 }
 const DOS_ST = { todo: ['À traiter', 'u-amber'], ready: ['Réponse prête', 'u-calm'], done: ['Réglé', 'green'] };
 /* Une AFFAIRE = tous les courriers d'un même problème (x.aff = id du premier). La liste montre une ligne par affaire : son dernier courrier. */
 const affKey = x => x.aff || x.id, affDay = x => x.dc || String(x.at || '').slice(0, 10);
-const affOf = x => dosAll().filter(y => affKey(y) === affKey(x)).sort((a, b) => affDay(a).localeCompare(affDay(b)) || (a.at || '').localeCompare(b.at || ''));
+const affOf = x => x.demo ? [x] : dosAll().filter(y => affKey(y) === affKey(x)).sort((a, b) => affDay(a).localeCompare(affDay(b)) || (a.at || '').localeCompare(b.at || ''));
 const affHead = x => affOf(x).pop() || x;
 function dosHeads() {
   const g = {}, t = new Date().toLocaleDateString('sv-SE'); dosAll().forEach(x => (g[affKey(x)] = g[affKey(x)] || []).push(x));
@@ -1555,11 +1593,12 @@ V.fiche = () => {
   const gain = +x.gain > 0 ? fmtE(+x.gain) : '', gw = x.sens === 'recupere' ? 'à récupérer' : x.sens === 'economise' ? 'à économiser' : 'à ne pas payer';
   const fact = (k, v, cls = '') => `<div class="fz-f ${cls}"><small>${k}</small><b dir="auto">${v}</b></div>`, [ic, t, p] = affNow(x), plan = x.st !== 'done' ? x.plan || [] : [];
   const ev = L.flatMap(y => [[affDay(y), 'file-text', y.titre || y.type || 'Courrier', y.suite && y.suite.n, dosOrg(y)], y.sentAt ? [y.sentAt.slice(0, 10), 'send', 'Ta réponse est partie', y.verdict, 'Toi', 1] : null]).filter(Boolean);
-  const others = dosHeads().filter(h => affKey(h) !== affKey(x));
+  const others = x.demo ? [] : dosHeads().filter(h => affKey(h) !== affKey(x)), canKeep = !x.demo && !x.doc && S.real && S.real.dosId === x.id && (S.real.pages || []).length;
   return `
 <section class="screen light acc acc-fiche">
-  ${hdr(multi ? 'Mon affaire' : 'Mon courrier')}
+  ${hdr(multi ? 'Mon affaire' : x.demo ? 'Exemple' : 'Mon courrier')}
   <div class="scroll pad">
+    ${x.demo ? '<span class="dz-ex fz-ex">Exemple fictif</span>' : ''}
     <div class="fz-head">${dosBadge(x, 52)}<div><b dir="auto">${dosOrg(x)}</b><small dir="auto">${multi ? `${L.length} courriers · depuis le ${dayFR(affDay(L[0]))}` : `${esc(x.type || 'Courrier')} · ajouté le ${fmtS(new Date(x.at))}`}</small></div></div>
     <h1 class="fz-h1" dir="auto">${esc(nbsp(x.titre || x.type || 'Courrier'))}</h1>
     <div class="fz-seg" role="radiogroup" aria-label="Où en es-tu ?" style="--i:${['todo', 'ready', 'done'].indexOf(x.st)}"><i class="fz-thumb" aria-hidden="true"></i>${Object.entries(DOS_ST).map(([k, v]) => `<button role="radio" aria-checked="${x.st === k}" class="${x.st === k ? 'on' : ''}" data-dosact="st" data-v="${k}">${k === 'done' ? I('check', 14, 'currentColor', 3) : ''}${v[0]}</button>`).join('')}</div>
@@ -1572,11 +1611,12 @@ V.fiche = () => {
       ${gain ? fact('Trouvé pour toi', `<span class="fz-g">${gain}</span> <em>${gw}</em>`, 'g') : ''}
     </div>
     ${ev.length > 1 ? `<h2 class="fz-h2">Le fil de l'affaire</h2><ol class="fz-tl">${ev.map(([day, ic, t, n, who, me]) => `<li class="${me ? 'moi' : ''}"><i>${I(ic, 14, 'currentColor', 2.3)}</i><div><small>${dayFR(day)} · ${who}</small><b dir="auto">${esc(t)}</b>${n ? `<p dir="auto">${esc(n)}</p>` : ''}</div></li>`).join('')}</ol>` : ''}
-    <div class="fz-act"><button class="btn ghost" data-go="scan">${I('camera', 19, 'currentColor', 2.2)}Scanner la suite</button></div>
-    <p class="ah-legal">${I('shield-check', 14, 'currentColor', 2)}<span>Ta fiche et ta réponse sont gardées sur ce téléphone. Jamais la photo.</span></p>
+    ${x.doc || x.demo ? `<button class="fz-doc" data-dosact="doc"><i>${I('file-text', 18, 'currentColor', 2.2)}</i><span><b>Voir le courrier</b><small>${x.demo ? 'Document inventé' : `${x.doc} page${x.doc > 1 ? 's' : ''} · gardé sur ton téléphone`}</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>` : canKeep ? `<button class="fz-doc" data-dosact="dockeep"><i>${I('file-text', 18, 'currentColor', 2.2)}</i><span><b>Garder la photo du courrier</b><small>Pour le revoir sans le rescanner</small></span>${I('plus', 18, 'currentColor', 2.2)}</button>` : ''}
+    <div class="fz-act">${x.demo ? `<button class="btn ghost" data-dosact="replay">${I('sparkles', 19, 'currentColor', 2.2)}Rejouer l'analyse</button>` : `<button class="btn ghost" data-go="scan">${I('camera', 19, 'currentColor', 2.2)}Scanner la suite</button>`}</div>
+    <p class="ah-legal">${I('shield-check', 14, 'currentColor', 2)}<span>${x.demo ? 'Courrier inventé pour essayer. Il ne compte pas dans tes gains.' : x.doc ? 'Ta fiche, ta réponse et la photo sont gardées sur ce téléphone seulement.' : 'Ta fiche et ta réponse sont gardées sur ce téléphone. La photo n\'est pas gardée.'}</span></p>
     ${others.length && !multi ? `<button class="fz-del lk" data-dosact="linkask">${I('layers', 15, 'currentColor', 2.2)}Relier à une autre affaire</button>` : ''}
     ${multi && x.aff ? `<button class="fz-del lk" data-dosact="unlink">${I('undo-2', 15, 'currentColor', 2.2)}Séparer le dernier courrier</button>` : ''}
-    <button class="fz-del" data-dosact="del">${I('x', 15, 'currentColor', 2.4)}${multi ? 'Retirer cette affaire' : 'Retirer de mes courriers'}</button>
+    <button class="fz-del" data-dosact="del">${I('x', 15, 'currentColor', 2.4)}${multi ? 'Retirer cette affaire' : x.demo ? 'Retirer cet exemple' : 'Retirer de mes courriers'}</button>
   </div>
 </section>`;
 };
@@ -1593,10 +1633,19 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
   switch (ds.dosact) {
     case 'bell': return dosBellSheet();
     case 'answer': return x && openAnswer(x);
+    case 'nodoc': return x && openNoDoc(x);
+    case 'doc': return x && docSheet(x);
+    case 'zoom': return void b.classList.toggle('z');
+    case 'docdel': { if (!x) return; docDel(affOf(x).filter(y => y.id === x.id).map(y => y.id)); delete x.doc; dosUpd(x); closeSheet(); toast('Photo effacée de ce téléphone'); return rerender(); }
+    case 'dockeep': return docKeep(S.real).then(ok => { if (ok) { toast('Courrier gardé sur ton téléphone'); rerender(); } });
+    case 'keepyes': ls.set('cplie-garde', '1'); return docKeep(S.real).then(ok => { if (S.real) S.real.docOk = 1; if (ok) toast('C\'est gardé, sur ton téléphone'); rerender(); });
+    case 'keepno': ls.set('cplie-garde', '0'); toast('D\'accord. Tu peux changer dans Profil'); return rerender();
+    case 'keepsw': { const on = docPref() === '1'; ls.set('cplie-garde', on ? '0' : '1'); toast(on ? 'Les prochaines photos ne seront pas gardées' : 'Tes prochains courriers seront gardés ici', !on); return rerender(); }
+    case 'replay': return x && x.demo && startDemoReal(x.demo);
     case 'st': { if (x && ds.v === 'ready') return openAnswer(x); // « Réponse prête » ouvre la réponse
-      if (!x || x.st === ds.v) return; const was = x.st; x.st = ds.v; if (ds.v !== 'done') { delete x.sentAt; delete x.fin; } else x.fin = 1; dosPut(dosAll().map(y => y.id === x.id ? x : y));
+      if (!x || x.st === ds.v) return; const was = x.st; x.st = ds.v; if (ds.v !== 'done') { delete x.sentAt; delete x.fin; } else x.fin = 1; dosUpd(x);
       rerender(); if (ds.v === 'done' && was !== 'done') plieFX(plieOf(x)); return; }
-    case 'step': { const y = x && dosGet(x.id); if (!y || !y.plan || !y.plan[ds.v]) return; y.plan[ds.v].ok = y.plan[ds.v].ok ? 0 : 1; dosPut(dosAll().map(z => z.id === y.id ? y : z)); navigator.vibrate && navigator.vibrate(8); return rerender(); }
+    case 'step': { const y = x && dosGet(x.id); if (!y || !y.plan || !y.plan[ds.v]) return; y.plan[ds.v].ok = y.plan[ds.v].ok ? 0 : 1; dosUpd(y); navigator.vibrate && navigator.vibrate(8); return rerender(); }
     case 'affsee': if (!S.real || !dosGet(S.real.dosId)) return; S.dosId = S.real.dosId; return go('fiche', 1);
     case 'affno': { const y = S.real && dosGet(S.real.dosId); if (!y) return; affUnlink(y); toast('C\'est noté : une affaire à part'); return rerender(); }
     case 'unlink': if (!x) return; affUnlink(x); toast('Courrier séparé'); return rerender();
@@ -1604,9 +1653,9 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
     case 'linkok': { if (!x) return; dosPut(dosAll().map(z => z.id === x.id ? { ...z, aff: ds.v } : z)); closeSheet(); toast('Courrier relié'); return rerender(); }
     case 'live': { const D = S.real && S.real.dossier; return go(D && (D.sol || D.cur || D.busy) ? 'dossier' : 'reel', 1); }
     case 'del': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>${affOf(x).length > 1 ? 'Retirer cette affaire' : 'Retirer ce courrier'} ?</h3><p>${affOf(x).length > 1 ? `Les résumés de ses ${affOf(x).length} courriers seront effacés` : 'Son résumé sera effacé'} de ce téléphone. Le vrai courrier n'est pas touché.</p><button class="btn" data-dosact="delok">Retirer</button><button class="btn ghost" data-act="close">Garder</button>`);
-    case 'delok': { const o = repAll(); affOf(x || {}).forEach(y => delete o[y.id]); repPut(o); } dosPut(dosAll().filter(y => affKey(y) !== affKey(x || {}))); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
+    case 'delok': { const o = repAll(), I2 = affOf(x || {}).map(y => y.id); I2.forEach(i => delete o[i]); repPut(o); docDel(I2); if (x && x.demo) exPut(exAll().filter(y => y.id !== x.id)); } dosPut(dosAll().filter(y => affKey(y) !== affKey(x || {}))); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
     case 'clearask': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>Tout effacer ?</h3><p>${dosAll().length > 1 ? `Les résumés de tes ${dosAll().length} courriers seront effacés` : 'Le résumé de ton courrier sera effacé'} de ce téléphone. Impossible d'annuler.</p><button class="btn" data-dosact="clear">Tout effacer</button><button class="btn ghost" data-act="close">Annuler</button>`);
-    case 'clear': try { localStorage.removeItem(DOS_K); localStorage.removeItem(REP_K); localStorage.removeItem('cplie-vu'); } catch (e) {} if (S.real) S.real.dosId = null; closeSheet(); toast('Tout est effacé de ce téléphone'); return rerender();
+    case 'clear': try { localStorage.removeItem(DOS_K); localStorage.removeItem(REP_K); localStorage.removeItem(EX_K); docDB('readwrite', st => st.clear()); localStorage.removeItem('cplie-vu'); } catch (e) {} if (S.real) S.real.dosId = null; closeSheet(); toast('Tout est effacé de ce téléphone'); return rerender();
   }
 });
 
@@ -1662,7 +1711,7 @@ V.accueil = () => {
     ${mine.length ? `<div class="sec"><h2>Mes courriers</h2><button class="lnk" data-tab="historique">Tout voir</button></div>
     <div class="card list v8-lst">${mine.slice(0, 3).map(x => dosRow(x, 1)).join('')}</div>` : ''}
     <div class="sec"><h2>${mine.length ? 'Pour découvrir' : 'Mes courriers'}</h2>${exTag}</div>
-    <div class="card list dz-exl v8-lst">${(mine.length ? ['recouv', 'amende'] : ['recouv', 'amende', 'caf', 'impots']).map(k => docRow(k, 1)).join('')}</div>
+    <div class="card list dz-exl v8-lst">${dosGet('ex-saisie') ? dosRow(dosGet('ex-saisie'), 1) : ''}${(mine.length ? ['recouv', 'amende'] : ['recouv', 'amende', 'caf', 'impots']).map(k => docRow(k, 1)).join('')}</div>
   </div>
   ${tabbar('accueil')}
 </section>`;
@@ -1830,7 +1879,7 @@ V.historique = () => {
   <header class="homebar"><h1 class="ah-h1">Mes papiers</h1><button class="iconbtn" data-go="scan" aria-label="Ajouter un papier">${I('plus', 21, 'currentColor', 2.2)}</button></header>
   <div class="scroll pad tabpad">
     <div class="v8-ps"><div><span class="psn num">${L.length}</span><span class="psl">${demo ? 'papiers d\'exemple' : L.length > 1 ? 'papiers rangés' : 'papier rangé'}</span><span class="pst">${L.filter(e => !e.done).length} à traiter · ${L.filter(e => e.done).length} réglé${L.filter(e => e.done).length > 1 ? 's' : ''}</span></div><span class="v8-stack" aria-hidden="true"><i></i><i></i><i></i><em>${PH('seal-check', 20)}</em></span></div>
-    <p class="v8-sub">${PH('lock-simple', 14)}Gardés sur ton téléphone. Jamais la photo.</p>
+    <p class="v8-sub">${PH('lock-simple', 14)}Gardés sur ton téléphone seulement.</p>
     <label class="v8-srch">${PH('magnifying-glass', 19)}<input type="search" class="v8-q" placeholder="Cherche un papier…" aria-label="Chercher un papier" autocomplete="off"></label>
     <div class="v8-sec"><b>Mes dossiers</b>${f ? `<button class="lnk" data-v8cat="">Tout voir</button>` : `<small>Rangés tout seuls</small>`}</div>
     <div class="v8-grid">${cats.map(([c, n]) => `<button class="v8-fo ${f === c[0] ? 'on' : ''}" data-v8cat="${f === c[0] ? '' : c[0]}"><span class="tp">${v8Tile(c[2], 40)}<em>${n} papier${n > 1 ? 's' : ''}</em></span><b>${c[1]}</b></button>`).join('')}</div>
@@ -1917,6 +1966,7 @@ V.profil = () => `
       <div class="row static theme-row">${v8Tile('moon', 40)}<span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage" style="--i:${['auto', 'light', 'dark'].indexOf(S.theme)}">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
       <div class="row static">${v8Tile('text-aa', 40)}<span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
       <div class="row static">${v8Tile('bell-ringing', 40)}<span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
+      <div class="row static">${v8Tile('file-text', 40)}<span class="rt"><b>Garder mes courriers</b><small>Sur ce téléphone</small></span><button role="switch" aria-checked="${docPref() === '1'}" aria-label="Garder mes courriers" class="switch ${docPref() === '1' ? 'on' : ''}" data-dosact="keepsw"><span></span></button></div>
       <button class="row" data-dosact="${dosAll().length ? 'clearask' : ''}" ${dosAll().length ? '' : 'disabled'}>${v8Tile('shield-check', 40)}<span class="rt"><b>Mes données</b><small>${dosAll().length ? `${dosAll().length} courrier${dosAll().length > 1 ? 's' : ''} gardé${dosAll().length > 1 ? 's' : ''} ici` : 'Rien de gardé ici'}</small></span>${dosAll().length ? `<span class="dz-clr">Tout effacer</span>` : ''}</button>
       <button class="row" data-act="restart">${v8Tile('arrow-counter-clockwise', 40)}<span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>
     </div>
@@ -2689,6 +2739,7 @@ V.reel = () => {
         <span class="lk-list">${rui('lk').map(x => `<span>${I('check', 13, 'currentColor', 3)}${x}</span>`).join('')}</span>
         <em>${I(freeDemo(R) ? 'sparkles' : 'lock', 13, 'currentColor', 2.4)}${freeDemo(R) ? gui('demoFree') : rui('price2')}</em></span>
     </button>` : ''}
+    ${keepCard(R)}
     ${more ? `<details class="rl-more"><summary><span>${[A(d.a_verifier).length ? ui(3) : '', A(d.references).length ? ui(4) : ''].filter(Boolean).join(' · ')}</span><em>${more}</em>${I('chevron-down', 16, 'currentColor', 2.4)}</summary><div class="rl-more-in">
       ${A(d.a_verifier).length ? `<ul class="rl-chk">${A(d.a_verifier).map(x => `<li>${I('file-search', 15, 'currentColor', 2.2)}<span>${esc(String(x))}</span></li>`).join('')}</ul>` : ''}
       ${A(d.references).length ? `<div class="rl-refs">${A(d.references).map(r => `<div><span>${esc(String(r.nom || ''))}</span><b>${esc(String(r.valeur || ''))}</b></div>`).join('')}</div>` : ''}
@@ -2699,7 +2750,7 @@ V.reel = () => {
   ${hdr(R.bench ? esc(R.bench) : esc(rui('title')), true, langs)}
   <div class="scroll pad">
     <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"><div class="rl-meta">${I('badge-check', 14, 'currentColor', 2.4)}${S.real && S.real.demo ? 'Exemple fictif' : rui('real')}${pg ? ` · ${pg} ${rui('pages')}` : ''}</div>${body}</div>
-    <p class="rl-legal">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. Ta photo n'est pas gardée par C-Plié.</p>
+    <p class="rl-legal">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. C-Plié ne garde pas ta photo sur ses serveurs.</p>
   </div>
   <div class="dock" dir="${L[3] ? 'rtl' : 'ltr'}">${d.courrier === false || !R.data ? `<button class="btn" data-go="scan">${I('camera', 20, '#fff')}${ui(9)}</button>` : !locked ? `<button class="btn ds-go" data-act="regler">${I('sparkles', 20, '#fff')}${dui(8)}${I('arrow-right', 18, '#fff', 2.4)}</button>` : `<button class="btn ds-go rl-cta" data-act="regler"><span class="rc-t"><b>${freeDemo(R) ? gui('ctaDemo') : gui('cta')}</b><small>${freeDemo(R) ? I('sparkles', 13, 'currentColor', 2.4) + gui('demoFree') : I('lock', 13, 'currentColor', 2.4) + gui('priceU')}</small></span><i class="rc-go">${I('arrow-right', 18, 'currentColor', 2.6)}</i></button>`}</div>
   ${rv}
@@ -2842,6 +2893,75 @@ function textBands(cv) {
     }).filter(Boolean);
   } catch (e) { return []; }
 }
+/* Lecture exacte (vrais courriers) : la page redressée est découpée en morceaux de lignes, numérotés sur une planche ;
+   le serveur fait recopier chaque morceau, et le surligneur se pose sur les mots exacts au lieu d'une position estimée. */
+function textBlocks(cv) {
+  const W = 1000, H = Math.round(W * cv.height / cv.width), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, W, H);
+  const px = g.getImageData(0, 0, W, H).data, L = new Float32Array(W * H), S1 = new Float64Array((W + 1) * (H + 1));
+  for (let i = 0; i < W * H; i++) L[i] = px[i * 4] * .3 + px[i * 4 + 1] * .59 + px[i * 4 + 2] * .11;
+  for (let y = 0; y < H; y++) { let s = 0; for (let x = 0; x < W; x++) { s += L[y * W + x]; S1[(y + 1) * (W + 1) + x + 1] = S1[y * (W + 1) + x + 1] + s; } }
+  const r = 20, ink = new Uint8Array(W * H), m = 10;
+  for (let y = m; y < H - m; y++) { const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
+    for (let x = m; x < W - m; x++) { const a = Math.max(0, x - r), b = Math.min(W, x + r + 1), M = (S1[y1 * (W + 1) + b] - S1[y0 * (W + 1) + b] - S1[y1 * (W + 1) + a] + S1[y0 * (W + 1) + a]) / ((b - a) * (y1 - y0)); if (L[y * W + x] < M * .86 - 4) ink[y * W + x] = 1; } }
+  // les traits (cadres, tableaux) ne sont pas du texte
+  for (let x = 0; x < W; x++) for (let y = 0, s = 0; y <= H; y++) { if (y < H && ink[y * W + x]) { s++; continue; } if (s > 60) for (let k = y - s; k < y; k++) ink[k * W + x] = 0; s = 0; }
+  for (let y = 0; y < H; y++) for (let x = 0, s = 0; x <= W; x++) { if (x < W && ink[y * W + x]) { s++; continue; } if (s > 60) for (let k = x - s; k < x; k++) ink[y * W + k] = 0; s = 0; }
+  const sm = new Uint8Array(W * H), G = 15; // on relie les lettres et les mots d'une même ligne
+  for (let y = 0; y < H; y++) for (let x = 0, last = -99; x < W; x++) if (ink[y * W + x]) { if (x - last <= G) for (let k = last; k < x; k++) sm[y * W + k] = 1; sm[y * W + x] = 1; last = x; }
+  const lab = new Int32Array(W * H), q = new Int32Array(W * H); let n = 0; const B = [];
+  for (let s0 = 0; s0 < W * H; s0++) { if (!sm[s0] || lab[s0]) continue; n++; let h = 0, t = 0, l = W, rr = 0, tp = H, bt = 0, cnt = 0; q[t++] = s0; lab[s0] = n;
+    while (h < t) { const p = q[h++], x = p % W, y = (p / W) | 0; if (x < l) l = x; if (x > rr) rr = x; if (y < tp) tp = y; if (y > bt) bt = y; if (ink[p]) cnt++;
+      if (x > 0 && sm[p - 1] && !lab[p - 1]) { lab[p - 1] = n; q[t++] = p - 1; } if (x < W - 1 && sm[p + 1] && !lab[p + 1]) { lab[p + 1] = n; q[t++] = p + 1; }
+      if (y > 0 && sm[p - W] && !lab[p - W]) { lab[p - W] = n; q[t++] = p - W; } if (y < H - 1 && sm[p + W] && !lab[p + W]) { lab[p + W] = n; q[t++] = p + W; } }
+    B.push({ l, r: rr + 1, t: tp, b: bt + 1, n: cnt }); }
+  B.sort((a, b) => (b.r - b.l) * (b.b - b.t) - (a.r - a.l) * (a.b - a.t)); // accents, points et bouts de mots : rattachés à leur ligne
+  const O = []; for (const b of B) { const o = O.find(o => { const v = Math.min(o.b, b.b) - Math.max(o.t, b.t), hh = Math.min(o.b - o.t, b.b - b.t), dx = Math.max(o.l, b.l) - Math.min(o.r, b.r), H1 = Math.max(o.b, b.b) - Math.min(o.t, b.t); return (v > hh * .5 && dx <= Math.max(G, .55 * Math.max(o.b - o.t, b.b - b.t)) && H1 < (o.b - o.t) * 1.5) || (b.b - b.t < 7 && dx < 0 && v > -5); });
+    if (o) { o.l = Math.min(o.l, b.l); o.r = Math.max(o.r, b.r); o.t = Math.min(o.t, b.t); o.b = Math.max(o.b, b.b); o.n += b.n; } else O.push({ ...b }); }
+  const K = O.filter(b => { const w = b.r - b.l, h = b.b - b.t; return h >= 6 && h < H * .06 && w >= 10 && b.n > 14 && w > h * .7; }).sort((a, b) => a.t - b.t || a.l - b.l).slice(0, 150);
+  K.forEach(b => { b.col = new Uint16Array(b.r - b.l); for (let y = b.t; y < b.b; y++) for (let x = b.l; x < b.r; x++) if (ink[y * W + x]) b.col[x - b.l]++; });
+  return { W, H, K, ink };
+}
+function blockSheets(cv, T) { // la planche : morceaux rangés les uns après les autres, avec leur numéro
+  const k = cv.width / T.W, W = 1240, out = []; let c, g, x, y, rh, open = false;
+  const start = () => { c = document.createElement('canvas'); c.width = W; c.height = 1240; g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height); x = 8; y = 8; rh = 0; open = true; };
+  const end = () => { if (!open) return; const d = document.createElement('canvas'); d.width = W; d.height = Math.min(c.height, y + rh + 8); d.getContext('2d').drawImage(c, 0, 0); out.push(d.toDataURL('image/jpeg', .82).split(',')[1]); open = false; };
+  T.K.forEach((b, i) => { const p = 4, sw = b.r - b.l + p * 2, sh = b.b - b.t + p * 2, z = Math.min(1.35, (W - 70) / sw, 60 / sh), w = sw * z, h = sh * z;
+    if (!open) start(); if (x > 8 && x + 46 + w > W - 8) { x = 8; y += rh + 8; rh = 0; } if (y + h > 1230) { end(); start(); }
+    g.fillStyle = '#D4002A'; g.font = 'bold 17px Arial'; g.textBaseline = 'middle'; g.textAlign = 'right'; g.fillText(i + 1, x + 36, y + h / 2);
+    g.drawImage(cv, (b.l - p) * k, (b.t - p) * k, sw * k, sh * k, x + 44, y, w, h); x += 44 + w + 26; rh = Math.max(rh, h); });
+  end(); return out.slice(0, 4);
+}
+async function rxLines(cv, signal) { // → morceaux avec leur texte ; [] si la lecture échoue (on garde alors la position estimée)
+  try { const T = textBlocks(cv); if (!T.K.length) return null;
+    const r = await fetch(ENGINE_URL + '/lignes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ images: blockSheets(cv, T) }), signal }); if (!r.ok) return null;
+    String((await r.json()).t || '').split('\n').forEach(l => { const m = l.match(/^\s*(\d+)\s*\|\s*(.+?)\s*$/), b = m && T.K[m[1] - 1]; if (b) b.txt = m[2]; });
+    return T; } catch (e) { return null; }
+}
+const lnKey = s => { const k = [], at = []; [...String(s)].forEach((ch, i) => { for (const c of ch.normalize('NFD').toLowerCase()) if (/[a-z0-9]/.test(c)) { k.push(c); at.push(i); } }); return { s: k.join(''), at }; };
+function lnBox(T, b, i0, i1) { const eu = [...b.txt].slice(i1 + 1).join('').match(/^\s?[€%]/); if (eu) i1 += eu[0].length; // les lettres i0…i1 du morceau → rectangle : on compte les mots, sinon on répartit selon la largeur des lettres
+  const ch = [...b.txt], w = b.r - b.l, words = []; ch.forEach((c, i) => { if (/\s/.test(c)) return; const q = words[words.length - 1]; if (q && q[1] === i - 1) q[1] = i; else words.push([i, i]); });
+  const gaps = []; for (let x = 0, s = -1; x <= w; x++) { if (x < w && !b.col[x]) { if (s < 0) s = x; } else if (s >= 0) { gaps.push([s, x]); s = -1; } }
+  const wd = c => /[ilIj.,:;'’|!]/.test(c) ? .5 : /\s/.test(c) ? .55 : /[mwMW€%]/.test(c) ? 1.55 : /[A-Z]/.test(c) ? 1.3 : 1, cum = [0]; ch.forEach(c => cum.push(cum[cum.length - 1] + wd(c))); const tot = cum[ch.length] || 1;
+  let l = cum[i0] / tot * w, r = cum[i1 + 1] / tot * w; const a = words.findIndex(q => q[1] >= i0), z = words.findIndex(q => q[1] >= i1), big = gaps.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0])).slice(0, words.length - 1).sort((p, q) => p[0] - q[0]);
+  if (big.length === words.length - 1 && a >= 0 && z >= 0) { // le découpage en mots doit rester proche des proportions, sinon on ne s'y fie pas
+    const L = a ? big[a - 1][1] : 0, R = z < words.length - 1 ? big[z][0] : w, tol = w * .06 + 14, el = cum[words[a][0]] / tot * w, er = cum[words[z][1] + 1] / tot * w;
+    if (Math.abs(L - el) < tol && Math.abs(R - er) < tol && R > L) { l = L; r = R; } }
+  l = Math.round(l + b.l); r = Math.round(r + b.l); let t = b.b, bt = b.t; for (let y = b.t; y < b.b; y++) for (let x = l; x < r; x++) if (T.ink[y * T.W + x]) { if (y < t) t = y; if (y > bt) bt = y; }
+  if (bt <= t) { t = b.t; bt = b.b; } const P = (v, n) => v / n * 100;
+  return { l: P(l, T.W), w: P(r - l, T.W), t: P(t, T.H), h: P(bt + 1 - t, T.H), band: { l: P(b.l, T.W), w: P(w, T.W) }, exact: 1 };
+}
+const dateForms = (v, due) => { const o = []; if (due) { const [y, m, d] = due.split('-').map(Number), M = new Date(y, m - 1, d).toLocaleDateString('fr-FR', { month: 'long' }), p = n => String(n).padStart(2, '0'); [`${d} ${M} ${y}`, `${p(d)}/${p(m)}/${y}`, `${d}er ${M} ${y}`, `${p(d)}/${p(m)}/${String(y).slice(2)}`].forEach(x => o.push(x)); } return o; };
+function lnFind(T, needles, near) { // cherche les mots exacts ; plusieurs fois la même chose : on prend l'endroit le plus proche de la position estimée
+  const B = T.K.filter(b => b.txt).map(b => ({ b, k: b.k || (b.k = lnKey(b.txt)) })), far = b => near ? Math.hypot((b.l + b.r) / 2 / T.W * 100 - near[0], ((b.t + b.b) / 2 / T.H * 100 - near[1]) * 2) : b.t / T.H;
+  for (const nd of needles) { const n = lnKey(nd).s; if (n.length < 2) continue; const hit = [];
+    B.forEach(({ b, k }) => { for (let i = k.s.indexOf(n); i >= 0; i = k.s.indexOf(n, i + 1)) { if (/\d/.test(n[0]) && /\d/.test(k.s[i - 1] || '') && k.at[i] - k.at[i - 1] === 1) continue; if (/\d/.test(n[n.length - 1]) && /\d/.test(k.s[i + n.length] || '') && k.at[i + n.length] - k.at[i + n.length - 1] === 1) continue; hit.push([far(b), b, k.at[i], k.at[i + n.length - 1]]); } });
+    if (hit.length) { const h = hit.sort((p, q) => p[0] - q[0])[0]; return lnBox(T, h[1], h[2], h[3]); }
+    if (n.length < 8) continue; // coupé sur deux lignes ou une lettre mal lue : le plus long passage commun
+    let best = null; B.forEach(({ b, k }) => { for (let i = 0; i < n.length; i++) for (let j = k.s.indexOf(n.slice(i, i + 5)); j >= 0; j = k.s.indexOf(n.slice(i, i + 5), j + 1)) { let e = 5; while (i + e < n.length && j + e < k.s.length && n[i + e] === k.s[j + e]) e++; const sc = e - far(b) * .02; if (!best || sc > best[0]) best = [sc, b, k.at[j], k.at[j + e - 1], e]; } });
+    if (best && best[4] >= Math.min(12, n.length * .5)) return lnBox(T, best[1], best[2], best[3]); }
+  return null;
+}
 /* Prépare une page : coins de la feuille (donnés pour l'exemple, sinon détectés), page redressée, lignes de texte */
 function rxPage(sc, i, alive) {
   const X = sc._rx; if (X.P[i]) return X.P[i];
@@ -2854,7 +2974,8 @@ function rxPage(sc, i, alive) {
     if (!Q) Q = [[0, 0], [iw, 0], [iw, ih], [0, ih]];
     const a = await rxWarp(img, Q, cv, alive); if (a == null) return null;
     const toPage = rxH(Q.map(([x, y]) => [x / iw * 100, y / ih * 100]), [[0, 0], [100, 0], [100, 100], [0, 100]]);
-    return { Q, iw, ih, a, cv, bands: textBands(cv), toPage };
+    const R = S.real, lines = R && !R.demo && !R.bench ? rxLines(cv, R.ctl && R.ctl.signal) : null; // lecture exacte, en fond
+    return { Q, iw, ih, a, cv, bands: textBands(cv), toPage, lines };
   })();
 }
 /* Place la feuille (et la photo d'origine) dans la scène ; renvoie les coins de la feuille à l'écran */
@@ -3011,10 +3132,14 @@ async function rxFind(sc, R, go2) {
   })[z.quoi];
   let items = A(d.zones).filter(z => ZCOL[z.quoi] && isFinite(+z.y)).map(z => { const v = val(z); return v && v[2] && String(v[2]).trim() ? { q: z.quoi, z, lab: v[0], ic: v[1], v: rxNice(v[2]), c: v[3], pri: v[4], pg: Math.max(0, Math.min(sc.querySelectorAll('.rx-pg').length - 1, (+z.page || 1) - 1)) } : null; }).filter(Boolean);
   const seenQ = new Set(); items = items.filter(it => it.q === 'danger' || (!seenQ.has(it.q) && seenQ.add(it.q)));
-  items = items.sort((a, b) => a.pri - b.pri).slice(0, 5).sort((a, b) => (a.q === 'montant' ? -1 : b.q === 'montant' ? 1 : a.pg - b.pg || +a.z.y - +b.z.y));
+  items = items.sort((a, b) => a.pri - b.pri).slice(0, 6).sort((a, b) => (a.q === 'montant' ? -1 : b.q === 'montant' ? 1 : a.pg - b.pg || +a.z.y - +b.z.y));
   if (!items.length) items = [['organisme', 'v', 4], ['montant', d.sens === 'recevoir' ? 'g' : 'r', 1], ['date', 'y', 3]].map(([q]) => { const v = val({ quoi: q }); return v[2] ? { q, lab: v[0], ic: v[1], v: rxNice(v[2]), c: v[3], pg: 0 } : null; }).filter(Boolean);
   const taken = new Set(), P = [];
-  for (const it of items) { const p = P[it.pg] || (P[it.pg] = await rxPage(sc, it.pg, alive)); if (!alive()) return; it.box = p && it.z ? rxSnap(p, it.z, taken) : null; }
+  for (const it of items) { const p = P[it.pg] || (P[it.pg] = await rxPage(sc, it.pg, alive)); if (!alive()) return; 
+    const T = p && p.lines && await Promise.race([p.lines, new Promise(ok => setTimeout(() => ok(null), 3000))]); if (!alive()) return;
+    if (T && it.z) { const z = it.z, or = String(d.organisme || ''), nd = [z.texte, ...(it.q === 'montant' ? [d.montant] : it.q === 'date' ? dateForms(d.date_limite, parseDue(d.date_limite)) : it.q === 'reference' ? [ref && ref.valeur] : it.q === 'organisme' ? [or.replace(/\s*[(,].*$/, ''), or] : [])].filter(Boolean);
+      it.box = lnFind(T, nd, rxP(p.toPage, +z.x || 50, +z.y)); }
+    if (!it.box) it.box = p && it.z ? rxSnap(p, it.z, taken) : null; }
   sc.querySelectorAll('.rx-ln').forEach(e => e.classList.add('off'));
   // La caméra : cadre la ligne (et toute sa ligne si elle tient) sans jamais la couper, la pose au tiers haut ; renvoie sa position à l'écran
   const dpr = window.devicePixelRatio || 2;
@@ -3049,10 +3174,10 @@ async function rxFind(sc, R, go2) {
     el.style.left = x.toFixed(0) + 'px'; el.style.top = Math.max(4, y).toFixed(0) + 'px'; el.style.setProperty('--ax', Math.max(18, Math.min(w - 18, cx - x)).toFixed(0) + 'px');
     el.classList.toggle('up', up); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
   };
-  const HIT = 860, slots = items.slice().sort((a, b) => a.pri - b.pri).slice(0, 4), box = sc.querySelector('.an-live'); // en bas : une place vide par trouvaille…
+  const HIT = 860, slots = items.filter((it, i) => it.q !== 'danger' || i === items.findIndex(o => o.q === 'danger')).sort((a, b) => a.pri - b.pri).slice(0, 4), box = sc.querySelector('.an-live'); // en bas : une place vide par trouvaille…
   if (box) { box.innerHTML = items.filter(it => slots.includes(it)).map(it => `<div class="lv-r wait" data-n="${items.indexOf(it)}"></div>`).join(''); box.classList.toggle('odd', slots.length % 2 === 1); sc.classList.add('live'); }
   const land = it => { const el = box && box.querySelector(`[data-n="${items.indexOf(it)}"]`); if (!el) return; // …remplie au moment où le surligneur passe
-    el.className = 'lv-r in ' + it.c; el.innerHTML = `<i>${I(it.ic, 14, 'currentColor', 2.3)}</i><b dir="auto">${esc(it.q === 'date' ? it.v[0].replace(/^[a-zà-ÿ]{3,8}\.?\s+(?=\d)/i, '') : it.v[0])}</b>`; };
+    el.className = 'lv-r in ' + it.c; el.innerHTML = `<i>${I(it.ic, 14, 'currentColor', 2.3)}</i><b dir="auto">${esc(it.q === 'danger' ? (it.z && it.z.texte && it.z.texte.length < 21 ? it.z.texte : gui('check')) : it.q === 'date' ? it.v[0].replace(/^[a-zà-ÿ]{3,8}\.?\s+(?=\d)/i, '') : it.v[0])}</b>`; };
   prog(91, 400); rxSay(st, d.type ? rxNice(d.type)[0].slice(0, 46) : gui('readOk')); st.classList.add('id');
   await wait(440); if (!alive()) return; st.classList.remove('id');
   for (const it of items) {
@@ -3324,7 +3449,7 @@ async function stLetterGo(a, i) {
 function dTried() { const D = S.real && S.real.dossier; if (!D || D.tried) return; D.tried = Date.now(); setTimeout(() => { if (S.screen === 'dossier' && !document.hidden) rerender(); }, 1200); }
 function dPlie() {
   closeSheet(); const R = S.real, d = (R && R.data) || {}, s = R && R.dossier && R.dossier.sol, x = R && R.dosId && dosGet(R.dosId);
-  if (x) { x.st = 'done'; x.sentAt = x.sentAt || new Date().toISOString(); dosPut(dosAll().map(y => y.id === x.id ? x : y)); } // réponse partie : l'affaire attend la leur
+  if (x) { x.st = 'done'; x.sentAt = x.sentAt || new Date().toISOString(); dosUpd(x); } // réponse partie : l'affaire attend la leur
   const g = s && +s.gain_euros > 0 ? +s.gain_euros : gainOf(d).g, sens = (s && s.gain_sens) || (d.gain && d.gain.sens);
   if (R && R.dossier) R.dossier.plie = 1;
   plieFX({ gain: g, org: String(d.organisme || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(), lbl: sens === 'recupere' ? 'À récupérer' : sens === 'economise' ? 'Économisé' : 'Évité', sent: 1 }, () => go('accueil', -1));
@@ -3821,6 +3946,7 @@ app.addEventListener('click', e => {
   if (ds.tab) { S.stack = []; const from = S.screen; S.tabFrom = TABS.indexOf(from); S.screen = ds.tab; S.selDay = null; return render(0); }
   if (ds.sol !== undefined) { S.sol = +ds.sol; return rerender(); }
   if (ds.scan) { S.scanDoc = ds.scan; return rerender(); }
+  if (ds.open && dosGet('ex-' + ds.open)) { S.dosId = 'ex-' + ds.open; return go('fiche', 1); } // exemple déjà essayé : sa fiche
   if (ds.open) { S.doc = ds.open; if (S.sent[ds.open]) return toast('Ce courrier est déjà réglé'); return startDemoReal(ds.open); } // exemples : le nouveau parcours (scanner → gain → solution)
   if (ds.day !== undefined) { S.selDay = +ds.day === S.selDay ? null : (+ds.day || null); return rerender(); }
   if (ds.cal) { S.calM += +ds.cal; if (S.calM < 0) { S.calM = 11; S.calY--; } if (S.calM > 11) { S.calM = 0; S.calY++; } S.selDay = null; return rerender(); }

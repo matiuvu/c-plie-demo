@@ -371,3 +371,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Demandé : pouvoir toucher « Réponse prête » pour rouvrir la réponse. Fait.
 - N'aime pas que tout soit déjà écrit en bas pendant l'analyse : chaque détail doit arriver avec le surligneur (effet waouh). Fait.
 - Ne veut perdre AUCUN détail pour gagner en vitesse : contrôle en 7 points, jusqu'à 7 points à vérifier (R124-4 cité 3 fois sur 3 sur la saisie).
+
+## 23 déc. 2026 — Précision réelle et courriers gardés
+- L'animation du scanner avec les détails un par un est « parfaite » : ne plus y toucher.
+- Il voulait la même précision sur les vrais courriers : lecture ligne par ligne ajoutée et mesurée.
+- Il ne veut pas rescanner : photo gardée sur le téléphone, si la personne le veut. Papier perdu : on continue sans.
+- Les exemples ont maintenant leur fiche (À traiter / Réponse prête / Réglé), pour tout essayer sans courrier.
