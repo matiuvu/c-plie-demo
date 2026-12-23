@@ -366,3 +366,8 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Demande : analyse en 10 s environ sans perdre en qualité ; qu'un nouveau courrier soit relié tout seul à l'affaire déjà ouverte.
 - Fait : analyse en deux lectures parallèles, résultat affiché en 13 à 16 s (33 s avant) sur le courrier de test ; première info vers 5 s. 10 s atteintes seulement pour les courriers simples, à dire franchement.
 - Fait : « Mon affaire » (maintenant, plan à cocher, fil daté), carte « Suite de ton affaire » sur le résultat. Testé : suite reconnue, même courrier repris en photo reconnu, Caf qui écrit pour un autre sujet non mélangée.
+
+## 23 déc. 2026 — Réponse à portée de doigt et précision
+- Demandé : pouvoir toucher « Réponse prête » pour rouvrir la réponse. Fait.
+- N'aime pas que tout soit déjà écrit en bas pendant l'analyse : chaque détail doit arriver avec le surligneur (effet waouh). Fait.
+- Ne veut perdre AUCUN détail pour gagner en vitesse : contrôle en 7 points, jusqu'à 7 points à vérifier (R124-4 cité 3 fois sur 3 sur la saisie).

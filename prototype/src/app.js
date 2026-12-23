@@ -2532,6 +2532,7 @@ async function runReal() {
     }
     if (S.real !== R) return;
     R.data = d && typeof d === 'object' ? d : { courrier: false, en_clair: String(d) };
+    if (R.data.titre) R.data.titre = String(R.data.titre).replace(/ ([:;?!»])/g, '\u00a0$1'); // jamais un « : » seul en début de ligne
     if (!R.demo && !hit) cnt(R.data.courrier === false ? 'fail' : 'ok');
     dosSave(R); // zone accueil : garde un résumé (pas pour les démos)
     if (S.screen === 'lecture') lectureDone(R); else if (S.screen === 'reel') rerender();
