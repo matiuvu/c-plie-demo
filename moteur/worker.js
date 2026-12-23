@@ -36,7 +36,7 @@ async function prices(env) {
   if (!u || !m) throw Object.assign(new Error('prices'), { status: 500, detail: 'prices_missing' });
   return (PRICES = { u: u.id, m: m.id });
 }
-async function pay(path, req, env, out) {
+async function pay(path, req, env, out, ctx) {
   if (!env.STRIPE_SK || !env.STRIPE_PK) return out({ code: 'no_stripe_key' }, 500);
   let b = {}; try { b = await req.json(); } catch (e) {}
   try {
@@ -66,22 +66,24 @@ async function pay(path, req, env, out) {
       const ref = typeof b.ref === 'string' && /^[\w-]{1,100}$/.test(b.ref) ? b.ref : '';
       if (how === 'u') {
         const pi = await stripe(env, 'payment_intents', { amount: '199', currency: 'eur', payment_method: b.pm, confirm: 'true', 'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never', description: 'C-Plié · solution d\'un courrier', ...(email ? { receipt_email: email } : {}), 'metadata[how]': 'u', 'metadata[ref]': ref });
+        if (pi.status === 'succeeded') countPaid(env, ctx, pi.id, 'u', pi.livemode, b.src);
         return out(pi.status === 'succeeded' ? { paid: true, how, id: pi.id } : pi.status === 'requires_action' ? { action: pi.client_secret, id: pi.id } : { paid: false, code: pi.status });
       }
       const P = await prices(env);
       const cus = await stripe(env, 'customers', { ...(email ? { email } : {}), 'metadata[ref]': ref });
       const pm = await stripe(env, 'payment_methods/' + b.pm + '/attach', { customer: cus.id });
       const sub = await stripe(env, 'subscriptions', { customer: cus.id, 'items[0][price]': P.m, default_payment_method: pm.id, payment_behavior: 'allow_incomplete', 'expand[0]': 'latest_invoice.confirmation_secret', 'metadata[ref]': ref });
-      if (sub.status === 'active' || sub.status === 'trialing') return out({ paid: true, how, id: sub.id, customer: cus.id });
+      if (sub.status === 'active' || sub.status === 'trialing') { countPaid(env, ctx, sub.id, 'm', sub.livemode, b.src); return out({ paid: true, how, id: sub.id, customer: cus.id }); }
       const cs = sub.latest_invoice && sub.latest_invoice.confirmation_secret && sub.latest_invoice.confirmation_secret.client_secret;
       return out(cs && sub.status === 'incomplete' ? { action: cs, id: sub.id, pm: pm.id } : { paid: false, code: sub.status });
     }
     if (path === '/pay/check') { // le paiement est-il vraiment passé ? (demandé à Stripe)
-      if (typeof b.sid === 'string' && /^pi_\w+$/.test(b.sid)) { const pi = await stripe(env, 'payment_intents/' + b.sid); return out({ paid: pi.status === 'succeeded', how: 'u', customer: null, test: !pi.livemode }); }
-      if (typeof b.sid === 'string' && /^sub_\w+$/.test(b.sid)) { const sb = await stripe(env, 'subscriptions/' + b.sid); const ok = sb.status === 'active' || sb.status === 'trialing'; return out({ paid: ok, how: 'm', customer: ok ? sb.customer : null, test: !sb.livemode }); }
+      if (typeof b.sid === 'string' && /^pi_\w+$/.test(b.sid)) { const pi = await stripe(env, 'payment_intents/' + b.sid); if (pi.status === 'succeeded') countPaid(env, ctx, pi.id, 'u', pi.livemode, b.src); return out({ paid: pi.status === 'succeeded', how: 'u', customer: null, test: !pi.livemode }); }
+      if (typeof b.sid === 'string' && /^sub_\w+$/.test(b.sid)) { const sb = await stripe(env, 'subscriptions/' + b.sid); const ok = sb.status === 'active' || sb.status === 'trialing'; if (ok) countPaid(env, ctx, sb.id, 'm', sb.livemode, b.src); return out({ paid: ok, how: 'm', customer: ok ? sb.customer : null, test: !sb.livemode }); }
       if (typeof b.sid !== 'string' || !/^cs_[\w]+$/.test(b.sid)) return out({ code: 'bad_request' }, 400);
       const s = await stripe(env, 'checkout/sessions/' + b.sid);
       const paid = s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required');
+      if (paid) countPaid(env, ctx, s.id, s.mode === 'subscription' ? 'm' : 'u', s.livemode, b.src);
       return out({ paid, how: s.mode === 'subscription' ? 'm' : 'u', customer: paid ? s.customer || null : null, test: !s.livemode });
     }
     if (path === '/pay/premium') { // l'abonnement est-il toujours actif ?
@@ -100,6 +102,81 @@ async function pay(path, req, env, out) {
     }
     return out({ code: 'not_found' }, 404);
   } catch (e) { return out({ code: 'stripe', detail: e.detail || null, msg: e.msg || null }, e.status === 404 ? 404 : 502); }
+}
+/* ---------- Tableau de bord : des compteurs, rien d'autre ----------
+   On compte des étapes (visite, courrier scanné, prix vu, paiement) par jour et par provenance (lien d'influenceur, pub…).
+   Jamais gardés : le courrier, l'analyse, le nom, l'e-mail, l'adresse IP, ni aucun identifiant de visiteur.
+   La lecture demande la clé STATS_KEY (secrète, rangée dans Cloudflare). Une panne ici ne bloque jamais l'appli ni un paiement. */
+const EVS = ['visit', 'new', 'demo', 'scan', 'scans', 'ok', 'fail', 'pay'];
+const AUTO = ['direct', 'tiktok', 'instagram', 'facebook', 'snapchat', 'youtube', 'google', 'whatsapp', 'autre'];
+const KINDS = ['influenceur', 'pub', 'video', 'autre'];
+const SLUG = /^[a-z0-9][a-z0-9-]{0,29}$/;
+const dayParis = (t = Date.now()) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+const dayMinus = (day, n) => new Date(Date.parse(day + 'T12:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+const cHits = new Map(), kHits = new Map();
+const tooMany = (map, ip, max) => { const now = Date.now(), h = (map.get(ip) || []).filter(t => now - t < 3600e3); if (h.length >= max) return true; if (map.size > 5000) map.clear(); map.set(ip, h.concat(now)); return false; };
+const book = (env, msg) => env.STATS.get(env.STATS.idFromName('tout')).fetch('https://stats/', { method: 'POST', body: JSON.stringify(msg) });
+function countPaid(env, ctx, id, how, live, src) { // un paiement confirmé par Stripe (compté une seule fois)
+  try { if (env.STATS && id) ctx.waitUntil(book(env, { a: 'paid', id, how, live: !!live, s: src }).catch(() => {})); } catch (e) {}
+}
+async function sameKey(a, b) { // comparaison à durée constante
+  const h = async x => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x))), [x, y] = await Promise.all([h(a), h(b)]);
+  let d = 0; for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i]; return d === 0;
+}
+async function statsApi(path, req, env, out) {
+  if (!env.STATS) return out({ code: 'no_stats' }, 500);
+  const ip = req.headers.get('CF-Connecting-IP') || '?'; // sert à la limite ci-dessous, en mémoire seulement
+  let b; try { b = JSON.parse((await req.text()).slice(0, 4000)); } catch (e) { return out({ code: 'bad_request' }, 400); }
+  if (!b || typeof b !== 'object') return out({ code: 'bad_request' }, 400);
+  if (path === '/hit') {
+    const e = (Array.isArray(b.e) ? b.e : []).filter(x => EVS.includes(x)).slice(0, 4);
+    if (!e.length || tooMany(cHits, ip, 300)) return out({ ok: false });
+    try { await book(env, { a: 'hit', e: [...new Set(e)], s: b.s }); } catch (x) { return out({ ok: false }); }
+    return out({ ok: true });
+  }
+  if (!env.STATS_KEY || typeof b.k !== 'string') return out({ code: 'key' }, 401);
+  if (!(await sameKey(b.k, env.STATS_KEY))) return tooMany(kHits, ip, 30) ? out({ code: 'rate_limited' }, 429) : out({ code: 'key' }, 401);
+  if (!['get', 'add', 'edit', 'del', 'zero'].includes(b.a)) return out({ code: 'bad_request' }, 400);
+  try { const r = await book(env, b); return out(await r.json(), r.status); } catch (e) { return out({ code: 'stats', msg: String(e && e.message).slice(0, 200) }, 502); }
+}
+export class Stats { // un seul petit carnet (base SQLite de Cloudflare, offre gratuite)
+  constructor(state) {
+    this.q = state.storage.sql;
+    this.q.exec('CREATE TABLE IF NOT EXISTS n(day TEXT, src TEXT, ev TEXT, n INTEGER, PRIMARY KEY(day, src, ev))');
+    this.q.exec('CREATE TABLE IF NOT EXISTS link(slug TEXT PRIMARY KEY, name TEXT, kind TEXT, views INTEGER, cost REAL, day TEXT, off INTEGER DEFAULT 0)');
+    this.q.exec('CREATE TABLE IF NOT EXISTS paid(id TEXT PRIMARY KEY, day TEXT, src TEXT, how TEXT, live INTEGER)');
+  }
+  src(s) { // seulement les provenances connues : personne ne peut remplir le tableau de faux noms
+    if (typeof s !== 'string' || !SLUG.test(s)) return 'direct';
+    if (AUTO.includes(s)) return s;
+    return this.q.exec('SELECT 1 FROM link WHERE slug = ?', s).toArray().length ? s : 'autre';
+  }
+  sums(from, to) {
+    const o = {}, at = s => (o[s] = o[s] || {});
+    for (const r of this.q.exec('SELECT src, ev, SUM(n) n FROM n WHERE day >= ? AND day <= ? GROUP BY src, ev', from, to)) at(r.src)[r.ev] = r.n;
+    for (const r of this.q.exec('SELECT src, how, live, COUNT(*) n FROM paid WHERE day >= ? AND day <= ? GROUP BY src, how, live', from, to)) at(r.src)[(r.live ? 'vrai_' : 'test_') + r.how] = r.n;
+    return o;
+  }
+  async fetch(req) {
+    const b = await req.json(), J = (o, status = 200) => new Response(JSON.stringify(o), { status }), day = dayParis();
+    if (b.a === 'hit') { const s = this.src(b.s); for (const e of b.e) this.q.exec('INSERT INTO n VALUES(?, ?, ?, 1) ON CONFLICT DO UPDATE SET n = n + 1', day, s, e); return J({ ok: true }); }
+    if (b.a === 'paid') { this.q.exec('INSERT OR IGNORE INTO paid VALUES(?, ?, ?, ?, ?)', String(b.id), day, this.src(b.s), b.how === 'm' ? 'm' : 'u', b.live ? 1 : 0); return J({ ok: true }); }
+    const num = (v, max) => (v === null || v === '' || !isFinite(+v) || +v < 0 ? null : Math.min(+v, max));
+    if (b.a === 'add') {
+      const name = String(b.name || '').trim().slice(0, 40), kind = KINDS.includes(b.kind) ? b.kind : 'autre';
+      const base = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24).replace(/-+$/, '') || 'lien';
+      if (!name) return J({ code: 'name' }, 400);
+      if (this.q.exec('SELECT COUNT(*) c FROM link').one().c >= 500) return J({ code: 'full' }, 400);
+      let slug = base, i = 2; while (AUTO.includes(slug) || this.q.exec('SELECT 1 FROM link WHERE slug = ?', slug).toArray().length) slug = base + '-' + i++;
+      this.q.exec('INSERT INTO link(slug, name, kind, day) VALUES(?, ?, ?, ?)', slug, name, kind, day); return J({ slug });
+    }
+    if (b.a === 'edit') { this.q.exec('UPDATE link SET views = ?, cost = ? WHERE slug = ?', num(b.views, 1e10), num(b.cost, 1e7), String(b.slug)); return J({ ok: true }); }
+    if (b.a === 'zero') { ['n', 'link', 'paid'].forEach(t => this.q.exec('DELETE FROM ' + t)); return J({ ok: true }); }
+    if (b.a === 'del') { this.q.exec('UPDATE link SET off = 1 WHERE slug = ?', String(b.slug)); return J({ ok: true }); } // rangé, mais ses visites restent comptées
+    const n = [1, 7, 30].includes(b.days) ? b.days : 0, from = n ? dayMinus(day, n - 1) : '0000', days = {};
+    for (const r of this.q.exec("SELECT day, SUM(n) n FROM n WHERE ev = 'visit' AND day >= ? GROUP BY day ORDER BY day", dayMinus(day, 29))) days[r.day] = r.n;
+    return J({ day, days, now: this.sums(from, day), prev: n ? this.sums(dayMinus(day, 2 * n - 1), dayMinus(day, n)) : null, all: this.sums('0000', day), links: this.q.exec('SELECT * FROM link ORDER BY day DESC').toArray() });
+  }
 }
 /* Consignes données à l'IA. Partagées par l'appli (index.html) et le moteur du site public (moteur/worker.js) : build.py les copie dans les deux. */
 const REGLES = `- Recouvrement amiable (sans jugement ni titre exécutoire) : les frais de recouvrement restent à la charge du créancier (art. L111-8 code des procédures civiles d'exécution, CPCE). Aucune saisie n'est possible sans titre exécutoire (art. L111-2 et L111-3 CPCE). Les délais donnés par une société de recouvrement (« 8 jours »…) sont commerciaux, pas légaux.
@@ -216,7 +293,7 @@ Règles : la solution doit protéger la personne et rester payable pour elle (pr
 };
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const origin = req.headers.get('Origin') || '';
     const cors = { 'Access-Control-Allow-Origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' };
     const out = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8' } });
@@ -225,7 +302,8 @@ export default {
     if (req.method !== 'POST') return out({ code: 'method' }, 405);
     if (!ORIGINS.includes(origin)) return out({ code: 'origin' }, 403);
     const path = new URL(req.url).pathname;
-    if (path.startsWith('/pay')) return pay(path, req, env, out);
+    if (path.startsWith('/pay')) return pay(path, req, env, out, ctx);
+    if (path === '/hit' || path === '/stats') return statsApi(path, req, env, out);
     if (!env.ANTHROPIC_API_KEY) return out({ code: 'no_key' }, 500);
 
     const ip = req.headers.get('CF-Connecting-IP') || '?', now = Date.now(), h = (hits.get(ip) || []).filter(t => now - t < 3600e3);

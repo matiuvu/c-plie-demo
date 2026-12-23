@@ -753,7 +753,32 @@ const realPay = () => { const c = pwCtx(); return c === 'profil' || (c === 'real
 const payDB = (mode, fn) => new Promise(res => { try { const o = indexedDB.open('cplie-pay', 1); o.onupgradeneeded = () => o.result.createObjectStore('s'); o.onsuccess = () => { try { const t = o.result.transaction('s', mode); const r = fn(t.objectStore('s')); t.oncomplete = () => res(r && r.result); t.onerror = () => res(null); } catch (e) { res(null); } }; o.onerror = () => res(null); } catch (e) { res(null); } });
 const PAY_API = 'https://c-plie.c-plie.workers.dev';
 let PAYCO = null; // formulaire Stripe affiché
-const payApi = (path, body) => fetch(PAY_API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(r => r.json().then(j => r.ok ? j : Promise.reject(j)));
+/* Statistiques anonymes (tableau de bord du fondateur) : on compte des étapes, jamais une personne ni un courrier.
+   La provenance (lien d'influenceur, pub, TikTok…) est gardée 30 jours sur le téléphone, sans identifiant. Seulement sur le vrai site,
+   et jamais sur le téléphone du fondateur (« cplie-moi », posé par /tableau). */
+const CNT = (() => {
+  if (location.hostname !== 'app.c-plie.workers.dev' || navigator.webdriver || ls.get('cplie-moi') === '1') return null;
+  const q = new URLSearchParams(location.search), ua = navigator.userAgent, ref = document.referrer, ok = s => /^[a-z0-9][a-z0-9-]{0,29}$/.test(s || '');
+  const from = t => (/musical_ly|bytedance|trill|tiktok/i.test(t) ? 'tiktok' : /instagram/i.test(t) ? 'instagram' : /FBAN|FBAV|facebook|fb\.me/i.test(t) ? 'facebook' : /snapchat/i.test(t) ? 'snapchat' : /youtu/i.test(t) ? 'youtube' : /whatsapp/i.test(t) ? 'whatsapp' : /google\./i.test(t) ? 'google' : '');
+  let s = (q.get('s') || '').toLowerCase(); const old = (ls.get('cplie-src') || '').split('|');
+  if (q.has('s')) try { q.delete('s'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) {}
+  if (!ok(s)) s = +old[1] > Date.now() - 30 * 864e5 && ok(old[0]) ? old[0] : '';
+  if (!s) { s = from(q.get('utm_source') || '') || from(ua) || from(ref) || (ref && !ref.startsWith(location.origin) && !/stripe\.com/.test(ref) ? 'autre' : 'direct'); }
+  if (s !== 'direct' && s !== old[0]) ls.set('cplie-src', s + '|' + Date.now());
+  return { s, get() { try { const v = JSON.parse(sessionStorage.getItem('cplie-v')); if (v && Date.now() - v.t < 30 * 60e3) return v; } catch (e) {} return null; }, put(v) { v.t = Date.now(); try { sessionStorage.setItem('cplie-v', JSON.stringify(v)); } catch (e) {} } };
+})();
+const cntSend = e => { if (e.length) fetch(PAY_API + '/hit', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ e, s: CNT.s }) }).catch(() => {}); };
+function cnt(ev, each) { // une étape comptée une seule fois par visite ; « each » : compté à chaque fois en plus
+  try {
+    if (!CNT) return; let v = CNT.get(); const e = [];
+    if (!v) { v = { d: ['visit'] }; e.push('visit'); if (!ls.get('cplie-vu')) { ls.set('cplie-vu', '1'); if (ls.get('cplie-entree') !== '1') e.push('new'); } }
+    if (ev && !v.d.includes(ev)) { v.d.push(ev); e.push(ev); }
+    if (each) e.push(each);
+    CNT.put(v); cntSend(e);
+  } catch (x) {}
+}
+cnt(); document.addEventListener('visibilitychange', () => { if (!document.hidden) cnt(); });
+const payApi = (path, body) => fetch(PAY_API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...(body || {}), ...(CNT ? { src: CNT.s } : {}) }) }).then(r => r.json().then(j => r.ok ? j : Promise.reject(j)));
 let stripeJs = null;
 const loadStripe = () => stripeJs || (stripeJs = new Promise((ok, ko) => { if (window.Stripe) return ok(); const t = document.createElement('script'); t.src = 'https://js.stripe.com/endive/stripe.js'; t.onload = ok; t.onerror = () => { stripeJs = null; ko(new Error('stripe.js')); }; document.head.appendChild(t); }));
 /* Sessions de paiement préparées à l'avance (dès que le bouton « débloquer » apparaît) : le bouton Google Pay s'affiche bien plus vite */
@@ -810,7 +835,7 @@ async function walWait(how, ms) { // le téléphone n'a pas encore répondu : on
   while (Date.now() - t0 < ms) { const w = WAL.pr[how]; if (w && w.ok !== null) return w.ok; await new Promise(z => setTimeout(z, 80)); }
   return walOk(how);
 }
-function pwQuick() { // panneau ouvert : si le téléphone avait répondu « non » (souvent : trop tôt après le chargement), on redemande
+function pwQuick() { if (realPay()) cnt('pay'); // panneau ouvert : si le téléphone avait répondu « non » (souvent : trop tôt après le chargement), on redemande
   ['m', 'u'].forEach(h => { const w = WAL.pr[h]; if (w && w.ok === false) { delete WAL.pr[h]; pqLog(h + ':redemande'); } });
   walPrep(); pwWal(); pqLog(''); }
 async function walPaid(how, ev) {
@@ -2417,7 +2442,7 @@ async function runReal() {
   try {
     // Même courrier déjà analysé (dans cette session) : on traduit l'analyse au lieu de la refaire → mêmes résultats, plus vite
     const key = R.demo ? null : await pagesKey(R.pages), hit = key && ACACHE.get(key); let d;
-    if (R.demo) { // exemple fictif : traduit s'il existe dans cette langue, sinon en français (et on le dit)
+    if (R.demo) { cnt('demo'); // exemple fictif : traduit s'il existe dans cette langue, sinon en français (et on le dit)
       if (R.lang !== 'fr' && !demoTr(demoKind(R), R.lang)) { R.lang = 'fr'; toast('L\'exemple existe en français ; avec ton propre courrier, l\'IA répond dans ta langue', false); }
       const dj = JSON.stringify(demoA(R)), ms = R.seen ? 1200 : 2200, t0 = Date.now(); // l'exemple « s'écrit » aussi en direct
       const feed = () => { if (S.real !== R || S.screen !== 'lecture' || R.data) return; const k = Math.min(1, (Date.now() - t0) / (ms * .9)); liveFeed(dj.slice(0, Math.round(Math.min(dj.length, 700) * k))); if (k < 1) timers.push(setTimeout(feed, 90)); };
@@ -2427,15 +2452,18 @@ async function runReal() {
     else if (hit && hit.lang === R.lang) d = JSON.parse(JSON.stringify(hit.data));
     else if (hit && SAMPLE) d = await translateData(hit.data, R.lang, R.ctl.signal);
     else {
+      cnt('scan', 'scans');
       d = SAMPLE_IMG ? await SAMPLE.json(realPrompt(langOf(R.lang)[2], R.pages.length), { images: R.pages.map(p => p.blob), modelTier: 'complex', signal: R.ctl.signal }) : await engineJSON(R.lang, R.pages, R.ctl.signal, t => { if (S.real === R && S.screen === 'lecture') liveFeed(t); });
       if (key && d && typeof d === 'object') ACACHE.set(key, { lang: R.lang, data: JSON.parse(JSON.stringify(d)) });
     }
     if (S.real !== R) return;
     R.data = d && typeof d === 'object' ? d : { courrier: false, en_clair: String(d) };
+    if (!R.demo && !hit) cnt(R.data.courrier === false ? 'fail' : 'ok');
     dosSave(R); // zone accueil : garde un résumé (pas pour les démos)
     if (S.screen === 'lecture') lectureDone(R); else if (S.screen === 'reel') rerender();
   } catch (e) {
     if (S.real !== R || (e && e.code) === 'cancelled') return;
+    if (!R.demo) cnt('fail');
     const msg = gui('err')[e && e.code] || gui('err').def;
     if (S.screen === 'lecture') back(); toast(msg);
   }

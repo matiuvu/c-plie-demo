@@ -111,3 +111,7 @@ Choix conseillé pour un débutant sans budget : une **PWA**.
   - vidéos générées par IA autorisées.
 - Interdit : faux témoignages, faux avis, faux chiffres, logos officiels.
 - Prévoir une page de lancement avec liste d'attente.
+
+## Statistiques (FAIT le 23 déc. 2026)
+- Compteurs anonymes dans le Worker `c-plie` (Durable Object `Stats`, clé secrète `STATS_KEY`), page `/tableau`, liens suivis `/v/<nom>`.
+- À faire avant le lancement public : décrire ces compteurs dans la politique de confidentialité (provenance gardée 30 jours sur le téléphone, aucun identifiant), ajouter un moyen de les refuser, et faire vérifier par l'avocat si l'exemption de consentement « mesure d'audience » de la CNIL s'applique.

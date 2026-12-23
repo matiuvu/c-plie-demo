@@ -7,7 +7,11 @@ export default {
   async fetch(req) {
     const u = new URL(req.url);
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Méthode non permise', { status: 405 });
-    const r = await fetch(ORIGIN + (u.pathname === '/' ? '/index.html' : u.pathname), { cf: { cacheTtl: 0 } });
+    // Liens suivis (influenceurs, pubs) : /v/lea → l'appli, qui note d'où vient la visite
+    const v = u.pathname.match(/^\/v\/([a-z0-9][a-z0-9-]{0,29})\/?$/i);
+    if (v) return new Response(null, { status: 302, headers: { Location: '/?s=' + v[1].toLowerCase(), 'Cache-Control': 'no-store' } });
+    const page = { '/': '/index.html', '/tableau': '/tableau.html' }[u.pathname] || u.pathname;
+    const r = await fetch(ORIGIN + page, { cf: { cacheTtl: 0 } });
     const h = new Headers(r.headers);
     h.set('Permissions-Policy', 'payment=(self "https://js.stripe.com" "https://checkout.stripe.com")');
     h.set('X-Content-Type-Options', 'nosniff');

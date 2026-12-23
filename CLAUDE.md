@@ -109,6 +109,7 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 - **Adresse principale (à donner à l'utilisateur) : `https://app.c-plie.workers.dev/`** — worker Cloudflare `app` (`moteur/site.js`) qui sert la copie GitHub Pages en ajoutant `Permissions-Policy: payment` (sans lui, Chrome Android n'affiche pas Google Pay dans le paiement intégré) et `Cache-Control: no-cache`. Domaine déclaré chez Stripe (test). Après un push sur `main`, la nouvelle version y apparaît dès que GitHub Pages est à jour.
 - Paiement : Stripe **classique** dans l'appli (`ui_mode: elements`, Managed Payments désactivé) avec Express Checkout (Google Pay / Apple Pay en 1 toucher) + carte. C-Plié est vendeur officiel : statut et TVA à valider avant le réel.
 - Moteur et paiements : worker Cloudflare `c-plie` (`moteur/worker.js`, généré). Déploiement par l'API Cloudflare (multipart, `keep_bindings`).
+- **Statistiques** : page `/tableau` (source `prototype/src/tableau.html`, générée par `build.py`), compteurs dans la classe `Stats` du worker (`/hit`, `/stats`). `keep_bindings` doit contenir `secret_text`, `plain_text` **et `durable_object_namespace`**. Clé `STATS_KEY` dans Cloudflare, jamais dans le dépôt. Aucun identifiant de visiteur ni contenu de courrier. Liens suivis : `/v/<nom>` (redirigés par `moteur/site.js`).
 
 ## Priorité immédiate
 

@@ -194,3 +194,9 @@ print(f'OK -> {out} ({out.stat().st_size // 1024} Ko)')
 w = ROOT / 'moteur' / 'worker.js'
 w.write_text((ROOT / 'moteur' / 'worker.src.js').read_text().replace('/*PROMPTS*/', prompts))
 print(f'OK -> {w}')
+
+# Tableau de bord du fondateur (/tableau) : page à part, sans donnée ni clé dedans.
+jk = base64.b64encode(webfont('plus-jakarta-sans-latin-wght-normal.woff2', (400, 800))).decode()
+t = ROOT / 'tableau.html'
+t.write_text((SRC / 'tableau.html').read_text().replace('/*FONTS*/', "@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:400 800;font-display:swap}" % jk))
+print(f'OK -> {t}')
