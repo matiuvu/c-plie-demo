@@ -910,7 +910,7 @@ async function payDone(sid) { // Stripe dit « fini » : on vérifie auprès du 
 function payFinish(r) {
   payDrop(); if (r && r.paid) Object.keys(PSESS).forEach(k => delete PSESS[k]); // session utilisée : la prochaine sera neuve
   if (!r || !r.paid) { closeSheet(); return toast('Paiement non confirmé. Rien n\'a été débité.', false); }
-  if (r.how === 'm') { S.premium = true; ls.set('cplie-premium', '1'); if (r.customer) ls.set('cplie-cus', r.customer); }
+  if (r.how === 'm') { S.premium = true; ls.set('cplie-premium', '1'); if (r.customer) { ls.set('cplie-cus', r.customer); meLink(r.customer); } }
   payDB('readwrite', st => st.delete('k'));
   S.justPaid = r.how; hap([16, 40, 24]); cvUnlocked(r.how);
 }
@@ -931,7 +931,7 @@ const PAIDL = (() => { // retour d'un lien de paiement (secours) : ?paye=1 (1 co
 async function payBackSid() { // retour après un moyen de paiement qui redirige (rare)
   let r; try { r = await payApi('/pay/check', { sid: SID }); } catch (e) {}
   if (!r || !r.paid) return toast('Paiement non confirmé. Rien n\'a été débité.', false);
-  if (r.how === 'm') { ls.set('cplie-premium', '1'); if (r.customer) ls.set('cplie-cus', r.customer); } else ls.set('cplie-credits', String(credits() + 1));
+  if (r.how === 'm') { ls.set('cplie-premium', '1'); if (r.customer) { ls.set('cplie-cus', r.customer); meLink(r.customer); } } else ls.set('cplie-credits', String(credits() + 1));
   PAIDX = r.how; return payBack();
 }
 let PAIDX = null;
@@ -1828,10 +1828,11 @@ V.profil = () => `
   <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="homebar"><h1 class="ah-h1">Profil</h1><span></span></header>
   <div class="scroll pad tabpad">
-    <div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration (fictif)</small></div></div>
+    ${meCard()}
     ${premBlock()}
     <div class="sec"><h2>Réglages</h2></div>
     <div class="card list v8-lst">
+      ${ME && ME.admin ? `<a class="row" href="/tableau">${v8Tile('crown', 40)}<span class="rt"><b>Mon tableau</b><small>Visites, ventes et liens suivis</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</a>` : ''}
       ${installRow()}
       <div class="row static theme-row">${v8Tile('moon', 40)}<span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage" style="--i:${['auto', 'light', 'dark'].indexOf(S.theme)}">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
       <div class="row static">${v8Tile('text-aa', 40)}<span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
@@ -3889,8 +3890,12 @@ app.addEventListener('click', e => {
         return void walWait(how, 3800).then(ok => { if (b) b.classList.remove('busy'); if (ok) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show2:' + e.message); } } payStart(how); }); }
       return payStart(how); }
     case 'paycard': return payStart(pwHow());
-    case 'authcode': { const v = (document.querySelector('#sheet .au-in input') || {}).value; return authOpen('code', v); }
-    case 'authback': return authOpen();
+    case 'auth': return void authOpen();
+    case 'me': return meSheet();
+    case 'authout': authApi({ a: 'out' }).catch(() => {}); meSet(null); closeSheet(); toast('Tu es déconnecté'); return rerender();
+    case 'authdel': if (S.premium && ls.get('cplie-cus')) return toast('Résilie d\'abord ton abonnement, juste en dessous de ton nom.', false);
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Touche encore pour tout supprimer'; return; }
+      return void authApi({ a: 'del' }).then(() => { meSet(null); closeSheet(); toast('Compte supprimé'); rerender(); }).catch(() => toast('Ça n\'a pas marché. Réessaie.', false));
     case 'install': if (INSTALL) { const e = INSTALL; INSTALL = null; e.prompt(); e.userChoice.finally(() => { rerender(); instChip(); }); } return;
     case 'usefree': return cvUnlocked('free');
     case 'unsub': if (ls.get('cplie-cus')) { toast('Ouverture de ton abonnement…'); return void payApi('/pay/portal', { customer: ls.get('cplie-cus') }).then(r => { location.href = r.url; }).catch(() => toast('Impossible pour le moment. Réessaie.', false)); } S.premium = false; ls.set('cplie-premium', null); toast('Premium arrêté sur ce téléphone (mode test)'); return rerender();
@@ -4171,28 +4176,55 @@ async function shareIn() {
     addFiles(files);
   } catch (e) { console.warn('partage', e && e.message); }
 }
-/* ---------- Compte (MAQUETTE : pas encore branché) ----------
-   Demandé juste avant le paiement : Google en 1 toucher, ou e-mail + code à 6 chiffres (sans mot de passe). */
-const G_LOGO = `<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
-function authSheet(step, mail) {
-  const top = (back) => `<div class="au-top">${back ? `<button class="au-r" data-act="authback" aria-label="Retour">${I('arrow-right', 18, 'currentColor', 2.4)}</button>` : `<span class="au-mk">${brandIcon(30)}<b>C-Plié</b></span>`}<button class="au-r" data-act="close" aria-label="Fermer">${I('x', 18, 'currentColor', 2.4)}</button></div>`;
-  if (step === 'code') return `<div class="au">${top(1)}
-    <h3 class="au-h-s">Entre le code</h3><p class="au-sub">Envoyé à <b>${esc(mail || 'ines.moreau@exemple.fr')}</b></p>
-    <div class="au-code" aria-label="Code à 6 chiffres">${[4, 8, 1, '', '', ''].map((d, i) => `<span class="${d !== '' ? 'f' : i === 3 ? 'cur' : ''}">${d}</span>`).join('')}</div>
-    <p class="au-wait">${I('clock-3', 14, 'currentColor', 2.2)}Renvoyer le code dans <b>0:42</b></p>
-    <button class="au-btn" disabled>Valider</button>
-  </div>`;
-  return `<div class="au">${top(0)}
-    <h3>Crée ton compte<span>Et ta paperasse, c'est plié.</span></h3>
-    <button class="au-btn g" data-act="toast" data-msg="Maquette : bientôt">${G_LOGO}Continuer avec Google</button>
-    <p class="au-or">ou avec ton e-mail</p>
-    <label class="au-in"><small>Adresse e-mail</small><input type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.fr"></label>
-    <button class="au-btn" data-act="authcode">Recevoir un code</button>
-    <p class="au-tr">${I('lock', 13, 'currentColor', 2.4)}Sans mot de passe · tes courriers restent chez toi</p>
-    <p class="au-leg">En continuant, tu acceptes les <u>conditions</u> et la <u>politique de confidentialité</u>.</p>
+/* ---------- Compte : Google en 1 toucher, sans mot de passe ----------
+   Le serveur vérifie la connexion (worker, /auth). Sert à retrouver son Premium sur un autre téléphone. L'administrateur voit « Mon tableau ». */
+const GID = '__GID__'; // identifiant public de l'appli chez Google (prototype/src/google-id.txt) ; vide = comptes masqués
+let ME = (() => { try { return GID && ls.get('cplie-ses') ? JSON.parse(ls.get('cplie-me')) : null; } catch (e) { return null; } })();
+const authApi = b => payApi('/auth', { ...b, ...(b.a === 'google' ? {} : { t: ls.get('cplie-ses') }) });
+function meSet(u) { // u : compte renvoyé par le serveur, ou null
+  ME = u ? { email: u.email, name: u.name, admin: !!u.admin } : null; ls.set('cplie-me', ME ? JSON.stringify(ME) : null);
+  if (!u) return ls.set('cplie-ses', null);
+  if (u.t) ls.set('cplie-ses', u.t); if (u.admin) ls.set('cplie-moi', '1');
+  if (u.cus && u.cus !== ls.get('cplie-cus')) { ls.set('cplie-cus', u.cus); premSync(); }
+}
+const premSync = () => payApi('/pay/premium', { customer: ls.get('cplie-cus') }).then(r => { // l'abonnement est-il toujours actif ?
+  if (!!r.active === !!S.premium) return; S.premium = !!r.active; ls.set('cplie-premium', r.active ? '1' : null); rerender();
+}).catch(() => {});
+const meLink = cus => { if (ME && cus) authApi({ a: 'link', cus }).catch(() => {}); };
+let gsiJs = null;
+const loadGsi = () => gsiJs || (gsiJs = new Promise((ok, ko) => { const t = document.createElement('script'); t.src = 'https://accounts.google.com/gsi/client'; t.onload = ok; t.onerror = () => { gsiJs = null; ko(); }; document.head.appendChild(t); }));
+const inApp = /musical_ly|bytedance|tiktok|instagram|FBAN|FBAV|snapchat|; wv\)/i.test(navigator.userAgent); // Google refuse la connexion dans ces navigateurs
+function authSheet() {
+  return `<div class="au"><div class="au-top"><span class="au-mk">${brandIcon(30)}<b>C-Plié</b></span><button class="au-r" data-act="close" aria-label="Fermer">${I('x', 18, 'currentColor', 2.4)}</button></div>
+    <h3>Ton compte<span>Retrouve ton Premium sur tous tes téléphones.</span></h3>
+    ${inApp ? `<p class="au-sub">Google bloque la connexion ici. Ouvre C-Plié dans Chrome ou Safari, puis reviens dans Profil.</p>` : `<div class="au-g" aria-live="polite"><span class="au-ld">Chargement…</span></div>`}
+    <p class="au-tr">${I('lock', 13, 'currentColor', 2.4)}Sans mot de passe · tes courriers ne sont pas enregistrés</p>
+    <p class="au-leg">On garde seulement ton prénom, ton e-mail et ton abonnement. Tu peux supprimer ton compte quand tu veux.</p>
   </div>`;
 }
-function authOpen(step, mail) { sheet(authSheet(step, mail)); const c = document.querySelector('#sheet .sheet-card'); if (c) c.classList.add('au-sheet'); }
+async function authOpen() {
+  sheet(authSheet()); const c = document.querySelector('#sheet .sheet-card'); if (c) c.classList.add('au-sheet'); if (inApp) return;
+  const box = c.querySelector('.au-g');
+  try {
+    await loadGsi(); if (!box.isConnected) return;
+    google.accounts.id.initialize({ client_id: GID, callback: authIn, ux_mode: 'popup' });
+    box.textContent = ''; google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', locale: 'fr', width: Math.min(400, Math.round(box.clientWidth)) });
+  } catch (e) { box.innerHTML = '<span class="au-ld">Google ne répond pas. Vérifie ton réseau et réessaie.</span>'; }
+}
+async function authIn(r) {
+  try { const u = await authApi({ a: 'google', cred: r.credential, cus: ls.get('cplie-cus') }); meSet(u); closeSheet(); hap([16, 40, 24]); toast(u.name ? `Bienvenue ${u.name}` : 'Tu es connecté'); rerender(); }
+  catch (e) { toast('Connexion impossible. Réessaie.', false); }
+}
+function meSheet() {
+  sheet(`<div class="au"><div class="au-top"><span class="au-mk">${brandIcon(30)}<b>C-Plié</b></span><button class="au-r" data-act="close" aria-label="Fermer">${I('x', 18, 'currentColor', 2.4)}</button></div>
+    <h3>${esc(ME.name || 'Ton compte')}<span class="au-ml">${esc(ME.email)}</span></h3>
+    <button class="au-btn g" data-act="authout">Se déconnecter</button>
+    <button class="au-del" data-act="authdel">Supprimer mon compte</button></div>`);
+  const c = document.querySelector('#sheet .sheet-card'); if (c) c.classList.add('au-sheet');
+}
+const meCard = () => ME ? `<button class="card me" data-act="me"><span class="avatar">${esc((ME.name || ME.email).slice(0, 1).toUpperCase())}</span><div><b>${esc(ME.name || 'Mon compte')}</b><small>${esc(ME.email)}</small></div>${I('chevron-right', 18, 'currentColor', 2.2)}</button>`
+  : GID ? `<button class="card me" data-act="auth"><span class="avatar">${I('user-round', 22, 'currentColor', 2.2)}</span><div><b>Créer mon compte</b><small>Ou se connecter, avec Google</small></div>${I('chevron-right', 18, 'currentColor', 2.2)}</button>`
+  : `<div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration (fictif)</small></div></div>`;
 /* Installer C-Plié sur l'écran d'accueil (Chrome Android) : l'appli apparaît alors dans « Partager » */
 let INSTALL = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (S.screen === 'profil') rerender(); instChip(); });
@@ -4212,7 +4244,6 @@ shareIn();
 pubBoot();
 if (window.isSecureContext && window.PaymentRequest && !S.premium) setTimeout(() => (window.requestIdleCallback || (f => f()))(() => walPrep()), 1500); // Google Pay prêt avant même d'arriver au paiement
 if (PAIDL) payBack(); else if (SID) payBackSid();
-else if (ls.get('cplie-cus')) payApi('/pay/premium', { customer: ls.get('cplie-cus') }).then(r => { // l'abonnement est-il toujours actif ?
-  if (!!r.active === !!S.premium) return; S.premium = !!r.active; ls.set('cplie-premium', r.active ? '1' : null); rerender();
-}).catch(() => {});
+else if (ls.get('cplie-cus')) premSync();
+if (ME) authApi({ a: 'me' }).then(meSet).catch(e => { if (e && e.code === 'session') { meSet(null); rerender(); } });
 

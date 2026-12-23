@@ -63,7 +63,7 @@ label{display:block;margin-top:16px;font-size:14px;font-weight:600}input{display
 .link{margin-top:12px;padding:14px;border-radius:15px;background:var(--bg);font-weight:600;font-size:14.5px;overflow-wrap:anywhere;user-select:all}
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px;text-align:center}.mini div{padding:12px 2px;border-radius:15px;background:var(--bg)}.mini strong{display:block;font-size:22px;font-weight:700}.mini small{font-size:12px;color:var(--ink2)}
 .del{display:block;margin:14px auto 0;min-height:44px;padding:0 14px;font-size:14px;font-weight:600;color:var(--ink2)}
-.msg{padding:70px 10px;text-align:center}.msg h2{margin:0 0 8px}.msg .btn{margin-top:18px}
+.msg{padding:70px 10px;text-align:center}.msg h2{margin:0 0 8px}.msg .btn{margin-top:18px}#g{display:flex;justify-content:center;min-height:44px;margin-top:20px;color-scheme:light}
 #t{position:fixed;left:50%;bottom:100px;z-index:9;transform:translateX(-50%);padding:12px 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}#t.on{opacity:1}
 @media(max-width:374px){main{padding-inline:14px}.seg button{font-size:12.5px}.big{font-size:56px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -74,6 +74,7 @@ label{display:block;margin-top:16px;font-size:14px;font-weight:600}input{display
 <dialog id="d" aria-label="Détail"></dialog><div id="t" role="status"></div>
 <script>
 const API = 'https://c-plie.c-plie.workers.dev/stats', SITE = 'https://app.c-plie.workers.dev/v/';
+const GID = '';
 const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const th = ls.get('cplie-theme'); if (th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme:dark)').matches)) document.documentElement.classList.add('dark');
@@ -87,7 +88,7 @@ const PER = [[1, 'Aujourd\'hui', 'aujourd\'hui', 'qu\'hier'], [7, '7 jours', 'en
 const PRIX = { u: 1.99, m: 4.99 };
 let days = +(ls.get('cplie-tableau-j') ?? 7), D = null, pick = null, busy = false, kind = 'influenceur';
 const nf = n => (+n || 0).toLocaleString('fr-FR'), eur = n => (+n || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }), pl = (n, a, b = a + 's') => `${nf(n)} ${n > 1 ? b : a}`;
-const api = b => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: ls.get('cplie-tableau') || '', ...b }) }).then(async r => { const j = await r.json(); if (!r.ok) throw j; return j; });
+const api = b => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...(ls.get('cplie-ses') ? { t: ls.get('cplie-ses') } : { k: ls.get('cplie-tableau') || '' }), ...b }) }).then(async r => { const j = await r.json(); if (!r.ok) throw j; return j; });
 const toast = t => { const e = $('#t'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); };
 const g = (o, k) => (o && o[k]) || 0, vrai = o => g(o, 'vrai_u') + g(o, 'vrai_m'), test = o => g(o, 'test_u') + g(o, 'test_m'), cash = o => g(o, 'vrai_u') * PRIX.u + g(o, 'vrai_m') * PRIX.m;
 const total = o => { const t = {}; Object.values(o || {}).forEach(s => Object.entries(s).forEach(([k, n]) => { t[k] = (t[k] || 0) + n; })); return t; };
@@ -159,10 +160,25 @@ function srcSheet(s, fresh) {
 async function load(spin) {
   if (busy) return; busy = true; const b = $('[data-a=ref]'); if (spin && b) b.classList.add('spin');
   try { D = await api({ a: 'get', days }); ls.set('cplie-moi', '1'); const y = scrollY; draw(); scrollTo(0, y); if (spin) toast('À jour'); }
-  catch (e) { if (e && e.code === 'key') login(); else if (!D) $('#m').innerHTML = '<div class="msg"><h2>Pas de connexion</h2><p class="sub">Vérifie ton réseau, puis réessaie.</p><button class="btn" data-a="ref">Réessayer</button></div>'; else if (spin) toast('Pas de connexion'); }
+  catch (e) { if (e && e.code === 'not_admin') login('Ce compte n\'est pas administrateur. Choisis le bon compte Google.'); else if (e && e.code === 'key') { D = null; if (GID) try { localStorage.removeItem('cplie-tableau'); localStorage.removeItem('cplie-ses'); } catch (x) {} login(); } else if (!D) $('#m').innerHTML = '<div class="msg"><h2>Pas de connexion</h2><p class="sub">Vérifie ton réseau, puis réessaie.</p><button class="btn" data-a="ref">Réessayer</button></div>'; else if (spin) toast('Pas de connexion'); }
   busy = false;
 }
-function login() { $('#m').innerHTML = '<div class="msg"><h2>Mon tableau</h2><p class="sub">Ouvre le lien privé que Claude t\'a donné, ou colle ton code ici.</p><form data-login><label>Code<input name="k" autocomplete="off" required></label><button class="btn" style="margin-top:14px">Entrer</button></form></div>'; }
+function login(msg) {
+  if (GID) {
+    $('#m').innerHTML = `<div class="msg"><h2>Mon tableau</h2><p class="sub">${esc(msg || 'Réservé à l\'administrateur de C-Plié.')}</p><div id="g"></div></div>`;
+    const go = () => { google.accounts.id.initialize({ client_id: GID, callback: gIn, ux_mode: 'popup' }); google.accounts.id.renderButton($('#g'), { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', locale: 'fr', width: 300 }); };
+    if (window.google && google.accounts) return go();
+    const t = document.createElement('script'); t.src = 'https://accounts.google.com/gsi/client'; t.onload = go; t.onerror = () => toast('Google ne répond pas'); document.head.appendChild(t); return;
+  }
+  $('#m').innerHTML = '<div class="msg"><h2>Mon tableau</h2><p class="sub">Ouvre le lien privé que Claude t\'a donné, ou colle ton code ici.</p><form data-login><label>Code<input name="k" autocomplete="off" required></label><button class="btn" style="margin-top:14px">Entrer</button></form></div>';
+}
+async function gIn(r) {
+  try {
+    const q = await fetch(API.replace('/stats', '/auth'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'google', cred: r.credential, cus: ls.get('cplie-cus') }) }), u = await q.json(); if (!q.ok) throw u;
+    ls.set('cplie-ses', u.t); ls.set('cplie-me', JSON.stringify({ email: u.email, name: u.name, admin: !!u.admin })); if (u.admin) try { localStorage.removeItem('cplie-tableau'); } catch (e) {}
+    if (u.cus) ls.set('cplie-cus', u.cus); load();
+  } catch (e) { toast('Connexion impossible. Réessaie.'); }
+}
 const num = t => { const n = parseFloat(String(t).replace(/[\s\u202f\u00a0]/g, '').replace(',', '.')); return isFinite(n) ? n : null; };
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, b = f.querySelector('.btn');

@@ -134,16 +134,65 @@ async function statsApi(path, req, env, out) {
     try { await book(env, { a: 'hit', e: [...new Set(e)], s: b.s }); } catch (x) { return out({ ok: false }); }
     return out({ ok: true });
   }
-  if (!env.STATS_KEY || typeof b.k !== 'string') return out({ code: 'key' }, 401);
-  if (!(await sameKey(b.k, env.STATS_KEY))) return tooMany(kHits, ip, 30) ? out({ code: 'rate_limited' }, 429) : out({ code: 'key' }, 401);
+  if (typeof b.t === 'string' && b.t) { // compte connecté : seul l'administrateur entre
+    const u = await (await acct(env, { a: 'me', t: b.t })).json();
+    if (!u.email) return out({ code: 'key' }, 401);
+    if (!isAdmin(env, u.email)) return out({ code: 'not_admin' }, 403);
+  } else { // ancien lien privé : il ne marche plus dès que l'administrateur s'est connecté une fois
+    if (!env.STATS_KEY || typeof b.k !== 'string' || (await (await acct(env, { a: 'locked' })).json()).locked) return out({ code: 'key' }, 401);
+    if (!(await sameKey(b.k, env.STATS_KEY))) return tooMany(kHits, ip, 30) ? out({ code: 'rate_limited' }, 429) : out({ code: 'key' }, 401);
+  }
+  delete b.k; delete b.t;
   if (!['get', 'add', 'edit', 'del'].includes(b.a)) return out({ code: 'bad_request' }, 400);
   try { const r = await book(env, b); return out(await r.json(), r.status); } catch (e) { return out({ code: 'stats', msg: String(e && e.message).slice(0, 200) }, 502); }
+}
+/* ---------- Comptes : connexion avec Google, sans mot de passe ----------
+   Gardés : identifiant Google, e-mail, prénom, numéro de client Stripe (pour retrouver le Premium). Jamais un courrier.
+   Les jetons de session sont gardés hachés. ADMIN_EMAIL (secret Cloudflare) dit qui voit le tableau de bord. */
+const acct = (env, msg) => env.STATS.get(env.STATS.idFromName('comptes')).fetch('https://comptes/', { method: 'POST', body: JSON.stringify(msg) });
+const isAdmin = (env, mail) => !!env.ADMIN_EMAIL && String(mail).trim().toLowerCase() === env.ADMIN_EMAIL.trim().toLowerCase();
+const aHits = new Map(); let GKEYS = null;
+const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function googleUser(tok, aud) { // vérifie la signature de Google, le destinataire et la date
+  const p = String(tok).split('.'); if (p.length !== 3) return null;
+  const J = x => JSON.parse(new TextDecoder().decode(b64u(x))), h = J(p[0]), c = J(p[1]);
+  if (h.alg !== 'RS256' || !h.kid) return null;
+  const find = () => GKEYS && GKEYS.k.find(k => k.kid === h.kid);
+  if (!find() || Date.now() - GKEYS.t > 3600e3) { const r = await fetch('https://www.googleapis.com/oauth2/v3/certs'); if (!r.ok) throw new Error('certs'); GKEYS = { t: Date.now(), k: (await r.json()).keys }; }
+  const k = find(); if (!k) return null;
+  const key = await crypto.subtle.importKey('jwk', { kty: k.kty, n: k.n, e: k.e }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  if (!(await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(p[2]), new TextEncoder().encode(p[0] + '.' + p[1])))) return null;
+  const now = Date.now() / 1000;
+  if (c.aud !== aud || !['https://accounts.google.com', 'accounts.google.com'].includes(c.iss) || !(c.exp > now - 30) || c.iat > now + 300 || c.email_verified !== true || !c.sub || !c.email) return null;
+  return { sub: String(c.sub), email: String(c.email).toLowerCase(), name: String(c.given_name || c.name || '').slice(0, 60) };
+}
+async function auth(req, env, out) {
+  if (!env.STATS || !env.GOOGLE_ID) return out({ code: 'no_auth' }, 500);
+  if (tooMany(aHits, req.headers.get('CF-Connecting-IP') || '?', 200)) return out({ code: 'rate_limited' }, 429);
+  let b; try { b = JSON.parse((await req.text()).slice(0, 8000)); } catch (e) { return out({ code: 'bad_request' }, 400); }
+  if (!b || typeof b !== 'object') return out({ code: 'bad_request' }, 400);
+  const cus = typeof b.cus === 'string' && /^cus_\w+$/.test(b.cus) ? b.cus : null;
+  try {
+    let r;
+    if (b.a === 'google') {
+      let g = null; try { g = await googleUser(b.cred, env.GOOGLE_ID); } catch (e) { if (e.message === 'certs') return out({ code: 'google' }, 502); }
+      if (!g) return out({ code: 'google' }, 401);
+      const t = [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('');
+      r = await acct(env, { a: 'in', ...g, t, cus, admin: isAdmin(env, g.email) });
+    } else if (['me', 'out', 'del', 'link'].includes(b.a) && typeof b.t === 'string') r = await acct(env, { a: b.a, t: b.t, cus });
+    else return out({ code: 'bad_request' }, 400);
+    const u = await r.json(); if (u.email && isAdmin(env, u.email)) u.admin = true;
+    return out(u, r.status);
+  } catch (e) { return out({ code: 'auth' }, 502); }
 }
 export class Stats { // un seul petit carnet (base SQLite de Cloudflare, offre gratuite)
   constructor(state) {
     this.q = state.storage.sql;
     this.q.exec('CREATE TABLE IF NOT EXISTS n(day TEXT, src TEXT, ev TEXT, n INTEGER, PRIMARY KEY(day, src, ev))');
     this.q.exec('CREATE TABLE IF NOT EXISTS link(slug TEXT PRIMARY KEY, name TEXT, kind TEXT, views INTEGER, cost REAL, day TEXT, off INTEGER DEFAULT 0)');
+    this.q.exec('CREATE TABLE IF NOT EXISTS user(sub TEXT PRIMARY KEY, email TEXT, name TEXT, cus TEXT, day TEXT)');
+    this.q.exec('CREATE TABLE IF NOT EXISTS ses(h TEXT PRIMARY KEY, sub TEXT, exp INTEGER)');
+    this.q.exec('CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT)');
     this.q.exec('CREATE TABLE IF NOT EXISTS paid(id TEXT PRIMARY KEY, day TEXT, src TEXT, how TEXT, live INTEGER)');
   }
   src(s) { // seulement les provenances connues : personne ne peut remplir le tableau de faux noms
@@ -157,8 +206,26 @@ export class Stats { // un seul petit carnet (base SQLite de Cloudflare, offre g
     for (const r of this.q.exec('SELECT src, how, live, COUNT(*) n FROM paid WHERE day >= ? AND day <= ? GROUP BY src, how, live', from, to)) at(r.src)[(r.live ? 'vrai_' : 'test_') + r.how] = r.n;
     return o;
   }
+  async account(b, J) {
+    const now = Date.now(), hash = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
+    if (b.a === 'locked') return J({ locked: this.q.exec("SELECT 1 FROM meta WHERE k = 'admin'").toArray().length > 0 });
+    const h = await hash(b.t);
+    if (b.a === 'in') {
+      this.q.exec('DELETE FROM ses WHERE exp < ?', now);
+      this.q.exec('INSERT INTO user VALUES(?, ?, ?, ?, ?) ON CONFLICT(sub) DO UPDATE SET email = excluded.email, name = excluded.name, cus = COALESCE(user.cus, excluded.cus)', b.sub, b.email, b.name, b.cus, dayParis());
+      this.q.exec('INSERT INTO ses VALUES(?, ?, ?)', h, b.sub, now + (b.admin ? 30 : 180) * 864e5);
+      if (b.admin) this.q.exec("INSERT OR IGNORE INTO meta VALUES('admin', '1')");
+    }
+    const u = this.q.exec('SELECT user.* FROM ses JOIN user ON user.sub = ses.sub WHERE h = ? AND exp > ?', h, now).toArray()[0];
+    if (!u) return J({ code: 'session' }, 401);
+    if (b.a === 'out') { this.q.exec('DELETE FROM ses WHERE h = ?', h); return J({ ok: true }); }
+    if (b.a === 'del') { this.q.exec('DELETE FROM ses WHERE sub = ?', u.sub); this.q.exec('DELETE FROM user WHERE sub = ?', u.sub); return J({ ok: true }); }
+    if (b.a === 'link' && b.cus) { this.q.exec('UPDATE user SET cus = ? WHERE sub = ?', b.cus, u.sub); u.cus = b.cus; }
+    return J({ email: u.email, name: u.name, cus: u.cus || null, ...(b.a === 'in' ? { t: b.t } : {}) });
+  }
   async fetch(req) {
     const b = await req.json(), J = (o, status = 200) => new Response(JSON.stringify(o), { status }), day = dayParis();
+    if (['in', 'me', 'out', 'del', 'link', 'locked'].includes(b.a) && new URL(req.url).hostname === 'comptes') return this.account(b, J);
     if (b.a === 'hit') { const s = this.src(b.s); for (const e of b.e) this.q.exec('INSERT INTO n VALUES(?, ?, ?, 1) ON CONFLICT DO UPDATE SET n = n + 1', day, s, e); return J({ ok: true }); }
     if (b.a === 'paid') { this.q.exec('INSERT OR IGNORE INTO paid VALUES(?, ?, ?, ?, ?)', String(b.id), day, this.src(b.s), b.how === 'm' ? 'm' : 'u', b.live ? 1 : 0); return J({ ok: true }); }
     const num = (v, max) => (v === null || v === '' || !isFinite(+v) || +v < 0 ? null : Math.min(+v, max));
@@ -302,6 +369,7 @@ export default {
     if (!ORIGINS.includes(origin)) return out({ code: 'origin' }, 403);
     const path = new URL(req.url).pathname;
     if (path.startsWith('/pay')) return pay(path, req, env, out, ctx);
+    if (path === '/auth') return auth(req, env, out);
     if (path === '/hit' || path === '/stats') return statsApi(path, req, env, out);
     if (!env.ANTHROPIC_API_KEY) return out({ code: 'no_key' }, 500);
 

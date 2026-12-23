@@ -23,6 +23,8 @@ icons = json.loads((SRC / 'icons.json').read_text())
 prompts = (SRC / 'prompts.js').read_text()
 js = (SRC / 'app.js').read_text().replace('__ICONS__', json.dumps(icons)).replace('__CI__', (SRC / 'ci.json').read_text()).replace('__IL__', (SRC / 'il.json').read_text()).replace('__PH__', (SRC / 'ph.json').read_text()).replace('/*PROMPTS*/', prompts)
 # Traductions de l'interface (41 langues), injectées juste après les dictionnaires de app.js
+GID = (SRC / 'google-id.txt').read_text().strip()  # identifiant public Google (connexion), pas un secret
+js = js.replace('__GID__', GID)
 js = js.replace('/*I18N*/', (SRC / 'i18n.js').read_text() if (SRC / 'i18n.js').exists() else '')
 
 import base64
@@ -198,5 +200,5 @@ print(f'OK -> {w}')
 # Tableau de bord du fondateur (/tableau) : page à part, sans donnée ni clé dedans.
 jk = base64.b64encode(webfont('plus-jakarta-sans-latin-wght-normal.woff2', (400, 800))).decode()
 t = ROOT / 'tableau.html'
-t.write_text((SRC / 'tableau.html').read_text().replace('/*FONTS*/', "@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:400 800;font-display:swap}" % jk))
+t.write_text((SRC / 'tableau.html').read_text().replace('__GID__', GID).replace('/*FONTS*/', "@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:400 800;font-display:swap}" % jk))
 print(f'OK -> {t}')
