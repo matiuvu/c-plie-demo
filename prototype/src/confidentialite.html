@@ -1,0 +1,33 @@
+<h1>Tes données, en clair</h1><p>Politique de confidentialité · version du 23 décembre 2026</p>
+<div class="box"><strong>L'essentiel</strong><ul>
+<li>C-Plié n'enregistre ni la photo de ton courrier, ni son analyse sur ses serveurs.</li>
+<li>Pour le lire, l'appli l'envoie à une intelligence artificielle, qui peut le garder jusqu'à 30 jours.</li>
+<li>Tes données ne sont pas vendues, et il n'y a pas de publicité dans l'appli.</li></ul></div>
+<h2>Quand tu analyses un courrier</h2>
+<p>Les photos passent par notre serveur, hébergé par <strong>Cloudflare</strong>, puis sont envoyées à <strong>Anthropic</strong>, l'entreprise américaine qui fournit l'IA. Il en va de même pour l'analyse et tes réponses, quand tu demandes une solution. Notre serveur ne les garde pas.</p>
+<p>Anthropic indique supprimer ces contenus sous 30 jours, sauf obligation légale ou contrôle d'un usage abusif, et ne pas s'en servir par défaut pour entraîner ses modèles.</p>
+<p>Un courrier peut contenir des informations sensibles (santé, justice, famille). C'est toi qui choisis de l'envoyer. Tu peux cacher ce qui n'est pas utile, comme ton numéro de sécurité sociale ou ton RIB.</p>
+<h2>Ce qui reste sur ton téléphone</h2>
+<p>Un résumé de tes courriers (organisme, titre, montant, date limite), tes réglages et l'état de ton abonnement. Pendant un paiement, le courrier en cours y est aussi rangé un moment, pour que tu le retrouves après.</p>
+<p>Pour effacer tes courriers : <strong>Profil, puis « Tout effacer »</strong>.</p>
+<h2>Si tu crées un compte</h2>
+<p>Nous gardons ton prénom, ton adresse e-mail, ton identifiant Google et ton numéro de client pour l'abonnement. Cela sert seulement à te reconnaître et à retrouver ton Premium. Nous ne voyons jamais ton mot de passe Google.</p>
+<p>Ces données sont gardées tant que ton compte existe. Pour le supprimer : <strong>Profil, touche ton nom, puis « Supprimer mon compte »</strong>.</p>
+<h2>Si tu paies</h2>
+<p>Le paiement est géré par <strong>Stripe</strong>. Ta carte ne passe jamais par notre serveur. Stripe reçoit aussi des informations techniques sur ton appareil dès l'ouverture de l'appli, pour préparer le paiement et éviter la fraude.</p>
+<h2>Les statistiques</h2>
+<p>Nous comptons les visites et les grandes étapes : courrier scanné, prix affiché, paiement. Nous notons aussi d'où vient la visite, par exemple d'un lien partagé. Cette provenance est gardée 30 jours sur ton téléphone. Il n'y a ni nom, ni contenu de courrier, ni numéro qui te suit d'une visite à l'autre.</p>
+<button id="n" type="button" aria-live="polite">Refuser les statistiques</button>
+<h2>Protection contre les abus</h2>
+<p>Ton adresse IP est utilisée un court moment, en mémoire, pour limiter le nombre de demandes. Nous ne l'enregistrons pas. Nos prestataires techniques peuvent la traiter de leur côté.</p>
+<h2>Pourquoi nous avons le droit de le faire</h2>
+<p>L'analyse, le compte et le paiement sont nécessaires au service que tu demandes. Les statistiques et la protection contre les abus servent à améliorer et sécuriser l'appli.</p>
+<h2>Hors d'Europe</h2>
+<p>Anthropic, Cloudflare, Google et Stripe peuvent traiter des données aux États-Unis.</p>
+<h2>Tes droits</h2>
+<p>Tu peux demander à voir, corriger, récupérer ou supprimer tes données, ou t'opposer à leur utilisation. Écris à l'adresse d'assistance indiquée par Google sur l'écran de connexion à C-Plié.</p>
+<p>Si la réponse ne te convient pas, tu peux saisir la CNIL sur <a href="https://www.cnil.fr">cnil.fr</a>.</p>
+<h2>Version de test</h2>
+<p>C-Plié est en version de test. L'identité et les coordonnées complètes de l'éditeur seront ajoutées avant l'ouverture au public.</p>
+<p><a href="conditions">Conditions d'utilisation</a></p>
+<script>(()=>{const b=document.getElementById('n'),g=()=>{try{return localStorage.getItem('cplie-nostat')==='1'}catch(e){return false}},d=()=>{b.textContent=g()?'Statistiques refusées · Réactiver':'Refuser les statistiques'};d();b.onclick=()=>{try{if(g())localStorage.removeItem('cplie-nostat');else{localStorage.setItem('cplie-nostat','1');localStorage.removeItem('cplie-src');localStorage.removeItem('cplie-vu')}}catch(e){}d()}})()</script>

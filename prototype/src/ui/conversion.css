@@ -279,7 +279,8 @@ html.dark #sheet .sheet-card.au-sheet{background:#0E0C17}
 .au-g{display:flex;justify-content:center;min-height:44px;color-scheme:light}.au-ld{align-self:center;color:var(--au-m);font-size:14px;font-weight:600}
 .au h3 .au-ml{font-size:15px;line-height:1.4;letter-spacing:0;margin-top:6px;overflow-wrap:anywhere}
 .au-del{min-height:48px;margin-top:8px;border:0;background:none;color:var(--au-m);font:600 14px Onest,system-ui,sans-serif}
-button.card.me{width:100%;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer}button.card.me>div{flex:1;min-width:0}button.card.me small{overflow:hidden;text-overflow:ellipsis}a.row{text-decoration:none;color:inherit}
+button.card.me{width:100%;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer}button.card.me>div{flex:1;min-width:0}button.card.me small{overflow:hidden;text-overflow:ellipsis}a.row{text-decoration:none;color:inherit}.au-leg a{color:var(--au-t)}
+.pf-lg{display:flex;justify-content:center;gap:8px}.pf-lg a{padding:12px;font-size:13px;font-weight:600;color:var(--ink2)}
 html.dark .au{--au-f:rgba(255,255,255,.07);--au-t:#fff;--au-m:rgba(255,255,255,.55)}
 .au-top{display:flex;align-items:center;justify-content:space-between;height:40px;margin-bottom:26px}
 .au-mk{display:flex;align-items:center;gap:9px}

@@ -757,7 +757,7 @@ let PAYCO = null; // formulaire Stripe affiché
    La provenance (lien d'influenceur, pub, TikTok…) est gardée 30 jours sur le téléphone, sans identifiant. Seulement sur le vrai site,
    et jamais sur le téléphone du fondateur (« cplie-moi », posé par /tableau). */
 const CNT = (() => {
-  if (location.hostname !== 'app.c-plie.workers.dev' || navigator.webdriver || ls.get('cplie-moi') === '1') return null;
+  if (location.hostname !== 'app.c-plie.workers.dev' || navigator.webdriver || ls.get('cplie-moi') === '1' || ls.get('cplie-nostat') === '1') return null;
   const q = new URLSearchParams(location.search), ua = navigator.userAgent, ref = document.referrer, ok = s => /^[a-z0-9][a-z0-9-]{0,29}$/.test(s || '');
   const from = t => (/musical_ly|bytedance|trill|tiktok/i.test(t) ? 'tiktok' : /instagram/i.test(t) ? 'instagram' : /FBAN|FBAV|facebook|fb\.me/i.test(t) ? 'facebook' : /snapchat/i.test(t) ? 'snapchat' : /youtu/i.test(t) ? 'youtube' : /whatsapp/i.test(t) ? 'whatsapp' : /google\./i.test(t) ? 'google' : '');
   let s = (q.get('s') || '').toLowerCase(); const old = (ls.get('cplie-src') || '').split('|');
@@ -1841,6 +1841,7 @@ V.profil = () => `
       <button class="row" data-act="restart">${v8Tile('arrow-counter-clockwise', 40)}<span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>
     </div>
     <p class="ah-legal">${I('info', 14, 'currentColor', 2)}<span>C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</span></p>
+    <p class="pf-lg"><a href="confidentialite">Confidentialité</a><a href="conditions">Conditions</a></p>
   </div>
   ${tabbar('profil')}
 </section>`;
@@ -4198,8 +4199,8 @@ function authSheet() {
   return `<div class="au"><div class="au-top"><span class="au-mk">${brandIcon(30)}<b>C-Plié</b></span><button class="au-r" data-act="close" aria-label="Fermer">${I('x', 18, 'currentColor', 2.4)}</button></div>
     <h3>Ton compte<span>Retrouve ton Premium sur tous tes téléphones.</span></h3>
     ${inApp ? `<p class="au-sub">Google bloque la connexion ici. Ouvre C-Plié dans Chrome ou Safari, puis reviens dans Profil.</p>` : `<div class="au-g" aria-live="polite"><span class="au-ld">Chargement…</span></div>`}
-    <p class="au-tr">${I('lock', 13, 'currentColor', 2.4)}Sans mot de passe · tes courriers ne sont pas enregistrés</p>
-    <p class="au-leg">On garde seulement ton prénom, ton e-mail et ton abonnement. Tu peux supprimer ton compte quand tu veux.</p>
+    <p class="au-tr">${I('lock', 13, 'currentColor', 2.4)}Sans mot de passe · tes courriers n'y sont pas enregistrés</p>
+    <p class="au-leg">On garde seulement ton prénom, ton e-mail et ton abonnement. Tu peux supprimer ton compte quand tu veux. <a href="confidentialite">Confidentialité</a> · <a href="conditions">Conditions</a></p>
   </div>`;
 }
 async function authOpen() {

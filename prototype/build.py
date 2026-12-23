@@ -202,3 +202,8 @@ jk = base64.b64encode(webfont('plus-jakarta-sans-latin-wght-normal.woff2', (400,
 t = ROOT / 'tableau.html'
 t.write_text((SRC / 'tableau.html').read_text().replace('__GID__', GID).replace('/*FONTS*/', "@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:400 800;font-display:swap}" % jk))
 print(f'OK -> {t}')
+
+# Pages légales
+ff = "@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:400 800;font-display:swap}" % jk
+for nom, titre in (('confidentialite', 'Confidentialité'), ('conditions', 'Conditions')):
+    (ROOT / f'{nom}.html').write_text((SRC / 'legal.html').read_text().replace('/*TITRE*/', titre).replace('/*FONTS*/', ff).replace('/*CORPS*/', (SRC / f'{nom}.html').read_text()))

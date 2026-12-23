@@ -115,3 +115,6 @@ Choix conseillé pour un débutant sans budget : une **PWA**.
 ## Statistiques (FAIT le 23 déc. 2026)
 - Compteurs anonymes dans le Worker `c-plie` (Durable Object `Stats`, clé secrète `STATS_KEY`), page `/tableau`, liens suivis `/v/<nom>`.
 - À faire avant le lancement public : décrire ces compteurs dans la politique de confidentialité (provenance gardée 30 jours sur le téléphone, aucun identifiant), ajouter un moyen de les refuser, et faire vérifier par l'avocat si l'exemption de consentement « mesure d'audience » de la CNIL s'applique.
+
+## Pages légales (23 déc. 2026)
+- `/confidentialite` et `/conditions` en ligne (sources `prototype/src/confidentialite.html`, `conditions.html`), refus des statistiques possible. Avant les ventes réelles : identité de l'éditeur, adresse de contact, conditions de vente (rétractation, médiateur…), relecture par son père avocat.

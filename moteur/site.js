@@ -10,7 +10,7 @@ export default {
     // Liens suivis (influenceurs, pubs) : /v/lea → l'appli, qui note d'où vient la visite
     const v = u.pathname.match(/^\/v\/([a-z0-9][a-z0-9-]{0,29})\/?$/i);
     if (v) return new Response(null, { status: 302, headers: { Location: '/?s=' + v[1].toLowerCase(), 'Cache-Control': 'no-store' } });
-    const page = { '/': '/index.html', '/tableau': '/tableau.html' }[u.pathname] || u.pathname;
+    const page = { '/': '/index.html', '/tableau': '/tableau.html', '/confidentialite': '/confidentialite.html', '/conditions': '/conditions.html' }[u.pathname] || u.pathname;
     const r = await fetch(ORIGIN + page, { cf: { cacheTtl: 0 } });
     const h = new Headers(r.headers);
     h.set('Permissions-Policy', 'payment=(self "https://js.stripe.com" "https://checkout.stripe.com")');
