@@ -1,6 +1,7 @@
 /* Consignes données à l'IA. Partagées par l'appli (index.html) et le moteur du site public (moteur/worker.js) : build.py les copie dans les deux. */
 const REGLES = `- Recouvrement amiable (sans jugement ni titre exécutoire) : les frais de recouvrement restent à la charge du créancier (art. L111-8 code des procédures civiles d'exécution, CPCE). Aucune saisie n'est possible sans titre exécutoire (art. L111-2 et L111-3 CPCE). Les délais donnés par une société de recouvrement (« 8 jours »…) sont commerciaux, pas légaux.
 - Les mentions obligatoires de l'art. R124-4 CPCE (dont la reproduction de L111-8) concernent les sociétés de recouvrement, PAS les commissaires de justice.
+- Biens ou services fournis par un professionnel à un consommateur : le professionnel a 2 ans pour agir en justice (art. L218-2 code de la consommation), sauf si le délai a été interrompu ou si un jugement a été obtenu. À signaler dès que la facture a plus de 2 ans.
 - L'indemnité forfaitaire de 40 € (art. L441-10 et D441-5 code de commerce) ne s'applique qu'entre professionnels, jamais à un particulier.
 - Crédit à la consommation : action en paiement à engager dans les 2 ans du premier incident de paiement non régularisé, sinon forclusion (art. R312-35 code de la consommation). Ne jamais affirmer que la dette est effacée sans savoir si un jugement ou une injonction de payer a été obtenu.
 - Injonction de payer signifiée : opposition dans le mois de la signification (art. 1416 CPC), au greffe du tribunal qui a rendu l'ordonnance, par déclaration ou recommandé avec AR (art. 1415 CPC). Demander un échéancier ne suspend pas le délai.
@@ -65,12 +66,12 @@ const affLines = L => (Array.isArray(L) ? L : []).slice(0, 12).map(x => { const 
 const fastPrompt = (lang, n, aff) => {
   const L = affLines(aff);
   let p = realPrompt(lang, n).replace(/\n "references":.*/, '').replace(/\n "extraits":.*/, '').replace(/\n "zones":.*/, ''), chk = '';
-  p = p.replace(/\n "a_verifier":.*/, m => { chk = m; return ''; }); // les points suspects sont écrits tôt : l'écran peut les montrer sans attendre la fin
+  p = p.replace(/\n "a_verifier":.*/, m => { chk = m.replace('4 au maximum', '7 au maximum, tous ceux que tu trouves'); return ''; }); // les points suspects sont écrits tôt : l'écran peut les montrer sans attendre la fin
   p = p.replace(/\n "dates_cles":/, m => `${chk}
- "danger_zones": [{"page": 1, "x": 0 à 100, "y": 0 à 100}],   // position approximative du centre de la ligne qui cloche, dans le même ordre que "a_verifier", 2 au maximum, en % de la largeur et de la hauteur de l'image ; [] si rien${m}`);
+ "danger_zones": [{"page": 1, "x1": 0 à 100, "y1": 0 à 100, "x2": 0 à 100, "y2": 0 à 100}],   // rectangle serré autour du texte qui cloche (coin haut gauche x1 y1, coin bas droit x2 y2), dans le même ordre que "a_verifier", 2 au maximum, en % de la largeur et de la hauteur de l'image ; [] si rien${m}`);
   return p
     + `
-Contrôles à faire à chaque fois avant d'écrire "a_verifier" (n'y mets que ce qui cloche vraiment, sans rien inventer) : 1) refais les additions et les délais ; 2) frais ou pénalités ajoutés : sont-ils dus ? 3) menace ou délai : est-ce légalement possible ? 4) dette ou facture ancienne ; 5) une décision ou une somme réclamée sans que le courrier dise pourquoi (le motif n'est pas expliqué) ; 6) une incohérence entre les informations : ville ou agence qui ne correspond pas à l'adresse de la personne, nom, référence, dates qui se contredisent ; 7) signes d'arnaque.
+Contrôles à faire à chaque fois avant d'écrire "a_verifier" (n'y mets que ce qui cloche vraiment, sans rien inventer) : 1) refais les additions et les délais ; 2) frais, intérêts ou pénalités ajoutés : sont-ils dus ? leur taux et leur calcul sont-ils expliqués ? 3) menace ou délai : est-ce légalement possible ? 4) dette ou facture ancienne : le délai pour agir en justice est-il peut-être dépassé (cite l'article) ? 4 bis) mentions obligatoires absentes : pour une société de recouvrement, le courrier reproduit-il l'article L111-8 CPCE comme l'exige l'art. R124-4 CPCE ? S'il ne le fait pas et que tu vois le courrier en entier, c'est un point à part ; 5) une décision ou une somme réclamée sans que le courrier dise pourquoi (le motif n'est pas expliqué) ; 6) une incohérence entre les informations : ville ou agence qui ne correspond pas à l'adresse de la personne, nom, référence, dates qui se contredisent ; 7) signes d'arnaque. Passe les 7 contrôles un par un : aucun point réel ne doit manquer, même secondaire. Range-les du plus important au moins important.
 S'il y a plusieurs dates limites à venir, "date_limite" = la plus proche qui change ce que la personne paie ou peut faire ; les autres vont dans "date_note" et "dates_cles". "gain" : payer à temps ou choisir le tarif réduit n'est pas un gain. Recopie exactement quels moyens de paiement donnent droit à quel délai.`
     + (L ? `
 
@@ -84,13 +85,14 @@ const readPrompt = (lang, n) => `${n > 1 ? `Les ${n} images jointes sont les pag
 Réponds UNIQUEMENT avec un objet JSON, sans texte autour :
 {
  "references": [{"nom": "N° de dossier (nom en ${lang})", "valeur": "telle qu'écrite"}],   // seulement les numéros qui identifient le dossier, le contrat, la facture ou la personne (pas l'IBAN, pas un téléphone)
- "zones": [{"quoi": "organisme" | "montant" | "date" | "reference", "page": 1, "x": 0 à 100, "y": 0 à 100}],   // une entrée au maximum par type, si présent : nom de l'expéditeur, montant principal, date limite ou date du rendez-vous, référence principale. Position approximative du CENTRE du texte sur sa page, en % de la largeur (x) et de la hauteur (y) de l'image
+ "zones": [{"quoi": "organisme" | "montant" | "date" | "reference", "page": 1, "x1": 0 à 100, "y1": 0 à 100, "x2": 0 à 100, "y2": 0 à 100}],   // une entrée au maximum par type, si présent : nom de l'expéditeur, montant principal, date limite ou date du rendez-vous, référence principale. Rectangle SERRÉ autour de ce texte seulement (coin haut gauche x1 y1, coin bas droit x2 y2), en % de la largeur (x) et de la hauteur (y) de l'image entière : c'est là que passe le surligneur
  "date_courrier": "AAAA-MM-JJ" ou null,   // la date d'envoi écrite sur le courrier
  "extraits": ["recopie fidèle de chaque information utile pour répondre : expéditeur et son adresse postale et e-mail, personne qui signe ou suit le dossier, destinataire et son adresse, toutes les références, montants (lignes du décompte), dates, délais, adresses de recours, numéros de télépaiement, mentions légales importantes"]   // 10 à 25 lignes courtes, copiées mot pour mot
 }`;
 const mergeRead = (d, r) => {
   const A = v => Array.isArray(v) ? v.filter(Boolean) : [], out = { ...d, references: A(r.references), extraits: A(r.extraits), date_courrier: r.date_courrier || null };
-  out.zones = A(r.zones).filter(z => z.quoi !== 'danger').concat(A(d.danger_zones).slice(0, A(d.a_verifier).length).map(z => ({ ...z, quoi: 'danger' })));
+  const box = z => { const [a, b, c, e] = [z.x1, z.y1, z.x2, z.y2].map(Number); return c > a && e > b ? { quoi: z.quoi, page: z.page, x: (a + c) / 2, y: (b + e) / 2, l: a, t: b, w: c - a, h: e - b } : z; };
+  out.zones = A(r.zones).filter(z => z.quoi !== 'danger').concat(A(d.danger_zones).slice(0, A(d.a_verifier).length).map(z => ({ ...z, quoi: 'danger' }))).map(box);
   delete out.danger_zones; return out;
 };
 

@@ -1411,6 +1411,34 @@ const DOS_K = 'cplie-dossiers';
 const NOW0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }; // le vrai jour (les exemples restent au 5 déc. fictif)
 function dosAll() { try { const a = JSON.parse(localStorage.getItem(DOS_K) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id) : []; } catch (e) { return []; } }
 function dosPut(a) { try { localStorage.setItem(DOS_K, JSON.stringify(a.slice(0, 200))); } catch (e) {} }
+/* La réponse complète (analyse, questions, solution, lettre modifiée) : rangée à part, sur ce téléphone, jamais la photo */
+const REP_K = 'cplie-rep';
+function repAll() { try { const o = JSON.parse(localStorage.getItem(REP_K) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+const repGet = id => repAll()[id] || null;
+function repPut(o) { // 60 courriers au plus ; si le téléphone manque de place, les plus vieux partent d'abord
+  let k = Object.keys(o).sort((a, b) => (o[b].t || 0) - (o[a].t || 0)); k.slice(60).forEach(i => delete o[i]); k = k.slice(0, 60);
+  for (;;) { try { localStorage.setItem(REP_K, JSON.stringify(o)); return; } catch (e) { if (k.length < 2) return; delete o[k.pop()]; } }
+}
+function repSave(R) {
+  if (!R || R.demo || R.bench || !R.dosId || !R.data || !dosGet(R.dosId)) return;
+  const o = repAll(), old = o[R.dosId] || {}, D = R.dossier, keep = D && (D.sol || D.cur || D.qa.length);
+  o[R.dosId] = { t: Date.now(), lang: R.lang, data: R.data, paid: R.paid || old.paid ? 1 : 0, dossier: keep ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false } : old.dossier || null };
+  repPut(o);
+}
+function ansState(x) { // que peut-on rouvrir pour ce courrier ? 'sol' (réponse prête), 'data' (analyse seule), '' (rien de gardé)
+  const R = S.real, r = repGet(x.id), D = R && R.dosId === x.id && R.data ? R.dossier : null;
+  return D && D.sol || r && r.dossier && r.dossier.sol ? 'sol' : r || R && R.dosId === x.id && R.data ? 'data' : '';
+}
+function openAnswer(x) { // depuis la fiche : la réponse toute prête, en un toucher
+  const r = repGet(x.id), live = S.real && S.real.dosId === x.id && S.real.data;
+  if (!live && r) { realFree(); S.real = { data: r.data, lang: r.lang || 'fr', dosId: x.id, dosH: x.h, pages: [], seen: true, paid: !!r.paid, solSaved: r.dossier && r.dossier.sol, dossier: r.dossier && (r.dossier.sol || r.dossier.cur) ? { ...r.dossier, err: null, busy: false } : null }; }
+  else if (live && r && r.dossier && r.dossier.sol && !S.real.dossier) S.real.dossier = { ...r.dossier, err: null, busy: false };
+  else if (!live) return sheet(`<div class="sh-ic">${I('scan-line', 24, '#6A3DFF', 2.2)}</div><h3>Rescanne ce courrier une fois</h3><p>Il date d'avant la mise à jour : seule sa fiche était gardée. Après, ta réponse restera ici, à portée de doigt.</p><button class="btn" data-act="close" data-go="scan">${I('camera', 19, '#fff', 2.2)}Rescanner</button>`);
+  const R = S.real; if (R.dossier && (R.dossier.sol || R.dossier.cur || R.dossier.busy)) return go('dossier', 1);
+  return S.premium || R.paid ? openDossier() : go('reel', 1);
+}
+let repT = 0; const repSoon = () => { if (S.screen !== 'dossier') return; clearTimeout(repT); const R = S.real; repT = setTimeout(() => repSave(R), 700); }; // lettre modifiée : gardée aussi
+document.addEventListener('input', repSoon); document.addEventListener('click', repSoon);
 const dosGet = id => dosAll().find(x => x.id === id);
 const dosDate = x => { if (!x || !x.due) return null; const [y, m, d] = x.due.split('-').map(Number); return new Date(y, m - 1, d); };
 const dosLeft = x => { const d = dosDate(x); return d ? Math.round((d - NOW0()) / 86400000) : null; };
@@ -1443,12 +1471,14 @@ async function dosSave(R) { // crochet appelé par runReal (analyse prête) et n
     const L = v => (Array.isArray(v) ? v : []).filter(Boolean);
     if (Array.isArray(d.references)) x.refs = L(d.references).slice(0, 5).map(y => str(y.valeur, 40));
     if (/^\d{4}-\d{2}-\d{2}$/.test(d.date_courrier || '')) x.dc = d.date_courrier;
-    if (L(d.a_verifier).length) x.pts = L(d.a_verifier).slice(0, 4).map(y => str(y, 260)); // ce que la suite de l'affaire doit savoir : points repérés et réponses déjà données
+    if (L(d.a_verifier).length) x.pts = L(d.a_verifier).slice(0, 6).map(y => str(y, 260)); // ce que la suite de l'affaire doit savoir : points repérés et réponses déjà données
     if (R.dossier && L(R.dossier.qa).length) x.qa = R.dossier.qa.slice(0, 8).map(y => str(y.q, 160) + ' → ' + str(y.a, 160));
     if (!old && tgt && u.etat !== 'meme_courrier') { x.aff = tgt.aff || tgt.id; x.suite = { p: str(u.pourquoi, 200), n: str(u.nouveau, 300), e: str(u.etat, 14) }; } // suite d'une affaire : reconnue toute seule
     if (s) { x.verdict = str(s.verdict, 160); if (x.st === 'todo') x.st = 'ready'; if (!x.plan || !old || s !== R.solSaved) { x.plan = L(s.etapes).slice(0, 5).map(y => ({ t: str(y.titre, 90), q: str(y.quand, 60) })); R.solSaved = s; } }
     R.dosId = x.id;
     dosPut([x].concat(all.filter(y => y.id !== x.id)));
+    if (old && (repGet(old.id) || {}).paid) R.paid = true; // déjà payé : on ne repaie pas en rescannant
+    repSave(R);
     if (['accueil', 'historique', 'calendrier', 'fiche'].includes(S.screen)) rerender();
   } catch (e) {}
 }
@@ -1474,7 +1504,7 @@ const dosTotal = () => Math.round(dosHeads().reduce((a, x) => a + (+x.gain > 0 ?
 const dosCol = org => ORGC[[...String(org || '?')].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
 const dosIni = org => { const w = String(org || '?').replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean); return esc(((w[0] || '?')[0] + (w[1] ? w[1][0] : '')).toUpperCase()); };
 const dosBadge = (x, size = 42) => `<span class="sender org dz-org" aria-hidden="true" style="width:${size}px;height:${size}px;border-radius:${Math.round(size * .3)}px;--c:${dosCol(x.org)}">${dosIni(x.org)}</span>`;
-const dosOrg = x => esc(String(x.org || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+,/g, ',').trim() || 'Courrier');
+const dosOrg = x => esc(String(x.org || '').replace(/\s*\([^)]*\)?\s*/g, ' ').replace(/\s+,/g, ',').trim() || 'Courrier');
 const nbsp = t => String(t).replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d)\s€/g, '$1\u00a0€'); // un montant ne se coupe jamais en deux lignes
 const leftTxt = n => n < 0 ? `Dépassée de ${-n} j` : n === 0 ? 'Aujourd\'hui' : n === 1 ? 'Demain' : `J-${n}`;
 const leftC = n => n <= 7 ? 'u-red' : n <= 30 ? 'u-amber' : 'u-calm';
@@ -1521,7 +1551,7 @@ V.fiche = () => {
   const x0 = dosGet(S.dosId);
   if (!x0) return `<section class="screen light acc acc-fiche">${hdr('Mon courrier')}<div class="scroll pad"><div class="ac-empty">${I('info', 20, 'currentColor', 2)}<span>Ce courrier a été effacé.</span></div></div></section>`;
   const L = affOf(x0), x = dosHeads().find(h => affKey(h) === affKey(x0)) || x0, multi = L.length > 1; S.dosId = x.id;
-  const n = dosLeft(x), d = dosDate(x), live = S.real && S.real.dosId === x.id && S.real.data;
+  const n = dosLeft(x), d = dosDate(x), an = ansState(x);
   const gain = +x.gain > 0 ? fmtE(+x.gain) : '', gw = x.sens === 'recupere' ? 'à récupérer' : x.sens === 'economise' ? 'à économiser' : 'à ne pas payer';
   const fact = (k, v, cls = '') => `<div class="fz-f ${cls}"><small>${k}</small><b dir="auto">${v}</b></div>`, [ic, t, p] = affNow(x), plan = x.st !== 'done' ? x.plan || [] : [];
   const ev = L.flatMap(y => [[affDay(y), 'file-text', y.titre || y.type || 'Courrier', y.suite && y.suite.n, dosOrg(y)], y.sentAt ? [y.sentAt.slice(0, 10), 'send', 'Ta réponse est partie', y.verdict, 'Toi', 1] : null]).filter(Boolean);
@@ -1533,8 +1563,8 @@ V.fiche = () => {
     <div class="fz-head">${dosBadge(x, 52)}<div><b dir="auto">${dosOrg(x)}</b><small dir="auto">${multi ? `${L.length} courriers · depuis le ${dayFR(affDay(L[0]))}` : `${esc(x.type || 'Courrier')} · ajouté le ${fmtS(new Date(x.at))}`}</small></div></div>
     <h1 class="fz-h1" dir="auto">${esc(nbsp(x.titre || x.type || 'Courrier'))}</h1>
     <div class="fz-seg" role="radiogroup" aria-label="Où en es-tu ?" style="--i:${['todo', 'ready', 'done'].indexOf(x.st)}"><i class="fz-thumb" aria-hidden="true"></i>${Object.entries(DOS_ST).map(([k, v]) => `<button role="radio" aria-checked="${x.st === k}" class="${x.st === k ? 'on' : ''}" data-dosact="st" data-v="${k}">${k === 'done' ? I('check', 14, 'currentColor', 3) : ''}${v[0]}</button>`).join('')}</div>
-    <div class="fz-now"><i>${I(ic, 20, '#fff', 2.2)}</i><div><small>Maintenant</small><b dir="auto">${esc(t)}</b>${p ? `<p dir="auto">${esc(p)}</p>` : ''}</div></div>
-    ${live && x.st !== 'done' ? `<div class="fz-act"><button class="btn" data-dosact="live">${I(S.real.dossier && S.real.dossier.sol ? 'file-text' : 'scan-text', 19, '#fff', 2.2)}${S.real.dossier && S.real.dossier.sol ? 'Revoir ma réponse' : 'Revoir l\'analyse'}</button></div>` : ''}
+    <button class="fz-now" data-dosact="answer"><i>${I(ic, 20, '#fff', 2.2)}</i><div><small>Maintenant</small><b dir="auto">${esc(t)}</b>${p ? `<p dir="auto">${esc(p)}</p>` : ''}</div>${I('chevron-right', 20, 'currentColor', 2.2)}</button>
+    <div class="fz-act"><button class="btn ${x.st === 'done' ? 'ghost' : ''}" data-dosact="answer">${I(an === 'sol' ? 'file-text' : an ? 'sparkles' : 'camera', 19, x.st === 'done' ? 'currentColor' : '#fff', 2.2)}${an === 'sol' ? (x.st === 'done' ? 'Revoir ma réponse' : 'Ouvrir ma réponse') : an ? (x.st === 'done' ? 'Revoir l\'analyse' : 'Préparer ma réponse') : 'Retrouver ma réponse'}</button></div>
     ${plan.length ? `<h2 class="fz-h2">Ton plan<small>${plan.filter(q => q.ok).length}/${plan.length}</small></h2><div class="fz-plan">${plan.map((q, i) => `<button role="checkbox" aria-checked="${!!q.ok}" class="${q.ok ? 'on' : ''}" data-dosact="step" data-v="${i}"><i>${I('check', 13, 'currentColor', 3.4)}</i><span><b dir="auto">${esc(q.t)}</b>${q.q ? `<small dir="auto">${esc(q.q)}</small>` : ''}</span></button>`).join('')}</div>` : ''}
     <div class="fz-facts">
       ${x.montant ? fact('Montant', esc(x.montant)) : ''}
@@ -1543,7 +1573,7 @@ V.fiche = () => {
     </div>
     ${ev.length > 1 ? `<h2 class="fz-h2">Le fil de l'affaire</h2><ol class="fz-tl">${ev.map(([day, ic, t, n, who, me]) => `<li class="${me ? 'moi' : ''}"><i>${I(ic, 14, 'currentColor', 2.3)}</i><div><small>${dayFR(day)} · ${who}</small><b dir="auto">${esc(t)}</b>${n ? `<p dir="auto">${esc(n)}</p>` : ''}</div></li>`).join('')}</ol>` : ''}
     <div class="fz-act"><button class="btn ghost" data-go="scan">${I('camera', 19, 'currentColor', 2.2)}Scanner la suite</button></div>
-    <p class="ah-legal">${I('shield-check', 14, 'currentColor', 2)}<span>Seul ce résumé est gardé, sur ce téléphone. Pour revoir la lettre, rescanne le courrier.</span></p>
+    <p class="ah-legal">${I('shield-check', 14, 'currentColor', 2)}<span>Ta fiche et ta réponse sont gardées sur ce téléphone. Jamais la photo.</span></p>
     ${others.length && !multi ? `<button class="fz-del lk" data-dosact="linkask">${I('layers', 15, 'currentColor', 2.2)}Relier à une autre affaire</button>` : ''}
     ${multi && x.aff ? `<button class="fz-del lk" data-dosact="unlink">${I('undo-2', 15, 'currentColor', 2.2)}Séparer le dernier courrier</button>` : ''}
     <button class="fz-del" data-dosact="del">${I('x', 15, 'currentColor', 2.4)}${multi ? 'Retirer cette affaire' : 'Retirer de mes courriers'}</button>
@@ -1562,7 +1592,9 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
   const x = dosGet(S.dosId);
   switch (ds.dosact) {
     case 'bell': return dosBellSheet();
-    case 'st': { if (!x || x.st === ds.v) return; const was = x.st; x.st = ds.v; if (ds.v !== 'done') { delete x.sentAt; delete x.fin; } else x.fin = 1; dosPut(dosAll().map(y => y.id === x.id ? x : y));
+    case 'answer': return x && openAnswer(x);
+    case 'st': { if (x && ds.v === 'ready') return openAnswer(x); // « Réponse prête » ouvre la réponse
+      if (!x || x.st === ds.v) return; const was = x.st; x.st = ds.v; if (ds.v !== 'done') { delete x.sentAt; delete x.fin; } else x.fin = 1; dosPut(dosAll().map(y => y.id === x.id ? x : y));
       rerender(); if (ds.v === 'done' && was !== 'done') plieFX(plieOf(x)); return; }
     case 'step': { const y = x && dosGet(x.id); if (!y || !y.plan || !y.plan[ds.v]) return; y.plan[ds.v].ok = y.plan[ds.v].ok ? 0 : 1; dosPut(dosAll().map(z => z.id === y.id ? y : z)); navigator.vibrate && navigator.vibrate(8); return rerender(); }
     case 'affsee': if (!S.real || !dosGet(S.real.dosId)) return; S.dosId = S.real.dosId; return go('fiche', 1);
@@ -1572,9 +1604,9 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
     case 'linkok': { if (!x) return; dosPut(dosAll().map(z => z.id === x.id ? { ...z, aff: ds.v } : z)); closeSheet(); toast('Courrier relié'); return rerender(); }
     case 'live': { const D = S.real && S.real.dossier; return go(D && (D.sol || D.cur || D.busy) ? 'dossier' : 'reel', 1); }
     case 'del': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>${affOf(x).length > 1 ? 'Retirer cette affaire' : 'Retirer ce courrier'} ?</h3><p>${affOf(x).length > 1 ? `Les résumés de ses ${affOf(x).length} courriers seront effacés` : 'Son résumé sera effacé'} de ce téléphone. Le vrai courrier n'est pas touché.</p><button class="btn" data-dosact="delok">Retirer</button><button class="btn ghost" data-act="close">Garder</button>`);
-    case 'delok': dosPut(dosAll().filter(y => affKey(y) !== affKey(x || {}))); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
+    case 'delok': { const o = repAll(); affOf(x || {}).forEach(y => delete o[y.id]); repPut(o); } dosPut(dosAll().filter(y => affKey(y) !== affKey(x || {}))); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
     case 'clearask': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>Tout effacer ?</h3><p>${dosAll().length > 1 ? `Les résumés de tes ${dosAll().length} courriers seront effacés` : 'Le résumé de ton courrier sera effacé'} de ce téléphone. Impossible d'annuler.</p><button class="btn" data-dosact="clear">Tout effacer</button><button class="btn ghost" data-act="close">Annuler</button>`);
-    case 'clear': try { localStorage.removeItem(DOS_K); localStorage.removeItem('cplie-vu'); } catch (e) {} if (S.real) S.real.dosId = null; closeSheet(); toast('Tout est effacé de ce téléphone'); return rerender();
+    case 'clear': try { localStorage.removeItem(DOS_K); localStorage.removeItem(REP_K); localStorage.removeItem('cplie-vu'); } catch (e) {} if (S.real) S.real.dosId = null; closeSheet(); toast('Tout est effacé de ce téléphone'); return rerender();
   }
 });
 
@@ -1798,7 +1830,7 @@ V.historique = () => {
   <header class="homebar"><h1 class="ah-h1">Mes papiers</h1><button class="iconbtn" data-go="scan" aria-label="Ajouter un papier">${I('plus', 21, 'currentColor', 2.2)}</button></header>
   <div class="scroll pad tabpad">
     <div class="v8-ps"><div><span class="psn num">${L.length}</span><span class="psl">${demo ? 'papiers d\'exemple' : L.length > 1 ? 'papiers rangés' : 'papier rangé'}</span><span class="pst">${L.filter(e => !e.done).length} à traiter · ${L.filter(e => e.done).length} réglé${L.filter(e => e.done).length > 1 ? 's' : ''}</span></div><span class="v8-stack" aria-hidden="true"><i></i><i></i><i></i><em>${PH('seal-check', 20)}</em></span></div>
-    <p class="v8-sub">${PH('lock-simple', 14)}Gardés sur ton téléphone : un résumé, jamais la photo.</p>
+    <p class="v8-sub">${PH('lock-simple', 14)}Gardés sur ton téléphone. Jamais la photo.</p>
     <label class="v8-srch">${PH('magnifying-glass', 19)}<input type="search" class="v8-q" placeholder="Cherche un papier…" aria-label="Chercher un papier" autocomplete="off"></label>
     <div class="v8-sec"><b>Mes dossiers</b>${f ? `<button class="lnk" data-v8cat="">Tout voir</button>` : `<small>Rangés tout seuls</small>`}</div>
     <div class="v8-grid">${cats.map(([c, n]) => `<button class="v8-fo ${f === c[0] ? 'on' : ''}" data-v8cat="${f === c[0] ? '' : c[0]}"><span class="tp">${v8Tile(c[2], 40)}<em>${n} papier${n > 1 ? 's' : ''}</em></span><b>${c[1]}</b></button>`).join('')}</div>
@@ -2320,19 +2352,9 @@ function liveField(t, k) {
   let v = m[2].replace(/\\+$/, ''); try { v = JSON.parse('"' + v + '"'); } catch (e) {}
   return { v: v.replace(/\s+/g, ' ').trim(), done: !!m[3] };
 }
-const LIVE_F = [['organisme', 'building-2'], ['type', 'file-text'], ['montant', 'euro'], ['date_limite', 'calendar-days']];
-function liveFeed(t) {
+function liveFeed(t) { // pendant la lecture, seul le titre s'écrit ; les détails arrivent un par un, avec le surligneur (rxFind)
   const sc = app.querySelector('.screen:last-child'); if (!sc || !sc.classList.contains('rx-screen')) return;
-  const X = sc._rx, box = sc.querySelector('.an-live'); if (!box) return;
-  const nice = v => /fictif/i.test(v) ? v : rxNice(v.replace(/\s*\(.*$/, '') || v)[0];
-  LIVE_F.forEach(([k, ic]) => {
-    let f = liveField(t, k); if (!f || !f.v) return;
-    if (k === 'type') return;
-    if (k === 'organisme') { const ty = liveField(t, 'type'); f = { v: nice(f.v) + (ty && ty.v ? ' · ' + nice(ty.v).toLowerCase() : ''), done: !!(ty && ty.done) }; }
-    let row = box.querySelector(`[data-k="${k}"]`);
-    if (!row) { box.insertAdjacentHTML('beforeend', `<div class="lv-r" data-k="${k}"><i>${I(ic, 14, 'currentColor', 2.3)}</i><b dir="auto"></b></div>`); row = box.lastElementChild; sc.classList.add('live'); hap(5); }
-    const b = row.querySelector('b'), v = f.v.slice(0, 80); if (b.textContent !== v) b.textContent = v; row.classList.toggle('done', f.done);
-  });
+  const X = sc._rx;
   const ti = liveField(t, 'titre');
   if (ti && ti.v && X && !X.found) { X.liveT = 1; const st = sc.querySelector('.an-status'); if (st.textContent !== ti.v) { st.textContent = ti.v; st.classList.add('typing', 'lv2'); } if (ti.done) st.classList.remove('typing'); }
 }
@@ -2397,7 +2419,7 @@ const demoCafSol = qa => {
   if (n >= 2) { const [each, last] = mensTxt({ montant: 487.32 }, n); return { etape: 'solution', verdict: `Demande à la Caf de payer en ${n} fois`, pourquoi: 'La somme semble due, mais tu ne peux pas tout payer d\'un coup. Je demande à la Caf un remboursement en plusieurs fois, au lieu de retenues sur tes aides.', gain: null, gain_euros: null, gain_sens: null, complexite: 2, temps_gagne: 60, a_payer: eur(each), a_payer_quand: `par mois, pendant ${n} mois`, date_limite: 'mar. 2 févr. 2027', date_conseil: 'Envoie ta demande cette semaine : avant que les retenues commencent.', etapes: [{ titre: 'Envoie le message dans ton espace Caf', detail: 'Sur caf.fr, ouvre « Mon Compte », puis la messagerie. Colle le message prêt plus bas.', quand: 'Aujourd\'hui', type: 'en_ligne', lien: 'https://www.caf.fr' }, { titre: 'Attends la réponse de la Caf', detail: 'Elle peut accepter ou refuser ton rythme.', quand: 'Après l\'envoi', type: 'attendre', lien: null }, { titre: `Paie ${eur(each)} par mois`, detail: 'Seulement une fois la réponse de la Caf reçue, selon ses consignes.', quand: 'Après accord', type: 'payer', lien: null }], documents: [], message: { canal_conseille: 'en_ligne', canal_pourquoi: 'La Caf a une messagerie dans ton espace : c\'est le plus simple, et ça laisse une trace.', destinataire: 'Caf, service prestations', email: null, adresse_postale: 'Caf\nTSA 00000\n69000 Lyon', expediteur: DEMO_CAF_ME, ville: 'Lyon', objet: 'Demande d\'échéancier — notification de dette du 2 décembre 2026', corps: `Madame, Monsieur,\n\nJ'ai reçu votre notification de dette du 2 décembre 2026 (${DEMO_CAF_REF}), d'un montant de 487,32 €, au titre de l'aide personnalisée au logement de juillet à septembre 2026.\n\nJe ne peux pas rembourser cette somme en une seule fois. Je vous demande de m'accorder un remboursement en ${n} mensualités de ${eur(each)}${last !== each ? ` (la dernière de ${eur(last)})` : ''}, la première le [date de la 1re mensualité].\n\nJe vous remercie de me confirmer votre accord.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\nInès Moreau`, champs: [{ cle: '[date de la 1re mensualité]', aide: 'Le jour où tu peux faire le premier versement', exemple: '5 janvier 2027' }] }, apres: 'La Caf peut accepter ou refuser. Sans réponse d\'ici un mois, appelle le 3230.', prudence: DEMO_REMISE }; }
   return { etape: 'solution', verdict: 'Rien à envoyer : la Caf se rembourse seule', pourquoi: 'Le courrier le dit : la somme sera retenue sur tes prochaines aides. Si tu peux supporter ces retenues, tu n\'as aucune lettre à écrire.', gain: null, gain_euros: null, gain_sens: null, complexite: 1, temps_gagne: 30, a_payer: '487,32 €', a_payer_quand: 'retenus sur tes prochaines aides', date_limite: null, date_conseil: 'Si tu changes d\'avis, tu peux encore contester jusqu\'au 2 février 2027.', etapes: [{ titre: 'Vérifie tes prochains paiements', detail: 'Dans « Mon Compte » sur caf.fr, regarde les retenues.', quand: 'Chaque mois', type: 'verifier', lien: 'https://www.caf.fr' }, { titre: 'Garde ce courrier', detail: 'Il te sert si un montant ne colle pas.', quand: 'Aujourd\'hui', type: 'documents', lien: null }], documents: [], message: null, apres: 'Si une retenue te semble trop forte, reviens : on prépare une demande d\'étalement.', prudence: DEMO_REMISE };
 };
-const DEMO_AMENDE_A = { courrier: true, demo: true, organisme: 'ANTAI (avis fictif)', type: 'Avis de contravention', titre: 'Radar : 45 € et 1 point en jeu', en_clair: 'Ta voiture a été flashée le 28 novembre 2026 à 87 km/h (vitesse retenue) au lieu de 80. Si c\'était toi, tu paies 45 € en faisant vite. Si ce n\'était pas toi, tu ne paies pas.', sens: 'payer', montant: '45 €', date_limite: 'sam. 2 janv. 2027', date_note: 'Tarif minoré en ligne jusqu\'à cette date. Tu as 45 jours pour payer ou contester (art. 529-2 du code de procédure pénale).', urgence: 'moyenne', risque: 'Sans paiement ni contestation dans les 45 jours, l\'amende passe à 180 €.', options: [{ titre: 'Payer 45 € en ligne', quand: 'Si c\'est toi qui conduisais : avant le 2 janvier' }, { titre: 'Désigner le conducteur', quand: 'Si quelqu\'un d\'autre conduisait : tu ne paies rien' }, { titre: 'Demander l\'exonération', quand: 'Si la voiture était déjà vendue : sans consignation' }], a_verifier: [], references: [{ nom: 'N° de l\'avis', valeur: '2026 1083 2811' }, { nom: 'Immatriculation', valeur: 'AB-123-CD' }], extraits: ['Avis de contravention n° 2026 1083 2811 du 03/12/2026', 'MOREAU INES, 12 rue des Tanneurs, 69001 Lyon', 'Excès de vitesse inférieur à 20 km/h, vitesse maximale autorisée supérieure à 50 km/h', 'Vitesse contrôlée : 92 km/h — limite : 80 km/h — vitesse retenue : 87 km/h', 'Le 28/11/2026 à 17h42, D1083, direction Lyon vers Bourg-en-Bresse, Villars-les-Dombes 01330', 'Véhicule AB-123-CD, Peugeot', 'Cinémomètre fixe, dernière vérification le 14/03/2026', 'Retrait de 1 point', 'Amende minorée 45 €, forfaitaire 68 €, majorée 180 €', 'Contestation : véhicule vendu ou autre conducteur, sans paiement ni consignation'], gain: { euros: 135, sens: 'evite', temps: 35, complexite: 2, phrase: 'Agir à temps : 45 € au lieu de 180 € si tu oublies.' }, radar: { mesuree: 92, retenue: 87, limite: 80, points: 1, lieu: 'D1083, Villars-les-Dombes (01330), direction Lyon vers Bourg-en-Bresse', quand: '28/11/2026 · 17 h 42' }, zones: [{ quoi: 'reference', page: 1, x: 16.5, y: 20.4 }, { quoi: 'date', page: 1, x: 49.9, y: 26.1 }, { quoi: 'organisme', page: 1, x: 73.9, y: 62.9 }, { quoi: 'danger', page: 1, x: 31.5, y: 66.3 }, { quoi: 'montant', page: 1, x: 49.9, y: 79.4 }], confiance: 'haute', confiance_note: null, premiere_question: { question: 'Qui conduisait la voiture le 28 novembre ?', pourquoi: 'Si ce n\'était pas toi, tu ne paies rien et tu ne perds pas de point.', choix: ['C\'était moi', 'Quelqu\'un d\'autre', 'La voiture était vendue'] } };
+const DEMO_AMENDE_A = { courrier: true, demo: true, organisme: 'ANTAI (avis fictif)', type: 'Avis de contravention', titre: 'Radar : 45 € et 1 point en jeu', en_clair: 'Ta voiture a été flashée le 28 novembre 2026 à 87 km/h (vitesse retenue) au lieu de 80. Si c\'était toi, tu paies 45 € en faisant vite. Si ce n\'était pas toi, tu ne paies pas.', sens: 'payer', montant: '45 €', date_limite: 'sam. 2 janv. 2027', date_note: 'Tarif minoré en ligne jusqu\'à cette date. Tu as 45 jours pour payer ou contester (art. 529-2 du code de procédure pénale).', urgence: 'moyenne', risque: 'Sans paiement ni contestation dans les 45 jours, l\'amende passe à 180 €.', options: [{ titre: 'Payer 45 € en ligne', quand: 'Si c\'est toi qui conduisais : avant le 2 janvier' }, { titre: 'Désigner le conducteur', quand: 'Si quelqu\'un d\'autre conduisait : tu ne paies rien' }, { titre: 'Demander l\'exonération', quand: 'Si la voiture était déjà vendue : sans consignation' }], a_verifier: [], references: [{ nom: 'N° de l\'avis', valeur: '2026 1083 2811' }, { nom: 'Immatriculation', valeur: 'AB-123-CD' }], extraits: ['Avis de contravention n° 2026 1083 2811 du 03/12/2026', 'MOREAU INES, 12 rue des Tanneurs, 69001 Lyon', 'Excès de vitesse inférieur à 20 km/h, vitesse maximale autorisée supérieure à 50 km/h', 'Vitesse contrôlée : 92 km/h — limite : 80 km/h — vitesse retenue : 87 km/h', 'Le 28/11/2026 à 17h42, D1083, direction Lyon vers Bourg-en-Bresse, Villars-les-Dombes 01330', 'Véhicule AB-123-CD, Peugeot', 'Cinémomètre fixe, dernière vérification le 14/03/2026', 'Retrait de 1 point', 'Amende minorée 45 €, forfaitaire 68 €, majorée 180 €', 'Contestation : véhicule vendu ou autre conducteur, sans paiement ni consignation'], gain: { euros: 135, sens: 'evite', temps: 35, complexite: 2, phrase: 'Agir à temps : 45 € au lieu de 180 € si tu oublies.' }, radar: { mesuree: 92, retenue: 87, limite: 80, points: 1, lieu: 'D1083, Villars-les-Dombes (01330), direction Lyon vers Bourg-en-Bresse', quand: '28/11/2026 · 17 h 42' }, zones: [{ quoi: 'reference', page: 1, x: 16.5, y: 20.4 }, { quoi: 'date', page: 1, x: 49.9, y: 27.3, l: 44.2, t: 26.5, w: 11.6, h: 1.7 }, { quoi: 'organisme', page: 1, x: 65.8, y: 64, l: 55.9, t: 63.1, w: 20.2, h: 1.7 }, { quoi: 'danger', page: 1, x: 31.5, y: 66.3 }, { quoi: 'montant', page: 1, x: 50.1, y: 79.5, l: 47.9, t: 78.4, w: 4.8, h: 2.1 }], confiance: 'haute', confiance_note: null, premiere_question: { question: 'Qui conduisait la voiture le 28 novembre ?', pourquoi: 'Si ce n\'était pas toi, tu ne paies rien et tu ne perds pas de point.', choix: ['C\'était moi', 'Quelqu\'un d\'autre', 'La voiture était vendue'] } };
 const demoAmendeSol = qa => {
   const k = DEMO_AMENDE_A.premiere_question.choix.indexOf(qa[0] && qa[0].a), ME = 'Inès Moreau\n12 rue des Tanneurs\n69001 Lyon';
   if (k === 1) return { etape: 'solution', verdict: 'Ne paie pas : désigne le conducteur', pourquoi: 'Quelqu\'un d\'autre conduisait. Tu le désignes en ligne : tu ne paies rien, ni amende ni consignation, et tu gardes ton point.', gain: '45 € et 1 point gardés', gain_euros: 45, gain_sens: 'evite', complexite: 2, temps_gagne: 40, a_payer: null, a_payer_quand: null, date_limite: null, date_conseil: 'Fais-le tout de suite : tu as 45 jours à partir de l\'avis.', etapes: [{ titre: 'Désigne le conducteur sur antai.gouv.fr', detail: 'Choisis « Désigner », entre le n° de l\'avis 2026 1083 2811, puis les informations du conducteur.', quand: 'Aujourd\'hui', type: 'en_ligne', lien: 'https://www.antai.gouv.fr' }, { titre: 'Préviens le conducteur', detail: 'Il recevra un nouvel avis à son nom.', quand: 'Aujourd\'hui', type: 'verifier', lien: null }, { titre: 'Garde la confirmation', detail: 'Capture de l\'écran final ou e-mail reçu.', quand: 'Après l\'envoi', type: 'documents', lien: null }], documents: [{ nom: 'Nom, adresse et n° de permis du conducteur', detail: 'Demande-les au conducteur', obligatoire: true }], message: null, apres: 'Le conducteur désigné reçoit un nouvel avis à son nom.', prudence: null };
@@ -2641,7 +2663,7 @@ V.reel = () => {
   const first = R.data && !R.seen; if (R.data) R.seen = true;
   const locked = !(R.dossier && R.dossier.sol), pg = S.real && S.real.pages.length > 1 ? S.real.pages.length : 0;
   const rv = first && d.courrier !== false ? revealHTML(d, L) : '';
-  const langs = `<button class="rl-lang" data-act="langpick" aria-label="Changer de langue : ${esc(L[1])}"><span class="fl">${FLAG[L[0]]}</span>${L[0].toUpperCase()}${I('chevron-down', 14, 'currentColor', 2.4)}</button>`;
+  const langs = R.data && !(R.pages || []).length ? '' : `<button class="rl-lang" data-act="langpick" aria-label="Changer de langue : ${esc(L[1])}"><span class="fl">${FLAG[L[0]]}</span>${L[0].toUpperCase()}${I('chevron-down', 14, 'currentColor', 2.4)}</button>`;
   const fact = (cls, icon, label, val) => `<div class="rf ${cls}"><i class="rf-i">${I(icon, 16, 'currentColor', 2.2)}</i><small>${label}</small><b>${esc(String(val))}</b></div>`;
   const more = A(d.a_verifier).length + A(d.references).length, opts = A(d.options);
   const sec = (n, icon, t) => `<h3 class="rl-h"><span class="rl-hn">${I(icon, 15, 'currentColor', 2.4)}</span>${t}</h3>`;
@@ -3026,7 +3048,10 @@ async function rxFind(sc, R, go2) {
     el.style.left = x.toFixed(0) + 'px'; el.style.top = Math.max(4, y).toFixed(0) + 'px'; el.style.setProperty('--ax', Math.max(18, Math.min(w - 18, cx - x)).toFixed(0) + 'px');
     el.classList.toggle('up', up); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
   };
-  const HIT = 860;
+  const HIT = 860, slots = items.slice().sort((a, b) => a.pri - b.pri).slice(0, 4), box = sc.querySelector('.an-live'); // en bas : une place vide par trouvaille…
+  if (box) { box.innerHTML = items.filter(it => slots.includes(it)).map(it => `<div class="lv-r wait" data-n="${items.indexOf(it)}"></div>`).join(''); box.classList.toggle('odd', slots.length % 2 === 1); sc.classList.add('live'); }
+  const land = it => { const el = box && box.querySelector(`[data-n="${items.indexOf(it)}"]`); if (!el) return; // …remplie au moment où le surligneur passe
+    el.className = 'lv-r in ' + it.c; el.innerHTML = `<i>${I(it.ic, 14, 'currentColor', 2.3)}</i><b dir="auto">${esc(it.q === 'date' ? it.v[0].replace(/^[a-zà-ÿ]{3,8}\.?\s+(?=\d)/i, '') : it.v[0])}</b>`; };
   prog(91, 400); rxSay(st, d.type ? rxNice(d.type)[0].slice(0, 46) : gui('readOk')); st.classList.add('id');
   await wait(440); if (!alive()) return; st.classList.remove('id');
   for (const it of items) {
@@ -3035,7 +3060,7 @@ async function rxFind(sc, R, go2) {
     if (it.pg !== X.pg) rxShow(sc, it.pg);
     bubble(null); const pos = camTo(it);
     await wait(340); if (!alive()) return; hl(it);
-    await wait(110); if (!alive()) return; bubble(it, pos); navigator.vibrate && navigator.vibrate(8);
+    await wait(110); if (!alive()) return; bubble(it, pos); land(it); navigator.vibrate && navigator.vibrate(8);
     await wait(HIT - 450); if (!alive()) return;
   }
   // Vue d'ensemble : la feuille entière, toutes les trouvailles visibles, chacune reçoit son sceau
@@ -3094,6 +3119,7 @@ async function stepJSON(R, signal) {
 function openDossier() {
   const R = S.real; if (!R || !R.data) return;
   if (!R.dossier) { const q = okQ(R.data.premiere_question); R.dossier = { qa: [], cur: q, sol: null, err: null, busy: false, done: {}, tr: false }; if (!q) nextStep(); }
+  repSave(R);
   go('dossier', 1);
 }
 async function nextStep() {
