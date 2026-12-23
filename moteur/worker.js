@@ -136,7 +136,7 @@ async function statsApi(path, req, env, out) {
   }
   if (!env.STATS_KEY || typeof b.k !== 'string') return out({ code: 'key' }, 401);
   if (!(await sameKey(b.k, env.STATS_KEY))) return tooMany(kHits, ip, 30) ? out({ code: 'rate_limited' }, 429) : out({ code: 'key' }, 401);
-  if (!['get', 'add', 'edit', 'del', 'zero'].includes(b.a)) return out({ code: 'bad_request' }, 400);
+  if (!['get', 'add', 'edit', 'del'].includes(b.a)) return out({ code: 'bad_request' }, 400);
   try { const r = await book(env, b); return out(await r.json(), r.status); } catch (e) { return out({ code: 'stats', msg: String(e && e.message).slice(0, 200) }, 502); }
 }
 export class Stats { // un seul petit carnet (base SQLite de Cloudflare, offre gratuite)
@@ -171,7 +171,6 @@ export class Stats { // un seul petit carnet (base SQLite de Cloudflare, offre g
       this.q.exec('INSERT INTO link(slug, name, kind, day) VALUES(?, ?, ?, ?)', slug, name, kind, day); return J({ slug });
     }
     if (b.a === 'edit') { this.q.exec('UPDATE link SET views = ?, cost = ? WHERE slug = ?', num(b.views, 1e10), num(b.cost, 1e7), String(b.slug)); return J({ ok: true }); }
-    if (b.a === 'zero') { ['n', 'link', 'paid'].forEach(t => this.q.exec('DELETE FROM ' + t)); return J({ ok: true }); }
     if (b.a === 'del') { this.q.exec('UPDATE link SET off = 1 WHERE slug = ?', String(b.slug)); return J({ ok: true }); } // rangé, mais ses visites restent comptées
     const n = [1, 7, 30].includes(b.days) ? b.days : 0, from = n ? dayMinus(day, n - 1) : '0000', days = {};
     for (const r of this.q.exec("SELECT day, SUM(n) n FROM n WHERE ev = 'visit' AND day >= ? GROUP BY day ORDER BY day", dayMinus(day, 29))) days[r.day] = r.n;
