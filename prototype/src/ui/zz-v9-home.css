@@ -116,3 +116,18 @@ html.dark .ht-g{--g1:rgba(62,240,176,.24)}html.dark .ht-red{--g1:rgba(255,92,124
 @keyframes htFlip{from{transform:perspective(200px) rotateX(-80deg);opacity:0}}
 @media (max-width:374px){.ht{padding-inline:13px 12px}}
 @media (prefers-reduced-motion:reduce){.ht,.ht *{animation:none!important}}
+
+/* Fiche : après l'envoi, attente puis relance */
+.rw{position:relative;margin-top:16px;padding:18px 16px 8px;border-radius:24px;overflow:hidden;isolation:isolate;background:radial-gradient(200px 130px at 100% 0,rgba(143,112,255,.24),transparent 72%),var(--a-s1);box-shadow:var(--a-sh)}
+.rw.due{background:radial-gradient(220px 150px at 100% 0,rgba(255,176,60,.26),transparent 72%),var(--a-s1)}
+.rw-h{display:flex;gap:13px}.rw-h>i{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#8A63FF,#5A2BE0);box-shadow:0 10px 18px -10px rgba(90,43,224,.9)}
+.rw.due .rw-h>i{background:linear-gradient(145deg,#FFB84D,#E8790C);box-shadow:0 10px 18px -10px rgba(232,121,12,.9)}
+.rw-h b{display:block;font-size:17px;line-height:1.25;font-weight:700;letter-spacing:-.02em;color:var(--a-ink)}.rw-h p{margin:5px 0 0;font-size:14px;line-height:1.45;color:var(--a-mute)}
+.rw-t{margin:18px 2px 16px}.rw-bar{position:relative;display:block;height:8px;border-radius:9px;background:var(--a-s2);box-shadow:inset 0 0 0 1px var(--a-line)}
+.rw-bar i{position:absolute;inset-block:0;inset-inline-start:0;width:max(8px,var(--p));border-radius:9px;background:linear-gradient(90deg,#8F70FF,#5B2EF5);animation:rwGo .8s var(--ease) both;transform-origin:left}
+.rw.due .rw-bar i{background:linear-gradient(90deg,#8F70FF,#FFB03C)}
+[dir=rtl] .rw-bar i{transform-origin:right}
+.rw-t>div{display:flex;justify-content:space-between;margin-top:9px}.rw-t span>small{display:block;font-size:12px;font-weight:600;color:var(--a-mute)}.rw-t span>b{font-size:14.5px;font-weight:700;color:var(--a-ink)}.rw-t div>span:last-child{text-align:end}
+.rw-l{display:flex;justify-content:center;gap:6px;margin-top:4px}.rw-l button{min-height:44px;padding:0 12px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--a-acc)}.rw-l button:active{opacity:.6}
+@keyframes rwGo{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.rw-bar i{animation:none}}

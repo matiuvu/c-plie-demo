@@ -386,3 +386,8 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Rejeté : deux rectangles de tailles différentes, texte coupé (« Échéanc »), trop simple.
 - Refait : tuiles jumelles (160 px), pièces menthe et petit calendrier à la vraie date, rouge si urgent. Installer et cloche alignés avec le logo. Carte Scanner : inclinaison du gyroscope presque nulle.
 - Piège : ne jamais utiliser la classe `calm` ailleurs (règle générale avec marge de 12 px).
+
+## 23 déc. 2026 — Relance automatique
+- Après l'envoi, la fiche montre l'attente, puis la relance prête (accueil, À faire, cloche, calendrier). « Me le rappeler » ouvre l'agenda du téléphone.
+- Silence favorable (dette contestée) : pas de relance proposée.
+- Corrigé : sur toutes les lettres papier, le nom de l'expéditeur partait à droite.

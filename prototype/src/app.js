@@ -1415,7 +1415,7 @@ function repPut(o) { // 60 courriers au plus ; si le téléphone manque de place
 function repSave(R) {
   if (!R || R.bench || !R.dosId || !R.data || !dosGet(R.dosId)) return;
   const o = repAll(), old = o[R.dosId] || {}, D = R.dossier, keep = D && (D.sol || D.cur || D.qa.length);
-  o[R.dosId] = { t: Date.now(), lang: R.lang, demo: R.demo || undefined, data: R.data, paid: R.paid || old.paid ? 1 : 0, pid: R.pid || old.pid || undefined, dossier: keep ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false } : old.dossier || null };
+  o[R.dosId] = { t: Date.now(), lang: R.lang, demo: R.demo || undefined, data: R.data, paid: R.paid || old.paid ? 1 : 0, pid: R.pid || old.pid || undefined, dossier: keep && !D.rel ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false } : old.dossier || null, envoi: old.envoi, rel: D && D.rel ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false, rel: 1, k: D.k, a: D.a } : old.rel };
   repPut(o);
 }
 function ansState(x) { // que peut-on rouvrir pour ce courrier ? 'sol' (réponse prête), 'data' (analyse seule), '' (rien de gardé)
@@ -1423,13 +1423,74 @@ function ansState(x) { // que peut-on rouvrir pour ce courrier ? 'sol' (réponse
   return D && D.sol || r && r.dossier && r.dossier.sol ? 'sol' : r || R && R.dosId === x.id && R.data ? 'data' : '';
 }
 function openAnswer(x) { // depuis la fiche : la réponse toute prête, en un toucher
-  const r = repGet(x.id), live = S.real && S.real.dosId === x.id && S.real.data;
+  const r = repGet(x.id), live = S.real && S.real.dosId === x.id && S.real.data && !(S.real.dossier && S.real.dossier.rel);
   if (!live && r) { realFree(); S.real = { data: r.data, lang: r.lang || 'fr', demo: r.demo || undefined, dosId: x.id, dosH: x.h || '', pages: [], seen: true, paid: !!r.paid, pid: r.pid, solSaved: r.dossier && r.dossier.sol, dossier: r.dossier && (r.dossier.sol || r.dossier.cur) ? { ...r.dossier, err: null, busy: false } : null }; }
   else if (live && r && r.dossier && r.dossier.sol && !S.real.dossier) S.real.dossier = { ...r.dossier, err: null, busy: false };
   else if (!live) return sheet(`<div class="sh-ic">${I('scan-line', 24, '#6A3DFF', 2.2)}</div><h3>Tu as encore ce courrier ?</h3><p>Il date d'avant la mise à jour : seule sa fiche était gardée.</p><button class="btn" data-act="close" data-go="scan">${I('camera', 19, '#fff', 2.2)}Oui, je le rescanne</button><button class="btn ghost" data-dosact="nodoc">Non, je continue sans</button><p class="small">Sans le courrier, l'IA part de ta fiche et te pose plus de questions.</p>`);
   const R0 = S.real; if (!R0.pages.length && (x.doc || x.demo)) docPages(x).then(P => { if (S.real !== R0 || !P.length) return; R0.pages = P.map(p => ({ blob: p.blob, quad: p.quad || undefined, url: URL.createObjectURL(p.blob) })); if (S.screen === 'reel') rerender(); });
   const R = S.real; if (R.dossier && (R.dossier.sol || R.dossier.cur || R.dossier.busy)) return go('dossier', 1);
   return S.premium || R.paid ? openDossier() : go('reel', 1);
+}
+/* ---------- Relance : la réponse est partie, rien ne revient ----------
+   x.wait = conseil de l'IA { j: jours d'attente, a: relancer | recours | rien, c: phrase } ; x.rel = { n: relances envoyées, at } ; x.relAt = date repoussée à la main.
+   1re relance : lettre faite sur le téléphone à partir de la lettre envoyée (instantanée, aucune règle de droit ajoutée). Ensuite, ou si l'IA l'a dit : l'IA prépare l'étape d'après. */
+const midi = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const dLong = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+function relInfo(x) {
+  if (!affWait(x)) return null;
+  const w = x.wait || {}, n = (x.rel && x.rel.n) || 0, from = midi((x.rel && x.rel.at) || x.sentAt), j = n ? 15 : Math.max(7, Math.min(60, +w.j || 30));
+  const date = x.relAt ? midi(x.relAt) : new Date(from.getFullYear(), from.getMonth(), from.getDate() + j);
+  return { n, from, date, left: Math.round((date - NOW0()) / 864e5), all: Math.max(1, Math.round((date - from) / 864e5)), c: w.c || '', a: w.a === 'rien' ? 'rien' : (n || w.a === 'recours') && !x.demo ? 'recours' : 'relancer' };
+}
+const relWait = () => dosHeads().map(x => [x, relInfo(x)]).filter(([, i]) => i && i.a !== 'rien').sort((p, q) => p[1].date - q[1].date);
+const relDue = () => relWait().filter(([, i]) => i.left <= 0).map(([x]) => x);
+const orgTxt = x => String(x.org || 'l\'organisme').replace(/\s*\([^)]*\)?\s*/g, ' ').trim();
+const ADMIN = /\b(caf|cpam|ameli|urssaf|impots?|imp[ôo]ts|tresor|tr[ée]sor public|pr[ée]fecture|mairie|minist[èe]re|france travail|antai|carsat|msa|mdph|d[ée]partement|administration|finances publiques)\b/i;
+function relSol(x, r) {
+  const m0 = normMsg({ ...r.dossier.sol.message }), F = t => applyFill(m0, fillDate(t)), L = F(m0.corps).split('\n').map(l => l.trim()), day = dLong(x.sentAt);
+  const i = L.map(l => /salutations|agréer|sentiments/i.test(l)).lastIndexOf(true), appel = (L.find(Boolean) || '').length < 80 && /,$/.test(L.find(Boolean) || '') ? L.find(Boolean) : 'Madame, Monsieur,';
+  const sig = (i >= 0 && L.slice(i + 1).find(Boolean)) || F(blk(m0.expediteur)).split('\n')[0] || '[Ton prénom et nom]', refs = (x.refs || []).filter(Boolean).slice(0, 3).join(', ');
+  const copie = (r.envoi && r.envoi.t) || [m0.objet ? 'Objet : ' + m0.objet : '', F(m0.corps)].filter(Boolean).join('\n\n'), obj = String(m0.objet || x.titre || 'mon dossier').trim(), fort = !!m0.postale && m0.mode !== 'paper';
+  const corps = [appel, `Je vous ai écrit le ${day} au sujet suivant : « ${obj} ».${refs && !obj.includes(refs.split(', ')[0]) ? ` Références : ${refs}.` : ''}`, 'Sauf erreur de ma part, je n\'ai reçu aucune réponse à ce jour.',
+    'Je vous remercie de bien vouloir traiter ma demande et de me répondre par écrit dans un délai de 15 jours à compter de la réception de ce courrier. Si votre réponse est déjà partie, merci de m\'en envoyer une copie.', 'Vous trouverez ci-après la copie de mon premier courrier.',
+    `Je vous prie d'agréer, ${appel.replace(/,\s*$/, '')}, l'expression de mes salutations distinguées.`, sig, '_______________________________', `COPIE DE MON COURRIER DU ${day.toUpperCase()}`, copie].join('\n\n');
+  return { etape: 'solution', verdict: 'Ta relance est prête', pourquoi: `Ta lettre du ${day} est restée sans réponse. Celle-ci la rappelle, leur donne 15 jours, et contient déjà la copie de la première.`,
+    documents: (r.dossier.sol.documents || []).filter(Boolean).length ? [{ nom: 'Les mêmes pièces que la première fois', detail: 'Joins-les à nouveau : ils n\'auront plus d\'excuse', obligatoire: false }] : [],
+    message: { destinataire: m0.destinataire, email: m0.email, adresse_postale: m0.postale, expediteur: m0.expediteur, ville: m0.ville, champs: m0.champs, fill: { ...(m0.fill || {}) }, objet: /^relance/i.test(obj) ? obj : 'Relance : ' + obj, corps, canal_conseille: fort ? 'recommande' : m0.conseil, canal_pourquoi: fort ? 'Ton message est resté sans réponse. Le recommandé te donne une preuve de sa réception. Il est payant à La Poste.' : m0.canal_pourquoi || null },
+    apres: 'Toujours rien 15 jours après ? Reviens ici : l\'étape suivante t\'attendra.',
+    prudence: (x.wait && x.wait.c) || (ADMIN.test(x.org) ? 'Avec une administration, 2 mois sans réponse peuvent valoir un refus, et un délai court alors pour aller plus loin. Ta relance ne l\'arrête pas forcément. Le 3039 (gratuit) te dit quoi faire dans ton cas.' : null) };
+}
+function openRelance(x) {
+  const r = repGet(x.id), i = relInfo(x); if (!i) return;
+  if (!r || !r.dossier || !r.dossier.sol || !(r.dossier.sol.message || {}).corps) return openAnswer(x);
+  const n = i.n, a = i.a === 'recours' ? 'recours' : 'relancer';
+  realFree(); S.real = { data: r.data, lang: r.lang || 'fr', demo: r.demo || undefined, dosId: x.id, dosH: x.h || '', pages: [], seen: true, paid: !!r.paid, pid: r.pid, dossier: null };
+  const R = S.real;
+  if (r.rel && r.rel.k === n && r.rel.a === a && r.rel.sol) R.dossier = { ...r.rel, err: null, busy: false };
+  else {
+    R.dossier = { qa: [], cur: null, sol: null, err: null, busy: false, done: {}, tr: false, rel: 1, k: n, a };
+    if (a === 'relancer') { R.dossier.sol = relSol(x, r); normMsg(R.dossier.sol.message); repSave(R); }
+    else { R.dossier.qa = [...(r.dossier.qa || []).slice(-6).map(q => ({ q: q.q, a: q.a })), { q: 'Où en est cette affaire ?', a: `Lettre « ${String(r.dossier.sol.message.objet || '').slice(0, 90)} » envoyée le ${dLong(x.sentAt)}${n ? `, relance envoyée le ${dLong(x.rel.at)}` : ''}. Aucune réponse au ${dLong(Date.now())}. Prépare l'étape d'après, sans refaire la même lettre.` }]; nextStep(); }
+  }
+  go('dossier', 1);
+}
+function relAgenda(x) { // un vrai rappel sur le téléphone, par son agenda (Google Agenda, ou fichier .ics ailleurs)
+  const i = relInfo(x); if (!i) return; const p = v => String(v).padStart(2, '0'), d = i.left > 0 ? i.date : new Date(+NOW0() + 864e5), k = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+  const t = 'Pas de réponse ? Ma relance est prête sur C-Plié', u = location.origin + location.pathname;
+  if (/android/i.test(navigator.userAgent)) return void window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t)}&dates=${k}T100000/${k}T101500&ctz=Europe/Paris&details=${encodeURIComponent(u)}`, '_blank', 'noopener');
+  const f = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//C-Plie//FR', 'BEGIN:VEVENT', `UID:${x.id}-${k}@c-plie`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART:${k}T100000`, `DTEND:${k}T101500`, `SUMMARY:${t}`, `URL:${u}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${t}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const A = document.createElement('a'); A.href = URL.createObjectURL(new Blob([f], { type: 'text/calendar' })); A.download = 'rappel-c-plie.ics'; document.body.appendChild(A); A.click(); A.remove(); setTimeout(() => URL.revokeObjectURL(A.href), 60000);
+}
+function relCard(x) { // fiche : ce qui se passe après l'envoi
+  const i = relInfo(x), due = i.left <= 0, org = dosOrg(x), rien = i.a === 'rien', p = Math.max(.04, Math.min(1, 1 - i.left / i.all));
+  const T = rien ? 'Pas de nouvelles, bonne nouvelle' : due ? (i.a === 'recours' ? 'Toujours rien : on passe à la suite' : `${org} n'a pas répondu ?`) : 'On attend leur réponse';
+  const P = rien ? esc(i.c || 'Tu n\'as rien à relancer. S\'ils t\'écrivent, scanne leur courrier.') : due ? (i.a === 'recours' ? 'Je prépare l\'étape d\'après, à partir de tout ce que tu as déjà envoyé.' : 'Ta relance est prête. Il ne reste qu\'à la relire et l\'envoyer.') : `Rien reçu d'ici là ? ${i.a === 'recours' ? 'Je préparerai l\'étape d\'après.' : 'Ta relance t\'attendra ici, déjà écrite.'}`;
+  return `<div class="rw ${due && !rien ? 'due' : ''}">
+    <div class="rw-h"><i>${I(rien ? 'shield-check' : due ? 'send' : 'hourglass', 20, '#fff', 2.2)}</i><div><b dir="auto">${T}</b><p dir="auto">${P}</p></div></div>
+    ${rien ? '' : `<div class="rw-t" style="--p:${(p * 100).toFixed(1)}%"><span class="rw-bar"><i></i></span><div><span><small>${i.n ? 'Relance partie' : 'Envoyée'}</small><b>${fmtS(i.from)}</b></span><span><small>${due ? 'Prête depuis' : i.a === 'recours' ? 'La suite' : 'Relance'}</small><b>${fmtS(i.date)}</b></span></div></div>`}
+    ${rien ? '' : due ? `<button class="btn" data-dosact="relance">${I(i.a === 'recours' ? 'sparkles' : 'send', 19, '#fff', 2.2)}${i.a === 'recours' ? 'Préparer la suite' : 'Voir ma relance'}</button>` : `<button class="btn ghost" data-dosact="relcal">${I('bell-ring', 18, 'currentColor', 2.2)}Me le rappeler</button>`}
+    <div class="rw-l">${rien ? '' : due ? '<button data-dosact="relplus">Attendre encore</button>' : `<button data-dosact="relance">${i.a === 'recours' ? 'Ne pas attendre' : 'Relancer maintenant'}</button>`}<button data-dosact="fin">C'est réglé</button></div>
+  </div>`;
 }
 function openNoDoc(x) { // le papier est perdu : on repart de ce que dit la fiche, l'IA demande le reste
   realFree(); S.real = { lang: x.lang || 'fr', dosId: x.id, dosH: x.h || '', pages: [], seen: true, dossier: null, data: {
@@ -1487,6 +1548,7 @@ function parseDue(s) { // « 18 décembre 2026, délai… », « 18/12/2026 », 
 async function dosSave(R) { // crochet appelé par runReal (analyse prête) et nextStep (solution prête)
   try {
     if (!R || R.bench || !R.data || R.data.courrier === false) return;
+    if (R.dossier && R.dossier.rel) return repSave(R); // relance : la fiche garde la réponse d'origine
     const d = R.data, s = R.dossier && R.dossier.sol, str = (v, n) => String(v == null ? '' : v).slice(0, n);
     if (R.demo) { R.demo = demoKind(R); R.dosId = 'ex-' + R.demo; R.dosH = ''; } else if (R.dosH === undefined) R.dosH = (await pagesKey(R.pages) || '').slice(0, 16); // empreinte : reconnaître le même courrier rescanné
     const all = R.demo ? exAll() : dosAll(), u = !R.demo && d.suite && typeof d.suite === 'object' ? d.suite : null, tgt = u && all.find(x => x.id === String(u.id)), grp = tgt ? affOf(tgt) : [];
@@ -1540,7 +1602,7 @@ const leftTxt = n => n < 0 ? `Dépassée de ${-n} j` : n === 0 ? 'Aujourd\'hui' 
 const leftC = n => n <= 7 ? 'u-red' : n <= 30 ? 'u-amber' : 'u-calm';
 const affWait = x => x.st === 'done' && !!x.sentAt && !x.fin; // réponse partie : on attend la leur
 function dosPill(x) {
-  if (affWait(x)) return `<span class="pill u-calm">En attente</span>`;
+  if (affWait(x)) { const i = relInfo(x); return i.a !== 'rien' && i.left <= 0 ? '<span class="pill u-amber">À relancer</span>' : '<span class="pill u-calm">En attente</span>'; }
   if (x.st === 'done') return `<span class="pill green">${I('check', 12, 'currentColor', 3)}Réglé</span>`;
   const n = dosLeft(x); if (n != null) return `<span class="pill ${leftC(n)}">${leftTxt(n)}</span>`;
   return `<span class="pill ${DOS_ST[x.st][1]}">${DOS_ST[x.st][0]}</span>`;
@@ -1563,16 +1625,16 @@ function dosRoll() {
   el.textContent = f(fr); requestAnimationFrame(st);
 }
 function dosBellSheet() {
-  const L = dosSoon();
-  if (!L.length) return toast(S.reminders ? 'Aucune date limite dans les 7 prochains jours' : 'Rappels désactivés (Profil)', false);
-  sheet(`<div class="sh-ic amber">${I('bell-ring', 24, '#9A5B00', 2.2)}</div><h3>${L.length === 1 ? 'Une date approche' : L.length + ' dates approchent'}</h3>
-    <div class="dz-sheetlist">${L.map(x => { const n = dosLeft(x); return `<button class="dz-sl" data-dos="${esc(x.id)}">${dosBadge(x, 38)}<span><b dir="auto">${esc(x.titre || x.type || 'Courrier')}</b><small>${dosOrg(x)} · ${fmtS(dosDate(x))}</small></span><span class="pill ${leftC(n)}">${leftTxt(n)}</span></button>`; }).join('')}</div>
+  const L = dosSoon(), W = S.reminders ? relDue() : [], n = L.length + W.length;
+  if (!n) return toast(S.reminders ? 'Rien d\'urgent dans les 7 prochains jours' : 'Rappels désactivés (Profil)', false);
+  const row = (x, sub, pill) => `<button class="dz-sl" data-dos="${esc(x.id)}">${dosBadge(x, 38)}<span><b dir="auto">${esc(x.titre || x.type || 'Courrier')}</b><small>${dosOrg(x)} · ${sub}</small></span>${pill}</button>`;
+  sheet(`<div class="sh-ic amber">${I('bell-ring', 24, '#9A5B00', 2.2)}</div><h3>${!L.length ? (W.length === 1 ? 'Une relance est prête' : W.length + ' relances sont prêtes') : n === 1 ? 'Une date approche' : n + ' choses à faire'}</h3>
+    <div class="dz-sheetlist">${L.map(x => row(x, fmtS(dosDate(x)), `<span class="pill ${leftC(dosLeft(x))}">${leftTxt(dosLeft(x))}</span>`)).join('')}${W.map(x => row(x, 'pas de réponse', '<span class="pill u-amber">À relancer</span>')).join('')}</div>
     <p class="small">Rappel affiché dans l'appli (pas de notification sur le téléphone pour l'instant).</p>`);
 }
 /* Écran « fiche » : le résumé d'un vrai courrier, rouvert depuis l'accueil, l'historique ou les échéances */
 function affNow(x) { // « Maintenant » : une phrase, une action
   const d = dosDate(x), av = d && dosLeft(x) >= 0 ? ` avant le ${fmtS(d)}` : '', next = (x.plan || []).find(p => !p.ok);
-  if (affWait(x)) { const n = Math.floor((Date.now() - new Date(x.sentAt)) / 864e5); return ['hourglass', 'On attend leur réponse', `Ta réponse est partie le ${fmtS(new Date(x.sentAt))}. ${n > 30 ? 'Toujours rien ? Relance-les, avec une copie de ta lettre.' : 'Quand leur courrier arrive, scanne-le : je saurai qu\'il va ici.'}`]; }
   if (x.st === 'done') return ['circle-check', 'C\'est réglé', 'Rien à faire. Si un nouveau courrier arrive, scanne-le : l\'affaire reprendra ici.'];
   if (x.st === 'ready') return next ? ['route', next.t, next.q || 'Prochaine étape de ton plan'] : ['send', `Envoie ta réponse${av}`, x.verdict || ''];
   return ['sparkles', `Choisis ta réponse${av}`, 'Le courrier est analysé. Il reste à préparer ta solution.'];
@@ -1584,7 +1646,7 @@ V.fiche = () => {
   const n = dosLeft(x), d = dosDate(x), an = ansState(x);
   const gain = +x.gain > 0 ? fmtE(+x.gain) : '', gw = x.sens === 'recupere' ? 'à récupérer' : x.sens === 'economise' ? 'à économiser' : 'à ne pas payer';
   const fact = (k, v, cls = '') => `<div class="fz-f ${cls}"><small>${k}</small><b dir="auto">${v}</b></div>`, [ic, t, p] = affNow(x), plan = x.st !== 'done' ? x.plan || [] : [];
-  const ev = L.flatMap(y => [[affDay(y), 'file-text', y.titre || y.type || 'Courrier', y.suite && y.suite.n, dosOrg(y)], y.sentAt ? [y.sentAt.slice(0, 10), 'send', 'Ta réponse est partie', y.verdict, 'Toi', 1] : null]).filter(Boolean);
+  const ev = L.flatMap(y => [[affDay(y), 'file-text', y.titre || y.type || 'Courrier', y.suite && y.suite.n, dosOrg(y)], y.sentAt ? [y.sentAt.slice(0, 10), 'send', 'Ta réponse est partie', y.verdict, 'Toi', 1] : null, y.rel ? [y.rel.at.slice(0, 10), 'send', y.rel.n > 1 ? 'Ta dernière lettre est partie' : 'Ta relance est partie', '', 'Toi', 1] : null]).filter(Boolean);
   const others = x.demo ? [] : dosHeads().filter(h => affKey(h) !== affKey(x)), canKeep = !x.demo && !x.doc && S.real && S.real.dosId === x.id && (S.real.pages || []).length;
   return `
 <section class="screen light acc acc-fiche">
@@ -1593,8 +1655,8 @@ V.fiche = () => {
     ${x.demo ? '<span class="dz-ex fz-ex">Exemple fictif</span>' : ''}
     <div class="fz-head">${dosBadge(x, 52)}<div><b dir="auto">${dosOrg(x)}</b><small dir="auto">${multi ? `${L.length} courriers · depuis le ${dayFR(affDay(L[0]))}` : `${esc(x.type || 'Courrier')} · ajouté le ${fmtS(new Date(x.at))}`}</small></div></div>
     <h1 class="fz-h1" dir="auto">${esc(nbsp(x.titre || x.type || 'Courrier'))}</h1>
-    <div class="fz-seg" role="radiogroup" aria-label="Où en es-tu ?" style="--i:${['todo', 'ready', 'done'].indexOf(x.st)}"><i class="fz-thumb" aria-hidden="true"></i>${Object.entries(DOS_ST).map(([k, v]) => `<button role="radio" aria-checked="${x.st === k}" class="${x.st === k ? 'on' : ''}" data-dosact="st" data-v="${k}">${k === 'done' ? I('check', 14, 'currentColor', 3) : ''}${v[0]}</button>`).join('')}</div>
-    <button class="fz-now" data-dosact="answer"><i>${I(ic, 20, '#fff', 2.2)}</i><div><small>Maintenant</small><b dir="auto">${esc(t)}</b>${p ? `<p dir="auto">${esc(p)}</p>` : ''}</div>${I('chevron-right', 20, 'currentColor', 2.2)}</button>
+    <div class="fz-seg" role="radiogroup" aria-label="Où en es-tu ?" style="--i:${['todo', 'ready', 'done'].indexOf(x.st)}"><i class="fz-thumb" aria-hidden="true"></i>${Object.entries(DOS_ST).map(([k, v]) => `<button role="radio" aria-checked="${x.st === k}" class="${x.st === k ? 'on' : ''}" data-dosact="st" data-v="${k}">${k === 'done' ? I('check', 14, 'currentColor', 3) : ''}${k === 'done' && affWait(x) ? 'Envoyé' : v[0]}</button>`).join('')}</div>
+    ${affWait(x) ? relCard(x) : `<button class="fz-now" data-dosact="answer"><i>${I(ic, 20, '#fff', 2.2)}</i><div><small>Maintenant</small><b dir="auto">${esc(t)}</b>${p ? `<p dir="auto">${esc(p)}</p>` : ''}</div>${I('chevron-right', 20, 'currentColor', 2.2)}</button>`}
     <div class="fz-act"><button class="btn ${x.st === 'done' ? 'ghost' : ''}" data-dosact="answer">${I(an === 'sol' ? 'file-text' : an ? 'sparkles' : 'camera', 19, x.st === 'done' ? 'currentColor' : '#fff', 2.2)}${an === 'sol' ? (x.st === 'done' ? 'Revoir ma réponse' : 'Ouvrir ma réponse') : an ? (x.st === 'done' ? 'Revoir l\'analyse' : 'Préparer ma réponse') : 'Retrouver ma réponse'}</button></div>
     ${plan.length ? `<h2 class="fz-h2">Ton plan<small>${plan.filter(q => q.ok).length}/${plan.length}</small></h2><div class="fz-plan">${plan.map((q, i) => `<button role="checkbox" aria-checked="${!!q.ok}" class="${q.ok ? 'on' : ''}" data-dosact="step" data-v="${i}"><i>${I('check', 13, 'currentColor', 3.4)}</i><span><b dir="auto">${esc(q.t)}</b>${q.q ? `<small dir="auto">${esc(q.q)}</small>` : ''}</span></button>`).join('')}</div>` : ''}
     <div class="fz-facts">
@@ -1604,7 +1666,7 @@ V.fiche = () => {
     </div>
     ${ev.length > 1 ? `<h2 class="fz-h2">Le fil de l'affaire</h2><ol class="fz-tl">${ev.map(([day, ic, t, n, who, me]) => `<li class="${me ? 'moi' : ''}"><i>${I(ic, 14, 'currentColor', 2.3)}</i><div><small>${dayFR(day)} · ${who}</small><b dir="auto">${esc(t)}</b>${n ? `<p dir="auto">${esc(n)}</p>` : ''}</div></li>`).join('')}</ol>` : ''}
     ${x.doc || x.demo ? `<button class="fz-doc" data-dosact="doc"><i>${I('file-text', 18, 'currentColor', 2.2)}</i><span><b>Voir le courrier</b><small>${x.demo ? 'Document inventé' : `${x.doc} page${x.doc > 1 ? 's' : ''} · gardé sur ton téléphone`}</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>` : canKeep ? `<button class="fz-doc" data-dosact="dockeep"><i>${I('file-text', 18, 'currentColor', 2.2)}</i><span><b>Garder la photo du courrier</b><small>Pour le revoir sans le rescanner</small></span>${I('plus', 18, 'currentColor', 2.2)}</button>` : ''}
-    <div class="fz-act">${x.demo ? `<button class="btn ghost" data-dosact="replay">${I('sparkles', 19, 'currentColor', 2.2)}Rejouer l'analyse</button>` : `<button class="btn ghost" data-go="scan">${I('camera', 19, 'currentColor', 2.2)}Scanner la suite</button>`}</div>
+    <div class="fz-act">${x.demo ? `<button class="btn ghost" data-dosact="replay">${I('sparkles', 19, 'currentColor', 2.2)}Rejouer l'analyse</button>` : `<button class="btn ghost" data-go="scan">${I('camera', 19, 'currentColor', 2.2)}${affWait(x) ? 'J\'ai reçu leur réponse' : 'Scanner la suite'}</button>`}</div>
     <p class="ah-legal">${I('shield-check', 14, 'currentColor', 2)}<span>${x.demo ? 'Courrier inventé pour essayer. Il ne compte pas dans tes gains.' : x.doc ? 'Ta fiche, ta réponse et la photo sont gardées sur ce téléphone seulement.' : 'Ta fiche et ta réponse sont gardées sur ce téléphone. La photo n\'est pas gardée.'}</span></p>
     ${others.length && !multi ? `<button class="fz-del lk" data-dosact="linkask">${I('layers', 15, 'currentColor', 2.2)}Relier à une autre affaire</button>` : ''}
     ${multi && x.aff ? `<button class="fz-del lk" data-dosact="unlink">${I('undo-2', 15, 'currentColor', 2.2)}Séparer le dernier courrier</button>` : ''}
@@ -1626,6 +1688,10 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
     case 'bell': return dosBellSheet();
     case 'answer': return x && openAnswer(x);
     case 'nodoc': return x && openNoDoc(x);
+    case 'relance': return x && openRelance(x);
+    case 'relcal': return x && relAgenda(x);
+    case 'relplus': if (!x) return; x.relAt = new Date(+NOW0() + 14 * 864e5 + 36e5 * 3).toISOString(); dosUpd(x); toast('D\'accord. On en reparle dans 2 semaines'); return rerender();
+    case 'fin': if (!x) return; x.fin = 1; dosUpd(x); rerender(); return plieFX(plieOf(x));
     case 'doc': return x && docSheet(x);
     case 'zoom': return void b.classList.toggle('z');
     case 'docdel': { if (!x) return; docDel(affOf(x).filter(y => y.id === x.id).map(y => y.id)); delete x.doc; dosUpd(x); closeSheet(); toast('Photo effacée de ce téléphone'); return rerender(); }
@@ -1635,7 +1701,7 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
     case 'keepsw': { const on = docPref() === '1'; ls.set('cplie-garde', on ? '0' : '1'); toast(on ? 'Les prochaines photos ne seront pas gardées' : 'Tes prochains courriers seront gardés ici', !on); return rerender(); }
     case 'replay': return x && x.demo && startDemoReal(x.demo);
     case 'st': { if (x && ds.v === 'ready') return openAnswer(x); // « Réponse prête » ouvre la réponse
-      if (!x || x.st === ds.v) return; const was = x.st; x.st = ds.v; if (ds.v !== 'done') { delete x.sentAt; delete x.fin; } else x.fin = 1; dosUpd(x);
+      if (!x || x.st === ds.v) return; const was = x.st; x.st = ds.v; if (ds.v !== 'done') ['sentAt', 'fin', 'rel', 'relAt', 'wait'].forEach(k => delete x[k]); else x.fin = 1; dosUpd(x);
       rerender(); if (ds.v === 'done' && was !== 'done') plieFX(plieOf(x)); return; }
     case 'step': { const y = x && dosGet(x.id); if (!y || !y.plan || !y.plan[ds.v]) return; y.plan[ds.v].ok = y.plan[ds.v].ok ? 0 : 1; dosUpd(y); navigator.vibrate && navigator.vibrate(8); return rerender(); }
     case 'affsee': if (!S.real || !dosGet(S.real.dosId)) return; S.dosId = S.real.dosId; return go('fiche', 1);
@@ -1658,9 +1724,10 @@ const htCoins = full => { const c = y => `<path d="M7 ${y}v6c0 4 8.5 7 19 7s19-3
   <g class="ht-c4"><circle cx="43.5" cy="${full ? 22 : 34}" r="18" fill="#077054"/><circle cx="41.5" cy="${full ? 21 : 33}" r="18" fill="url(#htc1)"/><circle cx="41.5" cy="${full ? 21 : 33}" r="13.8" fill="none" stroke="#fff" stroke-opacity=".5"/><path transform="translate(${full ? '32 11' : '32 23'}) scale(.82)" d="M17.5 6.2A7 7 0 0 0 7 12a7 7 0 0 0 10.5 5.8M4 10.3h9M4 13.7h8" fill="none" stroke="#04543E" stroke-width="2.7" stroke-linecap="round"/></g></svg>`; };
 const instBtn = () => INSTALL ? `<button class="inst-chip in" data-act="install">${I('download', 15, 'currentColor', 2.4)}<span>Installer</span></button>` : '';
 V.accueil = () => {
-  const mine = dosSort(dosHeads()), todo = mine.filter(x => x.st !== 'done'), soon = dosSoon(), total = dosTotal();
-  const nxR = todo.find(x => x.due && dosLeft(x) >= -30);
-  const sub = mine.length ? (todo.length ? `${todo.length === 1 ? 'Un courrier attend' : todo.length + ' courriers attendent'} une action.` : 'Tout est plié. Bravo !')
+  const mine = dosSort(dosHeads()), todo = mine.filter(x => x.st !== 'done'), soon = dosSoon().concat(S.reminders ? relDue() : []), total = dosTotal();
+  const nxR = todo.find(x => x.due && dosLeft(x) >= -30), wt = relWait(), late = wt.filter(w => w[1].left <= 0).length, nTo = todo.length + late;
+  const nW = wt[0] && (!nxR || (wt[0][1].left <= 0 ? dosLeft(nxR) > 7 : wt[0][1].left < dosLeft(nxR))) ? wt[0] : null; // la prochaine chose à faire est une relance
+  const sub = mine.length ? (nTo ? (late && !todo.length ? (late === 1 ? 'Une relance est prête à partir.' : late + ' relances sont prêtes à partir.') : `${nTo === 1 ? 'Un courrier attend' : nTo + ' courriers attendent'} une action.`) : 'Tout est plié. Bravo !')
     : 'Prends ton premier courrier en photo.';
   setTimeout(dosRoll, 0); // compteur animé, une fois l'écran inséré
   const done = mine.filter(x => x.st === 'done').length;
@@ -1670,7 +1737,10 @@ V.accueil = () => {
     // Deux tuiles jumelles : même gabarit (titre, valeur, détail à gauche, objet à droite). Rien n'est jamais coupé.
     const court = t => String(t || 'Courrier').split(/\s*(?:[:(–—]|\s-\s)/)[0].trim() || 'Courrier';
     let D;
-    if (nxR) {
+    if (nW) {
+      const [x, i] = nW, n = i.left;
+      D = { cls: '', at: `data-dos="${esc(x.id)}"`, ic: n <= 0 ? 'send' : 'hourglass', k: i.a === 'recours' ? 'La suite' : 'Relance', v: n <= 0 ? '<b class="ht-w">À envoyer</b>' : n === 1 ? '<b class="ht-w">Demain</b>' : `<b>${n}</b><i class="ht-u">jours</i>`, s: esc(court(orgTxt(x))), cal: `<u>${MOIS[i.date.getMonth()].replace('.', '')}</u><b>${i.date.getDate()}</b>` };
+    } else if (nxR) {
       const n = dosLeft(nxR), d = dosDate(nxR), a = Math.abs(n);
       D = { cls: n <= 7 ? 'ht-red' : '', at: `data-dos="${esc(nxR.id)}"`, ic: n <= 7 ? 'bell-ring' : 'calendar-days', k: n < 0 ? 'En retard' : 'Échéance',
         v: n === 0 ? '<b class="ht-w">Aujourd\'hui</b>' : n === 1 ? '<b class="ht-w">Demain</b>' : `<b>${a}</b><i class="ht-u">jour${a > 1 ? 's' : ''}</i>`, s: esc(court(nxR.titre || nxR.type)), cal: `<u>${MOIS[d.getMonth()].replace('.', '')}</u><b>${d.getDate()}</b>` };
@@ -1749,6 +1819,7 @@ const v8Eur = n => fmtE(Math.round(n * 100) / 100).replace(' €', '&nbsp;€');
 function v8Todo() {
   const real = dosOpen().map(x => ({ real: x, id: x.id, cat: catOf([x.org, x.type, x.titre].join(' ')), org: dosOrg(x), title: esc(x.titre || x.type || 'Courrier'),
     gain: +x.gain > 0 ? +x.gain : 0, amt: x.montant ? esc(x.montant) : '', date: dosDate(x), n: dosLeft(x), st: x.st }));
+  relDue().forEach(x => real.push({ real: x, id: x.id, rel: relInfo(x).a, cat: catOf([x.org, x.type, x.titre].join(' ')), org: dosOrg(x), title: esc(x.titre || x.type || 'Courrier'), gain: +x.gain > 0 ? +x.gain : 0, amt: x.montant ? esc(x.montant) : '', date: null, n: 0, st: 'ready' }));
   if (dosAll().length) return { demo: false, items: real.sort((a, b) => (a.st === 'ready' ? 0 : 1) - (b.st === 'ready' ? 0 : 1) || (a.n ?? 999) - (b.n ?? 999)) };
   const D = [
     { doc: 'recouv', title: 'Réponds à Arvel', org: 'Arvel · relance de dette', gain: 69, st: 'ready', why: 'frais interdits' },
@@ -1778,37 +1849,37 @@ function v8Gauge(src) {
 // Étapes de la carte « Maintenant »
 function v8Steps(e) {
   const when = e.date ? `Avant le ${fmtS(e.date)}` : 'Quand tu veux';
-  const L = e.st === 'ready'
+  const L = e.rel ? [['d', 'Ta lettre est partie', `Le ${fmtS(new Date(e.real.sentAt))} · toujours pas de réponse`], ['c', e.rel === 'recours' ? 'Je prépare la suite' : 'Ta relance est écrite', e.rel === 'recours' ? '1 min · l\'étape d\'après' : '1 min · relis-la'], ['', 'Tu envoies', 'La copie de ta lettre est dedans']] : e.st === 'ready'
     ? [['d', 'Réponse rédigée', 'Avec la bonne loi, à ton nom'], ['c', 'Tu relis', '1 min · tu peux tout modifier'], ['', 'Tu envoies', `${when} · par e-mail`]]
     : [['d', 'Courrier expliqué', 'En mots simples, sans jargon'], ['c', 'Tu choisis ta solution', '1 min · on te dit la meilleure'], ['', 'Ta réponse est prête', `${when} · on la rédige pour toi`]];
   return `<ol class="v8-tl">${L.map(s => `<li class="${s[0]}"><i></i><span class="t"><b>${s[1]}</b><small>${s[2]}</small></span>${s[0] === 'd' ? `<em class="ok">${I('check', 11, 'currentColor', 3.4)}</em>` : s[0] === 'c' ? '<em class="nw">En cours</em>' : ''}</li>`).join('')}</ol>`;
 }
 const v8Letter = (hl, seal) => `<span class="v8-lt" aria-hidden="true"><span class="b"></span><span class="p"><span class="h"><i></i><em></em></span><span class="l" style="width:70%"></span><span class="l" style="width:88%"></span>${hl ? `<span class="hl"><b>${hl}</b></span>` : '<span class="l" style="width:76%"></span>'}<span class="l" style="width:80%"></span><span class="l" style="width:55%"></span><svg class="sg2" viewBox="0 0 60 20"><path d="M2 14c6-9 9-10 10-6s-2 9 2 7 6-11 9-9-1 8 3 8 5-6 8-6 2 5 5 5 6-3 9-4 6 0 10-1"/></svg></span><span class="seal">${I('check', 11, 'currentColor', 3.4)}${seal}</span></span>`;
 function v8Now(e, demo) {
-  const n = e.n, ring = n == null ? 0 : Math.max(.06, Math.min(1, n / 30)), cd = n == null ? 'Sans date' : n < 0 ? leftTxt(n) : n === 0 ? 'Aujourd\'hui' : n === 1 ? 'Demain' : `${n} jours`;
+  const n = e.n, ring = n == null ? 0 : Math.max(.06, Math.min(1, n / 30)), cd = n == null ? 'Sans date' : e.rel ? 'Relance' : n < 0 ? 'En retard' : n === 0 ? 'Jour J' : n === 1 ? 'Demain' : `${n} jours`;
   const sg = e.real && e.real.sens === 'recupere' ? '+' : '−', hl = e.gain ? `${sg}${v8Eur(e.gain)}` : e.amt || '';
-  const title = e.real ? (e.st === 'ready' ? `Ta réponse à ${e.org} est prête` : `Règle ton courrier ${e.org}`) : e.title;
+  const title = e.rel ? `Relance ${e.org}` : e.real ? (e.st === 'ready' ? `Ta réponse à ${e.org} est prête` : `Règle ton courrier ${e.org}`) : e.title;
   const sub = e.real ? e.title : e.org;
   return `<div class="v8-nx">
     <span class="v8-aura" aria-hidden="true"></span>
     ${v8Letter(hl, e.st === 'ready' ? 'Prête' : 'Lu')}
     <span class="v8-live"><span class="lv"><i></i></span><b>Maintenant</b><span class="sp"></span><svg class="cdr" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="8"/><circle class="f" cx="10" cy="10" r="8" pathLength="100" style="--r:${Math.round(ring * 100)}"/></svg><span class="dd">${cd}</span></span>
     <h3 dir="auto">${title}</h3><p class="v8-np" dir="auto">${sub}${demo ? ' · exemple fictif' : ''}</p>
-    ${e.gain ? `<div class="v8-ng"><b class="num">${sg}${fmtE(Math.round(e.gain * 100) / 100).replace(' €', '')}</b><span>€</span><small>${e.real ? (e.real.sens === 'recupere' ? 'à récupérer' : e.real.sens === 'economise' ? 'à économiser' : 'en moins') : 'en moins'}<br>${e.why || 'trouvés pour toi'}</small></div>` : e.amt ? `<div class="v8-ng amt"><small>Montant réclamé</small><b>${e.amt}</b></div>` : ''}
+    ${e.gain ? `<div class="v8-ng"><b class="num">${sg}${fmtE(Math.round(e.gain * 100) / 100).replace(/\s*€/, '')}</b><span>€</span><small>${e.real ? (e.real.sens === 'recupere' ? 'à récupérer' : e.real.sens === 'economise' ? 'à économiser' : 'en moins') : 'en moins'}<br>${e.why || 'trouvés pour toi'}</small></div>` : e.amt ? `<div class="v8-ng amt"><small>Montant réclamé</small><b>${e.amt}</b></div>` : ''}
     ${v8Steps(e)}
-    <div class="v8-acts"><button class="v8-pb" ${v8Open(e)}>${PH('paper-plane-tilt', 18)}${e.st === 'ready' ? 'Relire et envoyer' : 'Voir les solutions'}</button><button class="v8-sb" data-v8="later">Plus tard</button></div>
+    <div class="v8-acts"><button class="v8-pb" ${v8Open(e)}>${PH('paper-plane-tilt', 18)}${e.rel === 'recours' ? 'Voir la suite' : e.rel ? 'Voir ma relance' : e.st === 'ready' ? 'Relire et envoyer' : 'Voir les solutions'}</button><button class="v8-sb" data-v8="later">Plus tard</button></div>
   </div>`;
 }
 function v8Row(e, swipe) {
   const up = e.real && e.real.sens === 'recupere', right = e.gain ? `<b class="gg num">${up ? '+' : '−'}${v8Eur(e.gain)}</b><small>${up ? 'à récupérer' : 'en moins'}</small>` : e.amt ? `<b class="am">${e.amt}</b><small>${e.n != null ? leftTxt(e.n) : 'à vérifier'}</small>` : `<span class="pill ${e.n != null ? leftC(e.n) : 'u-calm'}">${e.n != null ? leftTxt(e.n) : DOS_ST[e.st][0]}</span>`;
-  const sub = [e.date ? `Avant le ${fmtS(e.date)}` : '', e.real ? e.org : e.org.split(' · ')[0]].filter(Boolean).join(' · ');
+  const sub = [e.rel ? 'À relancer' : e.date ? `Avant le ${fmtS(e.date)}` : '', e.real ? e.org : e.org.split(' · ')[0]].filter(Boolean).join(' · ');
   return `<div class="v8-row ${swipe ? 'sw' : ''}" data-k="${esc(e.id)}">${swipe ? `<div class="bg">${I('check', 18, 'currentColor', 3)}C'est plié</div>` : ''}
     <button class="fg" ${v8Open(e)}>${v8Tile(e.cat[2])}<span class="tx"><b dir="auto">${e.real ? e.title : e.title}</b><small dir="auto">${sub}</small></span><span class="rt">${right}</span></button></div>`;
 }
 function v8Cal() { // calendrier du mois (dates limites), replié par défaut
   if (!S.calNow) { const t = NOW0(); S.calY = t.getFullYear(); S.calM = t.getMonth(); S.calNow = 1; }
   const y = S.calY, m = S.calM, T0 = NOW0(), first = new Date(y, m, 1), start = (first.getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
-  const real = dosOpen().filter(x => x.due).map(x => ({ date: dosDate(x), id: x.id, label: esc(x.titre || x.type || 'Courrier'), sub: dosOrg(x), n: dosLeft(x) }));
+  const real = dosOpen().filter(x => x.due).map(x => ({ date: dosDate(x), id: x.id, label: esc(x.titre || x.type || 'Courrier'), sub: dosOrg(x), n: dosLeft(x) })).concat(relWait().map(([x, i]) => ({ date: i.date, id: x.id, label: `Relancer ${dosOrg(x)}`, sub: esc(x.titre || 'Courrier'), n: 31 })));
   const demo = dosAll().length ? [] : EVENTS.filter(e => !S.sent[e.doc]).map(e => ({ date: e.date, doc: e.doc, label: e.label, sub: DOCS[e.doc].org + ' · ' + e.amount, n: daysLeft(e.date) }));
   const all = real.concat(demo), cells = [];
   for (let i = 0; i < start; i++) cells.push('<span class="cd out"></span>');
@@ -1915,7 +1986,7 @@ function v8After() {
     fg.addEventListener('pointermove', e => { if (x0 == null || e.pointerId !== id) return; const dx = Math.max(0, e.clientX - x0); if (dx > 8) { moved = 1; sw.classList.add('mv'); fg.setPointerCapture(id); } fg.style.transform = `translateX(${dx}px)`; const arm = dx > sw.offsetWidth * .33; if (arm !== sw.classList.contains('arm')) { sw.classList.toggle('arm', arm); if (arm) buzz(); } });
     const end = () => { if (x0 == null) return; x0 = null; fg.style.transition = 'transform .4s cubic-bezier(.2,.8,.2,1)';
       if (sw.classList.contains('arm')) { fg.style.transform = 'translateX(105%)'; const x = dosGet(sw.dataset.k);
-        setTimeout(() => { if (x) { x.st = 'done'; dosPut(dosAll().map(y => y.id === x.id ? x : y)); } rerender(); if (x) plieFX(plieOf(x)); }, 280); }
+        setTimeout(() => { if (x) { x.st = 'done'; x.fin = 1; dosPut(dosAll().map(y => y.id === x.id ? x : y)); } rerender(); if (x) plieFX(plieOf(x)); }, 280); }
       else { fg.style.transform = ''; sw.classList.remove('mv'); } };
     fg.addEventListener('pointerup', end); fg.addEventListener('pointercancel', end);
     fg.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true); });
@@ -2456,7 +2527,7 @@ async function translateData(src, lang, signal) { // traduit seulement les texte
 const DEMO_IMG = 'demo/courrier-fictif.jpg';
 const DEMO_A = { courrier: true, demo: true, organisme: 'Arvel Recouvrement (fictif)', type: 'Mise en demeure', titre: 'On te réclame 289 € pour une box internet', en_clair: 'Une société de recouvrement réclame une facture Lumio Télécom impayée de 220 €, plus 69 € de frais.', sens: 'payer', montant: '289,00 €', date_limite: '18 décembre 2026, délai commercial seulement', gain: { euros: 69, sens: 'evite', temps: 75, complexite: 3, phrase: 'Les 69 € de frais ne sont pas dus : tu peux refuser de les payer.' }, zones: [{ quoi: 'organisme', page: 1, x: 31, y: 9 }, { quoi: 'montant', page: 1, x: 84, y: 55 }, { quoi: 'date', page: 1, x: 40, y: 58 }, { quoi: 'danger', page: 1, x: 50, y: 52.5 }, { quoi: 'reference', page: 1, x: 24, y: 32 }], date_note: null, urgence: 'moyenne', risque: 'Sans réponse, ils peuvent saisir un juge. Mais les 69 € de frais ne sont pas dus.', options: [{ titre: 'Contester les 69 € de frais', quand: 'Toujours' }, { titre: 'Payer seulement 220 €', quand: 'Si la facture est juste' }], a_verifier: ['Les frais de recouvrement de 69 € : sans décision de justice, ils restent à la charge du créancier.', 'La facture date de mars 2025 : vérifie que tu ne l\'as pas déjà payée.'], references: [{ nom: 'Dossier', valeur: 'ARV-55120' }], extraits: ['Arvel Recouvrement, 12 rue des Lilas, 69003 Lyon', 'Dossier n° ARV-55120 — Créancier : Lumio Télécom', 'Facture Lumio Télécom du 14/03/2025 : 220,00 €', 'Frais de recouvrement : 69,00 €', 'Total à payer : 289,00 €', 'Sans paiement avant le 18 décembre 2026'], premiere_question: { question: 'As-tu déjà payé tout ou partie de cette facture Lumio ?', pourquoi: 'Si tu as déjà payé, la lettre demandera l\'arrêt des poursuites.', choix: ['Non, rien payé', 'Oui, en partie', 'Oui, tout payé'] } };
 const DEMO_Q2 = { etape: 'question', question: 'La somme de 220 € te semble-t-elle juste ?', pourquoi: 'Si la facture est fausse, on la conteste aussi.', choix: ['Oui, c\'est juste', 'Non, c\'est trop', 'Je ne me souviens plus'] };
-const DEMO_SOL = { etape: 'solution', verdict: 'Ne paie pas les 69 € : conteste-les par e-mail', pourquoi: 'Sans décision de justice, les frais de recouvrement sont à la charge du créancier. Tu dois seulement la facture de 220 €.', gain: '69 € de frais en moins', gain_euros: 69, gain_sens: 'evite', complexite: 3, temps_gagne: 75, a_payer: '220,00 €', a_payer_quand: 'en une fois, par virement', date_limite: 'ven. 18 déc. 2026', date_conseil: 'Envoie ta réponse avant le 15 : les fêtes ralentissent tout.', etapes: [{ titre: 'Envoie la lettre par e-mail', detail: 'Touche « E-mail » plus bas : tout est déjà rempli. Relis et envoie.', quand: 'Aujourd\'hui', type: 'envoyer', lien: null }, { titre: 'Paie 220 € à Lumio Télécom, pas plus', detail: 'Par virement, avec la référence ARV-55120 dans le libellé.', quand: 'Avant le 18 décembre', type: 'payer', lien: null }, { titre: 'Garde les preuves', detail: 'Capture du virement et de l\'e-mail envoyé.', quand: 'Après l\'envoi', type: 'documents', lien: null }], documents: [{ nom: 'Copie de la facture Lumio', detail: 'Dans ton espace client Lumio', obligatoire: false }], message: { canal_conseille: 'email', canal_pourquoi: 'Un e-mail suffit ici : aucun délai légal, et il te sert de preuve.', destinataire: 'Arvel Recouvrement, service recouvrement', email: 'contact@arvel.example', adresse_postale: '12 rue des Lilas\n69003 Lyon', expediteur: 'Inès Moreau\n8 allée des Tilleuls\n31000 Toulouse', ville: 'Toulouse', objet: 'Dossier ARV-55120 : contestation des frais de recouvrement', corps: 'Madame, Monsieur,\n\nJe fais suite à votre courrier du 2 décembre 2026 concernant le dossier ARV-55120.\n\nJe conteste les 69,00 € de frais de recouvrement. Selon l\'article L111-8 du code des procédures civiles d\'exécution, sans titre exécutoire, ces frais restent à la charge du créancier.\n\nJe règle la somme de 220,00 € par virement le [date du virement].\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Ton prénom et nom]', champs: [{ cle: '[date du virement]', aide: 'Le jour où tu feras le virement de 220 €', exemple: '15 décembre 2026' }, { cle: '[Ton prénom et nom]', aide: 'Ton prénom et ton nom', exemple: 'Inès Moreau' }] }, apres: 'Arvel doit te répondre. S\'ils maintiennent les frais, reviens : on prépare la suite.', prudence: 'Si tu reçois une convocation au tribunal, appelle le 3039 (numéro national d\'accès au droit).' };
+const DEMO_SOL = { etape: 'solution', silence: { jours: 30, action: 'rien', conseil: 'Leur silence joue pour toi. Garde ta lettre : elle prouve que tu as contesté. S\'ils t\'écrivent, scanne leur courrier.' }, verdict: 'Ne paie pas les 69 € : conteste-les par e-mail', pourquoi: 'Sans décision de justice, les frais de recouvrement sont à la charge du créancier. Tu dois seulement la facture de 220 €.', gain: '69 € de frais en moins', gain_euros: 69, gain_sens: 'evite', complexite: 3, temps_gagne: 75, a_payer: '220,00 €', a_payer_quand: 'en une fois, par virement', date_limite: 'ven. 18 déc. 2026', date_conseil: 'Envoie ta réponse avant le 15 : les fêtes ralentissent tout.', etapes: [{ titre: 'Envoie la lettre par e-mail', detail: 'Touche « E-mail » plus bas : tout est déjà rempli. Relis et envoie.', quand: 'Aujourd\'hui', type: 'envoyer', lien: null }, { titre: 'Paie 220 € à Lumio Télécom, pas plus', detail: 'Par virement, avec la référence ARV-55120 dans le libellé.', quand: 'Avant le 18 décembre', type: 'payer', lien: null }, { titre: 'Garde les preuves', detail: 'Capture du virement et de l\'e-mail envoyé.', quand: 'Après l\'envoi', type: 'documents', lien: null }], documents: [{ nom: 'Copie de la facture Lumio', detail: 'Dans ton espace client Lumio', obligatoire: false }], message: { canal_conseille: 'email', canal_pourquoi: 'Un e-mail suffit ici : aucun délai légal, et il te sert de preuve.', destinataire: 'Arvel Recouvrement, service recouvrement', email: 'contact@arvel.example', adresse_postale: '12 rue des Lilas\n69003 Lyon', expediteur: 'Inès Moreau\n8 allée des Tilleuls\n31000 Toulouse', ville: 'Toulouse', objet: 'Dossier ARV-55120 : contestation des frais de recouvrement', corps: 'Madame, Monsieur,\n\nJe fais suite à votre courrier du 2 décembre 2026 concernant le dossier ARV-55120.\n\nJe conteste les 69,00 € de frais de recouvrement. Selon l\'article L111-8 du code des procédures civiles d\'exécution, sans titre exécutoire, ces frais restent à la charge du créancier.\n\nJe règle la somme de 220,00 € par virement le [date du virement].\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Ton prénom et nom]', champs: [{ cle: '[date du virement]', aide: 'Le jour où tu feras le virement de 220 €', exemple: '15 décembre 2026' }, { cle: '[Ton prénom et nom]', aide: 'Ton prénom et ton nom', exemple: 'Inès Moreau' }] }, apres: 'Arvel doit te répondre. S\'ils maintiennent les frais, reviens : on prépare la suite.', prudence: 'Si tu reçois une convocation au tribunal, appelle le 3039 (numéro national d\'accès au droit).' };
 /* Les 4 courriers d'exemple (caf, amende, recouv, impots) vivent le même parcours que « Voir un exemple d'analyse » :
    photo FICTIVE (demo/) → scanner → gain → résultat → questions → solution. Réponses écrites à l'avance, faits juridiques
    tirés uniquement de notes/FAITS-JURIDIQUES.md. Les réponses changent la solution, comme avec la vraie IA. */
@@ -2490,7 +2561,7 @@ const DEMO_SAISIE_IMG = 'demo/avis-saisie.jpg', DEMO_SAISIE_QUAD = [[16.11, 7.81
 const DEMO_SAISIE_A = { courrier: true, demo: true, organisme: 'Cabinet Varenne Recouvrement (fictif)', type: 'Dernier avis avant saisie', titre: 'On te menace de saisie pour 1 248 €', en_clair: 'Une société de recouvrement te réclame 1 248 € pour une facture de smartphone de février 2023, et menace de saisir ton salaire et ton compte sous 8 jours. Respire : sans titre exécutoire (un jugement, par exemple), elle ne peut rien saisir.', sens: 'payer', montant: '1 248,00 €', date_limite: '11 décembre 2026, délai fixé par la société, pas par la loi', date_note: 'Ces 8 jours sont un délai commercial, pas un délai légal.', urgence: 'moyenne', risque: 'Ne rien faire du tout n\'est pas idéal : la société peut saisir un juge. Mais aujourd\'hui, sans titre exécutoire, aucune saisie n\'est possible.', gain: { euros: 1248, sens: 'evite', temps: 90, complexite: 2, phrase: 'Jusqu\'à 1 248 € que tu n\'as peut-être pas à payer : la dette est sans doute prescrite, et les frais ne sont pas dus.' }, options: [{ titre: 'Contester par écrit et ne pas payer', quand: 'Si tu n\'as rien payé ni reconnu depuis 2023' }, { titre: 'Refuser les 107,30 € de frais', quand: 'Dans tous les cas' }], a_verifier: ['Frais non dus — sans titre exécutoire, les frais de recouvrement restent à la charge du créancier (art. L111-8 du code des procédures civiles d\'exécution).', 'Saisie impossible pour l\'instant — sans titre exécutoire (un jugement, par exemple), aucune saisie sur salaire ni sur compte (art. L111-2 et L111-3 du même code).', 'Dette sans doute prescrite — facture de février 2023 : un professionnel a 2 ans pour agir contre un consommateur (art. L218-2 du code de la consommation), si tu n\'as rien payé ni reconnu depuis.', 'Mention obligatoire absente — le courrier ne reproduit pas l\'article L111-8, alors qu\'une société de recouvrement doit le faire (art. R124-4 du même code).'], references: [{ nom: 'Dossier', valeur: 'VAR-2026-08841' }], extraits: ['Cabinet Varenne Recouvrement, 41 avenue des Platanes, 75012 Paris — contentieux@varenne-recouvrement.example', 'Dossier n° VAR-2026-08841 — Créancier : Novéa Shop', 'Paris, le 3 décembre 2026 — DERNIER AVIS AVANT SAISIE', 'Facture n° NS-23-0412 du 14/02/2023 (smartphone) : 1 086,40 €', 'Intérêts de retard : 54,30 €', 'Frais de recouvrement : 79,00 € — Frais de dossier : 28,30 €', 'TOTAL À RÉGLER : 1 248,00 €', 'Sous huit jours : saisie sur salaire et sur vos comptes bancaires'], zones: [{ quoi: 'organisme', page: 1, x: 36.11, y: 11.95, l: 26.6, t: 10.92, w: 19.01, h: 2.07 }, { quoi: 'montant', page: 1, x: 42.04, y: 53.87, l: 17.96, t: 51.84, w: 48.16, h: 4.06 }, { quoi: 'danger', page: 1, x: 42.14, y: 50.03, l: 18.22, t: 47.28, w: 47.84, h: 5.51 }, { quoi: 'danger', page: 1, x: 68.62, y: 59.07, l: 54.14, t: 58.2, w: 28.98, h: 1.73 }, { quoi: 'date', page: 1, x: 41.03, y: 57.13, l: 35.43, t: 56.44, w: 11.21, h: 1.37 }, { quoi: 'danger', page: 1, x: 32.94, y: 44.14, l: 18.85, t: 43.35, w: 28.2, h: 1.58 }, { quoi: 'reference', page: 1, x: 57.03, y: 26.12, l: 30.7, t: 25.03, w: 52.66, h: 2.18 }], radar: null, confiance: 'haute', confiance_note: null, premiere_question: { question: 'Depuis février 2023, as-tu payé quelque chose ou reconnu cette dette par écrit ?', pourquoi: 'Si tu n\'as rien payé ni reconnu, la dette est sans doute prescrite : ta lettre le dira.', choix: ['Non, rien du tout', 'Oui, j\'ai payé une partie', 'Je ne sais plus'] } };
 const DEMO_SAISIE_Q2 = { etape: 'question', question: 'As-tu reçu un courrier d\'un tribunal ou d\'un commissaire de justice pour cette dette ?', pourquoi: 'Sans décision de justice, aucune saisie n\'est possible. Avec une décision, les délais sont stricts.', choix: ['Non, jamais', 'Oui', 'Je ne sais pas'] };
 const DEMO_SAISIE_ME = 'Inès Moreau\n8 allée des Tilleuls\n31000 Toulouse', DEMO_SAISIE_MSG = { canal_conseille: 'recommande', canal_pourquoi: 'Le recommandé avec accusé de réception prouve la date d\'envoi de ta contestation. Tu peux aussi l\'envoyer par e-mail en plus.', destinataire: 'Cabinet Varenne Recouvrement, service contentieux', email: 'contentieux@varenne-recouvrement.example', adresse_postale: '41 avenue des Platanes\n75012 Paris', expediteur: DEMO_SAISIE_ME, ville: 'Toulouse', objet: 'Dossier VAR-2026-08841 : contestation de la créance' };
-const DEMO_SAISIE_SOL = { etape: 'solution', verdict: 'Ne paie pas : envoie ta lettre de contestation', pourquoi: 'La facture date de février 2023 : un professionnel a 2 ans pour agir, la dette est sans doute prescrite. Les frais ne sont pas dus, et aucune saisie n\'est possible sans titre exécutoire.', gain: '1 248 € que tu n\'as sans doute pas à payer', gain_euros: 1248, gain_sens: 'evite', complexite: 2, temps_gagne: 90, a_payer: null, a_payer_quand: null, date_limite: null, date_conseil: 'Aucun délai légal ici. Envoie quand même ta lettre cette semaine : tu gardes une trace.', etapes: [{ titre: 'Ne règle rien pour l\'instant', detail: 'Ni la somme, ni les frais, tant que la société n\'a pas répondu à ta lettre.', quand: 'Aujourd\'hui', type: 'attendre', lien: null }, { titre: 'Envoie la lettre en recommandé', detail: 'Touche « Lettre » plus bas : elle est prête, à ton nom. Imprime-la ou fais-la envoyer par La Poste en ligne.', quand: 'Cette semaine', type: 'envoyer', lien: null }, { titre: 'Garde toutes les preuves', detail: 'Ce courrier, l\'enveloppe et la preuve d\'envoi.', quand: 'Après l\'envoi', type: 'documents', lien: null }], documents: [{ nom: 'Copie de ce courrier', detail: 'Garde l\'original chez toi', obligatoire: false }], message: { ...DEMO_SAISIE_MSG, corps: 'Madame, Monsieur,\n\nJ\'ai reçu votre courrier du 3 décembre 2026 intitulé « Dernier avis avant saisie » (dossier VAR-2026-08841), qui me réclame 1 248,00 € pour le compte de Novéa Shop.\n\nJe conteste cette créance.\n\n1. Elle porte sur une facture du 14 février 2023. Selon l\'article L218-2 du code de la consommation, l\'action des professionnels pour les biens qu\'ils fournissent aux consommateurs se prescrit par deux ans. Je n\'ai effectué aucun paiement ni aucune reconnaissance de dette depuis.\n\n2. Les frais de recouvrement et de dossier (107,30 €) restent à la charge du créancier en l\'absence de titre exécutoire (article L111-8 du code des procédures civiles d\'exécution). Votre courrier ne reproduit d\'ailleurs pas cet article, comme l\'impose l\'article R124-4 du même code.\n\n3. Aucune saisie ne peut être pratiquée sans titre exécutoire (articles L111-2 et L111-3 du même code).\n\nJe vous demande donc de cesser vos relances et de clôturer ce dossier.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Ton prénom et nom]', champs: [{ cle: '[Ton prénom et nom]', aide: 'Ton prénom et ton nom', exemple: 'Inès Moreau' }] }, apres: 'La société doit cesser ses relances ou te répondre. Si tu reçois un courrier d\'un tribunal, reviens : on prépare la suite.', prudence: 'Si tu reçois une assignation ou une injonction de payer, ne l\'ignore pas : tu as 1 mois pour faire opposition à une injonction de payer. Appelle le 3039 (numéro national d\'accès au droit, gratuit).' };
+const DEMO_SAISIE_SOL = { etape: 'solution', silence: { jours: 30, action: 'rien', conseil: 'Leur silence joue pour toi. Garde ta lettre : elle prouve que tu as contesté. S\'ils t\'écrivent, scanne leur courrier.' }, verdict: 'Ne paie pas : envoie ta lettre de contestation', pourquoi: 'La facture date de février 2023 : un professionnel a 2 ans pour agir, la dette est sans doute prescrite. Les frais ne sont pas dus, et aucune saisie n\'est possible sans titre exécutoire.', gain: '1 248 € que tu n\'as sans doute pas à payer', gain_euros: 1248, gain_sens: 'evite', complexite: 2, temps_gagne: 90, a_payer: null, a_payer_quand: null, date_limite: null, date_conseil: 'Aucun délai légal ici. Envoie quand même ta lettre cette semaine : tu gardes une trace.', etapes: [{ titre: 'Ne règle rien pour l\'instant', detail: 'Ni la somme, ni les frais, tant que la société n\'a pas répondu à ta lettre.', quand: 'Aujourd\'hui', type: 'attendre', lien: null }, { titre: 'Envoie la lettre en recommandé', detail: 'Touche « Lettre » plus bas : elle est prête, à ton nom. Imprime-la ou fais-la envoyer par La Poste en ligne.', quand: 'Cette semaine', type: 'envoyer', lien: null }, { titre: 'Garde toutes les preuves', detail: 'Ce courrier, l\'enveloppe et la preuve d\'envoi.', quand: 'Après l\'envoi', type: 'documents', lien: null }], documents: [{ nom: 'Copie de ce courrier', detail: 'Garde l\'original chez toi', obligatoire: false }], message: { ...DEMO_SAISIE_MSG, corps: 'Madame, Monsieur,\n\nJ\'ai reçu votre courrier du 3 décembre 2026 intitulé « Dernier avis avant saisie » (dossier VAR-2026-08841), qui me réclame 1 248,00 € pour le compte de Novéa Shop.\n\nJe conteste cette créance.\n\n1. Elle porte sur une facture du 14 février 2023. Selon l\'article L218-2 du code de la consommation, l\'action des professionnels pour les biens qu\'ils fournissent aux consommateurs se prescrit par deux ans. Je n\'ai effectué aucun paiement ni aucune reconnaissance de dette depuis.\n\n2. Les frais de recouvrement et de dossier (107,30 €) restent à la charge du créancier en l\'absence de titre exécutoire (article L111-8 du code des procédures civiles d\'exécution). Votre courrier ne reproduit d\'ailleurs pas cet article, comme l\'impose l\'article R124-4 du même code.\n\n3. Aucune saisie ne peut être pratiquée sans titre exécutoire (articles L111-2 et L111-3 du même code).\n\nJe vous demande donc de cesser vos relances et de clôturer ce dossier.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Ton prénom et nom]', champs: [{ cle: '[Ton prénom et nom]', aide: 'Ton prénom et ton nom', exemple: 'Inès Moreau' }] }, apres: 'La société doit cesser ses relances ou te répondre. Si tu reçois un courrier d\'un tribunal, reviens : on prépare la suite.', prudence: 'Si tu reçois une assignation ou une injonction de payer, ne l\'ignore pas : tu as 1 mois pour faire opposition à une injonction de payer. Appelle le 3039 (numéro national d\'accès au droit, gratuit).' };
 const DEMO_SAISIE_SOL2 = { ...DEMO_SAISIE_SOL, verdict: 'Ne paie pas les frais : demande le détail de la dette', pourquoi: 'Tu as payé une partie : la prescription n\'est plus sûre. Mais les 107,30 € de frais ne sont pas dus, et aucune saisie n\'est possible sans titre exécutoire.', gain: '107,30 € de frais en moins', gain_euros: 107, message: { ...DEMO_SAISIE_MSG, objet: 'Dossier VAR-2026-08841 : contestation des frais et demande de justificatifs', corps: 'Madame, Monsieur,\n\nJ\'ai reçu votre courrier du 3 décembre 2026 intitulé « Dernier avis avant saisie » (dossier VAR-2026-08841), qui me réclame 1 248,00 € pour le compte de Novéa Shop.\n\nJe conteste les frais de recouvrement et de dossier (107,30 €) : en l\'absence de titre exécutoire, ils restent à la charge du créancier (article L111-8 du code des procédures civiles d\'exécution). Votre courrier ne reproduit d\'ailleurs pas cet article, comme l\'impose l\'article R124-4 du même code.\n\nJe vous demande de m\'adresser la copie de la facture du 14 février 2023 et le décompte détaillé des sommes réclamées, en tenant compte des paiements déjà effectués.\n\nJe vous rappelle qu\'aucune saisie ne peut être pratiquée sans titre exécutoire (articles L111-2 et L111-3 du même code).\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Ton prénom et nom]', champs: [{ cle: '[Ton prénom et nom]', aide: 'Ton prénom et ton nom', exemple: 'Inès Moreau' }] }, apres: 'Attends leur décompte. S\'ils maintiennent les frais, reviens : on prépare la suite.' };
 const DEMO_SAISIE_SOL3 = { ...DEMO_SAISIE_SOL, verdict: 'Appelle le 3039 avant toute chose', pourquoi: 'Un courrier du tribunal change tout : les délais sont stricts. Le 3039 (gratuit) t\'oriente vers un point-justice près de chez toi. Les frais restent non dus.', etapes: [{ titre: 'Appelle le 3039', detail: 'Numéro national d\'accès au droit, gratuit. Garde le courrier du tribunal sous la main.', quand: 'Aujourd\'hui', type: 'appeler', lien: 'tel:3039' }, ...DEMO_SAISIE_SOL.etapes.slice(1)] };
 function demoSaisieNext(qa, T) { // les réponses gardent le texte du choix affiché (traduit ou non) : on compare par position
@@ -3299,7 +3370,7 @@ const blk = t => String(t || '').split('\n').flatMap(l => l.includes(',') ? l.sp
 function paperText(m) { // version papier : en-têtes ajoutés par l'appli autour du même texte
   if (m.paper != null) return m.paper;
   const c = fillDate(m.corps);
-  if (/^\s*objet\s*:/im.test(c)) return m.paper = c; // ancienne réponse, déjà complète
+  if (/^\s*objet\s*:/im.test(c.split('______')[0])) return m.paper = c; // ancienne réponse, déjà complète
   return m.paper = [blk(m.expediteur || '[Ton prénom et nom]\n[Ton adresse]'), blk([m.destinataire, m.postale || '[Adresse postale]'].filter(Boolean).join('\n')),
     `À ${m.ville || '[ta ville]'}, le ${DATE_FR()}`, m.conseil === 'recommande' || m.mode === 'paper' ? 'Lettre recommandée avec avis de réception' : '', m.objet ? 'Objet : ' + m.objet : '', c].filter(Boolean).join('\n\n');
 }
@@ -3321,9 +3392,10 @@ const markHTML = (m, t) => esc(t).replace(/\[[^\]\n]{1,90}\]/g, x => { const v =
 const bodyHTML = m => {
   if (!isPaper(m)) return markHTML(m, rawText(m));
   const R = letterRight(m), right = l => R.has(applyFill(m, l).trim());
+  let haut = /^\s*À .+, le /m.test(rawText(m));
   return rawText(m).replace(/\r/g, '').split(/\n\s*\n/).map(p => {
-    const ls = p.split('\n'), first = ls.find(l => l.trim()) || '';
-    const cls = /^\s*objet\s*:/i.test(first) ? 'lp-obj' : /^\s*lettre recommandée/i.test(first) ? 'lp-rec' : first && right(first) ? (R.sig && applyFill(m, first).trim() === R.sig ? 'lp-r lp-sig' : 'lp-r') : '';
+    const ls = p.split('\n'), first = ls.find(l => l.trim()) || ''; if (/^\s*À .+, le /.test(first)) haut = false;
+    const cls = /^\s*objet\s*:/i.test(first) ? 'lp-obj' : /^\s*lettre recommandée/i.test(first) ? 'lp-rec' : first && right(first) && !(haut && applyFill(m, first).trim() === R.sig) ? (R.sig && applyFill(m, first).trim() === R.sig ? 'lp-r lp-sig' : 'lp-r') : '';
     return `<div class="lpar ${cls}">${markHTML(m, p)}</div>`;
   }).join('');
 };
@@ -3350,12 +3422,15 @@ const W1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 
 const pdfStr = s => { let o = ''; for (const ch of s) { const c = ch.codePointAt(0), b = c < 128 ? c : c >= 0xA0 && c <= 0xFF ? c : W1252[c] || 63; o += b === 40 || b === 41 || b === 92 ? '\\' + String.fromCharCode(b) : b < 32 || b > 126 ? '\\' + b.toString(8).padStart(3, '0') : String.fromCharCode(b); } return o; };
 function letterPDF(text, right) { // right : lignes à placer dans la colonne de droite (destinataire, lieu et date, signature), comme une vraie lettre française
   const ctx = document.createElement('canvas').getContext('2d'), FS = 11, LH = 15.5, X = 66, XR = 318, TOP = 780, BOT = 70, MAXW0 = 595 - 2 * X, RS = right || new Set();
-  const lines = [];
+  const lines = [], per = Math.floor((TOP - BOT) / LH) + 1; let haut = /^\s*À .+, le /m.test(text); // en haut, le nom de l'expéditeur reste à gauche avec son adresse (il est identique à la signature)
   for (const para of String(text).replace(/\r/g, '').split('\n')) {
+    if (/^_{20,}$/.test(para.trim())) { while (lines.length % per) lines.push(['', 0]); continue; } // copie d'une ancienne lettre : nouvelle page
+    if (/^\s*À .+, le /.test(para)) haut = false;
+    if (!para.trim() && lines.length && !(lines.length % per) && !lines[lines.length - 1][0]) continue;
     const bold = /^\s*(objet\s*:|lettre recommandée)/i.test(para); ctx.font = `${bold ? 'bold ' : ''}${FS}px Helvetica, Arial, sans-serif`;
     if (!para.trim()) { lines.push(['', 0]); continue; }
-    if (RS.sig && para.trim() === RS.sig) lines.push(['', 0], ['', 0], ['', 0]); // place pour la signature à la main
-    const rx = RS.has(para.trim()) ? XR : X, MAXW = rx === XR ? 595 - XR - 50 : MAXW0;
+    const sg = RS.sig && para.trim() === RS.sig; if (sg && !haut) lines.push(['', 0], ['', 0], ['', 0]); // place pour la signature à la main
+    const rx = RS.has(para.trim()) && !(sg && haut) ? XR : X, MAXW = rx === XR ? 595 - XR - 50 : MAXW0;
     let cur = '';
     for (let w of para.split(/ +/)) {
       while (ctx.measureText(w).width > MAXW) { let k = w.length; while (k > 1 && ctx.measureText(w.slice(0, k)).width > MAXW) k--; if (cur) { lines.push([cur, bold, rx]); cur = ''; } lines.push([w.slice(0, k), bold, rx]); w = w.slice(k); }
@@ -3364,7 +3439,7 @@ function letterPDF(text, right) { // right : lignes à placer dans la colonne de
     }
     if (cur) lines.push([cur, bold, rx]);
   }
-  const per = Math.floor((TOP - BOT) / LH) + 1, pages = [];
+  const pages = [];
   for (let i = 0; i < lines.length; i += per) pages.push(lines.slice(i, i + per));
   const objs = [], add = s => objs.push(s) && objs.length;
   add('<< /Type /Catalog /Pages 2 0 R >>'); add('');
@@ -3456,7 +3531,13 @@ async function stLetterGo(a, i) {
 function dTried() { const D = S.real && S.real.dossier; if (!D || D.tried) return; D.tried = Date.now(); setTimeout(() => { if (S.screen === 'dossier' && !document.hidden) rerender(); }, 1200); }
 function dPlie() {
   closeSheet(); const R = S.real, d = (R && R.data) || {}, s = R && R.dossier && R.dossier.sol, x = R && R.dosId && dosGet(R.dosId);
-  if (x) { x.st = 'done'; x.sentAt = x.sentAt || new Date().toISOString(); dosUpd(x); } // réponse partie : l'affaire attend la leur
+  const D = R && R.dossier, now = new Date().toISOString();
+  if (x) { // réponse partie : l'affaire attend la leur
+    x.st = 'done'; delete x.fin; delete x.relAt;
+    if (D && D.rel) x.rel = { n: ((x.rel && x.rel.n) || 0) + 1, at: now }; else x.sentAt = x.sentAt || now;
+    const w = s && s.silence; if (w && typeof w === 'object') x.wait = { j: +w.jours || 30, a: ['relancer', 'recours', 'rien'].includes(w.action) ? w.action : 'relancer', c: String(w.conseil || '').slice(0, 260) };
+    dosUpd(x); repSave(R); const o = repAll(), r = o[R.dosId]; if (r && s && s.message && !(D && D.rel)) { r.envoi = { d: now, t: msgText(s.message) }; repPut(o); } // copie exacte de ce qui est parti
+  }
   const g = s && +s.gain_euros > 0 ? +s.gain_euros : gainOf(d).g, sens = (s && s.gain_sens) || (d.gain && d.gain.sens);
   if (R && R.dossier) R.dossier.plie = 1;
   plieFX({ gain: g, org: String(d.organisme || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(), lbl: sens === 'recupere' ? 'À récupérer' : sens === 'economise' ? 'Économisé' : 'Évité', sent: 1 }, () => go('accueil', -1));
@@ -3479,7 +3560,7 @@ V.dossier = () => {
   // Les entrées animées ne se jouent qu'à la première apparition d'un état (pas quand on change d'onglet ou de mode d'envoi)
   const st = D.busy ? null : D.err || D.cur || s || null, still = !!st && D._seen === st; if (R.dossier) D._seen = st;
   // Fil des réponses : discret, en bas, avec « Changer ma réponse »
-  const trail = n ? `<div class="ds-trail"><div class="ds-th"><small>${dui(19)}</small><button class="ds-undo" data-act="dundo">${I('undo-2', 14, 'currentColor', 2.4)}${dui(17)}</button></div>${D.qa.map(x => `<div class="ds-qa"><span class="ds-qk">${I('check', 12, 'currentColor', 3)}</span><div><span>${esc(x.q)}</span><b>${esc(x.a)}</b></div></div>`).join('')}</div>` : '';
+  const trail = n ? `<div class="ds-trail"><div class="ds-th"><small>${dui(19)}</small>${D.rel && !D.qa[n - 1].prev ? '' : `<button class="ds-undo" data-act="dundo">${I('undo-2', 14, 'currentColor', 2.4)}${dui(17)}</button>`}</div>${D.qa.map(x => `<div class="ds-qa"><span class="ds-qk">${I('check', 12, 'currentColor', 3)}</span><div><span>${esc(x.q)}</span><b>${esc(x.a)}</b></div></div>`).join('')}</div>` : '';
   let main;
   if (D.busy) main = `<div class="ds-think" role="status" aria-live="polite">
       <div class="ds-stage" aria-hidden="true"><i class="ds-glow"></i><div class="ds-fold"><div class="ds-pn p2"><b class="f"><i></i><i></i></b></div><div class="ds-pn p3"><b class="f"><i></i><i></i></b><b class="b"></b></div><div class="ds-pn p1"><b class="f"><i></i><i></i></b><b class="b"></b></div><span class="ds-seal">${I('check', 15, '#fff', 3.2)}</span></div><i class="ds-shadow"></i></div>
