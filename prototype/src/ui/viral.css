@@ -80,3 +80,4 @@ html.pub #app .demo,html.pub #app.real .demo{display:flex!important;top:8px;tran
 .pub-end small{font-family:var(--f-body);font-size:12px;color:rgba(255,255,255,.5)}
 .pe-again{position:absolute;right:20px;bottom:24px;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border:0;border-radius:20px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);font-family:var(--f-body);font-size:13.5px;font-weight:600;opacity:0;animation:peUp .5s var(--e-out) 3.5s forwards}
 @media (prefers-reduced-motion:reduce){#pubf{transition-duration:.01ms}.pg-tap{animation:none}}
+html #app:has(.acc-fiche) .demo,html.pub #app.real:has(.acc-fiche) .demo,html.pub #app:has(.acc-fiche) .demo{display:none!important} /* une fiche ne montre que de vrais courriers */

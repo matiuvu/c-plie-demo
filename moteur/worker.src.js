@@ -267,7 +267,7 @@ export default {
     if (+(req.headers.get('Content-Length') || 0) > MAX_BYTES) return out({ code: 'too_big' }, 413);
     let body; try { body = await req.json(); } catch (e) { return out({ code: 'bad_request' }, 400); }
     const lang = LANGS[body.lang] || LANGS.fr;
-    let content;
+    let content, readC = null; // readC : 2e lecture (recopie), faite en même temps que l'analyse
     if (body.step) { // étape suivante : une question de plus, ou la solution (texte seul)
       const st = body.step, qa = Array.isArray(st.qa) ? st.qa.slice(0, 12) : [];
       if (!st.data || typeof st.data !== 'object' || JSON.stringify(st.data).length > 60000 || qa.some(x => !x || typeof x.q !== 'string' || typeof x.a !== 'string' || x.q.length > 600 || x.a.length > 600)) return out({ code: 'bad_request' }, 400);
@@ -275,23 +275,25 @@ export default {
     } else {
       const pages = Array.isArray(body.images) ? body.images.slice(0, MAX_PAGES) : [];
       if (!pages.length || pages.some(p => !/^image\/(jpeg|png|webp|gif)$/.test(p.type) || typeof p.data !== 'string')) return out({ code: 'image_rejected' }, 400);
-      content = [...pages.map(p => ({ type: 'image', source: { type: 'base64', media_type: p.type, data: p.data } })), { type: 'text', text: realPrompt(lang, pages.length) }];
+      const imgs = pages.map(p => ({ type: 'image', source: { type: 'base64', media_type: p.type, data: p.data } })), fast = body.stream && body.v === 2;
+      const aff = Array.isArray(body.aff) ? body.aff.slice(0, 12).filter(x => x && typeof x === 'object') : [];
+      content = [...imgs, { type: 'text', text: fast ? fastPrompt(lang, pages.length, aff) : realPrompt(lang, pages.length) }];
+      if (fast) readC = [...imgs, { type: 'text', text: readPrompt(lang, pages.length) }];
     }
 
     const live = !!body.stream && !body.step; // analyse en direct : le texte est renvoyé au fil de l'eau
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
+    const ask = (content, effort, extra) => fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
-      body: JSON.stringify({
-        model: 'claude-opus-5-5', max_tokens: 16000,
-        output_config: { effort: 'medium' },
-        ...(live ? { stream: true } : { fallbacks: 'default' }), // sans direct : si le modèle refuse par prudence, l'API réessaie sur un autre modèle (en direct, l'appli redemande sans direct)
-        messages: [{ role: 'user', content }]
-      })
+      body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 16000, output_config: { effort }, ...extra, messages: [{ role: 'user', content }] })
     });
+    const reading = readC && ask(readC, 'low', { fallbacks: 'default' }).then(async q => { const z = await q.json(); return q.ok && z.stop_reason !== 'refusal' ? (z.content || []).filter(b => b.type === 'text').map(b => b.text).join('') : ''; }).catch(() => '');
+    // sans direct : si le modèle refuse par prudence, l'API réessaie sur un autre modèle (en direct, l'appli redemande sans direct)
+    const r = await ask(content, readC ? 'low' : 'medium', live ? { stream: true } : { fallbacks: 'default' });
     if (live && r.ok && r.body) {
       const enc = new TextEncoder(), dec = new TextDecoder(); let buf = '';
       const ts = new TransformStream({
+        start(ctl) { if (reading) reading.then(t => { try { ctl.enqueue(enc.encode('\u0001' + t + '\u0002')); } catch (e) {} }); }, // la recopie est glissée dans le flux dès qu'elle est prête
         transform(chunk, ctl) {
           buf += dec.decode(chunk, { stream: true }); let i;
           while ((i = buf.indexOf('\n')) >= 0) {
@@ -301,7 +303,8 @@ export default {
             if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') ctl.enqueue(enc.encode(ev.delta.text));
             else if ((ev.type === 'message_delta' && ev.delta && ev.delta.stop_reason === 'refusal') || ev.type === 'error') ctl.enqueue(enc.encode('\u0000' + (ev.type === 'error' ? 'api' : 'refused')));
           }
-        }
+        },
+        async flush() { if (reading) await reading; }
       });
       return new Response(r.body.pipeThrough(ts), { headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' } });
     }

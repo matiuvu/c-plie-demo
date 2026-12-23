@@ -1431,37 +1431,62 @@ async function dosSave(R) { // crochet appelé par runReal (analyse prête) et n
     if (!R || R.demo || R.bench || !R.data || R.data.courrier === false) return;
     const d = R.data, s = R.dossier && R.dossier.sol, str = (v, n) => String(v == null ? '' : v).slice(0, n);
     if (R.dosH === undefined) R.dosH = (await pagesKey(R.pages) || '').slice(0, 16); // empreinte : reconnaître le même courrier rescanné
-    const all = dosAll(), old = all.find(x => x.id === R.dosId) || (R.dosH && all.find(x => x.h === R.dosH));
+    const all = dosAll(), u = d.suite && typeof d.suite === 'object' ? d.suite : null, tgt = u && all.find(x => x.id === String(u.id)), grp = tgt ? affOf(tgt) : [];
+    const again = u && u.etat === 'meme_courrier' && (grp.find(x => x.dc && x.dc === d.date_courrier) || (grp.length === 1 && grp[0])); // même courrier, repris en photo : on retrouve sa fiche
+    const old = all.find(x => x.id === R.dosId) || (R.dosH && all.find(x => x.h === R.dosH)) || again;
     const { g } = gainOf(d), gs = s && +s.gain_euros > 0 ? Math.round(+s.gain_euros * 100) / 100 : 0;
     const x = Object.assign(old || { id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: new Date().toISOString(), st: 'todo' }, {
       h: R.dosH, org: str(d.organisme, 80), type: str(d.type, 60), titre: str(d.titre, 140), montant: str(d.montant, 40), dl: str(d.date_limite, 90),
       due: parseDue(d.date_limite) || parseDue(s && s.date_limite) || (old && old.due) || null,
       gain: gs || g, sens: str((s && s.gain_sens) || (d.gain && d.gain.sens) || '', 12), urg: str(d.urgence, 10), lang: R.lang || 'fr'
     });
-    if (s) { x.verdict = str(s.verdict, 160); if (x.st === 'todo') x.st = 'ready'; }
+    const L = v => (Array.isArray(v) ? v : []).filter(Boolean);
+    if (Array.isArray(d.references)) x.refs = L(d.references).slice(0, 5).map(y => str(y.valeur, 40));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d.date_courrier || '')) x.dc = d.date_courrier;
+    if (L(d.a_verifier).length) x.pts = L(d.a_verifier).slice(0, 4).map(y => str(y, 260)); // ce que la suite de l'affaire doit savoir : points repérés et réponses déjà données
+    if (R.dossier && L(R.dossier.qa).length) x.qa = R.dossier.qa.slice(0, 8).map(y => str(y.q, 160) + ' → ' + str(y.a, 160));
+    if (!old && tgt && u.etat !== 'meme_courrier') { x.aff = tgt.aff || tgt.id; x.suite = { p: str(u.pourquoi, 200), n: str(u.nouveau, 300), e: str(u.etat, 14) }; } // suite d'une affaire : reconnue toute seule
+    if (s) { x.verdict = str(s.verdict, 160); if (x.st === 'todo') x.st = 'ready'; if (!x.plan || !old || s !== R.solSaved) { x.plan = L(s.etapes).slice(0, 5).map(y => ({ t: str(y.titre, 90), q: str(y.quand, 60) })); R.solSaved = s; } }
     R.dosId = x.id;
     dosPut([x].concat(all.filter(y => y.id !== x.id)));
     if (['accueil', 'historique', 'calendrier', 'fiche'].includes(S.screen)) rerender();
   } catch (e) {}
 }
 const DOS_ST = { todo: ['À traiter', 'u-amber'], ready: ['Réponse prête', 'u-calm'], done: ['Réglé', 'green'] };
-const dosOpen = () => dosAll().filter(x => x.st !== 'done');
+/* Une AFFAIRE = tous les courriers d'un même problème (x.aff = id du premier). La liste montre une ligne par affaire : son dernier courrier. */
+const affKey = x => x.aff || x.id, affDay = x => x.dc || String(x.at || '').slice(0, 10);
+const affOf = x => dosAll().filter(y => affKey(y) === affKey(x)).sort((a, b) => affDay(a).localeCompare(affDay(b)) || (a.at || '').localeCompare(b.at || ''));
+const affHead = x => affOf(x).pop() || x;
+function dosHeads() {
+  const g = {}, t = new Date().toLocaleDateString('sv-SE'); dosAll().forEach(x => (g[affKey(x)] = g[affKey(x)] || []).push(x));
+  return Object.values(g).map(L => { const h = affHead(L[0]), due = L.filter(x => x.st !== 'done' && x.due && x.due >= t).map(x => x.due).sort()[0]; // la date la plus proche encore valable de toute l'affaire
+    return { ...h, due: due || h.due, gain: Math.max(...L.map(x => +x.gain || 0)), nb: L.length }; });
+}
+const dayFR = s => { const [y, m, d] = String(s || '').slice(0, 10).split('-').map(Number); return y ? fmtS(new Date(y, m - 1, d)) : ''; };
+const affList = () => dosHeads().sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 12).map(h => { const L = affOf(h); // résumé envoyé à l'IA pour qu'elle reconnaisse une suite
+  return { id: affKey(h), org: h.org, type: h.type, titre: h.titre, montant: h.montant, refs: [...new Set(L.flatMap(x => x.refs || []))].join(', '), recu: affDay(h), etat: h.sentAt ? 'réponse envoyée le ' + h.sentAt.slice(0, 10) : { todo: 'pas encore traité', ready: 'réponse prête, pas envoyée', done: 'réglé' }[h.st] }; });
+const affHist = R => { const x = R && R.dosId && dosGet(R.dosId); if (!x) return []; // ce qui s'est déjà passé, pour que la solution en tienne compte
+  return affOf(x).filter(y => y.id !== x.id && affDay(y) <= affDay(x)).flatMap(y => [`${affDay(y)} : courrier de ${y.org}, ${y.type}. ${y.titre}.${y.montant ? ' Montant : ' + y.montant + '.' : ''}`, y.pts && y.pts.length ? `Points repérés alors : ${y.pts.join(' / ').slice(0, 800)}` : '', y.qa && y.qa.length ? `Réponses déjà données par la personne : ${y.qa.join(' / ').slice(0, 800)}` : '', y.verdict ? `Conseil donné alors : ${y.verdict}. ${y.sentAt ? 'La personne a envoyé sa réponse le ' + y.sentAt.slice(0, 10) + '.' : 'On ne sait pas si la réponse a été envoyée.'}` : '']).filter(Boolean).slice(-16); };
+const dosOpen = () => dosHeads().filter(x => x.st !== 'done');
 const dosSort = a => a.slice().sort((p, q) => (p.st === 'done') - (q.st === 'done') || (p.due ? 0 : 1) - (q.due ? 0 : 1) || (p.due || '').localeCompare(q.due || '') || (q.at || '').localeCompare(p.at || ''));
 const dosSoon = () => S.reminders ? dosSort(dosOpen().filter(x => { const n = dosLeft(x); return n != null && n <= 7; })) : [];
-const dosTotal = () => Math.round(dosAll().reduce((a, x) => a + (+x.gain > 0 ? +x.gain : 0), 0) * 100) / 100;
+const dosTotal = () => Math.round(dosHeads().reduce((a, x) => a + (+x.gain > 0 ? +x.gain : 0), 0) * 100) / 100;
 const dosCol = org => ORGC[[...String(org || '?')].reduce((a, c) => a + c.charCodeAt(0), 0) % ORGC.length];
 const dosIni = org => { const w = String(org || '?').replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean); return esc(((w[0] || '?')[0] + (w[1] ? w[1][0] : '')).toUpperCase()); };
 const dosBadge = (x, size = 42) => `<span class="sender org dz-org" aria-hidden="true" style="width:${size}px;height:${size}px;border-radius:${Math.round(size * .3)}px;--c:${dosCol(x.org)}">${dosIni(x.org)}</span>`;
-const dosOrg = x => esc(String(x.org || '').replace(/\s*\(.*?\)\s*/g, ' ').trim() || 'Courrier');
+const dosOrg = x => esc(String(x.org || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+,/g, ',').trim() || 'Courrier');
+const nbsp = t => String(t).replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d)\s€/g, '$1\u00a0€'); // un montant ne se coupe jamais en deux lignes
 const leftTxt = n => n < 0 ? `Dépassée de ${-n} j` : n === 0 ? 'Aujourd\'hui' : n === 1 ? 'Demain' : `J-${n}`;
 const leftC = n => n <= 7 ? 'u-red' : n <= 30 ? 'u-amber' : 'u-calm';
+const affWait = x => x.st === 'done' && !!x.sentAt && !x.fin; // réponse partie : on attend la leur
 function dosPill(x) {
+  if (affWait(x)) return `<span class="pill u-calm">En attente</span>`;
   if (x.st === 'done') return `<span class="pill green">${I('check', 12, 'currentColor', 3)}Réglé</span>`;
   const n = dosLeft(x); if (n != null) return `<span class="pill ${leftC(n)}">${leftTxt(n)}</span>`;
   return `<span class="pill ${DOS_ST[x.st][1]}">${DOS_ST[x.st][0]}</span>`;
 }
 function dosRow(x, v8) {
-  const d = dosDate(x), bits = [x.montant ? esc(x.montant) : '', d && x.st !== 'done' ? 'avant le ' + fmtS(d) : '', x.st === 'ready' ? 'réponse prête' : ''].filter(Boolean);
+  const d = dosDate(x), bits = [x.montant ? esc(x.montant) : '', d && x.st !== 'done' ? 'avant le ' + fmtS(d) : '', x.nb > 1 ? x.nb + ' courriers' : '', x.st === 'ready' ? 'réponse prête' : ''].filter(Boolean);
   return `<button class="row dz-row ${x.st}" data-dos="${esc(x.id)}">${v8 ? v8Tile(catOf([x.org, x.type, x.titre].join(' '))[2]) : dosBadge(x)}<span class="rt"><b dir="auto">${esc(x.titre || x.type || 'Courrier')}</b><small><em dir="auto">${dosOrg(x)}</em>${bits.length ? ' · ' + bits.join(' · ') : ''}</small></span>${dosPill(x)}</button>`;
 }
 const exTag = '<span class="dz-ex">Exemples fictifs</span>';
@@ -1485,34 +1510,51 @@ function dosBellSheet() {
     <p class="small">Rappel affiché dans l'appli (pas de notification sur le téléphone pour l'instant).</p>`);
 }
 /* Écran « fiche » : le résumé d'un vrai courrier, rouvert depuis l'accueil, l'historique ou les échéances */
+function affNow(x) { // « Maintenant » : une phrase, une action
+  const d = dosDate(x), av = d && dosLeft(x) >= 0 ? ` avant le ${fmtS(d)}` : '', next = (x.plan || []).find(p => !p.ok);
+  if (affWait(x)) { const n = Math.floor((Date.now() - new Date(x.sentAt)) / 864e5); return ['hourglass', 'On attend leur réponse', `Ta réponse est partie le ${fmtS(new Date(x.sentAt))}. ${n > 30 ? 'Toujours rien ? Relance-les, avec une copie de ta lettre.' : 'Quand leur courrier arrive, scanne-le : je saurai qu\'il va ici.'}`]; }
+  if (x.st === 'done') return ['circle-check', 'C\'est réglé', 'Rien à faire. Si un nouveau courrier arrive, scanne-le : l\'affaire reprendra ici.'];
+  if (x.st === 'ready') return next ? ['route', next.t, next.q || 'Prochaine étape de ton plan'] : ['send', `Envoie ta réponse${av}`, x.verdict || ''];
+  return ['sparkles', `Choisis ta réponse${av}`, 'Le courrier est analysé. Il reste à préparer ta solution.'];
+}
 V.fiche = () => {
-  const x = dosGet(S.dosId);
-  if (!x) return `<section class="screen light acc acc-fiche">${hdr('Mon courrier')}<div class="scroll pad"><div class="ac-empty">${I('info', 20, 'currentColor', 2)}<span>Ce courrier a été effacé.</span></div></div></section>`;
+  const x0 = dosGet(S.dosId);
+  if (!x0) return `<section class="screen light acc acc-fiche">${hdr('Mon courrier')}<div class="scroll pad"><div class="ac-empty">${I('info', 20, 'currentColor', 2)}<span>Ce courrier a été effacé.</span></div></div></section>`;
+  const L = affOf(x0), x = dosHeads().find(h => affKey(h) === affKey(x0)) || x0, multi = L.length > 1; S.dosId = x.id;
   const n = dosLeft(x), d = dosDate(x), live = S.real && S.real.dosId === x.id && S.real.data;
   const gain = +x.gain > 0 ? fmtE(+x.gain) : '', gw = x.sens === 'recupere' ? 'à récupérer' : x.sens === 'economise' ? 'à économiser' : 'à ne pas payer';
-  const fact = (k, v, cls = '') => `<div class="fz-f ${cls}"><small>${k}</small><b dir="auto">${v}</b></div>`;
+  const fact = (k, v, cls = '') => `<div class="fz-f ${cls}"><small>${k}</small><b dir="auto">${v}</b></div>`, [ic, t, p] = affNow(x), plan = x.st !== 'done' ? x.plan || [] : [];
+  const ev = L.flatMap(y => [[affDay(y), 'file-text', y.titre || y.type || 'Courrier', y.suite && y.suite.n, dosOrg(y)], y.sentAt ? [y.sentAt.slice(0, 10), 'send', 'Ta réponse est partie', y.verdict, 'Toi', 1] : null]).filter(Boolean);
+  const others = dosHeads().filter(h => affKey(h) !== affKey(x));
   return `
 <section class="screen light acc acc-fiche">
-  ${hdr('Mon courrier')}
+  ${hdr(multi ? 'Mon affaire' : 'Mon courrier')}
   <div class="scroll pad">
-    <div class="fz-head">${dosBadge(x, 52)}<div><b dir="auto">${dosOrg(x)}</b><small dir="auto">${esc(x.type || 'Courrier')} · ajouté le ${fmtS(new Date(x.at))}</small></div></div>
-    <h1 class="fz-h1" dir="auto">${esc(x.titre || x.type || 'Courrier')}</h1>
+    <div class="fz-head">${dosBadge(x, 52)}<div><b dir="auto">${dosOrg(x)}</b><small dir="auto">${multi ? `${L.length} courriers · depuis le ${dayFR(affDay(L[0]))}` : `${esc(x.type || 'Courrier')} · ajouté le ${fmtS(new Date(x.at))}`}</small></div></div>
+    <h1 class="fz-h1" dir="auto">${esc(nbsp(x.titre || x.type || 'Courrier'))}</h1>
     <div class="fz-seg" role="radiogroup" aria-label="Où en es-tu ?" style="--i:${['todo', 'ready', 'done'].indexOf(x.st)}"><i class="fz-thumb" aria-hidden="true"></i>${Object.entries(DOS_ST).map(([k, v]) => `<button role="radio" aria-checked="${x.st === k}" class="${x.st === k ? 'on' : ''}" data-dosact="st" data-v="${k}">${k === 'done' ? I('check', 14, 'currentColor', 3) : ''}${v[0]}</button>`).join('')}</div>
+    <div class="fz-now"><i>${I(ic, 20, '#fff', 2.2)}</i><div><small>Maintenant</small><b dir="auto">${esc(t)}</b>${p ? `<p dir="auto">${esc(p)}</p>` : ''}</div></div>
+    ${live && x.st !== 'done' ? `<div class="fz-act"><button class="btn" data-dosact="live">${I(S.real.dossier && S.real.dossier.sol ? 'file-text' : 'scan-text', 19, '#fff', 2.2)}${S.real.dossier && S.real.dossier.sol ? 'Revoir ma réponse' : 'Revoir l\'analyse'}</button></div>` : ''}
+    ${plan.length ? `<h2 class="fz-h2">Ton plan<small>${plan.filter(q => q.ok).length}/${plan.length}</small></h2><div class="fz-plan">${plan.map((q, i) => `<button role="checkbox" aria-checked="${!!q.ok}" class="${q.ok ? 'on' : ''}" data-dosact="step" data-v="${i}"><i>${I('check', 13, 'currentColor', 3.4)}</i><span><b dir="auto">${esc(q.t)}</b>${q.q ? `<small dir="auto">${esc(q.q)}</small>` : ''}</span></button>`).join('')}</div>` : ''}
     <div class="fz-facts">
       ${x.montant ? fact('Montant', esc(x.montant)) : ''}
       ${d ? fact('Date limite', `${fmtS(d)} ${d.getFullYear()}${x.st !== 'done' ? ` <span class="pill ${leftC(n)}">${leftTxt(n)}</span>` : ''}`, 'dl') : x.dl ? fact('Date limite', esc(x.dl)) : ''}
       ${gain ? fact('Trouvé pour toi', `<span class="fz-g">${gain}</span> <em>${gw}</em>`, 'g') : ''}
     </div>
-    ${x.verdict ? `<div class="fz-sol"><small>${I('sparkles', 14, 'currentColor', 2.2)}Ta solution</small><p dir="auto">${esc(x.verdict)}</p></div>` : ''}
-    <div class="fz-act">
-      ${live ? `<button class="btn" data-dosact="live">${I(S.real.dossier && S.real.dossier.sol ? 'file-text' : 'scan-text', 19, '#fff', 2.2)}${S.real.dossier && S.real.dossier.sol ? 'Revoir ma réponse' : 'Revoir l\'analyse'}</button>`
-      : `<button class="btn ghost" data-go="scan">${I('camera', 19, 'currentColor', 2.2)}Rescanner pour revoir la lettre</button>`}
-    </div>
-    <p class="ah-legal">${I('shield-check', 14, 'currentColor', 2)}<span>Seul ce résumé est gardé, sur ce téléphone. Ni la photo, ni le texte du courrier.</span></p>
-    <button class="fz-del" data-dosact="del">${I('x', 15, 'currentColor', 2.4)}Retirer de mes courriers</button>
+    ${ev.length > 1 ? `<h2 class="fz-h2">Le fil de l'affaire</h2><ol class="fz-tl">${ev.map(([day, ic, t, n, who, me]) => `<li class="${me ? 'moi' : ''}"><i>${I(ic, 14, 'currentColor', 2.3)}</i><div><small>${dayFR(day)} · ${who}</small><b dir="auto">${esc(t)}</b>${n ? `<p dir="auto">${esc(n)}</p>` : ''}</div></li>`).join('')}</ol>` : ''}
+    <div class="fz-act"><button class="btn ghost" data-go="scan">${I('camera', 19, 'currentColor', 2.2)}Scanner la suite</button></div>
+    <p class="ah-legal">${I('shield-check', 14, 'currentColor', 2)}<span>Seul ce résumé est gardé, sur ce téléphone. Pour revoir la lettre, rescanne le courrier.</span></p>
+    ${others.length && !multi ? `<button class="fz-del lk" data-dosact="linkask">${I('layers', 15, 'currentColor', 2.2)}Relier à une autre affaire</button>` : ''}
+    ${multi && x.aff ? `<button class="fz-del lk" data-dosact="unlink">${I('undo-2', 15, 'currentColor', 2.2)}Séparer le dernier courrier</button>` : ''}
+    <button class="fz-del" data-dosact="del">${I('x', 15, 'currentColor', 2.4)}${multi ? 'Retirer cette affaire' : 'Retirer de mes courriers'}</button>
   </div>
 </section>`;
 };
+function suiteCard(R) { // sur le résultat : « ce courrier va avec… », et la porte de sortie si c'est faux
+  const x = R && R.dosId && dosGet(R.dosId); if (!x || !x.aff || !x.suite) return ''; const L = affOf(x); if (L.length < 2) return '';
+  return `<div class="rl-suite"><div class="rs-h"><i>${I('layers', 17, '#fff', 2.2)}</i><div><small>${x.suite.e === 'termine' ? 'L\'affaire se termine' : 'Suite de ton affaire'}</small><b>${dosOrg(L[0])} · ${L.length}<sup>e</sup> courrier</b></div></div>${x.suite.n ? `<p dir="auto">${esc(x.suite.n)}</p>` : ''}<div class="rs-b"><button data-dosact="affsee">Voir l'affaire</button><button data-dosact="affno">Rien à voir</button></div></div>`;
+}
+const affUnlink = x => { const y = { ...x }; delete y.aff; delete y.suite; dosPut(dosAll().map(z => z.id === x.id ? y : z)); };
 document.addEventListener('click', e => { // actions de la zone accueil (attributs data-dos / data-dosact, à part du gestionnaire principal)
   const b = e.target.closest('[data-dos],[data-dosact]'); if (!b) return;
   const ds = b.dataset;
@@ -1520,18 +1562,24 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
   const x = dosGet(S.dosId);
   switch (ds.dosact) {
     case 'bell': return dosBellSheet();
-    case 'st': { if (!x || x.st === ds.v) return; const was = x.st; x.st = ds.v; dosPut(dosAll().map(y => y.id === x.id ? x : y));
+    case 'st': { if (!x || x.st === ds.v) return; const was = x.st; x.st = ds.v; if (ds.v !== 'done') { delete x.sentAt; delete x.fin; } else x.fin = 1; dosPut(dosAll().map(y => y.id === x.id ? x : y));
       rerender(); if (ds.v === 'done' && was !== 'done') plieFX(plieOf(x)); return; }
+    case 'step': { const y = x && dosGet(x.id); if (!y || !y.plan || !y.plan[ds.v]) return; y.plan[ds.v].ok = y.plan[ds.v].ok ? 0 : 1; dosPut(dosAll().map(z => z.id === y.id ? y : z)); navigator.vibrate && navigator.vibrate(8); return rerender(); }
+    case 'affsee': if (!S.real || !dosGet(S.real.dosId)) return; S.dosId = S.real.dosId; return go('fiche', 1);
+    case 'affno': { const y = S.real && dosGet(S.real.dosId); if (!y) return; affUnlink(y); toast('C\'est noté : une affaire à part'); return rerender(); }
+    case 'unlink': if (!x) return; affUnlink(x); toast('Courrier séparé'); return rerender();
+    case 'linkask': return sheet(`<h3>Il va avec quelle affaire ?</h3><div class="dz-sheetlist">${dosHeads().filter(h => affKey(h) !== affKey(x)).slice(0, 8).map(h => `<button class="dz-sl" data-dosact="linkok" data-v="${esc(affKey(h))}">${dosBadge(h, 38)}<span><b dir="auto">${esc(h.titre || h.type || 'Courrier')}</b><small>${dosOrg(h)}</small></span></button>`).join('')}</div>`);
+    case 'linkok': { if (!x) return; dosPut(dosAll().map(z => z.id === x.id ? { ...z, aff: ds.v } : z)); closeSheet(); toast('Courrier relié'); return rerender(); }
     case 'live': { const D = S.real && S.real.dossier; return go(D && (D.sol || D.cur || D.busy) ? 'dossier' : 'reel', 1); }
-    case 'del': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>Retirer ce courrier ?</h3><p>Son résumé sera effacé de ce téléphone. Le vrai courrier n'est pas touché.</p><button class="btn" data-dosact="delok">Retirer</button><button class="btn ghost" data-act="close">Garder</button>`);
-    case 'delok': dosPut(dosAll().filter(y => y.id !== S.dosId)); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
+    case 'del': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>${affOf(x).length > 1 ? 'Retirer cette affaire' : 'Retirer ce courrier'} ?</h3><p>${affOf(x).length > 1 ? `Les résumés de ses ${affOf(x).length} courriers seront effacés` : 'Son résumé sera effacé'} de ce téléphone. Le vrai courrier n'est pas touché.</p><button class="btn" data-dosact="delok">Retirer</button><button class="btn ghost" data-act="close">Garder</button>`);
+    case 'delok': dosPut(dosAll().filter(y => affKey(y) !== affKey(x || {}))); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
     case 'clearask': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>Tout effacer ?</h3><p>${dosAll().length > 1 ? `Les résumés de tes ${dosAll().length} courriers seront effacés` : 'Le résumé de ton courrier sera effacé'} de ce téléphone. Impossible d'annuler.</p><button class="btn" data-dosact="clear">Tout effacer</button><button class="btn ghost" data-act="close">Annuler</button>`);
     case 'clear': try { localStorage.removeItem(DOS_K); localStorage.removeItem('cplie-vu'); } catch (e) {} if (S.real) S.real.dosId = null; closeSheet(); toast('Tout est effacé de ce téléphone'); return rerender();
   }
 });
 
 V.accueil = () => {
-  const mine = dosSort(dosAll()), todo = mine.filter(x => x.st !== 'done'), soon = dosSoon(), total = dosTotal();
+  const mine = dosSort(dosHeads()), todo = mine.filter(x => x.st !== 'done'), soon = dosSoon(), total = dosTotal();
   const nxR = todo.find(x => x.due && dosLeft(x) >= -30);
   const sub = mine.length ? (todo.length ? `${todo.length === 1 ? 'Un courrier attend' : todo.length + ' courriers attendent'} une action.` : 'Tout est plié. Bravo !')
     : 'Prends ton premier courrier en photo.';
@@ -1628,7 +1676,7 @@ function v8Todo() {
   return { demo: true, items: D };
 }
 function v8Done(demo) {
-  if (!demo) return dosAll().filter(x => x.st === 'done').sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 4)
+  if (!demo) return dosHeads().filter(x => x.st === 'done').sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 4)
     .map(x => ({ real: x, id: x.id, title: esc(x.titre || x.type || 'Courrier'), sub: dosOrg(x), gain: +x.gain > 0 ? +x.gain : 0, plus: x.sens === 'recupere' }));
   return [{ doc: 'impots', title: 'Remboursement d\'impôt', sub: 'Impôts · rien à faire', gain: 214, plus: 1 }]
     .concat(['recouv', 'amende', 'caf'].filter(k => S.sent[k]).map(k => ({ doc: k, title: DOCS[k].short, sub: DOCS[k].org + ' · ' + S.sent[k], gain: 0 })));
@@ -1697,7 +1745,7 @@ V.calendrier = () => {
   const { demo, items } = v8Todo(), done = v8Done(demo);
   const now = items[0], rest = items.slice(1);
   const src = items.filter(e => e.gain > 0).sort((a, b) => b.gain - a.gain).slice(0, 3), total = Math.round(items.reduce((a, e) => a + e.gain, 0) * 100) / 100;
-  const nAll = demo ? 4 : dosAll().length, nDone = demo ? 1 + ['recouv', 'amende', 'caf'].filter(k => S.sent[k]).length : dosAll().filter(x => x.st === 'done').length;
+  const nAll = demo ? 4 : dosHeads().length, nDone = demo ? 1 + ['recouv', 'amende', 'caf'].filter(k => S.sent[k]).length : dosHeads().filter(x => x.st === 'done').length;
   const mins = items.reduce((a, e) => a + (e.st === 'ready' ? 2 : 3), 0);
   const soon = rest.filter(e => e.n != null && e.n <= 31), later = rest.filter(e => !(e.n != null && e.n <= 31));
   const sum = L => L.reduce((a, e) => a + e.gain, 0);
@@ -1738,12 +1786,12 @@ const V8_DOS = [['house', 'Location', 'Pour louer un logement', 3, 4, ['Avis d\'
   ['hand-coins', 'CAF', 'Pour une demande d\'aide', 4, 4, ['Avis d\'impôt', 'Bail du logement', 'RIB', 'Attestation employeur'], null],
   ['bank', 'Banque', 'Pour un prêt ou un compte', 2, 4, ['Avis d\'impôt', 'Justificatif de domicile'], '3 relevés de compte']];
 V.historique = () => {
-  const mine = dosSort(dosAll()), demo = !mine.length;
+  const mine = dosSort(dosHeads()), demo = !mine.length;
   const L = demo ? ['recouv', 'amende', 'caf', 'impots'].map(k => ({ doc: k, id: k, cat: catK(DEMO_CAT[k]), title: DOCS[k].short, org: DOCS[k].org, done: k === 'impots' || !!S.sent[k], date: DOCS[k].deadline, n: DOCS[k].deadline ? daysLeft(DOCS[k].deadline) : null, gain: k === 'impots' ? 214 : 0, st: 'todo' }))
     : mine.map(x => ({ real: x, id: x.id, cat: catOf([x.org, x.type, x.titre].join(' ')), title: esc(x.titre || x.type || 'Courrier'), org: dosOrg(x), done: x.st === 'done', date: dosDate(x), n: dosLeft(x), gain: +x.gain > 0 ? +x.gain : 0, st: x.st, amt: x.montant ? esc(x.montant) : '' }));
   const f = S.v8cat, shown = f ? L.filter(e => e.cat[0] === f) : L, todo = shown.filter(e => !e.done), ok = shown.filter(e => e.done);
   const cats = CATS.map(c => [c, L.filter(e => e.cat[0] === c[0]).length]).filter(c => c[1]);
-  const row = e => `<div class="v8-row" data-q="${esc((e.title + ' ' + e.org + ' ' + e.cat[1]).toLowerCase())}"><button class="fg" ${v8Open(e)}>${v8Tile(e.done ? 'seal-check' : e.cat[2], 42, e.done ? 'mi' : '')}<span class="tx"><b dir="auto">${e.title}</b><small dir="auto">${e.org}${e.date && !e.done ? ' · avant le ' + fmtS(e.date) : ''}</small></span><span class="rt">${e.done ? (e.gain ? `<b class="gg num">+${v8Eur(e.gain)}</b>` : `<span class="pill green">${I('check', 12, 'currentColor', 3)}Réglé</span>`) : e.real ? dosPill(e.real) : `<span class="pill ${urgC(e.n)}">J-${e.n}</span>`}</span></button></div>`;
+  const row = e => `<div class="v8-row" data-q="${esc((e.title + ' ' + e.org + ' ' + e.cat[1]).toLowerCase())}"><button class="fg" ${v8Open(e)}>${v8Tile(e.done ? 'seal-check' : e.cat[2], 42, e.done ? 'mi' : '')}<span class="tx"><b dir="auto">${e.title}</b><small dir="auto">${e.org}${e.real && e.real.nb > 1 ? ' · ' + e.real.nb + ' courriers' : ''}${e.date && !e.done ? ' · avant le ' + fmtS(e.date) : ''}</small></span><span class="rt">${e.done ? (e.real && affWait(e.real) ? dosPill(e.real) : e.gain ? `<b class="gg num">+${v8Eur(e.gain)}</b>` : `<span class="pill green">${I('check', 12, 'currentColor', 3)}Réglé</span>`) : e.real ? dosPill(e.real) : `<span class="pill ${urgC(e.n)}">J-${e.n}</span>`}</span></button></div>`;
   return `
 <section class="screen light acc acc-hist v3h v8">
   <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -2241,20 +2289,22 @@ let SAMPLE = null, SAMPLE_IMG = false, SAMPLE_MAX = 0;
 const ENGINE_URL = 'https://c-plie.c-plie.workers.dev';
 const canAnalyse = () => SAMPLE_IMG || !!ENGINE_URL;
 const b64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(blob); });
-async function engineJSON(lang, pages, signal, onPart) { // même réponse que SAMPLE.json, mais via le Worker ; avec onPart, le texte arrive au fil de l'eau
+async function engineJSON(lang, pages, signal, onPart, aff) { // même réponse que SAMPLE.json, mais via le Worker ; avec onPart, le texte arrive au fil de l'eau
   const images = await Promise.all(pages.map(async p => ({ type: p.blob.type || 'image/jpeg', data: await b64(p.blob) })));
   const call = async live => {
     let r;
-    try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, images, stream: live ? 1 : 0 }), signal }); }
+    try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, images, ...(live ? { stream: 1, v: 2, aff: aff || [] } : {}) }), signal }); }
     catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; }
     if (live && r.ok && r.body && /text\/plain/.test(r.headers.get('Content-Type') || '')) {
       const rd = r.body.getReader(), dec = new TextDecoder(); let t = '', last = 0;
-      try { for (;;) { const { done, value } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }); const now = Date.now(); if (now - last > 90) { last = now; try { onPart(t); } catch (e) {} } } }
+      const J = x => JSON.parse(x.slice(x.indexOf('{'), x.lastIndexOf('}') + 1)); // le flux contient l'analyse et, glissée entre \u0001 et \u0002, la recopie du courrier
+      const cut = () => { const i = t.indexOf('\u0001'), j = t.indexOf('\u0002'); return i < 0 ? [t, ''] : [t.slice(0, i) + (j < 0 ? '' : t.slice(j + 1)), j < 0 ? '' : t.slice(i + 1, j)]; };
+      let early = false; const part = () => { const [a, b] = cut(); let d = null; if (!early && b) { const k = a.search(/,\s*"dates_cles"\s*:/); if (k > 0) { early = true; try { d = mergeRead(JSON.parse(a.slice(a.indexOf('{'), k) + '}'), J(b)); } catch (e) {} } } onPart(a, d); };
+      try { for (;;) { const { done, value } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }); const now = Date.now(); if (now - last > 90) { last = now; try { part(); } catch (e) {} } } }
       catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; }
-      try { onPart(t); } catch (e) {}
+      try { part(); } catch (e) {}
       if (t.includes('\u0000')) throw { code: 'retry' };
-      const a = t.indexOf('{'), b = t.lastIndexOf('}');
-      try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { throw { code: 'retry' }; }
+      try { const [a, b] = cut(), d = J(a); return d.courrier === false ? d : mergeRead(d, J(b)); } catch (e) { throw { code: 'retry' }; }
     }
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.data) throw { code: j.code || 'api' };
@@ -2440,7 +2490,7 @@ async function startDemoReal(kind) {
 }
 async function runReal() {
   const R = S.real; if (!R) return;
-  R.ctl && R.ctl.abort(); R.ctl = new AbortController(); R.data = null; R.err = null; if (R.dossier && R.dossier.ctl) R.dossier.ctl.abort(); R.dossier = null;
+  R.ctl && R.ctl.abort(); R.ctl = new AbortController(); R.data = null; R.part = null; R.err = null; if (R.dossier && R.dossier.ctl) R.dossier.ctl.abort(); R.dossier = null;
   try {
     // Même courrier déjà analysé (dans cette session) : on traduit l'analyse au lieu de la refaire → mêmes résultats, plus vite
     const key = R.demo ? null : await pagesKey(R.pages), hit = key && ACACHE.get(key); let d;
@@ -2455,7 +2505,7 @@ async function runReal() {
     else if (hit && SAMPLE) d = await translateData(hit.data, R.lang, R.ctl.signal);
     else {
       cnt('scan', 'scans');
-      d = SAMPLE_IMG ? await SAMPLE.json(realPrompt(langOf(R.lang)[2], R.pages.length), { images: R.pages.map(p => p.blob), modelTier: 'complex', signal: R.ctl.signal }) : await engineJSON(R.lang, R.pages, R.ctl.signal, t => { if (S.real === R && S.screen === 'lecture') liveFeed(t); });
+      d = SAMPLE_IMG ? await SAMPLE.json(realPrompt(langOf(R.lang)[2], R.pages.length), { images: R.pages.map(p => p.blob), modelTier: 'complex', signal: R.ctl.signal }) : await engineJSON(R.lang, R.pages, R.ctl.signal, (t, d) => { if (S.real !== R || S.screen !== 'lecture') return; liveFeed(t); if (d && !R.part) { R.part = d; lectureDone(R); } }, affList()); // les trouvailles s'animent pendant que la fin s'écrit
       if (key && d && typeof d === 'object') ACACHE.set(key, { lang: R.lang, data: JSON.parse(JSON.stringify(d)) });
     }
     if (S.real !== R) return;
@@ -2598,9 +2648,10 @@ V.reel = () => {
   const body = d.courrier === false ? `<div class="rl-card rl-plain"><p>${esc(String(d.en_clair || ''))}</p></div>` : `
     <div class="rl-hero">
       <div class="rl-from"><span class="rl-av" style="--c:${col}">${esc(org.trim().charAt(0).toUpperCase())}</span><div><b>${esc(org)}</b><span>${esc(String(d.type || ''))}</span></div></div>
-      <h1 class="rl-title">${esc(String(d.titre || ''))}</h1>
+      <h1 class="rl-title">${esc(nbsp(d.titre || ''))}</h1>
       <div class="rl-tags">${urg ? `<span class="rl-urg ${urg[0]}"><i></i>${esc(rui('urg')[d.urgence])}</span>` : ''}${R.data ? sayBtnHTML('reel', 'rl-say') : ''}</div>
     </div>
+    ${suiteCard(R)}
     ${latePara(d) ? `<div class="rl-risk rl-late"><i>${I('triangle-alert', 16, 'currentColor', 2.4)}</i><div><b>Date déjà passée</b><p>${esc(latePara(d))}</p></div></div>` : ''}
     ${gainCard(d, R)}
     ${shareGainBtn(d)}
@@ -2912,7 +2963,7 @@ function rxSnap(p, z, taken) {
 }
 function lectureDone(R) { // l'IA a répondu : la caméra va d'une trouvaille à l'autre, chaque ligne surlignée pile dessus, puis « C'est plié »
   const sc = app.querySelector('.screen:last-child');
-  const go2 = () => { if (S.real !== R || S.screen !== 'lecture') return; S.stack = S.stack.filter(x => x !== 'lecture'); S.screen = 'reel'; render(1); };
+  const go2 = () => { if (S.real !== R || S.screen !== 'lecture') return; if (!R.data) { timers.push(setTimeout(go2, 120)); return; } S.stack = S.stack.filter(x => x !== 'lecture'); S.screen = 'reel'; render(1); };
   if (!sc || !sc.classList.contains('rx-screen') || !sc._rx) return go2();
   const X = sc._rx; if (X.go) return; sc.classList.add('got');
   sc.addEventListener('click', e => { if (!e.target.closest('[data-act]')) go2(); });
@@ -2920,7 +2971,7 @@ function lectureDone(R) { // l'IA a répondu : la caméra va d'une trouvaille à
   if (X.intro) X.go();
 }
 async function rxFind(sc, R, go2) {
-  const X = sc._rx, d = R.data || {}, st = sc.querySelector('.an-status'), stg = sc.querySelector('.rx-stage'), cam = sc.querySelector('.rx-cam'), pe = sc.querySelector('.rx-page');
+  const X = sc._rx, d = R.data || R.part || {}, st = sc.querySelector('.an-status'), stg = sc.querySelector('.rx-stage'), cam = sc.querySelector('.rx-cam'), pe = sc.querySelector('.rx-page');
   const alive = () => sc.isConnected && S.screen === 'lecture' && S.real === R, wait = ms => new Promise(ok => timers.push(setTimeout(ok, ms)));
   const L = langOf(R.lang), dir = L[3] ? 'rtl' : 'ltr';
   X.found = true; cam.classList.remove('drift'); stg.classList.add('got');
@@ -3030,8 +3081,9 @@ function mensHTML(m) {
 }
 async function stepJSON(R, signal) {
   if (R.demo) return demoWait(2600, signal, demoNext(R));
-  if (SAMPLE) return SAMPLE.json(stepPrompt(R, langOf(R.lang)[2]), { modelTier: 'complex', signal });
-  const base = { ...R.data }; delete base.premiere_question;
+  const historique = affHist(R);
+  if (SAMPLE) return SAMPLE.json(stepPrompt({ ...R, data: { ...R.data, historique } }, langOf(R.lang)[2]), { modelTier: 'complex', signal });
+  const base = { ...R.data, historique }; delete base.premiere_question;
   let r;
   try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: R.lang, step: { data: base, qa: R.dossier.qa.map(x => ({ q: x.q, a: x.a })) } }), signal }); }
   catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; }
@@ -3245,7 +3297,7 @@ async function stLetterGo(a, i) {
 function dTried() { const D = S.real && S.real.dossier; if (!D || D.tried) return; D.tried = Date.now(); setTimeout(() => { if (S.screen === 'dossier' && !document.hidden) rerender(); }, 1200); }
 function dPlie() {
   closeSheet(); const R = S.real, d = (R && R.data) || {}, s = R && R.dossier && R.dossier.sol, x = R && R.dosId && dosGet(R.dosId);
-  if (x && x.st !== 'done') { x.st = 'done'; dosPut(dosAll().map(y => y.id === x.id ? x : y)); }
+  if (x) { x.st = 'done'; x.sentAt = x.sentAt || new Date().toISOString(); dosPut(dosAll().map(y => y.id === x.id ? x : y)); } // réponse partie : l'affaire attend la leur
   const g = s && +s.gain_euros > 0 ? +s.gain_euros : gainOf(d).g, sens = (s && s.gain_sens) || (d.gain && d.gain.sens);
   if (R && R.dossier) R.dossier.plie = 1;
   plieFX({ gain: g, org: String(d.organisme || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(), lbl: sens === 'recupere' ? 'À récupérer' : sens === 'economise' ? 'Économisé' : 'Évité', sent: 1 }, () => go('accueil', -1));
