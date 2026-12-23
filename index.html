@@ -4645,7 +4645,7 @@ async function shareIn() {
 }
 /* ---------- Compte : Google en 1 toucher, sans mot de passe ----------
    Le serveur vérifie la connexion (worker, /auth). Sert à retrouver son Premium sur un autre téléphone. L'administrateur voit « Mon tableau ». */
-const GID = ''; // identifiant public de l'appli chez Google (prototype/src/google-id.txt) ; vide = comptes masqués
+const GID = '649472889137-n4082jifmnjh2ouhu81amolobbrom29m.apps.googleusercontent.com'; // identifiant public de l'appli chez Google (prototype/src/google-id.txt) ; vide = comptes masqués
 let ME = (() => { try { return GID && ls.get('cplie-ses') ? JSON.parse(ls.get('cplie-me')) : null; } catch (e) { return null; } })();
 const authApi = b => payApi('/auth', { ...b, ...(b.a === 'google' ? {} : { t: ls.get('cplie-ses') }) });
 function meSet(u) { // u : compte renvoyé par le serveur, ou null
