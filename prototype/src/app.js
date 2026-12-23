@@ -738,16 +738,15 @@ const pwLang = () => { const c = pwCtx() === 'real' ? S.real.lang : 'fr'; return
 const pwT = k => PW[pwLang()][k] ?? PW.fr[k];
 /* ---------- Paiement Stripe (liens de paiement, MODE TEST : aucune vraie carte débitée) ----------
    Le paiement s'ouvre dans un nouvel onglet : l'onglet C-Plié garde le courrier analysé.
-   Stripe renvoie vers ?paye=1 (1 courrier) ou ?paye=premium ; cet onglet-là prévient l'autre via localStorage.
-   ⚠ Vérification côté téléphone seulement : suffisant pour les tests, à remplacer par un webhook serveur avant la vente. */
-const PAY = { u: 'https://buy.stripe.com/test_3cIeVdf6W51T75H4KOfQI00', m: 'https://buy.stripe.com/test_14A4gze2S2TLfCd2CGfQI01' };
+   Le serveur revérifie chaque paiement chez Stripe avant de préparer une solution (voir entitled dans moteur/worker.src.js) : modifier le téléphone ne sert à rien. */
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-const credits = () => +ls.get('cplie-credits') || 0;
-const useCredit = () => { const n = credits(); if (n < 1) return false; ls.set('cplie-credits', String(n - 1)); return true; };
+const pids = () => { try { const a = JSON.parse(ls.get('cplie-pids') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const addCredit = id => { if (id && !pids().includes(id)) ls.set('cplie-pids', JSON.stringify([...pids(), id])); }; // courrier payé, pas encore utilisé : le serveur vérifie ce numéro chez Stripe
+const useCredit = () => { const a = pids(); if (!a.length) return null; const id = a.shift(); ls.set('cplie-pids', a.length ? JSON.stringify(a) : null); return id; };
 /* ?testpaie=1 : la démo passe par le vrai paiement Stripe (mode test), pour essayer le parcours sans IA branchée */
 const TESTPAY = (() => { try { const q = new URLSearchParams(location.search).get('testpaie'); if (q === '1') localStorage.setItem('cplie-testpaie', '1'); if (q === '0') localStorage.removeItem('cplie-testpaie'); return localStorage.getItem('cplie-testpaie') === '1'; } catch (e) { return false; } })(); // reste actif jusqu'à ?testpaie=0
 const freeDemo = R => !!(R && R.demo && !TESTPAY);
-if (TESTPAY) { try { ['cplie-premium', 'cplie-credits', 'cplie-cus'].forEach(k => localStorage.removeItem(k)); } catch (e) {} } // chaque test repart de zéro
+if (TESTPAY) { try { ['cplie-premium', 'cplie-pids', 'cplie-cus'].forEach(k => localStorage.removeItem(k)); } catch (e) {} } // chaque test repart de zéro
 const realPay = () => { const c = pwCtx(); return c === 'profil' || (c === 'real' && !freeDemo(S.real)); };
 /* Le courrier en cours est rangé sur le téléphone (IndexedDB) le temps du paiement, puis restauré au retour */
 const payDB = (mode, fn) => new Promise(res => { try { const o = indexedDB.open('cplie-pay', 1); o.onupgradeneeded = () => o.result.createObjectStore('s'); o.onsuccess = () => { try { const t = o.result.transaction('s', mode); const r = fn(t.objectStore('s')); t.oncomplete = () => res(r && r.result); t.onerror = () => res(null); } catch (e) { res(null); } }; o.onerror = () => res(null); } catch (e) { res(null); } });
@@ -890,7 +889,7 @@ async function payStart(how) {
     PAYCO = { destroy() { [ex, ce, pe].forEach(e => { try { e.destroy(); } catch (x) {} }); }, confirm: async () => done(await la.actions.confirm({ redirect: 'if_required' })) };
   } catch (e) { // serveur ou Stripe injoignable : page de paiement Stripe classique
     console.error('paiement intégré', e && (e.message || JSON.stringify(e)));
-    payDrop(); location.href = PAY[how] + '?client_reference_id=cp' + Date.now().toString(36);
+    payDrop(); payApi('/pay', { how, page: 1, ref: 'cp' + Date.now().toString(36) }).then(h => { location.href = h.url; }).catch(() => { closeSheet(); toast('Paiement indisponible pour le moment. Rien n\'a été débité.', false); });
   }
 }
 function payErr(msg) {
@@ -911,6 +910,7 @@ function payFinish(r) {
   payDrop(); if (r && r.paid) Object.keys(PSESS).forEach(k => delete PSESS[k]); // session utilisée : la prochaine sera neuve
   if (!r || !r.paid) { closeSheet(); return toast('Paiement non confirmé. Rien n\'a été débité.', false); }
   if (r.how === 'm') { S.premium = true; ls.set('cplie-premium', '1'); if (r.customer) { ls.set('cplie-cus', r.customer); meLink(r.customer); } }
+  else if (pwCtx() === 'real') { S.real.paid = true; S.real.pid = r.id; repSave(S.real); } else addCredit(r.id);
   payDB('readwrite', st => st.delete('k'));
   S.justPaid = r.how; hap([16, 40, 24]); cvUnlocked(r.how);
 }
@@ -920,30 +920,22 @@ async function paySave(how) {
     real: c === 'real' && R ? { data: R.data, lang: R.lang, demo: R.demo || null, dosId: R.dosId || null, dosH: R.dosH, pages: (R.pages || []).map(p => ({ blob: p.blob, quad: p.quad })) } : null }, 'k'));
 }
 const SID = (() => { try { const v = new URLSearchParams(location.search).get('sid'); if (v && /^cs_\w+$/.test(v)) { history.replaceState(null, '', location.pathname); return v; } } catch (e) {} return null; })();
-const PAIDL = (() => { // retour d'un lien de paiement (secours) : ?paye=1 (1 courrier) ou ?paye=premium
-  let v; try { v = new URLSearchParams(location.search).get('paye'); } catch (e) {}
-  if (v !== '1' && v !== 'premium') return null;
-  const how = v === 'premium' ? 'm' : 'u';
-  if (how === 'm') ls.set('cplie-premium', '1'); else ls.set('cplie-credits', String(credits() + 1));
-  try { history.replaceState(null, '', location.pathname); } catch (e) {}
-  return how;
-})();
 async function payBackSid() { // retour après un moyen de paiement qui redirige (rare)
   let r; try { r = await payApi('/pay/check', { sid: SID }); } catch (e) {}
   if (!r || !r.paid) return toast('Paiement non confirmé. Rien n\'a été débité.', false);
-  if (r.how === 'm') { ls.set('cplie-premium', '1'); if (r.customer) { ls.set('cplie-cus', r.customer); meLink(r.customer); } } else ls.set('cplie-credits', String(credits() + 1));
+  if (r.how === 'm') { ls.set('cplie-premium', '1'); if (r.customer) { ls.set('cplie-cus', r.customer); meLink(r.customer); } } else addCredit(r.id);
   PAIDX = r.how; return payBack();
 }
 let PAIDX = null;
 async function payBack() {
-  const PAID = PAIDX || PAIDL;
+  const PAID = PAIDX;
   const sv = await payDB('readwrite', st => st.get('k')); payDB('readwrite', st => st.delete('k'));
   const fresh = sv && Date.now() - sv.t < 3 * 3600e3 && sv.how === PAID;
   if (PAID === 'm') S.premium = true;
   if (fresh && sv.ctx === 'real' && sv.real && sv.real.data) {
     const r = sv.real;
     S.real = { data: r.data, lang: r.lang, demo: r.demo || undefined, dosId: r.dosId, dosH: r.dosH, pages: r.pages.map(p => ({ blob: p.blob, quad: p.quad, url: URL.createObjectURL(p.blob) })) };
-    if (PAID === 'u') useCredit();
+    if (PAID === 'u') { S.real.pid = useCredit(); S.real.paid = true; repSave(S.real); }
     S.stack = ['accueil']; S.screen = 'reel'; render(null); S.after = 'dossier'; S.justPaid = PAID;
     return cvUnlocked(PAID);
   }
@@ -1423,7 +1415,7 @@ function repPut(o) { // 60 courriers au plus ; si le téléphone manque de place
 function repSave(R) {
   if (!R || R.bench || !R.dosId || !R.data || !dosGet(R.dosId)) return;
   const o = repAll(), old = o[R.dosId] || {}, D = R.dossier, keep = D && (D.sol || D.cur || D.qa.length);
-  o[R.dosId] = { t: Date.now(), lang: R.lang, demo: R.demo || undefined, data: R.data, paid: R.paid || old.paid ? 1 : 0, dossier: keep ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false } : old.dossier || null };
+  o[R.dosId] = { t: Date.now(), lang: R.lang, demo: R.demo || undefined, data: R.data, paid: R.paid || old.paid ? 1 : 0, pid: R.pid || old.pid || undefined, dossier: keep ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false } : old.dossier || null };
   repPut(o);
 }
 function ansState(x) { // que peut-on rouvrir pour ce courrier ? 'sol' (réponse prête), 'data' (analyse seule), '' (rien de gardé)
@@ -1432,7 +1424,7 @@ function ansState(x) { // que peut-on rouvrir pour ce courrier ? 'sol' (réponse
 }
 function openAnswer(x) { // depuis la fiche : la réponse toute prête, en un toucher
   const r = repGet(x.id), live = S.real && S.real.dosId === x.id && S.real.data;
-  if (!live && r) { realFree(); S.real = { data: r.data, lang: r.lang || 'fr', demo: r.demo || undefined, dosId: x.id, dosH: x.h || '', pages: [], seen: true, paid: !!r.paid, solSaved: r.dossier && r.dossier.sol, dossier: r.dossier && (r.dossier.sol || r.dossier.cur) ? { ...r.dossier, err: null, busy: false } : null }; }
+  if (!live && r) { realFree(); S.real = { data: r.data, lang: r.lang || 'fr', demo: r.demo || undefined, dosId: x.id, dosH: x.h || '', pages: [], seen: true, paid: !!r.paid, pid: r.pid, solSaved: r.dossier && r.dossier.sol, dossier: r.dossier && (r.dossier.sol || r.dossier.cur) ? { ...r.dossier, err: null, busy: false } : null }; }
   else if (live && r && r.dossier && r.dossier.sol && !S.real.dossier) S.real.dossier = { ...r.dossier, err: null, busy: false };
   else if (!live) return sheet(`<div class="sh-ic">${I('scan-line', 24, '#6A3DFF', 2.2)}</div><h3>Tu as encore ce courrier ?</h3><p>Il date d'avant la mise à jour : seule sa fiche était gardée.</p><button class="btn" data-act="close" data-go="scan">${I('camera', 19, '#fff', 2.2)}Oui, je le rescanne</button><button class="btn ghost" data-dosact="nodoc">Non, je continue sans</button><p class="small">Sans le courrier, l'IA part de ta fiche et te pose plus de questions.</p>`);
   const R0 = S.real; if (!R0.pages.length && (x.doc || x.demo)) docPages(x).then(P => { if (S.real !== R0 || !P.length) return; R0.pages = P.map(p => ({ blob: p.blob, quad: p.quad || undefined, url: URL.createObjectURL(p.blob) })); if (S.screen === 'reel') rerender(); });
@@ -1515,7 +1507,7 @@ async function dosSave(R) { // crochet appelé par runReal (analyse prête) et n
     if (s) { x.verdict = str(s.verdict, 160); if (x.st === 'todo') x.st = 'ready'; if (!x.plan || !old || s !== R.solSaved) { x.plan = L(s.etapes).slice(0, 5).map(y => ({ t: str(y.titre, 90), q: str(y.quand, 60) })); R.solSaved = s; } }
     R.dosId = x.id;
     (R.demo ? exPut : dosPut)([x].concat(all.filter(y => y.id !== x.id)));
-    if (old && (repGet(old.id) || {}).paid) R.paid = true; // déjà payé : on ne repaie pas en rescannant
+    if (old && (repGet(old.id) || {}).paid) { R.paid = true; R.pid = R.pid || repGet(old.id).pid; } // déjà payé : on ne repaie pas en rescannant
     repSave(R); if (docPref() === '1' && (R.pages || []).length && !R.docOk) { R.docOk = 1; docKeep(R); }
     if (['accueil', 'historique', 'calendrier', 'fiche'].includes(S.screen)) rerender();
   } catch (e) {}
@@ -3236,7 +3228,7 @@ async function stepJSON(R, signal) {
   if (SAMPLE) return SAMPLE.json(stepPrompt({ ...R, data: { ...R.data, historique } }, langOf(R.lang)[2]), { modelTier: 'complex', signal });
   const base = { ...R.data, historique }; delete base.premiere_question;
   let r;
-  try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: R.lang, step: { data: base, qa: R.dossier.qa.map(x => ({ q: x.q, a: x.a })) } }), signal }); }
+  try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pay: { t: ls.get('cplie-ses') || undefined, cus: ls.get('cplie-cus') || undefined, pid: R.pid || undefined }, lang: R.lang, step: { data: base, qa: R.dossier.qa.map(x => ({ q: x.q, a: x.a })) } }), signal }); }
   catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; }
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.data) throw { code: j.code || 'api' };
@@ -3261,6 +3253,12 @@ async function nextStep() {
     else throw { code: 'invalid_json' };
   } catch (e) {
     if (S.real !== R || R.dossier !== D || (e && e.code) === 'cancelled') return;
+    if (e && e.code === 'unpaid') { // le serveur ne retrouve pas de paiement : retour au courrier, avec l'offre
+      R.dossier = null; R.paid = false; if (S.premium) { S.premium = false; ls.set('cplie-premium', null); }
+      const o = repAll(); if (o[R.dosId]) { o[R.dosId].paid = 0; delete o[R.dosId].pid; repPut(o); }
+      if (S.screen === 'dossier') { S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'reel'; render(-1); S.after = 'dossier'; setTimeout(() => { if (S.screen === 'reel' && S.real === R) { sheet(paywall()); pwQuick(); } }, 500); }
+      return toast('Débloque ce courrier pour avoir ta solution', false);
+    }
     D.err = { rate_limited: duk('errRate'), network: duk('errNet'), not_granted: duk('errDenied') }[e && e.code] || duk('errGen');
   }
   D.busy = false; saveDossier(R); dosSave(R);
@@ -3678,7 +3676,7 @@ function lotAdd(files) {
   if (cut) toast(`${LOT_MAX} courriers maximum à la fois : ${cut} fichier${cut > 1 ? 's' : ''} mis de côté`, false);
   if (S.screen !== 'lot') go('lot', 1); else rerender();
 }
-const LOT_ERR = { rate_limited: 'Limite atteinte : réessaie plus tard', network: 'Pas de connexion', image_rejected: 'Fichier illisible', cancelled: 'Arrêté' };
+const LOT_ERR = { busy: 'Limite du jour atteinte : réessaie demain', rate_limited: 'Limite atteinte : réessaie plus tard', network: 'Pas de connexion', image_rejected: 'Fichier illisible', cancelled: 'Arrêté' };
 const lotUrg = { haute: ['lq-u3', 'Urgent'], moyenne: ['lq-u2', 'À traiter'], basse: ['lq-u1', 'Pas urgent'] };
 const lotDate = s => String(s || '').split(/[,(;]/)[0].trim();
 function lotRow(it, i) {
@@ -3999,7 +3997,7 @@ app.addEventListener('click', e => {
       const R = S.real;
       if (freeDemo(R)) { R.paid = true; return openDossier(); }
       if (R && R.data && R.data.courrier !== false && !R.bench && !R.dossier && !R.paid && !S.premium) {
-        if (useCredit()) { R.paid = true; toast('Courrier payé : solution débloquée'); return openDossier(); }
+        if (R.pid = useCredit()) { R.paid = true; toast('Courrier payé : solution débloquée'); return openDossier(); }
         S.after = 'dossier'; return (sheet(paywall()), pwQuick());
       }
       return openDossier();
@@ -4449,7 +4447,7 @@ render(null);
 shareIn();
 pubBoot();
 if (window.isSecureContext && window.PaymentRequest && !S.premium) setTimeout(() => (window.requestIdleCallback || (f => f()))(() => walPrep()), 1500); // Google Pay prêt avant même d'arriver au paiement
-if (PAIDL) payBack(); else if (SID) payBackSid();
+if (SID) payBackSid();
 else if (ls.get('cplie-cus')) premSync();
 if (ME) authApi({ a: 'me' }).then(meSet).catch(e => { if (e && e.code === 'session') { meSet(null); rerender(); } });
 

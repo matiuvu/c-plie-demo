@@ -377,3 +377,7 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Il voulait la même précision sur les vrais courriers : lecture ligne par ligne ajoutée et mesurée.
 - Il ne veut pas rescanner : photo gardée sur le téléphone, si la personne le veut. Papier perdu : on continue sans.
 - Les exemples ont maintenant leur fiche (À traiter / Réponse prête / Réglé), pour tout essayer sans courrier.
+
+## 23 déc. 2026 — L'argent protégé
+- Trou trouvé : le serveur donnait la solution sans vérifier le paiement (et `?paye=premium` donnait le Premium). Fermé.
+- Tableau : « Ce que l'IA te coûte » + maximum par jour au choix (2, 5, 10, 20 $).

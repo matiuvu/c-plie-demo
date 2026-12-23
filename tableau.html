@@ -65,6 +65,8 @@ label{display:block;margin-top:16px;font-size:14px;font-weight:600}input{display
 .del{display:block;margin:14px auto 0;min-height:44px;padding:0 14px;font-size:14px;font-weight:600;color:var(--ink2)}
 .msg{padding:70px 10px;text-align:center}.msg h2{margin:0 0 8px}.msg .btn{margin-top:18px}#g{display:flex;justify-content:center;min-height:44px;margin-top:20px;color-scheme:light}
 #t{position:fixed;left:50%;bottom:100px;z-index:9;transform:translateX(-50%);padding:12px 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}#t.on{opacity:1}
+  .ai strong{display:block;margin:2px 0 12px;font-size:38px;line-height:1.1;font-weight:700;letter-spacing:-.03em}.ai .tr{display:block;height:10px;border-radius:99px;background:var(--s2);overflow:hidden;margin-bottom:9px}.ai .tr i{display:block;height:100%;border-radius:99px;background:var(--v)}.ai.full .tr i{background:#F5A524}
+.ai .q{display:block;margin:20px 0 9px;font-size:15px;font-weight:700}.caps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:11px}.caps button{min-height:46px;border-radius:14px;background:var(--s2);text-align:center;font-weight:700}.caps .on{background:var(--v);color:#fff}
 @media(max-width:374px){main{padding-inline:14px}.seg button{font-size:12.5px}.big{font-size:56px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -124,6 +126,14 @@ function hero(t) {
   }
   return h + '</section>';
 }
+const usd = n => (+n || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00a0$';
+function aiCard(a) { // ce que l'IA coûte, et le plafond du jour
+  const k = Math.min(1, a.day / a.cap), full = a.day >= a.cap;
+  return `<h2>Ce que l'IA te coûte</h2><p>Calculé à chaque courrier lu, au prix officiel.</p>
+  <section class="card ai ${full ? 'full' : ''}"><p class="sub">Aujourd'hui</p><strong>${usd(a.day)}</strong><span class="tr"><i style="width:${Math.max(k * 100, a.day ? 3 : 0)}%"></i></span><p class="sub">${full ? 'Plafond atteint : l\'analyse gratuite reprend demain.' : `sur ${nf(a.cap)} $ maximum par jour`}${days !== 1 ? ` · ${usd(a.per)} ${PER.find(p => p[0] === days)[2]}` : ''}</p>
+  <b class="q">Mon maximum par jour</b><div class="caps" role="group" aria-label="Maximum par jour">${[2, 5, 10, 20].map(v => `<button data-cap="${v}" aria-pressed="${v === a.cap}" class="${v === a.cap ? 'on' : ''}">${v} $</button>`).join('')}</div>
+  <p class="sub">Au-dessus, l'analyse gratuite s'arrête jusqu'au lendemain. Ceux qui ont payé gardent leur solution.</p></section>`;
+}
 function draw() {
   const t = total(D.now), v = g(t, 'visit'), y = vrai(t) + test(t), A = advice(t);
   const steps = [['users', 'Sont venus', v], ['cam', 'Ont scanné un courrier', g(t, 'scan')], ['tag', 'Ont regardé le prix', g(t, 'pay')], ['euro', 'Ont payé', y]];
@@ -135,6 +145,7 @@ function draw() {
   <section class="card way">${steps.map(([i, l, n], k) => `<div class="st"><div><span class="ti">${I(i)}</span><b>${l}</b><strong>${nf(n)}</strong></div>${people(n, v)}<p class="sub">${k ? onTen(n, v) : v ? 'Le point de départ' : 'Personne pour l\'instant'}${k === 3 && test(t) ? ` · ${pl(test(t), 'paiement')} de test` : ''}</p></div>`).join('')}</section>
   <section class="note ${A[1]}">${I(A[0], 22)}<div><b>${A[2]}</b><p>${A[3]}</p></div></section>
   <section class="card cash"><span class="ti">${I('euro')}</span><div><p class="sub">Argent gagné ${PER.find(p => p[0] === days)[2]}</p><strong>${eur(cash(t))}</strong>${test(t) ? '<p class="sub">Les paiements de test ne comptent pas.</p>' : ''}${g(t, 'vrai_m') ? '<p class="sub">Premier mois des abonnements, avant les frais de Stripe.</p>' : ''}</div></section>
+  ${D.ai ? aiCard(D.ai) : ''}
   <h2>D'où viennent les gens ?</h2><p>Touche une ligne pour voir le détail.</p>
   <section class="card src">${S.length ? S.map(s => { const o = D.now[s], n = g(o, 'visit'), b = vrai(o) + test(o); return `<button class="row" data-src="${esc(s)}">${tile(s)}<span><b>${esc(nameOf(s))}</b><span class="tr"><i style="width:${n / mx * 100}%"></i></span><small>${n ? `${nf(g(o, 'scan'))} ${g(o, 'scan') > 1 ? 'ont' : 'a'} scanné · ${nf(b)} ${b > 1 ? 'ont' : 'a'} payé` : 'Pas encore de visite'}</small></span><strong>${nf(n)}</strong></button>`; }).join('') : '<p class="sub" style="padding:18px 0">Rien pour l\'instant. Crée ton premier lien, juste en dessous.</p>'}</section>
   <p class="foot">Ton téléphone n'est pas compté. Aucun courrier ni aucun nom n'est enregistré ici.</p>
@@ -195,6 +206,7 @@ document.addEventListener('click', async e => {
   if (x.per !== undefined) { days = +x.per; ls.set('cplie-tableau-j', days); return load(); }
   if (x.day) { pick = x.day; return draw(); }
   if (x.src) return srcSheet(x.src);
+  if (x.cap) { try { await api({ a: 'cap', v: +x.cap }); await load(); toast(`Maximum : ${x.cap} $ par jour`); } catch (y) { toast('Ça n\'a pas marché. Réessaie.'); } return; }
   if (x.kind) { kind = x.kind; document.querySelectorAll('[data-kind]').forEach(k => { const on = k === b; k.classList.toggle('on', on); k.setAttribute('aria-pressed', on); }); return; }
   if (x.copy) { try { await navigator.clipboard.writeText(x.copy); toast('Lien copié'); } catch (y) { toast('Appuie longtemps sur le lien'); } return; }
   if (x.share) { if (navigator.share) navigator.share({ url: x.share }).catch(() => {}); else { try { await navigator.clipboard.writeText(x.share); toast('Lien copié'); } catch (y) {} } return; }
