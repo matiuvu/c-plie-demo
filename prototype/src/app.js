@@ -153,7 +153,7 @@ function v3Home() {
       V3.raf = requestAnimationFrame(tick); };
     V3.raf = requestAnimationFrame(tick); }
 }
-addEventListener('deviceorientation', e => { if (e.gamma == null || S.screen !== 'accueil') return; V3.tx = Math.max(-7, Math.min(7, e.gamma / 4)); V3.ty = Math.max(-6, Math.min(6, (e.beta - 45) / 5)); });
+addEventListener('deviceorientation', e => { if (e.gamma == null || S.screen !== 'accueil') return; V3.tx = Math.max(-2, Math.min(2, e.gamma / 14)); V3.ty = Math.max(-1.5, Math.min(1.5, (e.beta - 45) / 20)); });
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(7); } catch (e) {} };
 document.addEventListener('pointerdown', e => { if (e.target.closest('.tab,.fab,.ah-cta,.ah-imp,.acc .row,.dz-bell,.btn,.v8-pb,.rl-cta,.rl-lock,.cv-pay,.cv-pf-go,.send-opt,.seg3 button,.switch')) buzz(); }, { passive: true });
 const hap = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
@@ -1557,7 +1557,7 @@ function dosRoll() {
   if (fr > to) fr = 0; const dec = to % 1 ? 2 : 0, f = v => v.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   try { localStorage.setItem('cplie-vu', String(to)); } catch (e) {}
   if (fr === to) { el.textContent = f(to); return; }
-  const card = el.closest('.dz-gain'); card && card.classList.add('up');
+  const card = el.closest('.ht-g'); card && card.classList.add('up');
   const t0 = performance.now() + 350, dur = 1500;
   const st = t => { if (!el.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - p, 4); el.textContent = f(Math.round((fr + (to - fr) * e) * 100) / 100); if (p < 1) requestAnimationFrame(st); else card && card.classList.add('landed'); };
   el.textContent = f(fr); requestAnimationFrame(st);
@@ -1651,6 +1651,12 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
   }
 });
 
+/* Pile de pièces menthe (dessin), une seule pièce tant que rien n'est trouvé */
+const htCoins = full => { const c = y => `<path d="M7 ${y}v6c0 4 8.5 7 19 7s19-3 19-7v-6z" fill="url(#htc2)"/><ellipse cx="26" cy="${y}" rx="19" ry="7" fill="url(#htc1)"/><ellipse cx="26" cy="${y}" rx="14" ry="4.7" fill="none" stroke="#fff" stroke-opacity=".45"/>`;
+  return `<svg class="ht-o ht-coins" viewBox="0 0 64 64" width="62" height="62" aria-hidden="true"><defs><linearGradient id="htc1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#C9FFE9"/><stop offset=".45" stop-color="#4BEFB3"/><stop offset="1" stop-color="#12B884"/></linearGradient><linearGradient id="htc2"><stop stop-color="#0B8E69"/><stop offset=".4" stop-color="#2FD69E"/><stop offset="1" stop-color="#077054"/></linearGradient></defs>
+  ${full ? `<g class="ht-c1">${c(50)}</g><g class="ht-c2">${c(41)}</g><g class="ht-c3">${c(32)}</g>` : `<g class="ht-c1">${c(50)}</g>`}
+  <g class="ht-c4"><circle cx="43.5" cy="${full ? 22 : 34}" r="18" fill="#077054"/><circle cx="41.5" cy="${full ? 21 : 33}" r="18" fill="url(#htc1)"/><circle cx="41.5" cy="${full ? 21 : 33}" r="13.8" fill="none" stroke="#fff" stroke-opacity=".5"/><path transform="translate(${full ? '32 11' : '32 23'}) scale(.82)" d="M17.5 6.2A7 7 0 0 0 7 12a7 7 0 0 0 10.5 5.8M4 10.3h9M4 13.7h8" fill="none" stroke="#04543E" stroke-width="2.7" stroke-linecap="round"/></g></svg>`; };
+const instBtn = () => INSTALL ? `<button class="inst-chip in" data-act="install">${I('download', 15, 'currentColor', 2.4)}<span>Installer</span></button>` : '';
 V.accueil = () => {
   const mine = dosSort(dosHeads()), todo = mine.filter(x => x.st !== 'done'), soon = dosSoon(), total = dosTotal();
   const nxR = todo.find(x => x.due && dosLeft(x) >= -30);
@@ -1661,27 +1667,30 @@ V.accueil = () => {
   // Tableau de bord : 2 tuiles (trouvé pour toi + prochaine échéance réelle), puis le scanner. Sans vrai courrier : scanner d'abord, compteur vide ensuite.
   let tiles = '';
   if (mine.length) {
-    const C = 2 * Math.PI * 25;
-    let due;
+    // Deux tuiles jumelles : même gabarit (titre, valeur, détail à gauche, objet à droite). Rien n'est jamais coupé.
+    const court = t => String(t || 'Courrier').split(/\s*(?:[:(–—]|\s-\s)/)[0].trim() || 'Courrier';
+    let D;
     if (nxR) {
-      const n = dosLeft(nxR), k = Math.max(0, Math.min(1, n / 30)), rem = soon.some(y => y.id === nxR.id);
-      due = `<button class="dz-due ${leftC(n)} ${rem ? 'rem' : ''}" data-dos="${esc(nxR.id)}">
-        <span class="dz-dk">${I(rem ? 'bell-ring' : 'calendar-days', 14, 'currentColor', 2.2)}${rem ? 'Rappel' : 'Échéance'}</span>
-        <span class="dz-ring" aria-hidden="true"><svg viewBox="0 0 60 60" width="56" height="56"><circle cx="30" cy="30" r="25" class="tr"/><circle cx="30" cy="30" r="25" class="fg" style="stroke-dasharray:${C.toFixed(1)};--off:${(C * (1 - k)).toFixed(1)}"/></svg><b>${n < 0 ? '!' : n}</b><small>${n < 0 ? 'retard' : n === 1 ? 'jour' : 'jours'}</small></span>
-        <b class="dz-dt" dir="auto">${esc(nxR.titre || nxR.type || 'Courrier')}</b><em>${n < 0 ? leftTxt(n) : 'avant le ' + fmtS(dosDate(nxR))}</em></button>`;
-    } else due = `<button class="dz-due calm" data-tab="calendrier"><span class="dz-dk">${I('calendar-days', 14, 'currentColor', 2.2)}Échéance</span><span class="dz-ok">${I('check', 24, 'currentColor', 3)}</span><b class="dz-dt">Rien à surveiller</b><em>Aucune date proche</em></button>`;
-    tiles = `<div class="dz-tiles"><button class="dz-gain" data-tab="historique" aria-label="${fmtE(total)} trouvés pour toi">
-      <span class="dz-gk">${I('sparkles', 14, 'currentColor', 2.2)}Trouvé pour toi</span>
-      <span class="dz-gn" dir="ltr"><b data-dosroll="${total}">${rlEur(total, total % 1 ? 2 : 0)}</b><i>€</i></span>
-      <span class="dz-gs">${done ? `${done} sur ${mine.length} plié${done > 1 ? 's' : ''}` : `sur ${mine.length} courrier${mine.length > 1 ? 's' : ''}`}</span>
-      <span class="dz-bar" aria-hidden="true">${mine.slice().sort((p, q) => ({ done: 0, ready: 1, todo: 2 }[p.st] - { done: 0, ready: 1, todo: 2 }[q.st])).map(x => `<i data-s="${x.st}"></i>`).join('')}</span>
-    </button>${due}</div>`;
+      const n = dosLeft(nxR), d = dosDate(nxR), a = Math.abs(n);
+      D = { cls: n <= 7 ? 'ht-red' : '', at: `data-dos="${esc(nxR.id)}"`, ic: n <= 7 ? 'bell-ring' : 'calendar-days', k: n < 0 ? 'En retard' : 'Échéance',
+        v: n === 0 ? '<b class="ht-w">Aujourd\'hui</b>' : n === 1 ? '<b class="ht-w">Demain</b>' : `<b>${a}</b><i class="ht-u">jour${a > 1 ? 's' : ''}</i>`, s: esc(court(nxR.titre || nxR.type)), cal: `<u>${MOIS[d.getMonth()].replace('.', '')}</u><b>${d.getDate()}</b>` };
+    } else D = { cls: 'ht-calm', at: 'data-tab="calendrier"', ic: 'calendar-days', k: 'Échéance', v: '<b class="ht-w">Tranquille</b>', s: 'Aucune date', cal: `<u></u><s>${I('check', 25, 'currentColor', 3.4)}</s>` };
+    const tot = total >= 1000 ? Math.floor(total) : total, txt = rlEur(tot, tot % 1 ? 2 : 0), nb = { done: 0, ready: 0, todo: 0 }; mine.forEach(x => nb[x.st]++);
+    tiles = `<div class="ht-row"><button class="ht ht-g" data-tab="historique" aria-label="${fmtE(total)} trouvés pour toi">
+      <span class="ht-k">${I('sparkles', 15, 'currentColor', 2.2)}Trouvé pour toi</span>
+      <span class="ht-v ${txt.length > 5 ? 'ht-long' : ''}" dir="ltr"><b data-dosroll="${tot}">${txt}</b><i>€</i></span>
+      <span class="ht-s">${done ? `${done} plié${done > 1 ? 's' : ''} sur ${mine.length}` : `sur ${mine.length} courrier${mine.length > 1 ? 's' : ''}`}<span class="ht-bar" aria-hidden="true">${Object.entries(nb).filter(e => e[1]).map(e => `<i data-s="${e[0]}" style="flex-grow:${e[1]}"></i>`).join('')}</span></span>
+      ${htCoins(total > 0)}
+    </button><button class="ht ht-d ${D.cls}" ${D.at}>
+      <span class="ht-k">${I(D.ic, 15, 'currentColor', 2.2)}${D.k}</span><span class="ht-v">${D.v}</span><span class="ht-s" dir="auto">${D.s}</span>
+      <span class="ht-o ht-cal" aria-hidden="true"><em></em><span>${D.cal}</span></span>
+    </button></div>`;
   }
   const zero = `<div class="dz-gain zero"><span class="dz-gk"><span class="v3-gk">${CI('trouve', 15, 'contour', 2)}</span>Trouvé pour toi</span><span class="dz-gn" dir="ltr"><b>0</b><i>€</i></span><span class="dz-gs">Ton compteur démarre à ton premier courrier. Frais en trop, aide oubliée, remboursement : je cherche pour toi.</span></div>`;
   return `
 <section class="screen light acc acc-home v3h v8">
   <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
-  <header class="homebar">${logo(22, '#1B1340')}<button class="iconbtn dz-bell ${soon.length ? 'on' : ''}" data-dosact="bell" aria-label="Rappels${soon.length ? ' : ' + soon.length + ' date' + (soon.length > 1 ? 's' : '') + ' proche' + (soon.length > 1 ? 's' : '') : ''}">${CI('cloche', 21)}${soon.length ? `<span class="dz-dot">${soon.length}</span>` : ''}</button></header>
+  <header class="homebar">${logo(22, '#1B1340')}${instBtn()}<button class="iconbtn dz-bell ${soon.length ? 'on' : ''}" data-dosact="bell" aria-label="Rappels${soon.length ? ' : ' + soon.length + ' date' + (soon.length > 1 ? 's' : '') + ' proche' + (soon.length > 1 ? 's' : '') : ''}">${CI('cloche', 21)}${soon.length ? `<span class="dz-dot">${soon.length}</span>` : ''}</button></header>
   <div class="scroll pad tabpad">
     <p class="ah-date">${JOURS[NOW0().getDay()]} ${fmtS(NOW0()).replace('.', '')}</p>
     <h1 class="ah-h1">Bonjour ${esc(S.prof.nom.split(' ')[0])}</h1>
@@ -4433,11 +4442,13 @@ const meCard = () => ME ? `<button class="card me" data-act="me"><span class="av
 let INSTALL = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (S.screen === 'profil') rerender(); instChip(); });
 addEventListener('appinstalled', () => { INSTALL = null; toast('C-Plié est installé ✓'); if (S.screen === 'profil') rerender(); instChip(); });
-function instChip() { // petit bouton « Installer l'appli » en haut de l'accueil (si Chrome le propose)
-  let c = app.querySelector('.inst-chip'); const on = !!INSTALL && ['bienvenue', 'accueil'].includes(S.screen);
-  if (!on) return c && c.remove();
-  if (!c) { c = document.createElement('button'); c.className = 'inst-chip'; c.dataset.act = 'install'; c.innerHTML = `${I('download', 15, 'currentColor', 2.4)}<span>Installer l'appli</span>`; app.appendChild(c); }
-  c.classList.toggle('lt', S.screen === 'accueil'); c.querySelector('span').textContent = S.screen === 'accueil' ? 'Installer' : 'Installer l\'appli';
+function instChip() { // bouton « Installer » (si Chrome le propose) : flottant sur la bienvenue, dans l'en-tête sur l'accueil
+  const c = app.querySelector('.inst-chip:not(.in)'), sc = app.querySelector('.screen:last-child'), h = sc && sc.querySelector('.inst-chip.in');
+  if (!INSTALL || S.screen !== 'bienvenue') c && c.remove();
+  if (!INSTALL) return h && h.remove();
+  if (S.screen === 'accueil') { const b = sc && sc.querySelector('.dz-bell'); return !h && b && b.insertAdjacentHTML('beforebegin', instBtn()); }
+  if (S.screen !== 'bienvenue' || c) return;
+  const n = document.createElement('button'); n.className = 'inst-chip'; n.dataset.act = 'install'; n.innerHTML = `${I('download', 15, 'currentColor', 2.4)}<span>Installer l'appli</span>`; app.appendChild(n);
 }
 const installRow = () => INSTALL ? `<button class="row" data-act="install">${v8Tile('download-simple', 40)}<span class="rt"><b>Installer C-Plié</b><small>Sur ton écran d'accueil, et dans « Partager »</small></span>${I('chevron-right', 18, 'currentColor', 2)}</button>` : '';
 if (ls.get('cplie-premium') === '1') S.premium = true;

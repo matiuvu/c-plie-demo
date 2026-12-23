@@ -381,3 +381,8 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 ## 23 déc. 2026 — L'argent protégé
 - Trou trouvé : le serveur donnait la solution sans vérifier le paiement (et `?paye=premium` donnait le Premium). Fermé.
 - Tableau : « Ce que l'IA te coûte » + maximum par jour au choix (2, 5, 10, 20 $).
+
+## 23 déc. 2026 — Tuiles de l'accueil
+- Rejeté : deux rectangles de tailles différentes, texte coupé (« Échéanc »), trop simple.
+- Refait : tuiles jumelles (160 px), pièces menthe et petit calendrier à la vraie date, rouge si urgent. Installer et cloche alignés avec le logo. Carte Scanner : inclinaison du gyroscope presque nulle.
+- Piège : ne jamais utiliser la classe `calm` ailleurs (règle générale avec marge de 12 px).
