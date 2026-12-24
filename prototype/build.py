@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 icons = json.loads((SRC / 'icons.json').read_text())
 prompts = (SRC / 'prompts.js').read_text()
-js = (SRC / 'app.js').read_text().replace('__ICONS__', json.dumps(icons)).replace('__CI__', (SRC / 'ci.json').read_text()).replace('__IL__', (SRC / 'il.json').read_text()).replace('__PH__', (SRC / 'ph.json').read_text()).replace('/*PROMPTS*/', prompts)
+OBJ = (SRC / 'objets.json').read_text(); OBJV = json.loads(OBJ)  # objets 3D : assets/objets.webp (brand/objets)
+js = (SRC / 'app.js').read_text().replace('__ICONS__', json.dumps(icons)).replace('__CI__', (SRC / 'ci.json').read_text()).replace('__IL__', (SRC / 'il.json').read_text()).replace('__PH__', (SRC / 'ph.json').read_text()).replace('__OBJ__', OBJ).replace('/*PROMPTS*/', prompts)
 # Traductions de l'interface (41 langues), injectées juste après les dictionnaires de app.js
 GID = (SRC / 'google-id.txt').read_text().strip()  # identifiant public Google (connexion), pas un secret
 js = js.replace('__GID__', GID)
@@ -65,6 +66,7 @@ if NUM.exists():
     fontcss += ''.join("@font-face{font-family:'%s';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0030-0039,U+20AC,U+0025}\n"
                        % (fam, base64.b64encode(NUM.read_bytes()).decode()) for fam in ('Bricolage Grotesque',))
 css = fontcss + (SRC / 'style.css').read_text()
+css += '\n.o3{background-image:url(assets/objets.webp?v=%s);background-size:%d%% %d%%}\n' % (OBJV['v'], OBJV['c'] * 100, OBJV['l'] * 100)
 pc = (SRC / 'paper.css').read_text()
 pc = re.sub(r'(-?\d*\.?\d+)px', lambda m: ('%g' % round(float(m.group(1)) * 3, 2)) + 'px', pc)
 # Retouches design par zone d'écran (un fichier par zone, chargé après style.css)
@@ -186,7 +188,7 @@ USED_JS = set(re.findall(r'[\w-]+', js))
 _n0 = len(css)
 css = _min(_strip(css)) if __import__("os").environ.get("NOPURGE") else _min(_kf(_purge(_strip(css))))
 print(f'CSS : {_n0 // 1024} Ko -> {len(css) // 1024} Ko')
-shell = (SRC / 'shell.html').read_text()
+shell = (SRC / 'shell.html').read_text().replace('__OBJV__', OBJV['v'])
 out = ROOT / 'index.html'
 out.write_text(shell.replace('/*CSS*/', css).replace('/*JS*/', js))
 print(f'OK -> {out} ({out.stat().st_size // 1024} Ko)')

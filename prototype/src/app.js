@@ -562,7 +562,7 @@ async function addFiles(files) {
   addPages(out);
   if (out.length > 1) toast(`${out.length} pages ajoutées`);
 }
-const noEngine = () => `<div class="sh-ic">${I('sparkles', 24, '#6A3DFF', 2.2)}</div><h3>L'IA n'est pas encore branchée ici</h3><p>Sur ce site, le moteur d'analyse n'est pas encore installé. La vraie analyse de tes pages marche dans le lien Claude de C-Plié.</p><p class="small">Tu peux voir à quoi ressemble une analyse avec un courrier d'exemple (fictif).</p><button class="btn" data-act="importdemo">Voir un exemple d'analyse</button><button class="btn ghost" data-act="close">OK</button>`;
+const noEngine = () => `${shOb('diamant')}<h3>L'IA n'est pas encore branchée ici</h3><p>Sur ce site, le moteur d'analyse n'est pas encore installé. La vraie analyse de tes pages marche dans le lien Claude de C-Plié.</p><p class="small">Tu peux voir à quoi ressemble une analyse avec un courrier d'exemple (fictif).</p><button class="btn" data-act="importdemo">Voir un exemple d'analyse</button><button class="btn ghost" data-act="close">OK</button>`;
 
 function flashcode(n = 21) {
   const r = rnd(42); let o = '';
@@ -728,7 +728,7 @@ const unlocked = () => S.premium || S.freeUsed === S.doc;
 /* ---------- Conversion : paywall honnête + célébration ----------
    Contexte : S.after === 'dossier' → vrai courrier (V.reel) ; 'stay' → depuis le profil ; sinon courriers de démo. */
 const PW = {
-  fr: { feat: [['Courriers illimités', 'Tous tes papiers, sans limite'], ['E-mails décodés', ''], ['Anti-arnaque', 'Faux courriers et pièges repérés'], ['Frais cachés', 'Je repère les frais en trop'], ['Rappels des dates', ''], ['Lettres prêtes', '']], day: 'Soit 0,16 € par jour', roiL: 'rentabilisé', demo: 'Démo : aucun paiement réel', ready: 'Ta solution est prête', ev: 'évités sur ce courrier', rec: 'à récupérer', eco: 'économisés', time: 'de paperasse en moins', forP: p => `pour ${p}`, free0: 'offert', giftT: 'Ton 1er courrier est offert', giftS: 'Lettre, e-mail et étapes : tout est débloqué, sans payer.', useFree: 'Débloquer gratuitement', after: 'Ensuite : 1,99 € par courrier ou 4,99 €/mois.', goPrem: 'Passer à Premium · 4,99 €/mois', exNote: 'Exemple fictif : ton courrier offert reste disponible.', m: 'Premium', mS: 'Tous tes courriers', u: 'Ce courrier', uS: 'Paiement unique', reco: 'Recommandé', month: '/mois', incM: ['Solutions et lettres pour tous tes courriers', 'Rappels avant chaque date limite', 'Je vérifie chaque nouveau courrier'], incU: ['La solution de ce courrier', 'Lettre et e-mail prêts à envoyer', 'Les étapes, dans l\'ordre'], payM: 'Passer à Premium · 4,99 €/mois', payU: 'Débloquer ce courrier · 1,99 €', foot: 'Sans engagement. Tu arrêtes quand tu veux, depuis ton profil.', footU: 'Paiement unique, aucun abonnement.', premT: 'C-Plié Premium', premS: 'Tous tes courriers réglés, sans stress.', plie: 'C\'est plié !', unl: 'Ta solution est débloquée', welP: 'Bienvenue dans Premium', won: 'de gagnés', remind: 'Rappels activés', skip: 'Touche pour continuer' },
+  fr: { feat: [['Tous tes courriers, sans limite', ''], ['E-mails décodés', ''], ['Je repère les pièges', ''], ['Je repère les frais en trop', ''], ['Rappels des dates', ''], ['Ta lettre toute prête', '']], day: 'Soit 0,16 € par jour', roiL: 'rentabilisé', demo: 'Démo : aucun paiement réel', ready: 'Ta solution est prête', ev: 'évités sur ce courrier', rec: 'à récupérer', eco: 'économisés', time: 'de paperasse en moins', forP: p => `pour ${p}`, free0: 'offert', giftT: 'Ton 1er courrier est offert', giftS: 'Lettre, e-mail et étapes : tout est débloqué, sans payer.', useFree: 'Débloquer gratuitement', after: 'Ensuite : 1,99 € par courrier ou 4,99 €/mois.', goPrem: 'Passer à Premium · 4,99 €/mois', exNote: 'Exemple fictif : ton courrier offert reste disponible.', m: 'Premium', mS: 'Tous tes courriers', u: 'Ce courrier', uS: 'Paiement unique', reco: 'Recommandé', month: '/mois', incM: ['Solutions et lettres pour tous tes courriers', 'Rappels avant chaque date limite', 'Je vérifie chaque nouveau courrier'], incU: ['La solution de ce courrier', 'Lettre et e-mail prêts à envoyer', 'Les étapes, dans l\'ordre'], payM: 'Passer à Premium · 4,99 €/mois', payU: 'Débloquer ce courrier · 1,99 €', foot: 'Sans engagement. Tu arrêtes quand tu veux, depuis ton profil.', footU: 'Paiement unique, aucun abonnement.', premT: 'C-Plié Premium', premS: 'Tous tes courriers réglés, sans stress.', plie: 'C\'est plié !', unl: 'Ta solution est débloquée', welP: 'Bienvenue dans Premium', won: 'de gagnés', remind: 'Rappels activés', skip: 'Touche pour continuer' },
   en: { feat: [['Unlimited letters', 'All your paperwork, no limit'], ['E-mails decoded', 'A screenshot is enough'], ['Scam shield', 'Fake letters and traps spotted'], ['Hidden fees', 'I spot charges you don\'t owe'], ['Reminders', 'Before every deadline'], ['Ready replies', 'Letter, e-mail, registered mail']], day: 'Just €0.16 a day', roiL: 'paid back', demo: 'Demo: no real payment', ready: 'Your solution is ready', ev: 'saved on this letter', rec: 'to get back', eco: 'saved', time: 'of paperwork saved', forP: p => `for ${p}`, free0: 'free', giftT: 'Your 1st letter is free', giftS: 'Letter, e-mail and steps: all unlocked, no payment.', useFree: 'Unlock for free', after: 'After that: €1.99 per letter or €4.99/month.', goPrem: 'Go Premium · €4.99/month', exNote: 'Fictional example: your free letter stays available.', m: 'Premium', mS: 'All your letters', u: 'This letter', uS: 'One-off payment', reco: 'Recommended', month: '/month', incM: ['Solutions and letters for all your mail', 'Reminders before every deadline', 'I check every new letter'], incU: ['The solution for this letter', 'Letter and e-mail ready to send', 'The steps, in order'], payM: 'Go Premium · €4.99/month', payU: 'Unlock this letter · €1.99', foot: 'No commitment. Stop anytime from your profile.', footU: 'One-off payment, no subscription.', premT: 'C-Plié Premium', premS: 'All your mail sorted, stress-free.', plie: 'Sorted!', unl: 'Your solution is unlocked', welP: 'Welcome to Premium', won: 'saved', remind: 'Reminders on', skip: 'Tap to continue' },
   ar: { feat: [['رسائل بلا حدود', 'كل أوراقك، بلا حد'], ['بريدك الإلكتروني أيضًا', 'لقطة شاشة تكفي'], ['ضد الاحتيال', 'كشف الرسائل المزيفة والفخاخ'], ['رسوم خفية', 'أكتشف الرسوم غير المستحقة'], ['تذكيرات', 'قبل كل موعد نهائي'], ['ردود جاهزة', 'رسالة، بريد، رسالة مسجلة']], day: 'أي 0,16 € في اليوم', roiL: 'مُسترجَع', demo: 'نسخة تجريبية: لا دفع حقيقي', ready: 'حلّك جاهز', ev: 'تتجنّبها في هذه الرسالة', rec: 'تسترجعها', eco: 'توفّرها', time: 'من الأوراق أقل', forP: p => `مقابل ${p}`, free0: 'مجانًا', giftT: 'رسالتك الأولى مجانية', giftS: 'الرسالة والبريد والخطوات: كل شيء مفتوح بلا دفع.', useFree: 'افتح مجانًا', after: 'بعدها: 1,99 € للرسالة أو 4,99 € شهريًا.', goPrem: 'اشترك في Premium · ‎4,99 € شهريًا', exNote: 'مثال وهمي: رسالتك المجانية تبقى متاحة.', m: 'Premium', mS: 'كل رسائلك', u: 'هذه الرسالة', uS: 'دفعة واحدة', reco: 'مُوصى به', month: ' شهريًا', incM: ['حلول ورسائل لكل بريدك', 'تذكير قبل كل موعد نهائي', 'أتحقق من كل رسالة جديدة'], incU: ['حل هذه الرسالة', 'رسالة وبريد جاهزان للإرسال', 'الخطوات بالترتيب'], payM: 'اشترك في Premium · ‎4,99 € شهريًا', payU: 'افتح هذه الرسالة · ‎1,99 €', foot: 'بلا التزام. توقّف متى شئت من ملفك.', footU: 'دفعة واحدة، بلا اشتراك.', premT: 'C-Plié Premium', premS: 'كل بريدك مُنجَز، بلا توتر.', plie: 'تمّ!', unl: 'تم فتح حلّك', welP: 'مرحبًا بك في Premium', won: 'ربحتها', remind: 'التذكيرات مفعّلة', skip: 'المس للمتابعة' },
   es: { feat: [['Cartas ilimitadas', 'Todos tus papeles, sin límite'], ['E-mails descifrados', 'Basta una captura'], ['Antiestafas', 'Cartas falsas y trampas detectadas'], ['Gastos ocultos', 'Detecto los cargos de más'], ['Recordatorios', 'Antes de cada plazo'], ['Respuestas listas', 'Carta, e-mail, certificado']], day: 'Solo 0,16 € al día', roiL: 'amortizado', demo: 'Demo: ningún pago real', ready: 'Tu solución está lista', ev: 'evitados en esta carta', rec: 'por recuperar', eco: 'ahorrados', time: 'de papeleo menos', forP: p => `por ${p}`, free0: 'gratis', giftT: 'Tu 1.ª carta es gratis', giftS: 'Carta, e-mail y pasos: todo desbloqueado, sin pagar.', useFree: 'Desbloquear gratis', after: 'Después: 1,99 € por carta o 4,99 €/mes.', goPrem: 'Pasar a Premium · 4,99 €/mes', exNote: 'Ejemplo ficticio: tu carta gratis sigue disponible.', m: 'Premium', mS: 'Todas tus cartas', u: 'Esta carta', uS: 'Pago único', reco: 'Recomendado', month: '/mes', incM: ['Soluciones y cartas para todo tu correo', 'Recordatorios antes de cada plazo', 'Reviso cada carta nueva'], incU: ['La solución de esta carta', 'Carta y e-mail listos para enviar', 'Los pasos, en orden'], payM: 'Pasar a Premium · 4,99 €/mes', payU: 'Desbloquear esta carta · 1,99 €', foot: 'Sin compromiso. Paras cuando quieras, desde tu perfil.', footU: 'Pago único, sin suscripción.', premT: 'C-Plié Premium', premS: 'Todo tu correo resuelto, sin estrés.', plie: '¡Listo!', unl: 'Tu solución está desbloqueada', welP: 'Bienvenido a Premium', won: 'ganados', remind: 'Recordatorios activados', skip: 'Toca para seguir' }
@@ -957,12 +957,11 @@ function paywall() {
   const plan = S.plan || 'm', { g, t, sens } = pwGain();
   const what = sens === 'recupere' ? T('rec') : sens === 'economise' ? T('eco') : T('ev');
   const roi = g >= 4 ? Math.floor(g / (plan === 'm' && c !== 'profil' ? 4.99 : 1.99)) : 0;
-  const hero = c === 'profil' ? `<div class="cv-hd">${v8Tile('seal-check', 48, 'so')}<div><h3>${T('premT')}</h3><p>${T('premS')}</p></div></div>`
+  const hero = c === 'profil' ? `<div class="cv-hd">${ob('diamant', 84)}<div><h3>${T('premT')}</h3><p>${T('premS')}</p></div></div>`
     : g ? `<div class="cv-win v8w"><span class="gl" aria-hidden="true"><i></i><i></i></span>${v8Letter('−' + pwEur(g).replace(' €', '&nbsp;€'), T('plie') || 'Prête')}<small class="cv-k">${T('ready')}</small><div class="cv-big" dir="ltr"><b data-cvc="${g}">${pwEur(g)}</b></div><p class="cv-what">${what} <span class="cv-for">${T('forP')(free ? `<em dir="ltr">0 €</em>` : plan === 'm' ? '4,99 €' : '1,99 €')}</span></p>${!free && roi >= 2 ? `<span class="cv-roi">${T('roiL')} <b dir="ltr">×${roi}</b></span>` : ''}</div>`
     : `<div class="cv-win v8w"><span class="gl" aria-hidden="true"><i></i><i></i></span>${v8Letter('', '')}<small class="cv-k">${T('ready')}</small>${t ? `<div class="cv-big t" dir="ltr"><b>≈ ${dur(t)}</b></div><p class="cv-what">${T('time')}</p>` : `<div class="cv-big t" dir="auto"><b>${T('plie')}</b></div><p class="cv-what">${T('incU')[1]}</p>`}</div>`;
   const inc = (plan === 'm' || free ? T('incM') : T('incU'));
-  const FI = ['file-text', 'envelope-simple', 'shield-check', 'receipt', 'bell-ringing', 'paper-plane-tilt'];
-  const feats = () => `<ul class="cv-feat">${T('feat').map(([b], i) => `<li style="--i:${i}"><span class="v8f-ic" aria-hidden="true">${PH(FI[i], 21, true)}</span><span>${b}</span></li>`).join('')}</ul>`;
+  const feats = () => `<ul class="cv-feat">${[[0, 'pile'], [3, 'aides'], [2, 'bouclier'], [5, 'avion']].map(([k, o], i) => `<li style="--i:${i}">${ob(o, 46)}<span>${T('feat')[k][0]}</span></li>`).join('')}</ul>`;
   const list = l => `<ul class="cv-inc">${l.map((x, i) => `<li style="--i:${i}"><i>${I('check', 12, 'currentColor', 3.2)}</i>${x}</li>`).join('')}</ul>`;
   const plans = `<div class="pw-plans cv-plans" role="radiogroup" aria-label="Formule">
       <button role="radio" aria-checked="${plan === 'm'}" class="pw-plan ${plan === 'm' ? 'on' : ''}" data-act="plan" data-p="m"><span class="pp-badge">${T('reco')}</span><b>${T('m')}</b><span class="pp-price" dir="ltr">4,99 €<small>${T('month')}</small></span><small>${T('day')}</small><i class="cv-rd"></i></button>
@@ -1421,7 +1420,7 @@ function openAnswer(x) { // depuis la fiche : la réponse toute prête, en un to
   const r = repGet(x.id), live = S.real && S.real.dosId === x.id && S.real.data && !(S.real.dossier && S.real.dossier.rel);
   if (!live && r) { realFree(); S.real = { data: r.data, lang: r.lang || 'fr', demo: r.demo || undefined, dosId: x.id, dosH: x.h || '', pages: [], seen: true, paid: !!r.paid, pid: r.pid, solSaved: r.dossier && r.dossier.sol, dossier: r.dossier && (r.dossier.sol || r.dossier.cur) ? { ...r.dossier, err: null, busy: false } : null }; }
   else if (live && r && r.dossier && r.dossier.sol && !S.real.dossier) S.real.dossier = { ...r.dossier, err: null, busy: false };
-  else if (!live) return sheet(`<div class="sh-ic">${I('scan-line', 24, '#6A3DFF', 2.2)}</div><h3>Tu as encore ce courrier ?</h3><p>Il date d'avant la mise à jour : seule sa fiche était gardée.</p><button class="btn" data-act="close" data-go="scan">${I('camera', 19, '#fff', 2.2)}Oui, je le rescanne</button><button class="btn ghost" data-dosact="nodoc">Non, je continue sans</button><p class="small">Sans le courrier, l'IA part de ta fiche et te pose plus de questions.</p>`);
+  else if (!live) return sheet(`${shOb('autre')}<h3>Tu as encore ce courrier ?</h3><p>Il date d'avant la mise à jour : seule sa fiche était gardée.</p><button class="btn" data-act="close" data-go="scan">${I('camera', 19, '#fff', 2.2)}Oui, je le rescanne</button><button class="btn ghost" data-dosact="nodoc">Non, je continue sans</button><p class="small">Sans le courrier, l'IA part de ta fiche et te pose plus de questions.</p>`);
   const R0 = S.real; if (!R0.pages.length && (x.doc || x.demo)) docPages(x).then(P => { if (S.real !== R0 || !P.length) return; R0.pages = P.map(p => ({ blob: p.blob, quad: p.quad || undefined, url: URL.createObjectURL(p.blob) })); if (S.screen === 'reel') rerender(); });
   const R = S.real; if (R.dossier && (R.dossier.sol || R.dossier.cur || R.dossier.busy)) return go('dossier', 1);
   return S.premium || R.paid ? openDossier() : go('reel', 1);
@@ -1481,7 +1480,7 @@ function relCard(x) { // fiche : ce qui se passe après l'envoi
   const T = rien ? 'Pas de nouvelles, bonne nouvelle' : due ? (i.a === 'recours' ? 'Toujours rien : on passe à la suite' : `${org} n'a pas répondu ?`) : 'On attend leur réponse';
   const P = rien ? esc(i.c || 'Tu n\'as rien à relancer. S\'ils t\'écrivent, scanne leur courrier.') : due ? (i.a === 'recours' ? (!i.n && i.c ? esc(i.c) : 'Je prépare l\'étape d\'après, à partir de tout ce que tu as déjà envoyé.') : 'Ta relance est prête. Il ne reste qu\'à la relire et l\'envoyer.') : `Rien reçu d'ici là ? ${i.a === 'recours' ? 'Je préparerai l\'étape d\'après.' : 'Ta relance t\'attendra ici, déjà écrite.'}`;
   return `<div class="rw ${due && !rien ? 'due' : ''}">
-    <div class="rw-h"><i>${I(rien ? 'shield-check' : due ? 'send' : 'hourglass', 20, '#fff', 2.2)}</i><div><b dir="auto">${T}</b><p dir="auto">${P}</p></div></div>
+    <div class="rw-h">${ob(rien ? 'bouclier' : due ? 'avion' : 'sablier', 62)}<div><b dir="auto">${T}</b><p dir="auto">${P}</p></div></div>
     ${rien ? '' : `<div class="rw-t" style="--p:${(p * 100).toFixed(1)}%"><span class="rw-bar"><i></i></span><div><span><small>${i.n ? 'Relance partie' : 'Envoyée'}</small><b>${fmtS(i.from)}</b></span><span><small>${due ? 'Prête depuis' : i.a === 'recours' ? 'La suite' : 'Relance'}</small><b>${fmtS(i.date)}</b></span></div></div>`}
     ${rien ? '' : due ? `<button class="btn" data-dosact="relance">${I(i.a === 'recours' ? 'sparkles' : 'send', 19, '#fff', 2.2)}${i.a === 'recours' ? 'Préparer la suite' : 'Voir ma relance'}</button>` : `<button class="btn ghost" data-dosact="relcal">${I('bell-ring', 18, 'currentColor', 2.2)}Me le rappeler</button>`}
     <div class="rw-l">${rien ? '' : due ? '<button data-dosact="relplus">Attendre encore</button>' : `<button data-dosact="relance">${i.a === 'recours' ? 'Ne pas attendre' : 'Relancer maintenant'}</button>`}<button data-dosact="fin">C'est réglé</button></div>
@@ -1606,6 +1605,29 @@ function dosRow(x, v8) {
   const t = String(x.titre || x.type || 'Courrier'), m = String(x.montant || ''), bits = [m && !t.replace(/\s/g, '').includes(m.replace(/\s/g, '').replace(/,00/, '')) ? esc(nbsp(m)) : '', x.nb > 1 ? x.nb + ' courriers' : '', x.st === 'ready' ? 'réponse prête' : ''].filter(Boolean);
   return `<button class="row dz-row ${x.st}" data-dos="${esc(x.id)}">${v8 ? dosTile(x) : dosBadge(x)}<span class="rt"><b dir="auto">${esc(nbsp(t))}</b><small><em dir="auto">${dosOrg(x)}</em>${bits.length ? ' · ' + bits.join(' · ') : ''}</small></span>${dosPill(x)}</button>`;
 }
+/* ---------- La « feuille pliée » : le cadre d'un courrier, partout le même ----------
+   Un objet 3D (le thème), un titre jamais coupé, un état en mots simples. Le coin plié a la couleur de l'état. */
+const FIN_MOT = /[\s,;:(–—-]+(?:l[ea]s?|d[eu]s?|du|à|au|aux|et|ou|en|un|une|pour|par|sur|avec|chez|que|qui|ta|ton|tes|sa|son|ses|leur|n°)?$/i;
+const net = (t, n) => { t = String(t || '').replace(/\s*(?:…|\.\.\.)\s*$/, '').trim(); if (t.length > n) { t = t.slice(0, n + 1); t = t.slice(0, Math.max(t.lastIndexOf(' '), 12)); } for (let i = 0; i < 4 && FIN_MOT.test(t); i++) t = t.replace(FIN_MOT, ''); return t || 'Courrier'; };
+const orgCourt = o => { let t = String(o || '').replace(/\s*\([^)]*\)?\s*/g, ' ').split(/\s*[,·–—]\s*/)[0].trim(); if (t.length > 26) t = t.replace(/^(?:le|la|les|l')\s*/i, ''); if (t.length > 26) { const i = t.slice(10).search(/\s(?:d[eu]s?|du|d')[\s']?/i); if (i >= 0) t = t.slice(0, i + 10); } t = net(t, 30); return t[0].toUpperCase() + t.slice(1); };
+function etatOf(x) { // [couleur, phrase]
+  if (affWait(x)) { const i = relInfo(x); return i.a === 'rien' ? ['v', 'Rien à faire, on attend'] : i.left <= 0 ? ['a', 'Relance prête à partir'] : ['v', 'On attend leur réponse']; }
+  if (x.st === 'done') return ['m', 'C\'est plié'];
+  const n = dosLeft(x), d = dosDate(x), c = n == null ? 'v' : n <= 7 ? 'r' : n <= 30 ? 'a' : 'v';
+  const q = n == null ? '' : n < 0 ? 'Date dépassée' : n === 0 ? 'À faire aujourd\'hui' : n === 1 ? 'À faire demain' : n <= 7 ? `Plus que ${n} jours` : `Avant le ${fmtS(d)}`;
+  return [c, x.st === 'ready' ? (c === 'r' ? q : 'Réponse prête à envoyer') : q || 'À regarder'];
+}
+const E_C = { v: 'e-v', a: 'e-a', r: 'e-r', m: 'e-m' }; // violet en cours, orange bientôt, rouge urgent, menthe plié
+// o : { at, ob, t, s, e: [couleur, phrase], g (gain déjà écrit), k, q, sw, cls }
+const feuillet = o => `<div class="fr ${o.sw ? 'sw' : ''}" ${o.k ? `data-k="${esc(o.k)}"` : ''} ${o.q ? `data-q="${esc(o.q.toLowerCase())}"` : ''}>${o.sw ? `<div class="bg">${I('check', 20, 'currentColor', 3)}C'est plié</div>` : ''}
+  <button class="fe fg ${E_C[o.e[0]]} ${o.cls || ''}" ${o.at}><span class="fe-o">${ob(o.ob, 68)}</span><span class="fe-t"><b dir="auto">${o.t}</b>${o.s ? `<small dir="auto">${o.s}</small>` : ''}<span class="fe-b"><span class="fe-e">${o.e[0] === 'm' ? I('check', 13, 'currentColor', 3.4) : '<i></i>'}${o.e[1]}</span>${o.g ? `<span class="fe-g">${o.g}</span>` : ''}</span></span><span class="fe-f" aria-hidden="true">${o.e[0] === 'm' ? I('check', 11, '#fff', 4) : ''}</span></button></div>`;
+const gainTxt = (g, sens) => +g > 0 ? `<b>${v8Eur(+g < 100 ? +g : Math.round(+g))}</b><small>${sens === 'recupere' || sens === 'recevoir' ? 'pour toi' : 'en moins'}</small>` : ''; // jamais de signe : « 12 € en moins », « 46 € pour toi »
+const catX = x => catOf([x.org, x.type, x.titre].join(' '))[0];
+const feuilletX = (x, o = {}) => feuillet({ at: `data-dos="${esc(x.id)}"`, ob: catX(x), t: esc(nbsp(net(x.titre || x.type || 'Courrier', 52))), s: esc(orgCourt(x.org)) + (x.nb > 1 ? ` · ${x.nb} courriers` : ''), e: etatOf(x), g: gainTxt(x.gain, x.sens), q: [x.titre, x.org, x.type, catOf([x.org, x.type, x.titre].join(' '))[1]].join(' '), ...o });
+// Exemples fictifs : ce que l'analyse de l'exemple montre, en une phrase
+const EX_TXT = { recouv: ['Lettre de dette', '69 €', 'à ne pas payer', 'dette'], amende: ['Amende radar', '45 €', 'au lieu de 180 €', 'voiture'], caf: ['Dette Caf', '487 €', 'à contester', 'aides'], impots: ['Avis d\'impôt', '214 €', 'à récupérer', 'impots'] };
+const exCarte = k => { const T = EX_TXT[k], ex = dosGet('ex-' + k), e = ex && ex.st !== 'todo' ? etatOf(ex) : null;
+  return `<button class="fe xe ${E_C[e ? e[0] : 'v']}" data-open="${k}"><span class="fe-o">${ob(T[3], 104)}</span><b>${T[0]}</b>${e ? `<span class="fe-e">${e[0] === 'm' ? I('check', 13, 'currentColor', 3.4) : '<i></i>'}${e[1]}</span>` : `<span class="xe-g"><strong>${nbsp(T[1])}</strong> ${nbsp(T[2])}</span>`}<span class="fe-f" aria-hidden="true">${e && e[0] === 'm' ? I('check', 11, '#fff', 4) : ''}</span></button>`; };
 const exTag = '<span class="dz-ex">Exemples fictifs</span>';
 /* Compteur « trouvé pour toi » : monte depuis la dernière valeur vue (effet « ça grimpe ») */
 function dosRoll() {
@@ -1623,7 +1645,7 @@ function dosBellSheet() {
   const L = dosSoon(), W = S.reminders ? relDue() : [], n = L.length + W.length;
   if (!n) return toast(S.reminders ? 'Rien d\'urgent dans les 7 prochains jours' : 'Rappels désactivés (Profil)', false);
   const row = (x, sub, pill) => `<button class="dz-sl" data-dos="${esc(x.id)}">${dosTile(x, 42)}<span><b dir="auto">${esc(x.titre || x.type || 'Courrier')}</b><small>${dosOrg(x)}${sub ? ' · ' + sub : ''}</small></span>${pill}</button>`;
-  sheet(`<div class="sh-ic amber">${I('bell-ring', 24, '#9A5B00', 2.2)}</div><h3>${!L.length ? (W.length === 1 ? 'Une relance est prête' : W.length + ' relances sont prêtes') : n === 1 ? 'Une date approche' : n + ' choses à faire'}</h3>
+  sheet(`${shOb('cloche')}<h3>${!L.length ? (W.length === 1 ? 'Une relance est prête' : W.length + ' relances sont prêtes') : n === 1 ? 'Une date approche' : n + ' choses à faire'}</h3>
     <div class="dz-sheetlist">${L.map(x => row(x, fmtS(dosDate(x)), `<span class="pill ${leftC(dosLeft(x))}">${leftTxt(dosLeft(x))}</span>`)).join('')}${W.map(x => row(x, '', '<span class="pill u-amber">À relancer</span>')).join('')}</div>
     <p class="small">Rappel affiché dans l'appli (pas de notification sur le téléphone pour l'instant).</p>`);
 }
@@ -1632,28 +1654,30 @@ function affNow(x) { // « Maintenant » : une phrase, une action
   const d = dosDate(x), av = d && dosLeft(x) >= 0 ? ` avant le ${fmtS(d)}` : '', next = (x.plan || []).find(p => !p.ok);
   if (x.st === 'done') return ['circle-check', 'C\'est réglé', 'Rien à faire. Si un nouveau courrier arrive, scanne-le : l\'affaire reprendra ici.'];
   if (x.st === 'ready') return next ? ['route', next.t, next.q || 'Prochaine étape de ton plan'] : ['send', `Envoie ta réponse${av}`, x.verdict || ''];
-  return ['sparkles', `Choisis ta réponse${av}`, 'Le courrier est analysé. Il reste à préparer ta solution.'];
+  return ['sparkles', `Choisis ta réponse${av}`, ansState(x) ? 'Je t\'ai expliqué le courrier. Il reste à choisir ta solution.' : 'Je n\'ai plus la photo de ce courrier. Reprends-la, et je prépare ta réponse.'];
 }
 V.fiche = () => {
   const x0 = dosGet(S.dosId);
   if (!x0) return `<section class="screen light acc acc-fiche">${hdr('Mon courrier')}<div class="scroll pad"><div class="ac-empty">${I('info', 20, 'currentColor', 2)}<span>Ce courrier a été effacé.</span></div></div></section>`;
   const L = affOf(x0), x = dosHeads().find(h => affKey(h) === affKey(x0)) || x0, multi = L.length > 1; S.dosId = x.id;
-  const n = dosLeft(x), d = dosDate(x), an = ansState(x);
+  const n = dosLeft(x), d = dosDate(x), an = ansState(x), et = etatOf(x);
   const gain = +x.gain > 0 ? fmtE(+x.gain) : '', gw = x.sens === 'recupere' ? 'à récupérer' : x.sens === 'economise' ? 'à économiser' : 'à ne pas payer';
   const fact = (k, v, cls = '') => `<div class="fz-f ${cls}"><small>${k}</small><b dir="auto">${v}</b></div>`, [ic, t, p] = affNow(x), plan = x.st !== 'done' ? x.plan || [] : [];
   const ev = L.flatMap(y => [[affDay(y), 'file-text', y.titre || y.type || 'Courrier', y.suite && y.suite.n, dosOrg(y)], y.sentAt ? [y.sentAt.slice(0, 10), 'send', 'Ta réponse est partie', y.verdict, 'Toi', 1] : null, y.rel ? [y.rel.at.slice(0, 10), 'send', y.rel.n > 1 ? 'Ta dernière lettre est partie' : 'Ta relance est partie', '', 'Toi', 1] : null]).filter(Boolean);
   const others = x.demo ? [] : dosHeads().filter(h => affKey(h) !== affKey(x)), canKeep = !x.demo && !x.doc && S.real && S.real.dosId === x.id && (S.real.pages || []).length;
-  const ansBtn = `${I(an === 'sol' ? 'file-text' : an ? 'sparkles' : 'camera', 19, 'currentColor', 2.2)}${an === 'sol' ? (x.st === 'done' ? 'Revoir ma réponse' : 'Ouvrir ma réponse') : an ? (x.st === 'done' ? 'Revoir l\'analyse' : 'Préparer ma réponse') : 'Retrouver ma réponse'}`;
+  const ansBtn = `${I(an === 'sol' ? 'file-text' : an ? 'sparkles' : 'camera', 19, 'currentColor', 2.2)}${an === 'sol' ? (x.st === 'done' ? 'Revoir ma réponse' : 'Ouvrir ma réponse') : an ? (x.st === 'done' ? 'Revoir l\'analyse' : 'Préparer ma réponse') : 'Reprendre en photo'}`;
   return `
 <section class="screen light acc acc-fiche v3h v8">
   <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
   ${hdr(multi ? 'Mon affaire' : x.demo ? 'Exemple' : 'Mon courrier')}
   <div class="scroll pad">
     ${x.demo ? '<span class="dz-ex fz-ex">Exemple fictif</span>' : ''}
-    <div class="fz-head">${dosTile(x, 48)}<div><b dir="auto">${dosOrg(x)}</b><small dir="auto">${multi ? `${L.length} courriers · depuis le ${dayFR(affDay(L[0]))}` : `${esc(x.type || 'Courrier')} · ajouté le ${fmtS(new Date(x.at))}`}</small></div></div>
-    <h1 class="fz-h1" dir="auto">${esc(nbsp(x.titre || x.type || 'Courrier'))}</h1>
+    <div class="fe fz-s ${E_C[et[0]]}"><span class="fe-o">${ob(catX(x), 92)}</span>
+      <p class="fz-o" dir="auto"><b>${esc(orgCourt(x.org))}</b>${multi ? `${L.length} courriers · depuis le ${dayFR(affDay(L[0]))}` : `Ajouté le ${fmtS(new Date(x.at))}`}</p>
+      <h1 class="fz-h1" dir="auto">${esc(nbsp(x.titre || x.type || 'Courrier'))}</h1>
+      <span class="fe-e">${et[0] === 'm' ? I('check', 14, 'currentColor', 3.4) : '<i></i>'}${et[1]}</span><span class="fe-f" aria-hidden="true">${et[0] === 'm' ? I('check', 13, '#fff', 4) : ''}</span></div>
     <div class="fz-seg" role="radiogroup" aria-label="Où en es-tu ?" style="--i:${['todo', 'ready', 'done'].indexOf(x.st)}"><i class="fz-thumb" aria-hidden="true"></i>${Object.entries(DOS_ST).map(([k, v]) => `<button role="radio" aria-checked="${x.st === k}" class="${x.st === k ? 'on' : ''}" data-dosact="st" data-v="${k}">${k === 'done' ? I('check', 14, 'currentColor', 3) : ''}${k === 'done' && affWait(x) ? 'Envoyé' : v[0]}</button>`).join('')}</div>
-    ${affWait(x) ? relCard(x) : `<div class="rw" data-dosact="answer"><div class="rw-h"><i>${I(ic, 20, '#fff', 2.2)}</i><div>${x.st === 'done' ? '' : '<small>Maintenant</small>'}<b dir="auto">${esc(t)}</b>${p ? `<p dir="auto">${esc(p)}</p>` : ''}</div></div>
+    ${affWait(x) ? relCard(x) : `<div class="rw" data-dosact="answer"><div class="rw-h">${ob(x.st === 'done' ? 'plie' : x.st === 'ready' ? 'avion' : 'dossier', 62)}<div>${x.st === 'done' ? '' : '<small>Maintenant</small>'}<b dir="auto">${esc(t)}</b>${p ? `<p dir="auto">${esc(p)}</p>` : ''}</div></div>
       <button class="btn ${x.st === 'done' ? 'ghost' : ''}" data-dosact="answer">${ansBtn}</button></div>`}
     ${affWait(x) ? `<div class="fz-act"><button class="btn ghost" data-dosact="answer">${ansBtn}</button></div>` : ''}
     ${plan.length ? `<h2 class="fz-h2">Ton plan<small>${plan.filter(q => q.ok).length}/${plan.length}</small></h2><div class="fz-plan">${plan.map((q, i) => `<button role="checkbox" aria-checked="${!!q.ok}" class="${q.ok ? 'on' : ''}" data-dosact="step" data-v="${i}"><i>${I('check', 13, 'currentColor', 3.4)}</i><span><b dir="auto">${esc(q.t)}</b>${q.q ? `<small dir="auto">${esc(q.q)}</small>` : ''}</span></button>`).join('')}</div>` : ''}
@@ -1708,18 +1732,13 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
     case 'linkask': return sheet(`<h3>Il va avec quelle affaire ?</h3><div class="dz-sheetlist">${dosHeads().filter(h => affKey(h) !== affKey(x)).slice(0, 8).map(h => `<button class="dz-sl" data-dosact="linkok" data-v="${esc(affKey(h))}">${dosTile(h, 42)}<span><b dir="auto">${esc(h.titre || h.type || 'Courrier')}</b><small>${dosOrg(h)}</small></span></button>`).join('')}</div>`);
     case 'linkok': { if (!x) return; dosPut(dosAll().map(z => z.id === x.id ? { ...z, aff: ds.v } : z)); closeSheet(); toast('Courrier relié'); return rerender(); }
     case 'live': { const D = S.real && S.real.dossier; return go(D && (D.sol || D.cur || D.busy) ? 'dossier' : 'reel', 1); }
-    case 'del': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>${affOf(x).length > 1 ? 'Retirer cette affaire' : 'Retirer ce courrier'} ?</h3><p>${affOf(x).length > 1 ? `Les résumés de ses ${affOf(x).length} courriers seront effacés` : 'Son résumé sera effacé'} de ce téléphone. Le vrai courrier n'est pas touché.</p><button class="btn" data-dosact="delok">Retirer</button><button class="btn ghost" data-act="close">Garder</button>`);
+    case 'del': return sheet(`${shOb('corbeille')}<h3>${affOf(x).length > 1 ? 'Retirer cette affaire' : 'Retirer ce courrier'} ?</h3><p>${affOf(x).length > 1 ? `Les résumés de ses ${affOf(x).length} courriers seront effacés` : 'Son résumé sera effacé'} de ce téléphone. Le vrai courrier n'est pas touché.</p><button class="btn" data-dosact="delok">Retirer</button><button class="btn ghost" data-act="close">Garder</button>`);
     case 'delok': { const o = repAll(), I2 = affOf(x || {}).map(y => y.id); I2.forEach(i => delete o[i]); repPut(o); docDel(I2); if (x && x.demo) exPut(exAll().filter(y => y.id !== x.id)); } dosPut(dosAll().filter(y => affKey(y) !== affKey(x || {}))); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
-    case 'clearask': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>Tout effacer ?</h3><p>${dosAll().length > 1 ? `Les résumés de tes ${dosAll().length} courriers seront effacés` : 'Le résumé de ton courrier sera effacé'} de ce téléphone. Impossible d'annuler.</p><button class="btn" data-dosact="clear">Tout effacer</button><button class="btn ghost" data-act="close">Annuler</button>`);
+    case 'clearask': return sheet(`${shOb('corbeille')}<h3>Tout effacer ?</h3><p>${dosAll().length > 1 ? `Les résumés de tes ${dosAll().length} courriers seront effacés` : 'Le résumé de ton courrier sera effacé'} de ce téléphone. Impossible d'annuler.</p><button class="btn" data-dosact="clear">Tout effacer</button><button class="btn ghost" data-act="close">Annuler</button>`);
     case 'clear': try { localStorage.removeItem(DOS_K); localStorage.removeItem(REP_K); localStorage.removeItem(EX_K); docDB('readwrite', st => st.clear()); localStorage.removeItem('cplie-vu'); } catch (e) {} if (S.real) S.real.dosId = null; closeSheet(); toast('Tout est effacé de ce téléphone'); return rerender();
   }
 });
 
-/* Pile de pièces menthe (dessin), une seule pièce tant que rien n'est trouvé */
-const htCoins = full => { const c = y => `<path d="M7 ${y}v6c0 4 8.5 7 19 7s19-3 19-7v-6z" fill="url(#htc2)"/><ellipse cx="26" cy="${y}" rx="19" ry="7" fill="url(#htc1)"/><ellipse cx="26" cy="${y}" rx="14" ry="4.7" fill="none" stroke="#fff" stroke-opacity=".45"/>`;
-  return `<svg class="ht-o ht-coins" viewBox="0 0 64 64" width="62" height="62" aria-hidden="true"><defs><linearGradient id="htc1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#C9FFE9"/><stop offset=".45" stop-color="#4BEFB3"/><stop offset="1" stop-color="#12B884"/></linearGradient><linearGradient id="htc2"><stop stop-color="#0B8E69"/><stop offset=".4" stop-color="#2FD69E"/><stop offset="1" stop-color="#077054"/></linearGradient></defs>
-  ${full ? `<g class="ht-c1">${c(50)}</g><g class="ht-c2">${c(41)}</g><g class="ht-c3">${c(32)}</g>` : `<g class="ht-c1">${c(50)}</g>`}
-  <g class="ht-c4"><circle cx="43.5" cy="${full ? 22 : 34}" r="18" fill="#077054"/><circle cx="41.5" cy="${full ? 21 : 33}" r="18" fill="url(#htc1)"/><circle cx="41.5" cy="${full ? 21 : 33}" r="13.8" fill="none" stroke="#fff" stroke-opacity=".5"/><path transform="translate(${full ? '32 11' : '32 23'}) scale(.82)" d="M17.5 6.2A7 7 0 0 0 7 12a7 7 0 0 0 10.5 5.8M4 10.3h9M4 13.7h8" fill="none" stroke="#04543E" stroke-width="2.7" stroke-linecap="round"/></g></svg>`; };
 const instBtn = () => INSTALL ? `<button class="inst-chip in" data-act="install">${I('download', 15, 'currentColor', 2.4)}<span>Installer</span></button>` : '';
 V.accueil = () => {
   const mine = dosSort(dosHeads()), todo = mine.filter(x => x.st !== 'done'), soon = dosSoon().concat(S.reminders ? relDue() : []), total = dosTotal();
@@ -1728,33 +1747,32 @@ V.accueil = () => {
   const sub = mine.length ? (nTo ? (late && !todo.length ? (late === 1 ? 'Une relance est prête à partir.' : late + ' relances sont prêtes à partir.') : `${nTo === 1 ? 'Un courrier attend' : nTo + ' courriers attendent'} une action.`) : 'Tout est plié. Bravo !')
     : 'Prends ton premier courrier en photo.';
   setTimeout(dosRoll, 0); // compteur animé, une fois l'écran inséré
-  const done = mine.filter(x => x.st === 'done').length;
+  const done = mine.filter(x => x.st === 'done' && !affWait(x)).length;
   // Tableau de bord : 2 tuiles (trouvé pour toi + prochaine échéance réelle), puis le scanner. Sans vrai courrier : scanner d'abord, compteur vide ensuite.
   let tiles = '';
   if (mine.length) {
     // Deux tuiles jumelles : même gabarit (titre, valeur, détail à gauche, objet à droite). Rien n'est jamais coupé.
-    const court = t => String(t || 'Courrier').split(/\s*(?:[:(–—]|\s-\s)/)[0].trim() || 'Courrier';
     let D;
     if (nW) {
       const [x, i] = nW, n = i.left;
-      D = { cls: '', at: `data-dos="${esc(x.id)}"`, ic: n <= 0 ? 'send' : 'hourglass', k: i.a === 'recours' ? 'La suite' : 'Relance', v: n <= 0 ? '<b class="ht-w">À envoyer</b>' : n === 1 ? '<b class="ht-w">Demain</b>' : `<b>${n}</b><i class="ht-u">jours</i>`, s: esc(court(orgTxt(x))), cal: `<u>${MOIS[i.date.getMonth()].replace('.', '')}</u><b>${i.date.getDate()}</b>` };
+      D = { cls: '', at: `data-dos="${esc(x.id)}"`, ic: n <= 0 ? 'send' : 'hourglass', k: i.a === 'recours' ? 'La suite' : 'Relance', v: n <= 0 ? '<b class="ht-w">À envoyer</b>' : n === 1 ? '<b class="ht-w">Demain</b>' : `<b>${n}</b><i class="ht-u">jours</i>`, s: esc(net(orgCourt(orgTxt(x)), 20)), cal: `<u>${MOIS[i.date.getMonth()].replace('.', '')}</u><b>${i.date.getDate()}</b>` };
     } else if (nxR) {
       const n = dosLeft(nxR), d = dosDate(nxR), a = Math.abs(n);
       D = { cls: n <= 7 ? 'ht-red' : '', at: `data-dos="${esc(nxR.id)}"`, ic: n <= 7 ? 'bell-ring' : 'calendar-days', k: n < 0 ? 'En retard' : 'Échéance',
-        v: n === 0 ? '<b class="ht-w">Aujourd\'hui</b>' : n === 1 ? '<b class="ht-w">Demain</b>' : `<b>${a}</b><i class="ht-u">jour${a > 1 ? 's' : ''}</i>`, s: esc(court(orgTxt(nxR))), cal: `<u>${MOIS[d.getMonth()].replace('.', '')}</u><b>${d.getDate()}</b>` };
+        v: n === 0 ? '<b class="ht-w">Aujourd\'hui</b>' : n === 1 ? '<b class="ht-w">Demain</b>' : `<b>${a}</b><i class="ht-u">jour${a > 1 ? 's' : ''}</i>`, s: esc(net(orgCourt(orgTxt(nxR)), 20)), cal: `<u>${MOIS[d.getMonth()].replace('.', '')}</u><b>${d.getDate()}</b>` };
     } else D = { cls: 'ht-calm', at: 'data-tab="calendrier"', ic: 'calendar-days', k: 'Échéance', v: '<b class="ht-w">Tranquille</b>', s: 'Aucune date', cal: `<u></u><s>${I('check', 25, 'currentColor', 3.4)}</s>` };
-    const tot = total >= 1000 ? Math.floor(total) : total, txt = rlEur(tot, tot % 1 ? 2 : 0), nb = { done: 0, ready: 0, todo: 0 }; mine.forEach(x => nb[x.st]++);
+    const tot = total >= 1000 ? Math.floor(total) : total, txt = rlEur(tot, tot % 1 ? 2 : 0), nb = { done: 0, ready: 0, todo: 0 }; mine.forEach(x => nb[affWait(x) ? 'ready' : x.st]++);
     tiles = `<div class="ht-row"><button class="ht ht-g" data-tab="historique" aria-label="${fmtE(total)} trouvés pour toi">
       <span class="ht-k">${I('sparkles', 15, 'currentColor', 2.2)}Trouvé pour toi</span>
       <span class="ht-v ${txt.length > 5 ? 'ht-long' : ''}" dir="ltr"><b data-dosroll="${tot}">${txt}</b><i>€</i></span>
       <span class="ht-s">${done ? `${done} plié${done > 1 ? 's' : ''} sur ${mine.length}` : `sur ${mine.length} courrier${mine.length > 1 ? 's' : ''}`}<span class="ht-bar" aria-hidden="true">${Object.entries(nb).filter(e => e[1]).map(e => `<i data-s="${e[0]}" style="flex-grow:${e[1]}"></i>`).join('')}</span></span>
-      ${htCoins(total > 0)}
+      <span class="ht-o">${ob('aides', 64)}</span>
     </button><button class="ht ht-d ${D.cls}" ${D.at}>
       <span class="ht-k">${I(D.ic, 15, 'currentColor', 2.2)}${D.k}</span><span class="ht-v">${D.v}</span><span class="ht-s" dir="auto">${D.s}</span>
-      <span class="ht-o ht-cal" aria-hidden="true"><em></em><span>${D.cal}</span></span>
+      <span class="ht-o ht-j" aria-hidden="true">${ob(D.cls === 'ht-red' ? 'jourr' : 'jour', 76)}<span>${D.cal}</span></span>
     </button></div>`;
   }
-  const zero = `<div class="dz-gain zero"><span class="dz-gk"><span class="v3-gk">${CI('trouve', 15, 'contour', 2)}</span>Trouvé pour toi</span><span class="dz-gn" dir="ltr"><b>0</b><i>€</i></span><span class="dz-gs">Ton compteur démarre à ton premier courrier. Frais en trop, aide oubliée, remboursement : je cherche pour toi.</span></div>`;
+  const zero = `<div class="be large">${ob('aides', 76)}<span><b>Trouvé pour toi : 0 €</b><small>Frais en trop, aide oubliée : je cherche dans chaque courrier.</small></span></div>`;
   return `
 <section class="screen light acc acc-home v3h v8">
   <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -1778,9 +1796,9 @@ V.accueil = () => {
     </div>
     ${mine.length ? '' : zero}
     ${mine.length ? `<div class="sec"><h2>Mes courriers</h2><button class="lnk" data-tab="historique">Tout voir</button></div>
-    <div class="card list v8-lst">${mine.slice(0, 3).map(x => dosRow(x, 1)).join('')}</div>` : ''}
+    <div class="fs">${mine.slice(0, 3).map(x => feuilletX(x)).join('')}</div>` : ''}
     <div class="sec"><h2>${mine.length ? 'Pour découvrir' : 'Mes courriers'}</h2>${exTag}</div>
-    <div class="card list dz-exl v8-lst">${dosGet('ex-saisie') ? dosRow(dosGet('ex-saisie'), 1) : ''}${['recouv', 'amende', 'caf', 'impots'].map(k => docRow(k, 1)).join('')}</div>
+    ${dosGet('ex-saisie') ? `<div class="fs">${feuilletX(dosGet('ex-saisie'))}</div>` : ''}<div class="xs">${['recouv', 'amende', 'caf', 'impots'].map(exCarte).join('')}</div>
   </div>
   ${tabbar('accueil')}
 </section>`;
@@ -1798,17 +1816,24 @@ function PH(n, size = 22, grad = false) {
 const dosTile = (x, s = 42) => v8Tile(catOf([x.org, x.type, x.titre].join(' '))[2], s); // l'icône du thème, la même partout
 // Prénom : celui du compte, sinon celui que la personne a écrit. Jamais le nom fictif des exemples.
 const prenom = () => { const n = (ME && ME.name) || (S.prof.nom !== 'Inès Moreau' ? S.prof.nom : ''); return n.trim().split(/\s+/)[0]; };
-const v8Tile = (n, s = 42, cls = '') => `<span class="v8-ti ${cls}" style="--s:${s}px" aria-hidden="true">${cls.includes('so') ? PH(n, Math.round(s * .5)) : PH(n, Math.round(s * .52), true)}</span>`;
+/* Objets 3D C-Plié (brand/objets, rendus avec Blender) : une seule image, un objet par case */
+const OBJ = __OBJ__, OB_OF = { 'hand-coins': 'aides', receipt: 'impots', car: 'voiture', 'envelope-simple': 'dette', lightning: 'energie', house: 'logement', bank: 'banque', heart: 'sante', phone: 'telecom', scales: 'justice', briefcase: 'travail', 'graduation-cap': 'ecole', 'file-text': 'autre', 'seal-check': 'plie', 'calendar-dots': 'calendrier', 'bell-ringing': 'cloche', moon: 'lune', 'text-aa': 'lettres', 'shield-check': 'bouclier', 'arrow-counter-clockwise': 'rejouer', 'download-simple': 'installer', diamond: 'diamant', crown: 'couronne' };
+const ob = (n, s = 64, cls = '') => { const i = Math.max(0, OBJ.n.indexOf(n)), c = OBJ.c, l = OBJ.l; return `<span class="o3 ${cls}" style="--s:${s}px;background-position:${(i % c * 100 / (c - 1)).toFixed(3)}% ${(Math.floor(i / c) * 100 / Math.max(1, l - 1)).toFixed(3)}%" aria-hidden="true"></span>`; };
+const shOb = n => `<div class="sh-ob">${ob(n, 84)}</div>`;
+const v8Tile = (n, s = 42, cls = '') => OB_OF[n] ? ob(OB_OF[n], Math.round(s * 1.24), cls) : `<span class="v8-ti ${cls}" style="--s:${s}px" aria-hidden="true">${cls.includes('so') ? PH(n, Math.round(s * .5)) : PH(n, Math.round(s * .52), true)}</span>`;
 // Thème d'un courrier (l'ordre compte : une relance de dette pour un opérateur reste une dette)
 const CATS = [
   ['aides', 'Aides', 'hand-coins', /\b(caf|apl|allocation|aide au logement|prestation|rsa|msa|france travail|p[ôo]le emploi)\b/i],
   ['impots', 'Impôts', 'receipt', /(imp[ôo]t|dgfip|fiscal|\btaxe)/i],
   ['voiture', 'Voiture', 'car', /(amende|antai|radar|contravention|stationnement|v[ée]hicule|carte grise|fourri[èe]re|permis)/i],
-  ['dette', 'Dettes', 'envelope-simple', /(recouvrement|mise en demeure|huissier|commissaire de justice|cr[ée]ance|impay[ée]|\bdette)/i],
+  ['dette', 'Dettes', 'envelope-simple', /(recouvrement|mise en demeure|\bsaisie|huissier|commissaire de justice|cr[ée]ance|impay[ée]|\bdette)/i],
+  ['justice', 'Justice', 'scales', /(tribunal|justice|\bjuge|jugement|\bpeine|p[ée]nitentiaire|greffe|avocat|audience|procureur|police|gendarmerie)/i],
   ['energie', 'Énergie', 'lightning', /([ée]nergie|[ée]lectricit|\bgaz\b|\bedf\b|engie|r[ée]gularisation)/i],
   ['logement', 'Logement', 'house', /(loyer|\bbail|logement|charges locatives|syndic|habitation|bailleur)/i],
   ['banque', 'Banque', 'bank', /(banque|bancaire|cr[ée]dit|\bpr[êe]t\b|compte courant|frais de tenue)/i],
   ['sante', 'Santé', 'heart', /(sant[ée]|ameli|cpam|mutuelle|h[ôo]pital|m[ée]dical|soins)/i],
+  ['travail', 'Travail', 'briefcase', /(employeur|contrat de travail|licenciement|salaire|urssaf|prud'?hom|formation)/i],
+  ['ecole', 'École', 'graduation-cap', /([ée]cole|coll[èe]ge|lyc[ée]e|universit|cr[èe]che|cantine|bourse|rectorat|scolaire)/i],
   ['telecom', 'Téléphone', 'phone', /(t[ée]l[ée]com|internet|mobile|\bbox\b|op[ée]rateur|forfait)/i],
   ['autre', 'Autres', 'file-text', /$^/]
 ];
@@ -1830,7 +1855,7 @@ function v8Todo() {
   return { demo: true, items: D };
 }
 function v8Done(demo) {
-  if (!demo) return dosHeads().filter(x => x.st === 'done').sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 4)
+  if (!demo) return dosHeads().filter(x => x.st === 'done' && !affWait(x)).sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 4)
     .map(x => ({ real: x, id: x.id, title: esc(x.titre || x.type || 'Courrier'), sub: dosOrg(x), gain: +x.gain > 0 ? +x.gain : 0, plus: x.sens === 'recupere' }));
   return [{ doc: 'impots', title: 'Remboursement d\'impôt', sub: 'Impôts · rien à faire', gain: 214, plus: 1 }]
     .concat(['recouv', 'amende', 'caf'].filter(k => S.sent[k]).map(k => ({ doc: k, title: DOCS[k].short, sub: DOCS[k].org + ' · ' + S.sent[k], gain: 0 })));
@@ -1858,7 +1883,7 @@ function v8Steps(e) {
 const v8Letter = (hl, seal) => `<span class="v8-lt" aria-hidden="true"><span class="b"></span><span class="p"><span class="h"><i></i><em></em></span><span class="l" style="width:70%"></span><span class="l" style="width:88%"></span>${hl ? `<span class="hl"><b>${hl}</b></span>` : '<span class="l" style="width:76%"></span>'}<span class="l" style="width:80%"></span><span class="l" style="width:55%"></span><svg class="sg2" viewBox="0 0 60 20"><path d="M2 14c6-9 9-10 10-6s-2 9 2 7 6-11 9-9-1 8 3 8 5-6 8-6 2 5 5 5 6-3 9-4 6 0 10-1"/></svg></span><span class="seal">${I('check', 11, 'currentColor', 3.4)}${seal}</span></span>`;
 function v8Now(e, demo) {
   const n = e.n, ring = n == null ? 0 : Math.max(.06, Math.min(1, n / 30)), cd = n == null ? 'Sans date' : e.rel ? 'Relance' : n < 0 ? 'En retard' : n === 0 ? 'Jour J' : n === 1 ? 'Demain' : `${n} jours`;
-  const sg = e.real && e.real.sens === 'recupere' ? '+' : '−', hl = e.gain ? `${sg}${v8Eur(e.gain)}` : e.amt || '';
+  const sg = '', hl = e.gain ? `${sg}${v8Eur(e.gain)}` : e.amt || '';
   const title = e.rel ? `Relance ${e.org}` : e.real ? (e.st === 'ready' ? `Ta réponse à ${e.org} est prête` : `Règle ton courrier ${e.org}`) : e.title;
   const sub = e.real ? e.title : e.org;
   return `<div class="v8-nx">
@@ -1872,10 +1897,8 @@ function v8Now(e, demo) {
   </div>`;
 }
 function v8Row(e, swipe) {
-  const up = e.real && e.real.sens === 'recupere', right = e.gain ? `<b class="gg num">${up ? '+' : '−'}${v8Eur(e.gain)}</b><small>${up ? 'à récupérer' : 'en moins'}</small>` : e.amt ? `<b class="am">${e.amt}</b><small>${e.n != null ? leftTxt(e.n) : 'à vérifier'}</small>` : `<span class="pill ${e.n != null ? leftC(e.n) : 'u-calm'}">${e.n != null ? leftTxt(e.n) : DOS_ST[e.st][0]}</span>`;
-  const sub = e.rel ? 'À relancer' : e.date ? `Avant le ${fmtS(e.date)}` : e.real ? e.org : e.org.split(' · ')[0];
-  return `<div class="v8-row ${swipe ? 'sw' : ''}" data-k="${esc(e.id)}">${swipe ? `<div class="bg">${I('check', 18, 'currentColor', 3)}C'est plié</div>` : ''}
-    <button class="fg" ${v8Open(e)}>${v8Tile(e.cat[2])}<span class="tx"><b dir="auto">${e.real ? e.title : e.title}</b><small dir="auto">${sub}</small></span><span class="rt">${right}</span></button></div>`;
+  if (e.real) return feuilletX(e.real, { sw: swipe, k: e.id });
+  return feuillet({ at: v8Open(e), ob: e.cat[0], t: e.title, s: e.org, e: ['v', e.st === 'ready' ? 'Réponse prête' : 'À regarder'], g: e.gain ? gainTxt(e.gain) : '', k: e.id });
 }
 function v8Cal() { // calendrier du mois (dates limites), replié par défaut
   if (!S.calNow) { const t = NOW0(); S.calY = t.getFullYear(); S.calM = t.getMonth(); S.calNow = 1; }
@@ -1899,7 +1922,7 @@ V.calendrier = () => {
   const { demo, items } = v8Todo(), done = v8Done(demo);
   const now = items[0], rest = items.slice(1);
   const src = items.filter(e => e.gain > 0).sort((a, b) => b.gain - a.gain).slice(0, 3), total = Math.round(items.reduce((a, e) => a + e.gain, 0) * 100) / 100;
-  const nAll = demo ? 4 : dosHeads().length, nDone = demo ? 1 + ['recouv', 'amende', 'caf'].filter(k => S.sent[k]).length : dosHeads().filter(x => x.st === 'done').length;
+  const nAll = demo ? 4 : dosHeads().length, nDone = demo ? 1 + ['recouv', 'amende', 'caf'].filter(k => S.sent[k]).length : dosHeads().filter(x => x.st === 'done' && !affWait(x)).length, due = relDue().map(x => x.id), wait = demo ? [] : dosHeads().filter(x => affWait(x) && !due.includes(x.id));
   const mins = items.reduce((a, e) => a + (e.st === 'ready' ? 2 : 3), 0);
   const soon = rest.filter(e => e.n != null && e.n <= 31), later = rest.filter(e => !(e.n != null && e.n <= 31));
   const sum = L => L.reduce((a, e) => a + e.gain, 0);
@@ -1914,23 +1937,24 @@ V.calendrier = () => {
     <div class="v8-vault" data-tilt>
       <span class="gl" aria-hidden="true"><i></i><i></i></span><span class="spec" aria-hidden="true"></span>
       <div class="vt"><span>${total ? 'Tes courriers en cours' : 'Courriers à régler'}</span><em><i></i>${items.length} courrier${items.length > 1 ? 's' : ''}</em></div>
-      <div class="gauge">${v8Gauge(src)}<div class="gc"><small id="v8gl">${total ? 'À récupérer' : 'Rien à payer en trop repéré'}</small><span class="ow" dir="ltr"><b class="odo" data-v8roll="${Math.round(total)}"></b><span class="cur">€</span></span></div></div>
+      <div class="gauge">${v8Gauge(src)}<div class="gc"><small id="v8gl">${total ? 'Trouvé pour toi' : 'Rien à payer en trop repéré'}</small><span class="ow" dir="ltr"><b class="odo" data-v8roll="${Math.round(total)}"></b><span class="cur">€</span></span></div></div>
       ${src.length ? `<div class="srcs">${src.map((s, i) => `<button class="src" data-v8src="${esc(s.id)}" data-v="${Math.round(s.gain)}" data-n="${esc(s.cat[1])}" style="--c:var(--g${i + 1})"><span><i></i>${s.cat[1]}</span><b class="num">${v8Eur(s.gain)}</b></button>`).join('')}</div>` : ''}
       <div class="vp"><span>${nDone} sur ${nAll} réglé${nDone > 1 ? 's' : ''}</span><span class="bar"><i style="--p:${Math.round(100 * nDone / Math.max(1, nAll))}%"></i></span><span>≈ ${mins} min</span></div>
     </div>
     ${v8Now(now, demo)}
-    ${soon.length ? `<div class="v8-sec"><b>Ce mois-ci</b>${sum(soon) ? `<small class="gg num">${v8Eur(sum(soon))} en jeu</small>` : ''}</div><div class="v8-card">${soon.map(e => v8Row(e, !demo)).join('')}</div>` : ''}
-    ${later.length ? `<div class="v8-sec"><b>Plus tard</b><small>Rien d'urgent</small></div><div class="v8-card">${later.map(e => v8Row(e, !demo)).join('')}</div>` : ''}
+    ${soon.length ? `<div class="v8-sec"><b>Ce mois-ci</b>${sum(soon) ? `<small class="gg num">${v8Eur(sum(soon))} à gagner</small>` : ''}</div><div class="fs">${soon.map(e => v8Row(e, !demo)).join('')}</div>` : ''}
+    ${later.length ? `<div class="v8-sec"><b>Plus tard</b><small>Rien d'urgent</small></div><div class="fs">${later.map(e => v8Row(e, !demo)).join('')}</div>` : ''}
     ${rest.length && !demo ? `<p class="v8-hint">Glisse un courrier vers la droite quand c'est plié${I('arrow-right', 13, 'currentColor', 2)}</p>` : ''}`
-    : `<div class="dz-empty"><span class="dz-eill v3-il" aria-hidden="true">${ILL['tout-est-plie']}</span><b>Tout est plié</b><small>Rien à faire pour l'instant. Scanne ton prochain courrier : il arrivera ici.</small><button class="dz-ecta" data-go="scan">${I('camera', 16, 'currentColor', 2.2)}Scanner un courrier</button></div>`}
+    : `<div class="vide">${ob('pile', 176)}<b>Tout est plié</b><p>Rien à faire. Un nouveau courrier ? Prends-le en photo.</p><button class="btn" data-go="scan">${PH('camera', 20)}Scanner un courrier</button></div>`}
+    ${wait.length ? `<div class="v8-sec"><b>On attend leur réponse</b><small>${wait.length}</small></div><div class="fs">${wait.map(x => feuilletX(x)).join('')}</div>` : ''}
     <div class="v8-sec"><b>Rappels</b></div>
-    <div class="v8-card">
-      <div class="v8-row"><button class="fg" data-v8="cal">${v8Tile('calendar-dots')}<span class="tx"><b>Calendrier</b><small>Toutes tes dates limites</small></span><span class="rt">${`<span class="v8-chev ${S.v8cal ? 'up' : ''}">${I('chevron-down', 18, 'currentColor', 2.2)}</span>`}</span></button></div>
-      ${S.v8cal ? v8Cal() : ''}
-      <div class="v8-row"><div class="fg">${v8Tile('bell-ringing')}<span class="tx"><b>Me prévenir</b><small>${S.reminders ? '7 jours avant, dans l\'appli' : 'Désactivé'}</small></span><span class="rt"><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></span></div></div>
+    <div class="bes">
+      <button class="be ${S.v8cal ? 'on' : ''}" data-v8="cal" aria-expanded="${!!S.v8cal}">${ob('calendrier', 72)}<span class="be-c">${I('chevron-down', 18, 'currentColor', 2.4)}</span><b>Calendrier</b><small>${S.v8cal ? 'Le fermer' : 'Voir mes dates'}</small></button>
+      <div class="be">${ob('cloche', 72)}<button role="switch" aria-checked="${S.reminders}" aria-label="Me prévenir" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button><b>Me prévenir</b><small>${S.reminders ? '7 jours avant' : 'Désactivé'}</small></div>
     </div>
+    ${S.v8cal ? `<div class="v8-card be-cal">${v8Cal()}</div>` : ''}
     ${done.length ? `<div class="v8-sec"><b>C'est plié</b><small>${done.length} courrier${done.length > 1 ? 's' : ''}</small></div>
-    <div class="v8-card mint">${done.map((e, i) => `<div class="v8-row"><button class="fg" ${v8Open(e)}>${v8Tile('seal-check', 42, 'mi')}<span class="tx"><b dir="auto">${e.title}</b><small dir="auto">${e.sub}</small></span><span class="rt">${e.gain ? `<b class="gg num">${e.plus ? '+' : ''}${v8Eur(e.gain)}</b>` : `<span class="pill green">${I('check', 12, 'currentColor', 3)}Réglé</span>`}</span></button>${i === 0 ? '<span class="cf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : ''}</div>`).join('')}</div>` : ''}
+    <div class="fs">${done.map(e => e.real ? feuilletX(e.real) : feuillet({ at: v8Open(e), ob: DEMO_CAT[e.doc] ? catK(DEMO_CAT[e.doc])[0] : 'plie', t: e.title, s: e.sub, e: ['m', 'C\'est plié'], g: gainTxt(e.gain, 'recupere') })).join('')}</div>` : ''}
   </div>
   ${tabbar('calendrier')}
 </section>`;
@@ -1945,20 +1969,20 @@ V.historique = () => {
     : mine.map(x => ({ real: x, id: x.id, cat: catOf([x.org, x.type, x.titre].join(' ')), title: esc(x.titre || x.type || 'Courrier'), org: dosOrg(x), done: x.st === 'done', date: dosDate(x), n: dosLeft(x), gain: +x.gain > 0 ? +x.gain : 0, st: x.st, amt: x.montant ? esc(x.montant) : '' }));
   const f = S.v8cat, shown = f ? L.filter(e => e.cat[0] === f) : L, todo = shown.filter(e => !e.done), wait = shown.filter(e => e.done && e.real && affWait(e.real)), ok = shown.filter(e => e.done && !wait.includes(e));
   const cats = CATS.map(c => [c, L.filter(e => e.cat[0] === c[0]).length]).filter(c => c[1]);
-  const row = e => `<div class="v8-row" data-q="${esc((e.title + ' ' + e.org + ' ' + e.cat[1]).toLowerCase())}"><button class="fg" ${v8Open(e)}>${v8Tile(e.done && !(e.real && affWait(e.real)) ? 'seal-check' : e.cat[2], 42, e.done && !(e.real && affWait(e.real)) ? 'mi' : '')}<span class="tx"><b dir="auto">${e.title}</b><small dir="auto">${e.org}${e.real && e.real.nb > 1 ? ' · ' + e.real.nb + ' courriers' : ''}</small></span><span class="rt">${e.done ? (e.real && affWait(e.real) ? dosPill(e.real) : e.gain ? `<b class="gg num">+${v8Eur(e.gain)}</b>` : `<span class="pill green">${I('check', 12, 'currentColor', 3)}Réglé</span>`) : e.real ? dosPill(e.real) : `<span class="pill ${urgC(e.n)}">J-${e.n}</span>`}</span></button></div>`;
+  const row = e => e.real ? feuilletX(e.real) : feuillet({ at: v8Open(e), ob: e.cat[0], t: e.title, s: e.org, e: e.done ? ['m', 'C\'est plié'] : ['v', 'À regarder'], g: gainTxt(e.gain, 'recupere'), q: [e.title, e.org, e.cat[1]].join(' ') });
   return `
 <section class="screen light acc acc-hist v3h v8">
   <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="homebar"><h1 class="ah-h1">Mes papiers</h1><button class="iconbtn" data-go="scan" aria-label="Ajouter un papier">${I('plus', 21, 'currentColor', 2.2)}</button></header>
   <div class="scroll pad tabpad">
-    <div class="v8-ps"><div><span class="psn num">${L.length}</span><span class="psl">${demo ? 'papiers d\'exemple' : L.length > 1 ? 'papiers rangés' : 'papier rangé'}</span><span class="pst">${[[L.filter(e => !e.done).length, 'à traiter'], [L.filter(e => e.done && e.real && affWait(e.real)).length, 'en attente'], [L.filter(e => e.done && !(e.real && affWait(e.real))).length, 'réglé']].filter(q => q[0]).map(q => `${q[0]} ${q[1]}${q[1] === 'réglé' && q[0] > 1 ? 's' : ''}`).join(' · ')}</span></div><span class="v8-stack" aria-hidden="true"><i></i><i></i><i></i><em>${PH('seal-check', 20)}</em></span></div>
+    <div class="v8-ps"><div><span class="psn num">${L.length}</span><span class="psl">${demo ? 'papiers d\'exemple' : L.length > 1 ? 'papiers rangés' : 'papier rangé'}</span><span class="pst">${[[L.filter(e => !e.done).length, 'à traiter'], [L.filter(e => e.done && e.real && affWait(e.real)).length, 'en attente'], [L.filter(e => e.done && !(e.real && affWait(e.real))).length, 'réglé']].filter(q => q[0]).map(q => `${q[0]} ${q[1]}${q[1] === 'réglé' && q[0] > 1 ? 's' : ''}`).join(' · ')}</span></div>${ob('pile', 128)}</div>
     <p class="v8-sub">${demo ? exTag : PH('lock-simple', 14) + 'Gardés sur ton téléphone seulement.'}</p>
     <label class="v8-srch">${PH('magnifying-glass', 19)}<input type="search" class="v8-q" placeholder="Cherche un papier…" aria-label="Chercher un papier" autocomplete="off"></label>
     <div class="v8-sec"><b>Mes dossiers</b>${f ? `<button class="lnk" data-v8cat="">Tout voir</button>` : `<small>Rangés tout seuls</small>`}</div>
-    <div class="v8-grid">${cats.map(([c, n]) => `<button class="v8-fo ${f === c[0] ? 'on' : ''}" data-v8cat="${f === c[0] ? '' : c[0]}"><span class="tp">${v8Tile(c[2], 40)}<em>${n} papier${n > 1 ? 's' : ''}</em></span><b>${c[1]}</b></button>`).join('')}</div>
-    ${todo.length ? `<div class="v8-sec"><b>À traiter</b><small>${todo.length}</small></div><div class="v8-card v8-list">${todo.map(row).join('')}</div>` : ''}
-    ${wait.length ? `<div class="v8-sec"><b>On attend leur réponse</b><small>${wait.length}</small></div><div class="v8-card v8-list">${wait.map(row).join('')}</div>` : ''}
-    ${ok.length ? `<div class="v8-sec"><b>Réglés</b><small>${ok.length}</small></div><div class="v8-card v8-list">${ok.map(row).join('')}</div>` : ''}
+    <div class="pos">${cats.map(([c, n]) => `<button class="po ${f === c[0] ? 'on' : ''}" data-v8cat="${f === c[0] ? '' : c[0]}" aria-pressed="${f === c[0]}"><span class="po-d"></span><span class="po-p"></span><span class="po-p b"></span>${ob(c[0], 92)}<span class="po-f"><b>${c[1]}</b><small>${n} courrier${n > 1 ? 's' : ''}</small></span></button>`).join('')}${cats.length % 2 ? `<button class="po-n" data-go="scan"><i>${I('plus', 24, 'currentColor', 2.6)}</i><b>Ajouter</b></button>` : ''}</div>
+    ${todo.length ? `<div class="v8-sec"><b>À traiter</b><small>${todo.length}</small></div><div class="fs v8-list">${todo.map(row).join('')}</div>` : ''}
+    ${wait.length ? `<div class="v8-sec"><b>On attend leur réponse</b><small>${wait.length}</small></div><div class="fs v8-list">${wait.map(row).join('')}</div>` : ''}
+    ${ok.length ? `<div class="v8-sec"><b>Réglés</b><small>${ok.length}</small></div><div class="fs v8-list">${ok.map(row).join('')}</div>` : ''}
     <p class="v8-none" hidden>Aucun papier ne correspond.</p>
     ${demo ? `<div class="v8-sec"><b>Prêts à envoyer</b>${exTag}</div>
     <div class="v8-car">${V8_DOS.map(([ic, t, s, n, tot, have, miss]) => `<button class="v8-dos" data-v8="dossier"><span class="t">${v8Tile(ic, 42, 'gl')}<span class="ring"><svg viewBox="0 0 46 46" width="46" height="46"><circle class="a" cx="23" cy="23" r="19"/><circle class="f" cx="23" cy="23" r="19" style="--o:${Math.round(119 * (1 - n / tot))}"/></svg><b>${n}/${tot}</b></span></span>
@@ -1983,7 +2007,7 @@ function v8After() {
     sc.querySelectorAll('.sg').forEach(p => { p.classList.toggle('dim', !!sel && p.dataset.k !== sel); p.classList.toggle('hi', !p.classList.contains('gw') && p.dataset.k === sel); });
     if (gl) gl.textContent = sel ? b.dataset.n : 'À récupérer'; roll(sel ? +b.dataset.v : +od.dataset.v8roll); }));
   // glisser vers la droite = c'est plié (vrais courriers)
-  sc.querySelectorAll('.v8-row.sw').forEach(sw => { const fg = sw.querySelector('.fg'); let x0 = null, id, moved = 0;
+  sc.querySelectorAll('.fr.sw').forEach(sw => { const fg = sw.querySelector('.fg'); let x0 = null, id, moved = 0;
     fg.addEventListener('pointerdown', e => { x0 = e.clientX; id = e.pointerId; moved = 0; fg.style.transition = 'none'; });
     fg.addEventListener('pointermove', e => { if (x0 == null || e.pointerId !== id) return; const dx = Math.max(0, e.clientX - x0); if (dx > 8) { moved = 1; sw.classList.add('mv'); fg.setPointerCapture(id); } fg.style.transform = `translateX(${dx}px)`; const arm = dx > sw.offsetWidth * .33; if (arm !== sw.classList.contains('arm')) { sw.classList.toggle('arm', arm); if (arm) buzz(); } });
     const end = () => { if (x0 == null) return; x0 = null; fg.style.transition = 'transform .4s cubic-bezier(.2,.8,.2,1)';
@@ -1995,7 +2019,7 @@ function v8After() {
   // recherche dans Mes papiers
   const q = sc.querySelector('.v8-q');
   if (q) q.addEventListener('input', () => { const t = q.value.trim().toLowerCase(); let any = 0;
-    sc.querySelectorAll('.v8-list .v8-row').forEach(r => { const on = !t || r.dataset.q.includes(t); r.hidden = !on; any += on; });
+    sc.querySelectorAll('.v8-list .fr').forEach(r => { const on = !t || r.dataset.q.includes(t); r.hidden = !on; any += on; });
     sc.querySelectorAll('.v8-list').forEach(l => { const v = [...l.children].some(r => !r.hidden); l.hidden = !v; const h = l.previousElementSibling; if (h && h.classList.contains('v8-sec')) h.hidden = !v; });
     sc.querySelector('.v8-none').hidden = !!any; });
 }
@@ -2033,17 +2057,18 @@ V.profil = () => `
   <div class="scroll pad tabpad">
     ${meCard()}
     ${premBlock()}
+    ${ME && ME.admin ? `<a class="be large" href="/tableau">${ob('couronne', 64)}<span><b>Mon tableau</b><small>Visites et ventes</small></span>${I('chevron-right', 20, 'currentColor', 2.4)}</a>` : ''}
+    ${INSTALL ? `<button class="be large" data-act="install">${ob('installer', 64)}<span><b>Installer C-Plié</b><small>Comme une vraie appli</small></span>${I('chevron-right', 20, 'currentColor', 2.4)}</button>` : ''}
+    <div class="sec"><h2>Affichage</h2></div>
+    <div class="ths" role="radiogroup" aria-label="Affichage">${[['auto', 'Auto', 't-auto'], ['light', 'Clair', 't-light'], ['dark', 'Sombre', 't-dark']].map(([k, t, c]) => `<button role="radio" aria-checked="${S.theme === k}" class="th ${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}"><span class="th-s ${c}" aria-hidden="true"><i></i><u></u><u></u><s></s></span><b>${t}</b></button>`).join('')}</div>
     <div class="sec"><h2>Réglages</h2></div>
-    <div class="card list v8-lst">
-      ${ME && ME.admin ? `<a class="row" href="/tableau">${v8Tile('crown', 40)}<span class="rt"><b>Mon tableau</b><small>Visites, ventes et liens suivis</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</a>` : ''}
-      ${installRow()}
-      <div class="row static theme-row">${v8Tile('moon', 40)}<span class="rt"><b>Affichage</b><small>${{ auto: 'Comme le téléphone', light: 'Clair', dark: 'Sombre' }[S.theme]}</small></span><span class="seg3" role="radiogroup" aria-label="Affichage" style="--i:${['auto', 'light', 'dark'].indexOf(S.theme)}">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button role="radio" aria-checked="${S.theme === k}" class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${t}</button>`).join('')}</span></div>
-      <div class="row static">${v8Tile('text-aa', 40)}<span class="rt"><b>Texte plus grand</b><small>Pour lire plus facilement</small></span><button role="switch" aria-checked="${S.big}" aria-label="Texte plus grand" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button></div>
-      <div class="row static">${v8Tile('bell-ringing', 40)}<span class="rt"><b>Rappels d'échéances</b><small>${S.reminders ? '7 jours avant et la veille' : 'Désactivés'}</small></span><button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button></div>
-      <div class="row static">${v8Tile('file-text', 40)}<span class="rt"><b>Garder mes courriers</b><small>Sur ce téléphone</small></span><button role="switch" aria-checked="${docPref() === '1'}" aria-label="Garder mes courriers" class="switch ${docPref() === '1' ? 'on' : ''}" data-dosact="keepsw"><span></span></button></div>
-      <button class="row" data-dosact="${dosAll().length ? 'clearask' : ''}" ${dosAll().length ? '' : 'disabled'}>${v8Tile('shield-check', 40)}<span class="rt"><b>Mes données</b><small>${dosAll().length ? `${dosAll().length} courrier${dosAll().length > 1 ? 's' : ''} gardé${dosAll().length > 1 ? 's' : ''} ici` : 'Rien de gardé ici'}</small></span>${dosAll().length ? `<span class="dz-clr">Tout effacer</span>` : ''}</button>
-      <button class="row" data-act="restart">${v8Tile('arrow-counter-clockwise', 40)}<span class="rt"><b>Recommencer la démo</b><small>Revenir à l'écran de bienvenue</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>
+    <div class="bes">
+      <div class="be">${ob('lettres', 72)}<button role="switch" aria-checked="${S.big}" aria-label="Grand texte" class="switch ${S.big ? 'on' : ''}" data-act="big"><span></span></button><b>Grand texte</b><small>Plus facile à lire</small></div>
+      <div class="be">${ob('cloche', 72)}<button role="switch" aria-checked="${S.reminders}" aria-label="Rappels" class="switch ${S.reminders ? 'on' : ''}" data-act="remind"><span></span></button><b>Me prévenir</b><small>${S.reminders ? '7 jours avant' : 'Désactivé'}</small></div>
+      <div class="be">${ob('dossier', 72)}<button role="switch" aria-checked="${docPref() === '1'}" aria-label="Garder mes courriers" class="switch ${docPref() === '1' ? 'on' : ''}" data-dosact="keepsw"><span></span></button><b>Garder mes courriers</b><small>Sur ce téléphone</small></div>
+      <button class="be" data-act="restart">${ob('rejouer', 72)}<b>Revoir le début</b><small>L'écran de bienvenue</small></button>
     </div>
+    <div class="be large">${ob('bouclier', 64)}<span><b>Mes données</b><small>${dosAll().length ? `${dosAll().length} courrier${dosAll().length > 1 ? 's' : ''} sur ce téléphone` : 'Rien de gardé ici'}</small></span>${dosAll().length ? '<button class="dz-clr" data-dosact="clearask">Effacer</button>' : ''}</div>
     <p class="ah-legal">${I('info', 14, 'currentColor', 2)}<span>C-Plié IA est une app indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</span></p>
     <p class="pf-lg"><a href="confidentialite">Confidentialité</a><a href="conditions">Conditions</a></p>
   </div>
@@ -2112,7 +2137,7 @@ const LAWS = {
   p13113: { s: 'Art. 131-13 · code pénal', ref: 'Article 131-13 du code pénal', t: 'Une contravention de 3e classe peut aller jusqu\'à 450 € si un juge fixe l\'amende.' }
 };
 const law = (...ks) => `<span class="laws">${ks.map(k => `<button class="law" data-law="${k}">${I('scale', 12, 'currentColor', 2.4)}${LAWS[k].s}</button>`).join('')}</span>`;
-const lawSheet = k => `<div class="sh-ic">${I('book-open', 24, '#6A3DFF', 2.2)}</div><h3>Ce que dit la loi</h3><p class="law-ref">${LAWS[k].ref}</p><p>${LAWS[k].t}</p><p class="small">Résumé en mots simples. Le texte officiel complet est sur Légifrance, le site du gouvernement qui publie les lois.</p><a class="btn ghost" href="https://www.legifrance.gouv.fr" target="_blank" rel="noopener">${I('external-link', 17, 'currentColor', 2.2)}Ouvrir Légifrance</a><button class="btn" data-act="close">J'ai compris</button>`;
+const lawSheet = k => `${shOb('justice')}<h3>Ce que dit la loi</h3><p class="law-ref">${LAWS[k].ref}</p><p>${LAWS[k].t}</p><p class="small">Résumé en mots simples. Le texte officiel complet est sur Légifrance, le site du gouvernement qui publie les lois.</p><a class="btn ghost" href="https://www.legifrance.gouv.fr" target="_blank" rel="noopener">${I('external-link', 17, 'currentColor', 2.2)}Ouvrir Légifrance</a><button class="btn" data-act="close">J'ai compris</button>`;
 const CONTEST_END = new Date(2027, 0, 17);
 const WHO = [
   { i: 'user-round', bg: '#EFEAFF', fg: '#6A3DFF', t: 'C\'était moi', s: 'Tu paies 45 € et perds 1 point' },
@@ -2413,7 +2438,7 @@ function sendSheet() {
   if (S.doc === 'recouv') {
     const t = letterText(), su = encodeURIComponent(mailSubject()), bo = encodeURIComponent(mailBody()), to = encodeURIComponent(t.mail);
     const href = `mailto:${t.mail}?subject=${su}&body=${bo}`, hasAtt = needs().some(n => attOf(n.k).length);
-    return `<div class="sh-ic">${I('send', 24, '#6A3DFF', 2.2)}</div><h3>Comment l'envoyer ?</h3>
+    return `${shOb('avion')}<h3>Comment l'envoyer ?</h3>
   <p>Le plus rapide : un e-mail à l'adresse écrite sur le courrier. Pour contester, garde une preuve : ajoute un envoi en recommandé.</p>
   <div class="send-opts">
     ${hasAtt ? `<button class="send-opt best" data-act="share"><span class="so-i">${I('paperclip', 20, '#fff', 2)}</span><span class="rt"><b>Envoyer avec les pièces</b><small>Choisis Gmail : lettre et documents partent ensemble. L'adresse est copiée, colle-la dans « À ».</small></span>${I('chevron-right', 16, '#A79FC4')}</button>` : ''}
@@ -2426,7 +2451,7 @@ function sendSheet() {
   <p class="small">Démo : l'adresse ${t.mail} est fictive.</p>
   <button class="btn ghost" data-act="sent" data-close="1">J'ai envoyé ma lettre</button>`;
   }
-  return `<div class="sh-ic">${I('send', 24, '#6A3DFF', 2.2)}</div><h3>Comment l'envoyer ?</h3>
+  return `${shOb('avion')}<h3>Comment l'envoyer ?</h3>
   <p>La CAF ne répond pas aux e-mails. Écris-lui depuis ton espace sur caf.fr : le formulaire a une case « Objet » et une case « Message », comme un e-mail.</p>
   <div class="send-opts">
     ${stepsPath('caf')}
@@ -2668,7 +2693,7 @@ async function runReal() {
   }
 }
 const GUI = { // textes fixes : gain, voix, cases à remplir
-  fr: { say: 'Écouter', stop: 'Stop', cta: 'Débloquer ma solution clé en main', ctaDemo: 'Voir la solution', demoFree: 'Démo · puis scanne ton courrier', priceU: '1,99 € ce courrier · ou 4,99 €/mois', free: '1er courrier offert', gainT: 'Ce que C-Plié peut te faire gagner', evite: 'que tu peux éviter de payer', recupere: 'que tu peux récupérer', economise: 'que tu peux économiser', upTo: 'jusqu\'à', time: 'de paperasse en moins', diff: 'Difficulté', tg: 'Temps gagné', est: 'estimation', sol: 'Ta solution', ready: 'Prête', lock: 'à débloquer', roi: n => `L'abonnement rentabilisé ${n} fois avec ce seul courrier (4,99 €/mois).`, cplx: ['', 'Simple', 'Facile', 'Technique', 'Complexe', 'Très complexe'], fill: 'À compléter', fillHint: 'Écris ou dis ta réponse : elle se met toute seule dans la lettre.', done: 'C\'est rempli', name: 'Ton prénom et ton nom', addr: 'Ton adresse', city: 'Ta ville', orgaddr: 'L\'adresse de l\'organisme (elle est sur le courrier)', speak: 'Parler', listen: 'Je t\'écoute… parle maintenant', noMic: 'Le micro est bloqué ici (appli Claude). Il marchera sur le vrai site, ouvert dans Chrome.', micNo: 'Autorise le micro pour parler à C-Plié.', heard: 'Je n\'ai rien entendu. Réessaie.', noVoice: 'La voix est bloquée ici (appli Claude). Elle marchera sur le vrai site, ouvert dans Chrome.', voice: 'Dis ta réponse avec tes mots, dans ta langue.' },
+  fr: { say: 'Écouter', stop: 'Stop', cta: 'Débloquer ma solution clé en main', ctaDemo: 'Voir la solution', demoFree: 'Démo · puis scanne ton courrier', priceU: '1,99 € ce courrier · ou 4,99 €/mois', free: '1er courrier offert', gainT: 'Ce que C-Plié peut te faire gagner', evite: 'que tu peux éviter de payer', recupere: 'que tu peux récupérer', economise: 'que tu peux économiser', upTo: 'jusqu\'à', time: 'de paperasse en moins', diff: 'Difficulté', tg: 'Temps gagné', est: 'estimation', sol: 'Ta solution', ready: 'Prête', lock: 'à débloquer', roi: n => `L'abonnement rentabilisé ${n} fois avec ce seul courrier (4,99 €/mois).`, cplx: ['', 'Simple', 'Facile', 'Moyen', 'Difficile', 'Très difficile'], fill: 'À compléter', fillHint: 'Écris ou dis ta réponse : elle se met toute seule dans la lettre.', done: 'C\'est rempli', name: 'Ton prénom et ton nom', addr: 'Ton adresse', city: 'Ta ville', orgaddr: 'L\'adresse de l\'organisme (elle est sur le courrier)', speak: 'Parler', listen: 'Je t\'écoute… parle maintenant', noMic: 'Le micro est bloqué ici (appli Claude). Il marchera sur le vrai site, ouvert dans Chrome.', micNo: 'Autorise le micro pour parler à C-Plié.', heard: 'Je n\'ai rien entendu. Réessaie.', noVoice: 'La voix est bloquée ici (appli Claude). Elle marchera sur le vrai site, ouvert dans Chrome.', voice: 'Dis ta réponse avec tes mots, dans ta langue.' },
   en: { say: 'Listen', stop: 'Stop', ctaDemo: 'See the solution', demoFree: 'Demo · then scan your letter', priceU: '€1.99 this letter · or €4.99/month', cta: 'Unlock my ready-made solution', free: '1st letter free', gainT: 'What C-Plié can save you', evite: 'you can avoid paying', recupere: 'you can get back', economise: 'you can save', upTo: 'up to', time: 'of paperwork saved', diff: 'Difficulty', tg: 'Time saved', est: 'estimate', sol: 'Your solution', ready: 'Ready', lock: 'to unlock', roi: n => `The subscription paid back ${n} times with this one letter (€4.99/month).`, cplx: ['', 'Simple', 'Easy', 'Technical', 'Complex', 'Very complex'], fill: 'To fill in', fillHint: 'Type or say your answer: it goes into the letter by itself.', done: 'Filled', name: 'Your first and last name', addr: 'Your address', city: 'Your town', orgaddr: 'The organisation\'s address (it is on the letter)', speak: 'Speak', listen: 'I\'m listening… speak now', noMic: 'The microphone does not work here. It will work on the real website (the GitHub link), with Chrome.', micNo: 'Allow the microphone to talk to C-Plié.', heard: 'I heard nothing. Try again.', noVoice: 'Reading aloud does not work in this browser.', voice: 'Say your answer in your own words, in your language.' },
   ar: { say: 'استمع', stop: 'توقف', ctaDemo: 'شاهد الحل', demoFree: 'عرض تجريبي · ثم امسح رسالتك', priceU: '1,99 € لهذه الرسالة · أو 4,99 € شهريًا', cta: 'افتح الحل الجاهز', free: 'الرسالة الأولى مجانًا', gainT: 'ما يمكن أن يوفّره لك C-Plié', evite: 'يمكنك تجنّب دفعها', recupere: 'يمكنك استرجاعها', economise: 'يمكنك توفيرها', upTo: 'حتى', time: 'من الأوراق أقل', diff: 'الصعوبة', tg: 'الوقت الموفَّر', est: 'تقدير', sol: 'حلّك', ready: 'جاهز', lock: 'للفتح', roi: n => `ثمن الاشتراك مُسترجَع ${n} مرات بهذه الرسالة وحدها (4,99 € شهريًا).`, cplx: ['', 'بسيط', 'سهل', 'تقني', 'معقّد', 'معقّد جدًا'], fill: 'للإكمال', fillHint: 'اكتب أو قل إجابتك: ستوضع في الرسالة تلقائيًا.', done: 'تمّ', name: 'اسمك ولقبك', addr: 'عنوانك', city: 'مدينتك', orgaddr: 'عنوان الجهة (موجود في الرسالة)', speak: 'تكلّم', listen: 'أنا أستمع… تكلّم الآن', noMic: 'الميكروفون لا يعمل هنا. سيعمل على الموقع الحقيقي (رابط GitHub) مع Chrome.', micNo: 'اسمح باستخدام الميكروفون للتحدث مع C-Plié.', heard: 'لم أسمع شيئًا. حاول مرة أخرى.', noVoice: 'القراءة بصوت عالٍ لا تعمل في هذا المتصفح.', voice: 'قل إجابتك بكلماتك، بلغتك.' },
   es: { say: 'Escuchar', stop: 'Parar', ctaDemo: 'Ver la solución', demoFree: 'Demo · luego escanea tu carta', priceU: '1,99 € esta carta · o 4,99 €/mes', cta: 'Desbloquear mi solución lista', free: '1.ª carta gratis', gainT: 'Lo que C-Plié te puede ahorrar', evite: 'que puedes evitar pagar', recupere: 'que puedes recuperar', economise: 'que puedes ahorrar', upTo: 'hasta', time: 'de papeleo menos', diff: 'Dificultad', tg: 'Tiempo ahorrado', est: 'estimación', sol: 'Tu solución', ready: 'Lista', lock: 'por desbloquear', roi: n => `La suscripción amortizada ${n} veces con esta sola carta (4,99 €/mes).`, cplx: ['', 'Simple', 'Fácil', 'Técnico', 'Complejo', 'Muy complejo'], fill: 'Por completar', fillHint: 'Escribe o di tu respuesta: se pone sola en la carta.', done: 'Completado', name: 'Tu nombre y apellido', addr: 'Tu dirección', city: 'Tu ciudad', orgaddr: 'La dirección del organismo (está en la carta)', speak: 'Hablar', listen: 'Te escucho… habla ahora', noMic: 'El micrófono no funciona aquí. Funcionará en el sitio real (el enlace GitHub), con Chrome.', micNo: 'Permite el micrófono para hablar con C-Plié.', heard: 'No oí nada. Inténtalo de nuevo.', noVoice: 'La lectura en voz alta no funciona en este navegador.', voice: 'Di tu respuesta con tus palabras, en tu idioma.' }
@@ -3251,7 +3276,7 @@ async function rxFind(sc, R, go2) {
   const HIT = 860, slots = items.filter((it, i) => it.q !== 'danger' || i === items.findIndex(o => o.q === 'danger')).sort((a, b) => a.pri - b.pri).slice(0, 4), box = sc.querySelector('.an-live'); // en bas : une place vide par trouvaille…
   if (box) { box.innerHTML = items.filter(it => slots.includes(it)).map(it => `<div class="lv-r wait" data-n="${items.indexOf(it)}"></div>`).join(''); box.classList.toggle('odd', slots.length % 2 === 1); sc.classList.add('live'); }
   const land = it => { const el = box && box.querySelector(`[data-n="${items.indexOf(it)}"]`); if (!el) return; // …remplie au moment où le surligneur passe
-    el.className = 'lv-r in ' + it.c; el.innerHTML = `<i>${I(it.ic, 14, 'currentColor', 2.3)}</i><b dir="auto">${esc(it.q === 'danger' ? (it.z && it.z.texte && it.z.texte.length < 21 ? it.z.texte : gui('check')) : it.q === 'date' ? it.v[0].replace(/^[a-zà-ÿ]{3,8}\.?\s+(?=\d)/i, '') : it.v[0])}</b>`; };
+    el.className = 'lv-r in ' + it.c; el.innerHTML = `<i>${I(it.ic, 14, 'currentColor', 2.3)}</i><b dir="auto">${esc(it.q === 'danger' ? (it.z && it.z.texte && it.z.texte.length < 21 ? it.z.texte : gui('check')) : it.q === 'date' ? it.v[0].replace(/^[a-zà-ÿ]{3,8}\.?\s+(?=\d)/i, '') : it.q === 'organisme' ? net(orgCourt(it.v[0]), 15) : it.v[0].length > 18 ? net(it.v[0].split(/,\s/)[0], 18) : it.v[0])}</b>`; };
   prog(91, 400); rxSay(st, d.type ? rxNice(d.type)[0].slice(0, 46) : gui('readOk')); st.classList.add('id');
   await wait(440); if (!alive()) return; st.classList.remove('id');
   for (const it of items) {
@@ -3405,7 +3430,7 @@ function fillHTML(m, R) {
   const F = fieldsOf(m); if (!F.length) return '';
   const n = F.filter(f => ((m.fill || {})[f.k] || '').trim()).length;
   return `<div class="ds-fill"><div class="ds-fh"><b><span class="ds-fi">${I('pencil', 14, 'currentColor', 2.4)}</span>${gui('fill')}</b><span data-fn dir="ltr">${n} / ${F.length}</span></div><p class="ds-fp">${gui('fillHint')}</p>
-    ${F.map((f, i) => { const v = (m.fill || {})[f.k] || ''; return `<div class="ds-f ${v.trim() ? 'ok' : ''}" data-fi="${i}"><div class="ds-fl"><button class="say sm" data-act="say" data-k="f" data-i="${i}" aria-label="${gui('say')}">${I('volume-2', 14, 'currentColor', 2.4)}</button><span>${esc(f.aide)}</span></div><div class="ds-fx"><input data-fill="${i}" value="${esc(v)}" placeholder="${esc(f.ex ? f.ex : f.cle)}" dir="ltr" lang="fr" enterkeyhint="next"><button class="ds-mic" data-act="dmic" data-i="${i}" aria-label="${gui('speak')}">${I('mic', 18, 'currentColor', 2.2)}</button></div>${R.lang !== 'fr' ? `<small class="ds-fk" dir="ltr">${esc(f.cle)}</small>` : ''}</div>`; }).join('')}</div>`;
+    ${F.map((f, i) => { const v = (m.fill || {})[f.k] || ''; return `<div class="ds-f ${v.trim() ? 'ok' : ''}" data-fi="${i}"><div class="ds-fl"><button class="say sm" data-act="say" data-k="f" data-i="${i}" aria-label="${gui('say')}">${I('volume-2', 14, 'currentColor', 2.4)}</button><span>${esc(nbsp(f.aide))}</span></div><div class="ds-fx"><input data-fill="${i}" value="${esc(v)}" placeholder="${esc(f.ex ? f.ex : f.cle)}" dir="ltr" lang="fr" enterkeyhint="next"><button class="ds-mic" data-act="dmic" data-i="${i}" aria-label="${gui('speak')}">${I('mic', 18, 'currentColor', 2.2)}</button></div>${R.lang !== 'fr' ? `<small class="ds-fk" dir="ltr">${esc(f.cle)}</small>` : ''}</div>`; }).join('')}</div>`;
 }
 function dActs(m) { // les boutons suivent la façon d'envoyer choisie
   if (isPaper(m)) return [['dpdf', 'file-down', 'PDF'], ['dprint', 'printer', duk('print')], ['dpdfshare', 'share', dui(13)], ['dcopy', 'copy', dui(11)]];
@@ -3546,7 +3571,7 @@ function dPlie() {
 }
 document.addEventListener('visibilitychange', () => {
   const D = S.real && S.real.dossier; if (document.hidden || S.screen !== 'dossier' || !D || !D.tried || D.asked || D.plie || Date.now() - D.tried > 3600e3) return;
-  D.asked = 1; setTimeout(() => sheet(`<div class="sh-ic">${I('send', 24, '#6A3DFF', 2.2)}</div><h3>Ta lettre est partie ?</h3><p>Si tu l'as envoyée, on range ce courrier : c'est plié.</p><button class="btn" data-act="dplie">${I('check', 18, '#fff', 2.6)}Oui, c'est plié</button><button class="btn ghost" data-act="dnot">Pas encore</button>`), 450);
+  D.asked = 1; setTimeout(() => sheet(`${shOb('avion')}<h3>Ta lettre est partie ?</h3><p>Si tu l'as envoyée, on range ce courrier : c'est plié.</p><button class="btn" data-act="dplie">${I('check', 18, '#fff', 2.6)}Oui, c'est plié</button><button class="btn ghost" data-act="dnot">Pas encore</button>`), 450);
 });
 function checkHoles(go) { // avant d'envoyer : il reste des [cases] à remplir ?
   const m = S.real.dossier.sol.message, h = holes(curText(m)), u = [...new Set(h)];
@@ -3591,7 +3616,7 @@ V.dossier = () => {
         <small class="ds-hl">${dui(3)}</small>
         <h1>${esc(String(s.verdict))}</h1>
         ${s.pourquoi ? `<p>${esc(String(s.pourquoi))}</p>` : ''}
-        ${s.a_payer || s.date_limite ? `<div class="ds-figs">${s.a_payer ? `<div class="ds-fig ${String(s.a_payer).length > 18 ? 'long' : ''}"><small>${dui(4)}</small><b>${esc(String(s.a_payer))}</b>${s.a_payer_quand ? `<span>${esc(String(s.a_payer_quand))}</span>` : ''}</div>` : ''}${s.date_limite ? `<div class="ds-fig ${String(s.date_limite).length > 18 ? 'long' : ''}"><small>${dui(5)}</small><b>${esc(String(s.date_limite))}</b>${s.date_conseil ? `<span>${esc(String(s.date_conseil))}</span>` : ''}</div>` : ''}</div>` : ''}
+        ${s.a_payer || s.date_limite ? `<div class="ds-figs">${s.a_payer ? `<div class="ds-fig ${String(s.a_payer).length > 18 ? 'long' : ''}"><small>${dui(4)}</small><b>${esc(String(s.a_payer))}</b>${s.a_payer_quand ? `<span>${esc(String(s.a_payer_quand))}</span>` : ''}</div>` : ''}${s.date_limite ? `<div class="ds-fig ${String(s.date_limite).length > 18 ? 'long' : ''}"><small>${dui(5)}</small><b>${esc(String(s.date_limite).replace(/^(?:lun|mar|mer|jeu|ven|sam|dim)[a-z]*\.?\s+(?=\d)/i, '').replace(/(\d\S*\s\S+)\s20\d\d$/, '$1').replace(/\s/g, '\u00a0'))}</b>${s.date_conseil ? `<span>${esc(String(s.date_conseil))}</span>` : ''}</div>` : ''}</div>` : ''}
         ${s.gain ? `<div class="ds-gain"><span>${I('trending-down', 15, 'currentColor', 2.6)}</span><b>${esc(String(s.gain))}</b></div>` : ''}
       </div>
     </div>
@@ -3629,7 +3654,7 @@ V.dossier = () => {
 </section>`;
 };
 /* Le gain du courrier : l'argent économisé (compteur animé), sinon le temps et la complexité évités */
-const CPLX = ['', 'Simple', 'Facile', 'Technique', 'Complexe', 'Très complexe'];
+const CPLX = ['', 'Simple', 'Facile', 'Moyen', 'Difficile', 'Très difficile'];
 const dur = n => { n = Math.round(+n || 0); return n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ' ' + String(n % 60).padStart(2, '0') : ''}`; };
 function winAnim() {
   const w = app.querySelector('.screen:last-child [data-win]'); if (!w || w.classList.contains('done')) return;
@@ -3897,11 +3922,18 @@ const DARKQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : n
 function applyTheme() { const d = S.theme === 'dark' || (S.theme === 'auto' && DARKQ && DARKQ.matches); document.documentElement.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#0B0820' : '#F5F2FF'; }
 applyTheme(); DARKQ && DARKQ.addEventListener && DARKQ.addEventListener('change', applyTheme);
 const ORDER = ['bienvenue', 'scan', 'analyse', 'resultat', 'solutions', 'reponse', 'regle'];
+/* Finition du texte : un montant, une référence ou un « ? » ne se retrouve jamais seul à la ligne */
+const FIN_T = /(\d)\s(?=[€%])|([A-Z]{2,})-(?=\d)|\s(?=[?!:;»])/g;
+function finTxt(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let t;
+  while ((t = w.nextNode())) { const v = t.nodeValue; if (v.length < 4 || !/\d\s[€%]|[A-Z]{2}-\d|\s[?!:;»]/.test(v) || t.parentElement.closest('[contenteditable],textarea,.lpar,.lt,.hx-paper,script,style')) continue;
+    const n = v.replace(FIN_T, (m, a, b) => a ? a + '\u00a0' : b ? b + '\u2011' : '\u00a0'); if (n !== v) t.nodeValue = n; }
+}
 function render(dir = 0) {
   const old = app.querySelector('.screen');
   app.insertAdjacentHTML('beforeend', V[S.screen]());
   const nu = app.lastElementChild;
-  nu.classList.toggle('big', S.big);
+  nu.classList.toggle('big', S.big); finTxt(nu);
   if (old && dir !== null) {
     nu.classList.add(dir < 0 ? 'in-back' : dir > 0 ? 'in-fwd' : 'in-fade');
     old.classList.add(dir < 0 ? 'out-back' : dir > 0 ? 'out-fwd' : 'out-fade');
@@ -3921,7 +3953,7 @@ function back() {
 function rerender() { // même écran, sans transition
   const all = app.querySelectorAll(':scope > .screen'), old = all[all.length - 1]; if (!old) return render(null);
   const y = old.querySelector('.scroll') ? old.querySelector('.scroll').scrollTop : 0;
-  old.insertAdjacentHTML('afterend', V[S.screen]()); const nu = old.nextElementSibling; old.remove(); nu.classList.toggle('big', S.big);
+  old.insertAdjacentHTML('afterend', V[S.screen]()); const nu = old.nextElementSibling; old.remove(); nu.classList.toggle('big', S.big); finTxt(nu);
   const sc = nu.querySelector('.scroll'); if (sc) sc.scrollTop = y;
   after(true);
 }
@@ -3934,7 +3966,7 @@ function toast(msg, ok = true) {
 }
 function sheet(html) {
   const s = document.getElementById('sheet'); clearTimeout(sheetT);
-  s.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet-card" role="dialog" aria-modal="true">${html}</div>`;
+  s.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet-card" role="dialog" aria-modal="true">${html}</div>`; finTxt(s);
   s.classList.add('open');
 }
 let sheetT;
@@ -4145,11 +4177,11 @@ app.addEventListener('click', e => {
     }
     case 'theme': S.theme = ds.v; try { localStorage.setItem('cplie-theme', ds.v); } catch (e) {} applyTheme(); return rerender();
     case 'reallang': { closeSheet(); if (!S.real || ds.l === S.real.lang) return; S.real.bench = null; S.real.lang = ds.l; S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'lecture'; render(0); return runReal(); }
-    case 'paysheet': return sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Payer 45 € en 2 minutes</h3><p>Copie le numéro, ouvre le site officiel et colle-le. Reviens ici pour copier la clé.</p>${telepayBox(true)}${offBtn('payAmende', 'payopen')}<p class="small">Payer, c'est reconnaître l'infraction : tu ne pourras plus contester ensuite.</p><button class="btn ghost" data-act="close">Plus tard</button>`);
-    case 'payopen': { try { navigator.clipboard && navigator.clipboard.writeText(TELEPAY.num); } catch (e) {} setTimeout(() => sheet(`<div class="sh-ic">${I('euro', 24, '#6A3DFF', 2.2)}</div><h3>Tu as payé ?</h3><p>Le numéro est déjà copié : colle-le dans la 1<sup>re</sup> case. Pour la 2<sup>e</sup> case, reviens copier la clé ou tape-la, c'est juste 2 chiffres.</p>${telepayBox(true)}<button class="btn" data-act="paid">Oui, j'ai payé 45 €</button><button class="btn ghost" data-act="close">Pas encore</button>`), 400); return; }
+    case 'paysheet': return sheet(`${shOb('aides')}<h3>Payer 45 € en 2 minutes</h3><p>Copie le numéro, ouvre le site officiel et colle-le. Reviens ici pour copier la clé.</p>${telepayBox(true)}${offBtn('payAmende', 'payopen')}<p class="small">Payer, c'est reconnaître l'infraction : tu ne pourras plus contester ensuite.</p><button class="btn ghost" data-act="close">Plus tard</button>`);
+    case 'payopen': { try { navigator.clipboard && navigator.clipboard.writeText(TELEPAY.num); } catch (e) {} setTimeout(() => sheet(`${shOb('aides')}<h3>Tu as payé ?</h3><p>Le numéro est déjà copié : colle-le dans la 1<sup>re</sup> case. Pour la 2<sup>e</sup> case, reviens copier la clé ou tape-la, c'est juste 2 chiffres.</p>${telepayBox(true)}<button class="btn" data-act="paid">Oui, j'ai payé 45 €</button><button class="btn ghost" data-act="close">Pas encore</button>`), 400); return; }
     case 'attpick': {
       const n = needs().find(x => x.k === ds.k); if (!n) return;
-      return sheet(`<div class="sh-ic">${I('paperclip', 24, '#6A3DFF', 2.2)}</div><h3>Ajouter : ${n.t.toLowerCase()}</h3><p>${n.h}</p>
+      return sheet(`${shOb('dossier')}<h3>Ajouter : ${n.t.toLowerCase()}</h3><p>${n.h}</p>
         <div class="send-opts">
           <label class="send-opt"><span class="so-i v">${I('camera', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Prendre en photo</b><small>Un document papier</small></span><input type="file" accept="image/*" capture="environment" data-att="${n.k}" hidden></label>
           <label class="send-opt"><span class="so-i v">${I('file-up', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir un fichier</b><small>PDF ou photo déjà sur ton téléphone</small></span><input type="file" accept="image/*,application/pdf" multiple data-att="${n.k}" hidden></label>
@@ -4163,7 +4195,7 @@ app.addEventListener('click', e => {
       closeSheet(); toast(`${names[ds.k] || 'Document'} ajouté`); return rerender();
     }
     case 'importpick': {
-      return sheet(`<div class="sh-ic">${I('file-up', 24, '#6A3DFF', 2.2)}</div><h3>Ajouter un courrier</h3><p>Plusieurs pages ? Choisis toutes les photos d'un coup, ou un PDF entier.</p>
+      return sheet(`${shOb('dossier')}<h3>Ajouter un courrier</h3><p>Plusieurs pages ? Choisis toutes les photos d'un coup, ou un PDF entier.</p>
         <div class="send-opts">
           <label class="send-opt"><span class="so-i v">${I('images', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir des photos</b><small>Une ou plusieurs, dans ta galerie</small></span><input type="file" accept="image/*" multiple data-file hidden></label>
           <label class="send-opt"><span class="so-i v">${I('file-text', 20, '#6A3DFF', 2)}</span><span class="rt"><b>Choisir un PDF</b><small>Dans tes fichiers ou téléchargements</small></span><input type="file" accept="application/pdf,.pdf" multiple data-file hidden></label>
@@ -4217,10 +4249,10 @@ app.addEventListener('click', e => {
       return toast(`${ds.what} copié${ds.what === 'Clé' ? 'e' : ''} : ${ds.v}`);
     }
     case 'paid': closeSheet(); S.sent.amende = 'Payée'; S.doc = 'amende'; return go('regle', 0);
-    case 'contest': return sheet(`<div class="sh-ic amber">${I('scale', 24, '#9A5B00', 2.2)}</div><h3>Pourquoi tu n'es pas d'accord ?</h3><p>Chaque cas a sa démarche. Choisis le tien.</p><div class="who-list">${WHO.slice(1).map((w, j) => `<button class="who-row" data-who="${j + 1}"><span class="si" style="background:${w.bg}">${I(w.i, 20, w.fg, 2.2)}</span><span class="rt"><b>${w.t}</b><small>${w.s}</small></span>${I('chevron-right', 18, '#A79FC4')}</button>`).join('')}</div><button class="btn ghost" data-act="close">Plus tard</button>`);
+    case 'contest': return sheet(`${shOb('justice')}<h3>Pourquoi tu n'es pas d'accord ?</h3><p>Chaque cas a sa démarche. Choisis le tien.</p><div class="who-list">${WHO.slice(1).map((w, j) => `<button class="who-row" data-who="${j + 1}"><span class="si" style="background:${w.bg}">${I(w.i, 20, w.fg, 2.2)}</span><span class="rt"><b>${w.t}</b><small>${w.s}</small></span>${I('chevron-right', 18, '#A79FC4')}</button>`).join('')}</div><button class="btn ghost" data-act="close">Plus tard</button>`);
     case 'close': payDrop(); return closeSheet();
     case 'remind': S.reminders = !S.reminders; toast(S.reminders ? 'Rappels activés : 7 jours avant et la veille' : 'Rappels désactivés', S.reminders); return rerender();
-    case 'big': S.big = !S.big; return rerender();
+    case 'big': S.big = !S.big; ls.set('cplie-big', S.big ? '1' : null); return rerender();
     case 'restart': Object.assign(S, { stack: [], sent: {}, premium: false, freeUsed: null, gains: [], plan: 'm', sol: 0, months: 6, doc: 'caf', scanDoc: 'caf', selDay: null, calY: 2026, calM: 11 }); S.screen = 'bienvenue'; return render(0);
   }
 });
@@ -4519,7 +4551,7 @@ function meSheet() {
   const c = document.querySelector('#sheet .sheet-card'); if (c) c.classList.add('au-sheet');
 }
 const meCard = () => ME ? `<button class="card me" data-act="me"><span class="avatar">${esc((ME.name || ME.email).slice(0, 1).toUpperCase())}</span><div><b>${esc(ME.name || 'Mon compte')}</b><small>${esc(ME.email)}</small></div>${I('chevron-right', 18, 'currentColor', 2.2)}</button>`
-  : GID ? `<button class="card me" data-act="auth"><span class="avatar">${I('user-round', 22, 'currentColor', 2.2)}</span><div><b>Créer mon compte</b><small>Ou se connecter, avec Google</small></div>${I('chevron-right', 18, 'currentColor', 2.2)}</button>`
+  : GID ? `<button class="card me" data-act="auth">${ob('perso', 64)}<div><b>Créer mon compte</b><small>Ou se connecter, avec Google</small></div>${I('chevron-right', 18, 'currentColor', 2.2)}</button>`
   : `<div class="card me"><span class="avatar">IM</span><div><b>Inès Moreau</b><small>Compte de démonstration (fictif)</small></div></div>`;
 /* Installer C-Plié sur l'écran d'accueil (Chrome Android) : l'appli apparaît alors dans « Partager » */
 let INSTALL = null;
@@ -4533,8 +4565,8 @@ function instChip() { // bouton « Installer » (si Chrome le propose) : flottan
   if (S.screen !== 'bienvenue' || c) return;
   const n = document.createElement('button'); n.className = 'inst-chip'; n.dataset.act = 'install'; n.innerHTML = `${I('download', 15, 'currentColor', 2.4)}<span>Installer l'appli</span>`; app.appendChild(n);
 }
-const installRow = () => INSTALL ? `<button class="row" data-act="install">${v8Tile('download-simple', 40)}<span class="rt"><b>Installer C-Plié</b><small>Sur ton écran d'accueil, et dans « Partager »</small></span>${I('chevron-right', 18, 'currentColor', 2)}</button>` : '';
 if (ls.get('cplie-premium') === '1') S.premium = true;
+if (ls.get('cplie-big') === '1') S.big = true;
 // Déjà venu : on ouvre directement l'appli (l'accueil). ?bienvenue pour revoir la page d'arrivée.
 try { if (S.screen === 'bienvenue' && localStorage.getItem('cplie-entree') === '1' && !/[?&]bienvenue\b/.test(location.search)) S.screen = 'accueil'; } catch (e) {}
 render(null);

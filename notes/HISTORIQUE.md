@@ -400,3 +400,14 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Papiers : nouveau groupe « On attend leur réponse ».
 - Mon erreur : l'exemple Caf était caché dès qu'un vrai courrier existait. Les 4 exemples restent toujours sur l'accueil.
 - À savoir : les courriers d'exemple portent des dates fixes (décembre 2026) imprimées sur l'image. À refaire avec des dates plus tardives avant le lancement.
+
+## 24 déc. 2026 — Vraie refonte : objets 3D et nouveaux cadres
+- Après le « grand ménage », il ne voyait pas de changement : icônes, textes et encadrements « trop simples », surtout Profil et Papiers. Il veut agréable, compréhensible par un enfant, pro, en clair comme en sombre.
+- Leçon : ranger ne suffit pas, il faut CRÉER. Une icône toute faite dans un carré arrondi = « fait par une IA ».
+- Fait : 30 objets 3D maison (Blender, gratuit), courrier = feuille au coin plié (couleur = état), dossier = pochette d'où dépasse l'objet, réglages en carreaux, choix d'affichage avec trois petits écrans, exemples en quatre grandes feuilles.
+- Phrases simples (« Plus que 6 jours », « Réponse prête à envoyer », « C'est plié »), titres jamais coupés avec « … ».
+- Corrigé : bordure grise du bouton « Scanner un courrier » dans À faire quand il n'y a rien à faire.
+- Nouveaux thèmes : Justice, Travail, École.
+- Higgsfield non utilisé : le site n'est pas accessible depuis l'environnement de travail.
+- Relecture par un œil neuf, corrigé : un courrier en attente n'est plus compté comme « plié » ; l'argent s'écrit d'une seule façon (« 12 € en moins », « 46 € pour toi », jamais de signe) ; la fiche a aussi sa feuille pliée ; l'offre Premium passe de 6 petites icônes à 4 promesses avec un objet chacune ; gris plus lisibles ; « Grand texte » agrandit vraiment et reste en mémoire.
+- Reste à faire : refaire les lettres d'exemple, leurs dates de décembre 2026 sont passées (seule `avis-saisie` a sa source dans `demo/src`).
