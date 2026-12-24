@@ -322,6 +322,16 @@ function rxNice(v) {
   a = a.charAt(0).toUpperCase() + a.slice(1);
   return [a, b];
 }
+/* L'étiquette se lit en une seconde : une idée entière et deux lignes de précision au plus, jamais une phrase coupée au milieu.
+   Le texte complet est sur l'écran du résultat. Renvoie [principal, précision, long ?] */
+function rxCourt([a, b]) {
+  const phrase = t => { const r = /\.\s+(?=[\p{Lu}«])/gu; let m; while ((m = r.exec(t))) if (m.index > 11 && !/(?:^|[\s(])(?:art|al|m|mm|mme|n|cf|ex|p)$/i.test(t.slice(0, m.index))) return t.slice(0, m.index); return t; };
+  const a1 = phrase(a); if (a1 !== a || a1.length > 52) return [a1, '', a1.length > 52];
+  if (b.length > 80) b = b.replace(/\s*\([^)]*\)/g, '').replace(/^[\s,;:]+/, '');
+  b = phrase(b);
+  if (b.length > 80) { const m = b.slice(0, 81).match(/^(.{6,}\S)\s*[,;:،؛]\s/); b = m ? m[1] : ''; }
+  return [a, b.replace(/[\s.,;:]+$/, ''), false];
+}
 /* La ligne exacte à surligner (en % de la page redressée).
    Zone avec cadre (exemple, mesurée) : on la resserre sur l'encre réellement présente.
    Zone approximative (vraie IA, un point x,y) : on s'accroche à la ligne de texte détectée la plus proche, puis au bloc de cette ligne le plus proche de x. */
@@ -407,8 +417,8 @@ async function rxFind(sc, R, go2) {
   const bubble = (it, pos) => { // l'étiquette : sous la ligne (ou au-dessus s'il n'y a pas la place), jamais dessus
     stg.querySelectorAll('.rx-bub').forEach(o => { o.classList.add('out'); setTimeout(() => o.remove(), 260); });
     if (!it) return;
-    const el = document.createElement('div'); el.className = `rx-bub ${it.c}`; el.setAttribute('dir', dir);
-    el.innerHTML = `<span class="rb-ic">${I(it.ic, 16, 'currentColor', 2.3)}</span><span class="rb-tx"><small>${esc(it.lab)}</small><b>${esc(it.v[0])}</b>${it.v[1] ? `<em>${esc(it.v[1])}</em>` : ''}</span>`;
+    const el = document.createElement('div'), [t1, t2, big] = rxCourt(it.v); el.className = `rx-bub ${it.c}`; el.setAttribute('dir', dir);
+    el.innerHTML = `<span class="rb-ic">${I(it.ic, 16, 'currentColor', 2.3)}</span><span class="rb-tx"><small>${esc(it.lab)}</small><b class="${big ? 'lg' : ''}">${esc(t1)}</b>${t2 ? `<em>${esc(t2)}</em>` : ''}</span>`;
     stg.appendChild(el);
     const w = el.offsetWidth, h = el.offsetHeight, cx = pos ? (pos.x1 + pos.x2) / 2 : X.SW / 2;
     let y = pos ? pos.y2 + 12 : X.SH * .62, up = false; if (pos && y + h > X.SH - 6) { y = pos.y1 - 12 - h; up = true; }
@@ -419,7 +429,8 @@ async function rxFind(sc, R, go2) {
   const HIT = 860, slots = items.filter((it, i) => it.q !== 'danger' || i === items.findIndex(o => o.q === 'danger')).sort((a, b) => a.pri - b.pri).slice(0, 4), box = sc.querySelector('.an-live'); // en bas : une place vide par trouvaille…
   if (box) { box.innerHTML = items.filter(it => slots.includes(it)).map(it => `<div class="lv-r wait" data-n="${items.indexOf(it)}"></div>`).join(''); box.classList.toggle('odd', slots.length % 2 === 1); sc.classList.add('live'); }
   const land = it => { const el = box && box.querySelector(`[data-n="${items.indexOf(it)}"]`); if (!el) return; // …remplie au moment où le surligneur passe
-    el.className = 'lv-r in ' + it.c; el.innerHTML = `<i>${I(it.ic, 14, 'currentColor', 2.3)}</i><b dir="auto">${esc(it.q === 'danger' ? (it.z && it.z.texte && it.z.texte.length < 21 ? it.z.texte : gui('check')) : it.q === 'date' ? it.v[0].replace(/^[a-zà-ÿ]{3,8}\.?\s+(?=\d)/i, '') : it.q === 'organisme' ? net(orgCourt(it.v[0]), 15) : it.v[0].length > 18 ? net(it.v[0].split(/,\s/)[0], 18) : it.v[0])}</b>`; };
+    el.className = 'lv-r in ' + it.c; el.innerHTML = `<i>${I(it.ic, 14, 'currentColor', 2.3)}</i><b dir="auto">${esc(it.q === 'danger' ? (it.z && it.z.texte && it.z.texte.length < 21 ? it.z.texte : gui('check')) : it.q === 'date' ? it.v[0].replace(/^[a-zà-ÿ]{3,8}\.?\s+(?=\d)/i, '') : it.q === 'organisme' ? net(orgCourt(it.v[0]), 15) : it.v[0].length > 18 ? net(it.v[0].split(/,\s/)[0], 18) : it.v[0])}</b>`;
+    const t = el.lastElementChild; if (t.scrollWidth > t.clientWidth) t.classList.add('sm'); }; // un numéro long se lit en entier, en un peu plus petit
   prog(91, 400); rxSay(st, d.type ? rxNice(d.type)[0].slice(0, 46) : gui('readOk')); st.classList.add('id');
   await wait(440); if (!alive()) return; st.classList.remove('id');
   for (const it of items) {

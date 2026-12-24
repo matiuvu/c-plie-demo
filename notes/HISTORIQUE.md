@@ -422,3 +422,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Vitesse mesurée sur un téléphone bridé : 60 images par seconde en faisant défiler (18 à 30 avant), ouverture deux fois plus rapide (1 s contre 2 s), téléphone bloqué cinq fois moins longtemps à l'ouverture (0,5 s contre 2,5 s), rien ne tourne au repos.
 - Mon erreur, corrigée avant la mise en ligne : le grand nettoyage avait effacé le pliage de « C'est plié ». Après un nettoyage de styles, toujours comparer les animations validées image par image avec la version en ligne.
 - Le message « Trop de monde aujourd'hui » laissait croire à une foule : il dit maintenant que l'analyse gratuite est à sa limite du jour.
+- Étiquettes du scanner : plus aucun texte coupé par « … ». Une idée entière et deux lignes de précision au plus (`rxCourt`), le texte complet reste sur le résultat. L'animation elle-même n'a pas bougé.
+- La carte du gain n'affiche plus la phrase de l'IA quand elle ne fait que répéter le montant (`redit`).
