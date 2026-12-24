@@ -3,3 +3,7 @@ __pycache__/
 brand/scripts/board-*.html
 .DS_Store
 .claude/worktrees/
+
+# sorties des essais, jamais dans le dépôt
+/nv/
+/relance.*
