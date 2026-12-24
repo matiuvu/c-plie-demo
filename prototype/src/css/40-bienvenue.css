@@ -1,0 +1,15 @@
+/* Arrivée : la lettre se plie toute seule, une seule phrase, un seul bouton */
+.wel{background:var(--bg)}
+.wl-i{position:relative;flex:1;min-height:0;margin-bottom:-30px;overflow:hidden;container-type:size}
+.wl-i::before{content:"";position:absolute;left:50%;top:50%;width:max(100cqw,100cqh);height:max(100cqw,100cqh);transform:translate(-50%,-50%);background:linear-gradient(112deg,rgba(255,255,255,0) 26%,rgba(255,255,255,.13) 43%,rgba(255,255,255,0) 57%,rgba(255,255,255,.06) 78%,rgba(255,255,255,0) 92%),linear-gradient(172deg,#7547FA 0%,#5822EA 48%,#4314CB 100%)}
+.wl-i>img,.wl-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wl-h{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + var(--st)) 16px 0 20px}
+.wl-h .wm{background-image:linear-gradient(100deg,#fff,#EBE5FF 50%,#8FF8D4)}
+.wl-s{height:38px;padding:0 16px;border-radius:19px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:600}
+.wl-t{position:relative;z-index:2;flex:none;padding:28px 24px calc(10px + var(--sb));border-radius:30px 30px 0 0;background:var(--bg)}
+.wl-t h1{font-size:34px;line-height:38px;font-weight:750;letter-spacing:-.042em;text-wrap:balance}
+.wl-t p{margin-top:10px;font-size:17px;line-height:25px;color:var(--ink2)}
+.wl-t .btn{margin-top:22px}
+.wl-t .lk{display:block;margin:6px auto 0;padding:12px}
+.wl-t>*{animation:efMo .55s var(--eo) both}
+.wl-t>:nth-child(2){animation-delay:.07s}.wl-t>:nth-child(3){animation-delay:.14s}.wl-t>:nth-child(4){animation-delay:.2s}

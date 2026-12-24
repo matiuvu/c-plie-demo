@@ -1,0 +1,39 @@
+/* À faire, Mes papiers */
+.acc-cal .pad>.un{margin-top:10px}
+.acc-cal .ho .ib,.acc-hist .ho .ib,.acc-prof .ho .ib{margin-right:-10px}
+.srch{display:flex;align-items:center;gap:11px;height:48px;margin-top:8px;padding:0 16px;border-radius:16px;background:var(--card);transition:box-shadow .2s}
+.srch>svg{color:var(--ink2)}
+.srch:focus-within{box-shadow:0 0 0 2px var(--v)}
+.srch input{flex:1;min-width:0;height:100%;border:0;background:none;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.srch input::placeholder{color:var(--ink2);opacity:1}
+.srch input::-webkit-search-cancel-button{display:none}
+.cts{display:flex;gap:8px;margin-top:12px;padding:0 var(--g);overflow:auto hidden;scrollbar-width:none}
+.cts::-webkit-scrollbar{display:none}
+.ct{flex:none;height:38px;padding:0 16px;border-radius:19px;background:var(--card);font-size:15px;font-weight:600;letter-spacing:-.008em;transition:background-color .18s,color .18s,transform .2s var(--eo)}
+.ct:active{transform:scale(.95)}
+.ct.on{background:var(--ink);color:var(--bg)}
+.none{padding:40px 0;text-align:center;color:var(--ink2)}
+.pg-g:first-child .se{margin-top:24px}
+
+/* calendrier */
+.cal{margin-top:2px}
+.cal-h{display:flex;align-items:center;gap:8px}
+.cal-h h3{flex:1}
+.cal-h h3 span{color:var(--ink3);font-weight:500}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);margin:16px -6px 0;justify-items:center}
+.cal-g>i{height:28px;font-size:13px;line-height:28px;font-weight:600;color:var(--ink3)}
+.cj{position:relative;width:44px;height:44px;border-radius:50%;text-align:center;transition:background-color .15s}
+.cj b{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.cj:active{background:var(--fill2)}
+.cj.pas b{color:var(--ink3)}
+.cj.auj b{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.cj.ev{background:var(--vs)}.cj.ev b{color:var(--vt);font-weight:700}
+.cj.ev.r{background:var(--bads)}.cj.ev.r b{color:var(--bad)}
+.cj.sel{background:var(--ink)!important}.cj.sel b{color:var(--bg)!important}
+@media (max-width:374px){.cj{width:40px;height:40px}}
+.cal-l{margin:14px -22px 0;min-height:84px;display:flex;flex-direction:column;justify-content:center}
+.cal-l p{padding:0 22px;text-align:center;color:var(--ink2)}
+.sheet-card .lis{margin:0 -22px;border-radius:0}
+.sheet-card .fg{padding-left:22px;padding-right:22px}
+.sheet-card .fr+.fr::before{left:84px;right:22px}
+.rg.cal-r{margin:12px calc(-1*var(--g)) 0;width:auto;border-top:1px solid var(--line);padding-top:16px}

@@ -281,6 +281,17 @@ export class Stats { // un seul petit carnet (base SQLite de Cloudflare, offre g
     return J({ ai: { day: this.spent(day, day) / 1e6, per: this.spent(from, day) / 1e6, cap: this.cap() }, day, days, now: this.sums(from, day), prev: n ? this.sums(dayMinus(day, 2 * n - 1), dayMinus(day, n)) : null, all: this.sums('0000', day), links: this.q.exec('SELECT * FROM link ORDER BY day DESC').toArray() });
   }
 }
+/* Partagé entre l'appli et le moteur (moteur/worker.js) : copié dans les deux par build.py */
+/* Dates du courrier déjà passées : calculées par le code (pas laissées à l'IA) */
+const pastDates = d => { const t = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); return (Array.isArray(d && d.dates_cles) ? d.dates_cles : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date)) && x.date < t); };
+/* Réunit les deux lectures faites en même temps : comprendre (fastPrompt) et recopier (readPrompt) */
+const mergeRead = (d, r) => {
+  const A = v => Array.isArray(v) ? v.filter(Boolean) : [], out = { ...d, references: A(r.references), extraits: A(r.extraits), date_courrier: r.date_courrier || null };
+  const box = z => { const [a, b, c, e] = [z.x1, z.y1, z.x2, z.y2].map(Number); return c > a && e > b ? { quoi: z.quoi, page: z.page, texte: z.texte, x: (a + c) / 2, y: (b + e) / 2, l: a, t: b, w: c - a, h: e - b } : z; };
+  out.zones = A(r.zones).filter(z => z.quoi !== 'danger').concat(A(d.danger_zones).slice(0, A(d.a_verifier).length).map(z => ({ ...z, quoi: 'danger' }))).map(box);
+  delete out.danger_zones; return out;
+};
+
 /* Consignes données à l'IA. Partagées par l'appli (index.html) et le moteur du site public (moteur/worker.js) : build.py les copie dans les deux. */
 const REGLES = `- Recouvrement amiable (sans jugement ni titre exécutoire) : les frais de recouvrement restent à la charge du créancier (art. L111-8 code des procédures civiles d'exécution, CPCE). Aucune saisie n'est possible sans titre exécutoire (art. L111-2 et L111-3 CPCE). Les délais donnés par une société de recouvrement (« 8 jours »…) sont commerciaux, pas légaux.
 - Les mentions obligatoires de l'art. R124-4 CPCE (dont la reproduction de L111-8) concernent les sociétés de recouvrement, PAS les commissaires de justice.
@@ -303,8 +314,6 @@ const REGLES = `- Recouvrement amiable (sans jugement ni titre exécutoire) : le
 - Arnaques et faux courriers officiels : ne te fie jamais à ce que le courrier dit de lui-même (une mention « société privée » peut manquer). Cherche les signes : paiement demandé à une société privée ou à un particulier (chèque, IBAN, carte, coupon PCS, crypto) alors que le courrier imite une administration ; démarche « obligatoire » inconnue (« registre national », « mise en conformité ») ; article de loi réel mais sans rapport ; menace d'amende par une entreprise (seuls l'État et les juges sanctionnent) ; urgence et « dernier rappel » sans procédure ; site ou e-mail qui ne finit pas par gouv.fr pour un organisme public ; numéro surtaxé ; fautes, logos approximatifs. Une vraie administration ne fait jamais payer par chèque à l'ordre d'une société commerciale. Si plusieurs signes : dis clairement « arnaque probable », conseille de ne pas payer, ne pas appeler, signaler (SignalConso ; cybermalveillance.gouv.fr pour un e-mail piégé ; un SMS se transfère au 33700), et si déjà payé : faire opposition auprès de la banque tout de suite. Ne crie pas à l'arnaque pour un vrai organisme : explique tes signes.
 - Aide gratuite : point-justice 3039 ; ADIL pour le logement ; SignalConso (signal.conso.gouv.fr) pour signaler une pratique abusive d'une entreprise ; aide juridictionnelle selon les ressources.`;
 const todayFR = () => new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
-/* Dates du courrier déjà passées : calculées par le code (pas laissées à l'IA) */
-const pastDates = d => { const t = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); return (Array.isArray(d && d.dates_cles) ? d.dates_cles : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date)) && x.date < t); };
 const PERSONA = () => `Tu es l'assistant de l'appli C-Plié. Ta mission : que la personne règle son souci administratif presque sans effort, en toute sécurité. Elle n'aime pas la paperasse, ne connaît pas le vocabulaire administratif et peut parler un français approximatif.
 Date du jour : ${todayFR()}. Compare TOUJOURS chaque date du courrier (rendez-vous, convocation, audience, commission, date limite, délai) avec cette date du jour.`;
 const realPrompt = (lang, n) => `${PERSONA()}
@@ -372,12 +381,6 @@ Réponds UNIQUEMENT avec un objet JSON, sans texte autour :
  "date_courrier": "AAAA-MM-JJ" ou null,   // la date d'envoi écrite sur le courrier
  "extraits": ["recopie fidèle de chaque information utile pour répondre : expéditeur et son adresse postale et e-mail, personne qui signe ou suit le dossier, destinataire et son adresse, toutes les références, montants (lignes du décompte), dates, délais, adresses de recours, numéros de télépaiement, mentions légales importantes"]   // 10 à 25 lignes courtes, copiées mot pour mot
 }`;
-const mergeRead = (d, r) => {
-  const A = v => Array.isArray(v) ? v.filter(Boolean) : [], out = { ...d, references: A(r.references), extraits: A(r.extraits), date_courrier: r.date_courrier || null };
-  const box = z => { const [a, b, c, e] = [z.x1, z.y1, z.x2, z.y2].map(Number); return c > a && e > b ? { quoi: z.quoi, page: z.page, texte: z.texte, x: (a + c) / 2, y: (b + e) / 2, l: a, t: b, w: c - a, h: e - b } : z; };
-  out.zones = A(r.zones).filter(z => z.quoi !== 'danger').concat(A(d.danger_zones).slice(0, A(d.a_verifier).length).map(z => ({ ...z, quoi: 'danger' }))).map(box);
-  delete out.danger_zones; return out;
-};
 
 /* Après l'analyse : questions sur la situation (autant que nécessaire), puis la solution complète. Appels texte seulement, sans les images. */
 const stepPrompt = (R, lang) => {

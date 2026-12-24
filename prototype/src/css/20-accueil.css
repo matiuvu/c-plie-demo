@@ -1,0 +1,56 @@
+/* Accueil */
+.acc-home .ho{padding-bottom:0}
+.hl{padding:0 4px;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+.hl-s{margin-top:2px;padding:0 4px;font-size:16px;line-height:23px;color:var(--ink2)}
+.acc-home .hl{margin-top:8px}
+.ins{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:18px;background:var(--card);font-size:14px;font-weight:600}
+.ins:active{background:var(--fill2)}
+
+/* scanner : le bloc violet de l'accueil ; la lettre en sort */
+.scn{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:188px;margin-top:22px;padding:22px 44% 20px 20px;border-radius:28px;color:#fff;background:var(--mt);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);transition:transform .2s var(--eo)}
+.scn:active{transform:scale(.985)}
+.scn b{font-size:23px;line-height:27px;font-weight:700;letter-spacing:-.028em}
+.scn small{margin-top:6px;font-size:15px;line-height:20px;color:rgba(255,255,255,.82);white-space:nowrap}
+.scn-o{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:46px;margin-top:auto;padding:0 18px 0 15px;border-radius:23px;background:#fff;color:#4A1AD6;font-size:16px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
+.scn-l{position:absolute;right:-9px;top:-24px;width:212px;pointer-events:none}
+.scn-l img{width:100%;height:auto}
+@media (max-width:374px){.scn-l{width:186px;top:-20px}.scn b{font-size:22px}}
+
+/* à faire en premier */
+.un{border-radius:var(--r);background:var(--card);padding:18px}
+.un-c{width:100%;display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:center}
+.un-t{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.un-t em{font-size:14px;line-height:19px}
+.un-t b{margin-top:4px;font-size:19px;line-height:24px;font-weight:700;letter-spacing:-.022em;text-wrap:pretty}
+.un-t small{margin-top:3px;font-size:15px;line-height:20px;color:var(--ink2)}
+.un-t .tg{margin-top:12px}
+.tg.g{background:var(--oks);color:var(--ok)}
+.nx-o{display:block;margin:-6px -8px -6px 0}
+.un .btn{margin-top:16px}
+
+/* carrousels */
+.car{display:flex;gap:12px;margin:0 calc(-1*var(--g));padding:0 var(--g);overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 var(--g);scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.car>*{flex:none;scroll-snap-align:start}
+.car::after{content:'';flex:none;width:1px;margin-left:-12px}
+.xc{display:flex;flex-direction:column;width:172px;padding-bottom:15px;border-radius:var(--r);background:var(--card);overflow:hidden;transition:transform .2s var(--eo)}
+.xc:active{transform:scale(.975)}
+.xc-i{position:relative;flex:none;display:block;width:100%;aspect-ratio:1/.8;overflow:hidden;background:var(--fill2)}
+.xc-i img{width:100%;height:100%;object-fit:cover}
+.xc-e{position:absolute;left:10px;top:10px;height:24px;padding:0 9px;border-radius:12px;background:rgba(18,16,24,.78);color:#fff;font-size:12px;line-height:24px;font-weight:600}
+.xc>b{display:block;margin:12px 14px 0;font-size:16px;line-height:21px;font-weight:650;letter-spacing:-.012em}
+.xc>small{display:block;margin:2px 14px 0;font-size:14px;line-height:19px;color:var(--ink2)}
+.car.gd .xc{width:min(70vw,272px)}
+.device .car.gd .xc-i{aspect-ratio:1/.74}
+.car.th{gap:10px}
+.thm{width:96px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0 13px;border-radius:22px;background:var(--card);transition:transform .2s var(--eo)}
+.thm:active{transform:scale(.96)}
+.thm b{font-size:14px;line-height:18px;font-weight:600}
+/* l'image glisse un peu dans son cadre pendant le défilement (fait par la carte graphique) */
+@supports (animation-timeline:view(inline)){
+  @media (prefers-reduced-motion:no-preference){
+    .xc{view-timeline:--xc inline}
+    .xc-i img{animation:xcG linear both;animation-timeline:--xc;animation-range:cover}
+  }
+}
+@keyframes xcG{from{transform:scale(1.08) translate3d(3.4%,0,0)}to{transform:scale(1.08) translate3d(-3.4%,0,0)}}

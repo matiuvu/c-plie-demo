@@ -42,63 +42,58 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 
 ## Ce qui existe
 
-- `index.html` (racine) : le prototype complet, en **un seul fichier**, généré. **Ne pas l'éditer à la main.**
-- `prototype/src/` : les sources du prototype.
-  - `app.js` : écrans, données de démo, lettres, paywall.
-  - `prompts.js` : les consignes de l'IA (analyse, questions, solution). Copiées aussi dans `moteur/worker.js` par `build.py` (éditer `moteur/worker.src.js`, jamais `worker.js`).
-  - `style.css`
-  - `paper.css` : les courriers réalistes du scanner, écrits à l'échelle 1×.
-  - `icons.json` : les icônes Lucide.
-  - `shell.html` : la page autour du téléphone.
-- `prototype/build.py` : assemble les sources en `index.html`. Lance `python3 prototype/build.py` après chaque modification.
-- `brand/` : la recherche de logo.
-  - `svg/` : les 4 icônes vectorielles.
-  - `planches/` : les PNG de présentation.
-  - `scripts/` : `icons.py` génère les SVG, `board.py` les planches, `shot.py` fait la capture avec Playwright.
-  - `fonts/` : Bricolage Grotesque et Onest (licence OFL).
-  - Si `brand/planches/` ou `index.html` manquent (version légère du zip), régénère-les :
-    `python3 brand/scripts/board.py` (il faut Playwright et Chromium) et `python3 prototype/build.py`.
-- `design/maquettes-canvas/` : les anciennes maquettes de design (landing, vitrine, écrans). C'est une référence seulement : ce sont des fichiers `.dc.html` d'un outil de design de Claude.
+- **Fichiers générés, à ne jamais éditer à la main** : `index.html`, `sw.js`, `assets/app.<empreinte>.css|js`, `assets/langues.<empreinte>.js`, `moteur/worker.js`, `tableau.html`, `confidentialite.html`, `conditions.html`. Ils sortent de `python3 prototype/build.py` (à lancer après chaque modification).
+- `prototype/src/` : les sources.
+  - `js/*.js` : l'appli, un fichier par sujet, assemblés dans l'ordre des noms en **un seul script** (vanilla JS, sans framework). Repères : `10-bienvenue`, `12-camera`, `20-offre` (offre, paiement, « C'est plié »), `30-memoire` (courriers gardés, relances), `32-fiche`, `34-accueil`, `36-onglets` (À faire, Mes papiers), `38-profil`, `50-moteur` (appel de l'IA), `55-exemples`, `60-resultat`, `62-scanner`, `70-dossier` (questions, solution, lettre), `80-noyau` (écrans, fenêtres, gestes), `90-compte`, `95-depart`.
+  - `css/*.css` : les styles, un fichier par écran. `00-base.css` = couleurs, tailles, espaces ; `10-elements.css` = éléments communs.
+  - `commun.js` : fonctions partagées avec le moteur. `prompts.js` : les consignes de l'IA (moteur seulement ; éditer `moteur/worker.src.js`, jamais `worker.js`).
+  - `i18n.js` : 40 langues, dans un fichier à part, chargé seulement si besoin. `icons.json` : icônes Lucide. `exemples.json` : généré par `demo/src/geometrie.py`.
+  - `shell.html` : la page. `sw.js` : ouverture instantanée et hors ligne. `legal.html` : le cadre des pages Confidentialité et Conditions.
+- `demo/` : les 5 courriers **fictifs** (`saisie`, `recouv`, `caf`, `amende`, `impots`). Sources dans `demo/src/`.
+- `brand/objets/` : l'atelier 3D (objets, photos d'exemple, lettre qui se plie, film de l'arrivée). Mode d'emploi dans son `LISEZMOI.md`.
+- `brand/` : la recherche de logo (`svg/`, `planches/`, `scripts/`, `fonts/`).
+- `design/maquettes-canvas/` et `maquettes/` : anciennes maquettes, référence seulement.
 - `notes/` : l'historique, les faits juridiques vérifiés et la feuille de route.
 
-### Architecture du prototype (vanilla JS, sans framework)
+### Architecture
 
-**Navigation et rendu**
-- État global `S` (écran, pile, document en cours, solution choisie, profil, pièces jointes, premium…).
-- Écrans dans `V.*` : `bienvenue`, `accueil`, `scan`, `analyse`, `resultat`, `solutions`, `reponse`, `regle`, calendrier, etc.
-- `render(dir)`, `go(screen)`, `back()`, `rerender()`.
-- `after()` lance les animations de l'écran affiché.
-- Délégation d'événements par attributs : `data-go`, `data-act`, `data-open`, `data-sol`, `data-scan`, `data-law`, `data-edit`, `data-att`…
-- `sheet(html)` / `closeSheet()` pour les panneaux du bas, `toast()` pour les notifications.
+- État global `S` (écran, pile, thème, premium, courrier réel `S.real`, courrier ouvert `S.dosId`…).
+- Écrans dans `V.*` : `bienvenue`, `accueil`, `scan`, `lecture`, `reel` (résultat), `dossier` (questions puis solution), `fiche`, `calendrier` (À faire), `historique` (Mes papiers), `profil`, `lot`.
+- `render(dir)`, `go(screen)`, `back()`, `rerender()`. `after()` lance ce qui dépend de l'écran affiché.
+- Un seul écouteur de clics : `data-go`, `data-act`, `data-dosact`, `data-dos`, `data-tab`…
+- `sheet(html)` / `closeSheet()` pour les fenêtres du bas, `toast()` pour les petits messages.
+- Une classe CSS doit être écrite **en entier** dans le JS, sinon `build.py` retire son style.
 
-**Les 4 courriers d'exemple**
-- `DOCS` contient `caf` (trop-perçu APL), `amende` (radar), `recouv` (mise en demeure avec 69 € de frais illégaux) et `impots` (avis d'impôt).
-- `PAPER` contient les courriers en HTML et `SCANS` les données de l'analyse « rayons X ».
+### Le style « Papier et violet » (24 déc. 2026)
 
-**Danger, solution et paiement**
-- `FIND` / `findCard()` : la carte danger → solution.
-- `paywall()` : le panneau d'abonnement.
-- `unlocked()` vérifie le premium ou le courrier offert.
+Règle du fondateur : « juste un design pro qui fait pas IA ». S'inspirer du niveau de finition des grandes applis, **ne copier aucune** (Airbnb a été refusé).
 
-**Solutions et lettres**
-- `SOLS` : 5 solutions CAF, 4 solutions dette.
-- `CONTACT` : 3230 pour la CAF, 3039 (numéro national d'accès au droit) pour les dettes.
-- `letterText()`, `mailSubject()`, `mailBody()`, `letterHTML()` : les lettres sont pré-remplies avec le profil, et les champs sont modifiables au toucher.
+- Un fond doux, des cartes blanches **sans contour ni ombre**, un rayon (`--r` 24), une marge (`--g` 16). Une seule police : **Figtree**.
+- **Une seule matière forte : le violet métallisé** (`--mt`), un bloc par écran au plus, plus le bouton principal (`.btn.mt`). Pas de halo, de flou, de dégradé multicolore ni de lueur.
+- La couleur sert à dire un état : vert = gagné ou plié, orange = bientôt, rouge = urgent, violet = lien ou action. Pas de fond de couleur par thème.
+- Les objets 3D (`ob('voiture', 64)`) sont posés directement sur le blanc, jamais dans un carré de couleur. Un courrier = l'objet de son thème, jamais une initiale.
+- Une phrase, une action. Noms d'organismes courts (`orgCourt`), titres jamais coupés par « … » (`net`). Rien en double sur un même écran.
+- Un nouvel écran réutilise `css/10-elements.css`, il n'invente pas d'élément.
+- **Validé, ne pas changer** : l'animation du scanner (détails un par un avec le surligneur), « C'est plié », la lettre A4 réaliste, le bouton métallisé et ses mots « clé en main », le bonjour et le bloc « Scanner un courrier » de l'accueil.
 
-**Outils affichés selon le courrier**
-- `LAWS` / `law()` / `lawSheet()` : les puces « article de loi » cliquables.
-- Pour l'amende : `map3d()` / `mapInit()` (carte 3D animée du radar, « reconstitution »), `speedo()`, `pointsCard()`, `WHO` (qui conduisait), `telepayBox()` (numéro de télépaiement et clé à copier).
+### Vitesse (à garder)
 
-**Envoi**
-- `sendSheet()` : bouton `mailto:` pré-rempli et pièces jointes.
-- Le `mailto:` est bloqué dans la visionneuse claude.ai, mais il marche sur un vrai site.
+- Mesuré sur un téléphone 6 fois plus lent que ce serveur : ouverture 0,5 s (contre 1 à 2 s avant), 60 images par seconde en faisant défiler, aucune animation qui tourne au repos.
+- L'appli s'ouvre depuis le téléphone (`sw.js`) puis se met à jour seule en arrière-plan (`js/95-depart.js`). Le nom des fichiers change avec leur contenu.
+- Stripe pèse 4,5 Mo : il ne se charge **jamais** à l'ouverture, seulement au scan, sur un courrier à traiter ou à l'offre (`walSoon`, `payWarm`).
+- Animer seulement `transform` et `opacity`. Pas de `filter: blur`, pas d'animation infinie.
+
+### Les exemples
+
+- Un exemple n'est **jamais périmé** : les dates sont recalculées et imprimées sur la photo le jour même (`xDates`, `redate`, `xPhoto` dans `55-exemples.js`). Ne jamais écrire une date en dur sur la photo.
+- Le surligneur tombe juste parce que les zones sont mesurées dans le rendu 3D (`exemples.json`).
 
 ## Comment tester
 
-- `python3 prototype/build.py`, puis ouvre `index.html`.
-- Avec Playwright, fais des captures en 390×633 et 360×592.
-- Vérifie qu'aucun texte ne déborde ou ne se chevauche, et qu'il n'y a aucune erreur dans la console.
-- Android impose une taille de police minimum (~8 px). D'où le ×3 de `paper.css`, à garder.
+- `python3 prototype/build.py`, puis `python3 -m http.server 8765` à la racine et `http://localhost:8765/`.
+- Avec Playwright, fais des captures en 390×633 et 360×592, en clair et en sombre.
+- Vérifie qu'aucun texte ne déborde, ne se chevauche ou n'est coupé, et qu'il n'y a aucune erreur dans la console.
+- Taille minimum d'un texte : 12 px (sauf la pastille de la cloche et les mini-étiquettes du scanner, 11 px).
 
 ## Mise en ligne (GitHub Pages)
 
@@ -111,16 +106,14 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 - Moteur et paiements : worker Cloudflare `c-plie` (`moteur/worker.js`, généré). Déploiement par l'API Cloudflare (multipart, `keep_bindings`).
 - **Statistiques** : page `/tableau` (source `prototype/src/tableau.html`, générée par `build.py`), compteurs dans la classe `Stats` du worker (`/hit`, `/stats`). `keep_bindings` doit contenir `secret_text`, `plain_text` **et `durable_object_namespace`**. Clé `STATS_KEY` dans Cloudflare, jamais dans le dépôt. Aucun identifiant de visiteur ni contenu de courrier. Liens suivis : `/v/<nom>` (redirigés par `moteur/site.js`).
 - **Analyse rapide** (23 déc. 2026) : avec `v: 2`, le worker lance deux lectures en même temps (`fastPrompt` = comprendre, diffusé en direct ; `readPrompt` = recopier) réunies par `mergeRead`. L'animation du scanner démarre dès les trouvailles (`R.part`). `realPrompt` reste le chemin de secours. Mesuré : 9 à 23 s côté moteur contre 16 à 45 s. Le mode rapide payant de l'API est refusé par quota sur ce compte et coûte le double.
-- **Suivi des affaires** : `affKey/affOf/dosHeads/affNow/affHist` dans `app.js`. Une affaire = les courriers qui partagent `aff`. L'IA reçoit un résumé des 12 dernières affaires (`affList`) et répond `suite` ; la personne peut séparer ou relier à la main. Tout est gardé sur le téléphone : si ce qui est gardé ou envoyé change, mettre à jour `confidentialite.html`.
-- **Réponse gardée** : `REP_K` (`cplie-rep`), `repSave/openAnswer/ansState` dans `app.js` : analyse + questions + solution + lettre modifiée, 60 courriers au plus (photo : voir plus bas). « Réponse prête », la carte « Maintenant » et le bouton de la fiche ouvrent la réponse. Un courrier payé ne se repaie pas.
+- **Suivi des affaires** : `affKey/affOf/dosHeads` (`30-memoire.js`), `affNow/affHist` (`32-fiche.js`). Une affaire = les courriers qui partagent `aff`. L'IA reçoit un résumé des 12 dernières affaires (`affList`) et répond `suite` ; la personne peut séparer ou relier à la main. Tout est gardé sur le téléphone : si ce qui est gardé ou envoyé change, mettre à jour `confidentialite.html`.
+- **Réponse gardée** : `REP_K` (`cplie-rep`), `repSave/openAnswer/ansState` dans `30-memoire.js` : analyse + questions + solution + lettre modifiée, 60 courriers au plus (photo : voir plus bas). « Réponse prête », la carte « Maintenant » et le bouton de la fiche ouvrent la réponse. Un courrier payé ne se repaie pas.
 - **Animation du scanner** : les cases du bas restent vides et se remplissent une par une avec le surligneur (`land` dans `rxFind`). Ne pas les remplir à l'avance (demande de l'utilisateur).
 - **Surligneur exact** (vrais courriers) : `textBlocks` découpe la page redressée en morceaux de lignes, `blockSheets` les numérote sur une planche, la route `/lignes` du worker les fait recopier (petit modèle rapide, ~2 s, en fond), `lnFind/lnBox` posent le surligneur sur les mots de `zones[].texte`. En cas d'échec : `rxSnap` (position estimée). Mesuré sur 4 photos fictives de travers, 2 passages : 30 bien placés sur 32, contre 23 à 26 avant.
 - **Photos gardées** : seulement si la personne dit oui (`cplie-garde`, carte sur le résultat ou Profil), dans IndexedDB `cplie-docs` (`docKeep/docPages/docSheet`). Papier perdu : `openNoDoc` repart de la fiche.
 - **Exemples essayés** : une fiche chacun dans `EX_K` (`cplie-ex`, id `ex-<nom>`), jamais comptés dans les gains ni envoyés à l'IA.
 - **Verrou du paiement** : `entitled()` dans le worker. La route `step` (questions, solution) exige une preuve envoyée dans `pay` : `pid` (courrier payé, `pi_`/`cs_`, 30 appels au plus), `cus` (abonnement actif) ou `t` (compte abonné ou administrateur). Sinon `402 unpaid` et l'appli rouvre l'offre. Les courriers payés non utilisés sont dans `cplie-pids`.
-- **Système de design** (24 déc. 2026) : `prototype/src/ui/zz-zsys.css`, chargé en dernier, est LA référence des éléments communs (en-têtes, barre du bas, boutons, étiquettes, titres de section, lignes, interrupteurs, fenêtres). Un nouvel écran réutilise ces éléments, il n'en invente pas. Polices : Bricolage Grotesque (titres, gros montants) et Onest (tout le reste). Tailles : 11 12 13 14 15 16 17 20 22 24 26 28 32 34 36 40 46 54. Rayons : 10 12 14 16 18 20 22 24, 99 = pilule. Carte violette = bouton blanc (`.btn.on-v`). Icône d'un courrier = son objet 3D (thème), jamais une initiale. Les 4 exemples restent toujours sur l'accueil, sans compte à rebours. Une lettre partie va dans « On attend leur réponse », pas dans « Réglés ».
-- **Objets et cadres** (24 déc. 2026) : `prototype/src/ui/zz-zzob.css` (chargé après `zz-zsys.css`) + `ob(nom, taille)` (classe `.o3`) dans `app.js`. 30 objets 3D maison (`brand/objets`, Blender ; mode d'emploi dans son `LISEZMOI.md`) réunis dans `assets/objets.webp`. Trois cadres seulement : la **feuille au coin plié** = un courrier (`feuillet/feuilletX`), la **pochette** = un dossier (`.po`), le **carreau** = un réglage (`.be`). La couleur du coin dit l'état : violet en cours, orange bientôt, rouge urgent, menthe plié (`etatOf`). Titres jamais coupés avec « … » : `net()` coupe entre deux mots, `orgCourt()` raccourcit l'organisme. Une classe CSS doit être écrite en entier dans `app.js`, sinon `build.py` la retire.
-- **Relance** (23 déc. 2026) : `relInfo/relSol/openRelance/relCard/relDue` dans `app.js`. Après l'envoi : `x.sentAt`, `x.wait` (champ `silence` de la solution : jours, action `relancer`/`recours`/`rien`, conseil), `x.rel` (relances parties). 1re relance écrite sur le téléphone (gratuite, sans ajout juridique) avec la copie exacte de la lettre (`rep.envoi`). Ensuite : l'IA prépare l'étape d'après. Le dossier de relance est rangé dans `rep.rel`, la réponse d'origine n'est jamais remplacée. Pas de notification : seulement l'appli et l'agenda (`relAgenda`).
+- **Relance** (23 déc. 2026) : `relInfo/relSol/openRelance/relCard/relDue` dans `30-memoire.js`. Après l'envoi : `x.sentAt`, `x.wait` (champ `silence` de la solution : jours, action `relancer`/`recours`/`rien`, conseil), `x.rel` (relances parties). 1re relance écrite sur le téléphone (gratuite, sans ajout juridique) avec la copie exacte de la lettre (`rep.envoi`). Ensuite : l'IA prépare l'étape d'après. Le dossier de relance est rangé dans `rep.rel`, la réponse d'origine n'est jamais remplacée. Pas de notification : seulement l'appli et l'agenda (`relAgenda`).
 - **Budget IA** : chaque appel est chiffré (table `cost`), plafond par jour réglable dans `/tableau` (5 $ par défaut). Au-delà, l'analyse gratuite répond `busy` ; ce qui est payé continue. 60 analyses par jour et par connexion (empreinte brouillée, effacée). Changer `PRICE` si le modèle change.
 - **Comptes** : connexion Google (route `/auth` du worker, tables `user`/`ses` dans la classe `Stats`, instance `comptes`). Identifiant public Google dans `prototype/src/google-id.txt` (vide = comptes masqués) ET dans la variable Cloudflare `GOOGLE_ID`. L'e-mail administrateur est le secret Cloudflare `ADMIN_EMAIL` : **ne jamais l'écrire dans le dépôt** (public). Dès la première connexion de l'administrateur, l'ancien lien privé `STATS_KEY` est refusé.
 

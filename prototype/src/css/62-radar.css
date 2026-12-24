@@ -1,0 +1,26 @@
+/* Amende radar : le compteur */
+.dash{border-radius:26px;padding:18px 16px 18px;color:#fff;background:#17151F}
+.dash-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:rgba(255,255,255,.72)}
+.dash-top span{display:flex;align-items:center;gap:6px}
+.mono{color:rgba(236,232,255,.7);font-weight:600}
+.gauge{position:relative;max-width:300px;margin:4px auto 0}
+.gauge svg{width:100%;display:block;overflow:visible}
+.gauge text{fill:rgba(236,232,255,.7);font-size:10px;font-weight:700;text-anchor:middle;font-family:inherit}
+.gauge text.lim{fill:#1B1340;font-size:9.5px;font-weight:800}
+.g-fill{stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)}
+.dash.go .g-fill{stroke-dashoffset:0}
+.needle{transform-origin:120px 118px;transform:rotate(-120deg);transition:transform 1.4s cubic-bezier(.34,1.3,.5,1)}
+.dash.go .needle{transform:rotate(var(--rot))}
+.g-read{position:absolute;left:0;right:0;top:69%;text-align:center;display:flex;flex-direction:column;align-items:center}
+.g-read b{font-size:36px;letter-spacing:-.04em;line-height:1;font-weight:750;font-variant-numeric:tabular-nums}
+.g-read small{font-size:12px;color:rgba(255,255,255,.72);font-weight:700}
+.dash-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.dash-row div{background:rgba(255,255,255,.08);border-radius:14px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.dash-row small{font-size:12px;color:rgba(236,232,255,.65);font-weight:600}
+.dash-row b{font-size:13px;white-space:nowrap}
+.dash-row .minus b{color:#7FE3C0}
+.dash-row .over{background:rgba(255,92,122,.18)}
+.dash-row .over b{color:#FF9DB0}
+.dash-note{margin:10px 2px 0;font-size:12px;line-height:1.45;color:rgba(236,232,255,.7)}
+html.dark .dash{background:#1C1B22}
+.dash-top{font-size:15px;font-weight:600}

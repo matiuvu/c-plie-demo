@@ -1,0 +1,35 @@
+/* C-Plié IA — l'appli. Les courriers d'exemple sont fictifs.
+   Fichiers de js/ assemblés dans l'ordre par build.py : un seul script classique, sans framework. */
+const ICONS = __ICONS__;
+const I = (n, s = 20, c = 'currentColor', w = 2) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- Dates et montants ---------- */
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const MOIS_L = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+const fmtE = n => n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + '\u00a0€';
+const fmtS = d => `${d.getDate() === 1 ? '1er' : d.getDate()}\u00a0${MOIS[d.getMonth()]}`; // « 2 janv. »
+const NOW0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const nbsp = t => String(t).replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d)\s€/g, '$1\u00a0€'); // un montant ne se coupe jamais en deux lignes
+
+/* ---------- Mémoire du téléphone ---------- */
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+
+/* ---------- État de l'appli ---------- */
+const S = { screen: 'bienvenue', stack: [], reminders: ls.get('cplie-rappels') !== '0', selDay: null, big: false, pages: [] };
+const V = {}; // les écrans : V.accueil(), V.fiche()…
+
+/* ---------- Morceaux d'écran communs ---------- */
+const hdr = (title, right = '') => `<header class="tb"><button class="ib" data-act="back" aria-label="Retour">${I('chevron-left', 24, 'currentColor', 2)}</button><h2>${title}</h2>${right || '<span></span>'}</header>`;
+const btn = (at, ic, t, cls = '') => `<button class="btn ${cls}" ${at}>${ic ? I(ic, 20, 'currentColor', 2) : ''}${t}</button>`;
+/* une question, une valeur : [libellé, valeur déjà échappée, précision, couleur] */
+const kvs = F => F.length ? `<div class="kvs">${F.map(([k, v, q, c]) => `<div class="kv ${v.length > 17 ? 'col' : ''} ${c || ''}"><span><b>${k}</b>${q ? `<small dir="auto">${esc(String(q))}</small>` : ''}</span><strong dir="auto">${v}</strong></div>`).join('')}</div>` : '';
+const sw = (on, at, label) => `<button role="switch" aria-checked="${!!on}" aria-label="${label}" class="itr ${on ? 'on' : ''}" ${at}><i>${I('check', 14, 'currentColor', 3)}</i></button>`;
+const vide = (o, t, p, b = '') => `<div class="vide">${ob(o, 148)}<b>${t}</b><p>${p}</p>${b}</div>`;
+
+/* ---------- Barre du bas ---------- */
+const TABS = [['accueil', 'house', 'Accueil'], ['calendrier', 'list-todo', 'À faire'], null, ['historique', 'folder', 'Papiers'], ['profil', 'user-round', 'Profil']];
+const isTab = s => TABS.some(t => t && t[0] === s);
+const tabbar = active => `<nav class="tabbar" aria-label="Navigation principale">${TABS.map(t => t ? `<button class="tab ${active === t[0] ? 'on' : ''}" data-tab="${t[0]}" ${active === t[0] ? 'aria-current="page"' : ''}>${I(t[1], 25, 'currentColor', active === t[0] ? 2.2 : 1.8)}<span>${t[2]}</span></button>`
+  : `<button class="fab" data-go="scan" aria-label="Scanner un courrier">${I('camera', 24, '#fff', 2)}</button>`).join('')}</nav>`;

@@ -1,0 +1,12 @@
+/* Base commune des courriers FICTIFS de la démo (page A4 à 96 ppp). [data-d] = date écrite par l'appli au moment d'ouvrir l'exemple ; [data-z] = zone mesurée pour le surligneur. */
+@font-face{font-family:Sig;src:url(../../assets/fonts/caveat-600-latin.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:794px;height:1123px;background:#fff}
+body{font-family:'Liberation Sans',Arial,sans-serif;color:#1c1b20;font-size:13px;line-height:1.46;position:relative;overflow:hidden}
+.a{position:absolute}b,strong{font-weight:700}table{border-collapse:collapse}
+.mono{font-family:'Liberation Mono',monospace;letter-spacing:-.01em}.serif{font-family:'Liberation Serif',serif}
+.fic{font-size:10px;font-weight:700;letter-spacing:.13em;color:#b3121f;border:1.4px solid #d98b93;padding:3px 8px;border-radius:3px;text-transform:uppercase;white-space:nowrap}
+.sgn{font-family:Sig,cursive;color:#1d2f6b;display:inline-block;transform:rotate(-4deg)}
+.wm{position:absolute;left:0;right:0;top:470px;text-align:center;font-size:118px;font-weight:700;letter-spacing:.09em;color:rgba(120,125,140,.11);transform:rotate(-24deg)}
+[data-d]{white-space:nowrap}body.vide [data-d]{visibility:hidden}
+.bc{height:26px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 3px,#111 3px 4px,#fff 4px 7px,#111 7px 10px,#fff 10px 11px,#111 11px 12px,#fff 12px 15px)}

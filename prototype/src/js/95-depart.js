@@ -1,0 +1,19 @@
+/* ---------- Départ : l'appli s'affiche, puis se met à jour toute seule en arrière-plan ---------- */
+const splash = document.getElementById('ouverture'); if (splash) splash.remove();
+let MAJ = false, bouge = 0;
+['pointerdown', 'keydown'].forEach(k => addEventListener(k, () => { bouge = 1; }, { once: true, passive: true, capture: true }));
+const calme = () => isTab(S.screen) && !SH.classList.contains('open') && !document.querySelector('.cv-cel') && !S.lotOn && !(S.real && S.real.dossier && S.real.dossier.busy); // rien en cours : on peut rafraîchir sans rien perdre
+function majPrete() { // nouvelle version déjà téléchargée : tout de suite si la personne n'a rien touché, sinon quand elle quitte l'appli des yeux
+  if (MAJ) return; MAJ = true;
+  if (!bouge && calme() && performance.now() < 12000) return location.reload();
+  document.addEventListener('visibilitychange', () => { if (document.hidden && calme()) location.reload(); });
+}
+if ('serviceWorker' in navigator && (/(^|\.)github\.io$/.test(location.hostname) || location.hostname === 'app.c-plie.workers.dev' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+  const deja = !!navigator.serviceWorker.controller; // première visite : la prise en main n'est pas une mise à jour
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (deja) majPrete(); });
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
+    setTimeout(() => navigator.serviceWorker.ready.then(x => x.active && x.active.postMessage('images')), 2500);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); });
+  }).catch(() => {}));
+}
+try { sessionStorage.removeItem('cplie-repart'); } catch (e) {}

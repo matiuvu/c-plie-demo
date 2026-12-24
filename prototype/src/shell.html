@@ -2,33 +2,31 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#F6F4FB">
-<title>C-Plié IA — prototype interactif</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C-Plié : ta paperasse, enfin pliée</title>
+<meta name="description" content="Prends un courrier administratif en photo : C-Plié te l'explique simplement et prépare ta réponse.">
+<meta name="theme-color" content="#F3F2F6">
+<script>/* thème choisi avant le premier affichage ; et si un fichier manque (vieille copie), on repart propre une seule fois */
+(function(d,t){try{t=localStorage.getItem('cplie-theme')}catch(e){}if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)){d.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#0B0A0E'}})(document.documentElement);
+function repart(){try{if(sessionStorage.getItem('cplie-repart'))return;sessionStorage.setItem('cplie-repart','1')}catch(e){return}Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='cplie-share'}).map(function(n){return caches.delete(n)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).catch(function(){}).then(function(){location.reload()})}</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/objets.webp?v=__OBJV__" as="image" type="image/webp" fetchpriority="high">
-<link rel="preload" href="assets/syne-800.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:Syne;src:url(assets/syne-800.woff2) format("woff2");font-weight:800;font-display:swap}
-@font-face{font-family:Caveat;src:url(assets/fonts/caveat-600-latin.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Caveat;src:url(assets/fonts/caveat-600-latin-ext.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-/*CSS*/</style>
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="__CSS__" as="style">
+<script defer src="__JS__" onerror="repart()"></script>
+<style>html{background:#F3F2F6}html.dark{background:#0B0A0E}body{margin:0}#ouverture{position:fixed;inset:0;display:grid;place-items:center;background:inherit;z-index:1}#ouverture img{width:76px;height:76px}</style>
 </head>
 <body>
+<div id="ouverture"><img src="assets/favicon.svg" alt="C-Plié" width="76" height="76"></div>
+<link rel="stylesheet" href="__CSS__" onerror="repart()">
 <aside class="side">
-  <span class="chip">Prototype interactif · démo</span>
-  <h1>C-Plié IA, en vrai.</h1>
-  <p>Touche les boutons comme sur ton téléphone : scanne un courrier, choisis une solution, prépare ta lettre, consulte tes échéances.</p>
-  <p>Toutes les données sont <b>fictives</b> et servent à la démonstration.</p>
+  <h1>Ta paperasse, enfin pliée.</h1>
+  <p>C-Plié est faite pour le téléphone. Tu peux l'essayer ici, comme en vrai.</p>
 </aside>
 <div class="device">
   <div id="app"><div class="demo">DÉMO · DONNÉES FICTIVES</div><div id="toasts" aria-live="polite"></div><div id="sheet"></div></div>
 </div>
-<script>/*JS*/</script>
-<script>/* Appli installable + ouverture hors ligne : seulement sur le vrai site (pas dans l'appli Claude) */
-if ('serviceWorker' in navigator && (/(^|\.)github\.io$/.test(location.hostname) || location.hostname === 'app.c-plie.workers.dev' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>

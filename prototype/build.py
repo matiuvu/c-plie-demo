@@ -1,36 +1,43 @@
-"""Assemble le prototype en UN seul fichier : index.html à la racine du dépôt.
+"""Assemble l'appli C-Plié.
 
 Usage : python3 prototype/build.py
 
-- src/app.js   : toute la logique (écrans, données de démo, lettres)
-- src/style.css: tous les styles
-- src/paper.css: les "vrais" courriers du scanner, écrits à l'échelle 1x.
-  Ils sont multipliés par 3 ici puis réduits par transform: scale(1/3),
-  parce que la WebView Android impose une taille de police minimum (~8px)
-  qui faisait se chevaucher le texte des courriers miniatures.
-- src/prompts.js: les consignes de l'IA (aussi copiées dans moteur/worker.js)
-- src/icons.json: chemins SVG des icônes Lucide, injectés à la place de __ICONS__
-- src/shell.html: la page autour du téléphone
+Entrées (prototype/src) :
+- js/*.js      : le code de l'appli, assemblé dans l'ordre des noms en UN seul script classique (pas de framework)
+- css/*.css    : les styles, dans l'ordre des noms
+- commun.js    : deux fonctions partagées avec le moteur (moteur/worker.src.js)
+- prompts.js   : les consignes de l'IA (moteur seulement)
+- i18n.js      : les 41 langues, dans un fichier à part, chargé seulement si besoin
+- icons.json   : icônes Lucide ; seules celles qui servent sont gardées
+- shell.html   : la page ; sw.js : ouverture instantanée et hors ligne
+
+Sorties (ne jamais les modifier à la main) :
+- index.html, sw.js
+- assets/app.<empreinte>.css / .js et assets/langues.<empreinte>.js : l'empreinte change avec le contenu, donc le
+  téléphone garde ces fichiers pour toujours et ne retélécharge que ce qui a changé
+- moteur/worker.js, tableau.html, confidentialite.html, conditions.html
 """
+import base64
+import hashlib
 import json
+import os
 import re
+import subprocess
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parent / 'src'
 ROOT = Path(__file__).resolve().parent.parent
-
-icons = json.loads((SRC / 'icons.json').read_text())
-prompts = (SRC / 'prompts.js').read_text()
-OBJ = (SRC / 'objets.json').read_text(); OBJV = json.loads(OBJ)  # objets 3D : assets/objets.webp (brand/objets)
-js = (SRC / 'app.js').read_text().replace('__ICONS__', json.dumps(icons)).replace('__CI__', (SRC / 'ci.json').read_text()).replace('__IL__', (SRC / 'il.json').read_text()).replace('__PH__', (SRC / 'ph.json').read_text()).replace('__OBJ__', OBJ).replace('/*PROMPTS*/', prompts)
-# Traductions de l'interface (41 langues), injectées juste après les dictionnaires de app.js
-GID = (SRC / 'google-id.txt').read_text().strip()  # identifiant public Google (connexion), pas un secret
-js = js.replace('__GID__', GID)
-js = js.replace('/*I18N*/', (SRC / 'i18n.js').read_text() if (SRC / 'i18n.js').exists() else '')
-
-import base64
+SRC = ROOT / 'prototype' / 'src'
+ASSETS = ROOT / 'assets'
 FONTS = ROOT / 'brand' / 'fonts'
-WEB = FONTS / 'web'  # polices allégées pour le web (générées une fois, gardées dans le dépôt)
+WEB = FONTS / 'web'  # polices allégées (tableau de bord et pages légales)
+ESBUILD = 'esbuild@0.25.0'
+lire = lambda *p: SRC.joinpath(*p).read_text()
+h8 = lambda b: hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()[:8]
+
+
+def empreinte(*motifs):
+    """Empreinte d'un groupe d'images : elle change dès qu'une image change."""
+    return h8(b''.join(f.name.encode() + f.read_bytes() for m in motifs for f in sorted(ROOT.glob(m))))
 
 
 def webfont(f, wght):
@@ -54,34 +61,8 @@ def webfont(f, wght):
     return out.read_bytes()
 
 
-# Graisses réellement utilisées dans le CSS : 400 à 800 (titres), 400 à 900 (texte)
-fontcss = ''.join(
-    "@font-face{font-family:'%s';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:%s;font-display:swap}\n"
-    % (fam, base64.b64encode(webfont(f, w)).decode(), '%d %d' % w)
-    for fam, f, w in [('Bricolage Grotesque', 'bricolage-grotesque-latin-wght-normal.woff2', (400, 800)),
-                      ('Onest', 'onest-latin-wght-normal.woff2', (400, 900))] if (FONTS / f).exists())
-# Chiffres en Onest (6 et 9 plus nets) partout : même nom de police, seulement pour les chiffres et le signe €
-NUM = WEB / 'onest-chiffres.woff2'
-if NUM.exists():
-    fontcss += ''.join("@font-face{font-family:'%s';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0030-0039,U+20AC,U+0025}\n"
-                       % (fam, base64.b64encode(NUM.read_bytes()).decode()) for fam in ('Bricolage Grotesque',))
-css = fontcss + (SRC / 'style.css').read_text()
-css += '\n.o3{background-image:url(assets/objets.webp?v=%s);background-size:%d%% %d%%}\n' % (OBJV['v'], OBJV['c'] * 100, OBJV['l'] * 100)
-pc = (SRC / 'paper.css').read_text()
-pc = re.sub(r'(-?\d*\.?\d+)px', lambda m: ('%g' % round(float(m.group(1)) * 3, 2)) + 'px', pc)
-# Retouches design par zone d'écran (un fichier par zone, chargé après style.css)
-for f in sorted((SRC / 'ui').glob('*.css')) if (SRC / 'ui').is_dir() else []:
-    css += '\n/* ' + f.name + ' */\n' + f.read_text()
-css += ('\n' + pc + '\n.hx-paper>.pa{transform:scale(.33333);transform-origin:0 0}\n'
-        '.pa-box{width:690px!important;height:888px!important}\n')
-
-
-# ---------- Allègement du CSS (même rendu) ----------
-# 1) on retire les règles dont un sélecteur vise une classe qui n'existe nulle part dans le code
-# 2) on retire les @keyframes jamais utilisés
-# 3) on enlève commentaires et espaces inutiles (le texte des chaînes "..." reste intact)
-USED = set(re.findall(r'[\w-]+', js + (SRC / 'shell.html').read_text() + Path(__file__).read_text()))
-DYN = re.compile(r'^(hit|p|r|s|f|l|c|xr-)\d+$')  # classes fabriquées par le code (ex. 'hit' + k)
+# ---------- Allègement du CSS (même rendu) : règles et animations qui ne servent nulle part ----------
+DYN = re.compile(r'^(hit|p|r|s|f|l|c|xr-)\d+$')  # classes fabriquées par le code
 
 
 def _strip(c):  # commentaires hors chaînes
@@ -184,27 +165,72 @@ def _kf(c):  # @keyframes jamais référencés (CSS ou JS)
     return c
 
 
+def serre(code, sorte):
+    """Réduit le code avec esbuild (téléchargé par npx). Absent ou hors ligne : le code reste tel quel, l'appli marche pareil."""
+    for cmd in ([os.environ['ESBUILD']] if os.environ.get('ESBUILD') else ['npx', '--yes', ESBUILD],):
+        try:
+            r = subprocess.run(cmd + ['--minify', '--charset=utf8', '--legal-comments=none', '--target=chrome100,safari15.4', f'--loader={sorte}', '--log-level=error'], input=code, capture_output=True, text=True, timeout=120)
+            if r.returncode == 0 and len(r.stdout) > len(code) * .3:
+                return r.stdout.strip()
+            print('  (esbuild :', r.stderr.strip()[:400], ')')
+        except Exception as e:
+            print('  (code non réduit :', str(e)[:120], ')')
+    return code
+
+
+# ---------- Le code ----------
+GID = lire('google-id.txt').strip()  # identifiant public Google (connexion), pas un secret
+OBJV, DEMOV, ARRV = empreinte('assets/o/*.webp', 'assets/o/g/*.webp'), empreinte('demo/*.webp', 'demo/*.json'), empreinte('assets/arrivee.*', 'assets/lettre.webp')
+js = '\n'.join(f.read_text() for f in sorted((SRC / 'js').glob('*.js')))
+js = js.replace('/*COMMUN*/', lire('commun.js'))
+icons = {k: v for k, v in json.loads(lire('icons.json')).items() if re.search(r"['\"`]" + re.escape(k) + r"['\"`]", js)}
+langues = serre(lire('i18n.js'), 'js')
+LANGUES = f'assets/langues.{h8(langues)}.js'
+for k, v in {'__ICONS__': json.dumps(icons, ensure_ascii=False, separators=(',', ':')), '__OBJV__': OBJV, '__DEMOV__': DEMOV, '__ARRV__': ARRV, '__GID__': GID, '__GEO__': json.dumps(json.loads((SRC / 'exemples.json').read_text()), separators=(',', ':')), '__LANGUES__': LANGUES}.items():
+    js = js.replace(k, v)
+assert not re.search(r'__[A-Z]{3,}__', js), 'repère oublié : ' + str(re.findall(r'__[A-Z]{3,}__', js)[:3])
+shell = lire('shell.html')
+USED = set(re.findall(r'[\w-]+', js + shell + lire('i18n.js')))
 USED_JS = set(re.findall(r'[\w-]+', js))
-_n0 = len(css)
-css = _min(_strip(css)) if __import__("os").environ.get("NOPURGE") else _min(_kf(_purge(_strip(css))))
-print(f'CSS : {_n0 // 1024} Ko -> {len(css) // 1024} Ko')
-shell = (SRC / 'shell.html').read_text().replace('__OBJV__', OBJV['v'])
-out = ROOT / 'index.html'
-out.write_text(shell.replace('/*CSS*/', css).replace('/*JS*/', js))
-print(f'OK -> {out} ({out.stat().st_size // 1024} Ko)')
+css0 = '\n'.join(f.read_text() for f in sorted((SRC / 'css').glob('*.css')))
+css = serre(_min(_strip(css0)) if os.environ.get('NOPURGE') else _min(_kf(_purge(_strip(css0)))), 'css')
+app = serre(js, 'js')
+CSS, JS = f'assets/app.{h8(css)}.css', f'assets/app.{h8(app)}.js'
 
-# Le moteur du site public reçoit exactement les mêmes consignes que l'appli.
+# Les fichiers de la version en ligne (HEAD) restent servis : quelqu'un peut encore avoir l'ancienne page ouverte
+try:
+    avant = subprocess.run(['git', 'show', 'HEAD:index.html'], cwd=ROOT, capture_output=True, text=True).stdout + subprocess.run(['git', 'show', 'HEAD:sw.js'], cwd=ROOT, capture_output=True, text=True).stdout
+except OSError:
+    avant = ''
+garde = set(re.findall(r'assets/(?:app|langues)\.[0-9a-f]{8}\.(?:css|js)', avant)) | {CSS, JS, LANGUES}
+for f in list(ASSETS.glob('app.*.css')) + list(ASSETS.glob('app.*.js')) + list(ASSETS.glob('langues.*.js')):
+    if f'assets/{f.name}' not in garde:
+        f.unlink()
+for nom, texte in ((CSS, css), (JS, app), (LANGUES, langues)):
+    (ROOT / nom).write_text(texte)
+
+page = shell
+for k, v in {'__CSS__': CSS, '__JS__': JS}.items():
+    page = page.replace(k, v)
+page = re.sub(r'<!--.*?-->\n?', '', page, flags=re.S)
+(ROOT / 'index.html').write_text(page)
+
+# ---------- Ouverture instantanée et hors ligne ----------
+coeur = ['./', CSS, JS, 'manifest.webmanifest', 'assets/fonts/figtree.woff2', 'assets/syne-800.woff2', 'assets/favicon.svg']
+images = [f'assets/o/{f.name}?v={OBJV}' for f in sorted((ASSETS / 'o').glob('*.webp'))] + [f'demo/{f.name}?v={DEMOV}' for f in sorted((ROOT / 'demo').glob('carte-*.webp'))]
+sw = lire('sw.js').replace('__COEUR__', json.dumps(coeur)).replace('__IMAGES__', json.dumps(images)).replace('__IMGV__', h8(OBJV + DEMOV))
+sw = sw.replace('__VERSION__', h8(page + sw))
+(ROOT / 'sw.js').write_text(sw)
+print(f'Appli : page {len(page) / 1024:.1f} Ko, code {len(app) // 1024} Ko, styles {len(css0) // 1024} -> {len(css) // 1024} Ko, langues {len(langues) // 1024} Ko (à part), {len(icons)} icônes')
+
+# ---------- Le moteur (worker Cloudflare) : consignes de l'IA + fonctions communes ----------
 w = ROOT / 'moteur' / 'worker.js'
-w.write_text((ROOT / 'moteur' / 'worker.src.js').read_text().replace('/*PROMPTS*/', prompts))
-print(f'OK -> {w}')
+w.write_text((ROOT / 'moteur' / 'worker.src.js').read_text().replace('/*PROMPTS*/', lire('commun.js') + '\n' + lire('prompts.js')))
 
-# Tableau de bord du fondateur (/tableau) : page à part, sans donnée ni clé dedans.
+# ---------- Tableau de bord du fondateur et pages légales ----------
 jk = base64.b64encode(webfont('plus-jakarta-sans-latin-wght-normal.woff2', (400, 800))).decode()
-t = ROOT / 'tableau.html'
-t.write_text((SRC / 'tableau.html').read_text().replace('__GID__', GID).replace('/*FONTS*/', "@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:400 800;font-display:swap}" % jk))
-print(f'OK -> {t}')
-
-# Pages légales
-ff = "@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:400 800;font-display:swap}" % jk
+police = "@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:400 800;font-display:swap}" % jk
+(ROOT / 'tableau.html').write_text(lire('tableau.html').replace('__GID__', GID).replace('/*FONTS*/', police))
 for nom, titre in (('confidentialite', 'Confidentialité'), ('conditions', 'Conditions')):
-    (ROOT / f'{nom}.html').write_text((SRC / 'legal.html').read_text().replace('/*TITRE*/', titre).replace('/*FONTS*/', ff).replace('/*CORPS*/', (SRC / f'{nom}.html').read_text()))
+    (ROOT / f'{nom}.html').write_text(lire('legal.html').replace('/*TITRE*/', titre).replace('/*FONTS*/', police).replace('/*CORPS*/', lire(f'{nom}.html')))
+print('OK :', CSS, JS)

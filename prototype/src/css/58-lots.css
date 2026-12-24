@@ -1,0 +1,10 @@
+/* Plusieurs courriers d'un coup */
+.lot .hl{margin-top:6px}
+.lot .lis{margin-top:18px}
+.lot div.fg:active{background:var(--card)}
+.li-i.im img,.li-i>img:not(.o3){width:100%;height:100%;object-fit:cover}
+.lot label.btn{cursor:pointer}
+.lot .dock .btn+.btn{margin-top:10px}
+.lot .fg>.ib{margin-right:-8px;color:var(--ink2)}
+.lot .li-i{color:var(--ink2)}
+.lot .fa{margin-top:18px}
