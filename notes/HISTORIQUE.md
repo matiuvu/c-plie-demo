@@ -391,3 +391,12 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Après l'envoi, la fiche montre l'attente, puis la relance prête (accueil, À faire, cloche, calendrier). « Me le rappeler » ouvre l'agenda du téléphone.
 - Silence favorable (dette contestée) : pas de relance proposée.
 - Corrigé : sur toutes les lettres papier, le nom de l'expéditeur partait à droite.
+
+## 24 déc. 2026 — Grand ménage du design
+- Sa demande : « ça se voit que c'est une IA simple qui l'a faite », il veut du travail de pro sur chaque détail.
+- Causes trouvées : une soixantaine de tailles de texte, une police aux chiffres et aux espaces mal réglés, des boutons et des étiquettes différents d'un écran à l'autre.
+- Fait : système de design unique (`zz-zsys.css`), 2 polices au lieu de 3, en-têtes à la même hauteur, barre du bas opaque, un seul style de bouton, d'étiquette, de ligne et d'interrupteur, icône du thème partout.
+- Badge « DÉMO » retiré des écrans avec de vrais courriers (les exemples restent marqués « Exemple fictif »). « Bonjour Inès » n'apparaît plus : prénom du compte, sinon « Bonjour ».
+- Papiers : nouveau groupe « On attend leur réponse ».
+- Mon erreur : l'exemple Caf était caché dès qu'un vrai courrier existait. Les 4 exemples restent toujours sur l'accueil.
+- À savoir : les courriers d'exemple portent des dates fixes (décembre 2026) imprimées sur l'image. À refaire avec des dates plus tardives avant le lancement.

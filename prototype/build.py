@@ -58,13 +58,12 @@ fontcss = ''.join(
     "@font-face{font-family:'%s';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:%s;font-display:swap}\n"
     % (fam, base64.b64encode(webfont(f, w)).decode(), '%d %d' % w)
     for fam, f, w in [('Bricolage Grotesque', 'bricolage-grotesque-latin-wght-normal.woff2', (400, 800)),
-                      ('Onest', 'onest-latin-wght-normal.woff2', (400, 900)),
-                      ('Plus Jakarta Sans', 'plus-jakarta-sans-latin-wght-normal.woff2', (400, 800))] if (FONTS / f).exists())
+                      ('Onest', 'onest-latin-wght-normal.woff2', (400, 900))] if (FONTS / f).exists())
 # Chiffres en Onest (6 et 9 plus nets) partout : même nom de police, seulement pour les chiffres et le signe €
 NUM = WEB / 'onest-chiffres.woff2'
 if NUM.exists():
     fontcss += ''.join("@font-face{font-family:'%s';src:url(data:font/woff2;base64,%s) format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0030-0039,U+20AC,U+0025}\n"
-                       % (fam, base64.b64encode(NUM.read_bytes()).decode()) for fam in ('Bricolage Grotesque', 'Plus Jakarta Sans'))
+                       % (fam, base64.b64encode(NUM.read_bytes()).decode()) for fam in ('Bricolage Grotesque',))
 css = fontcss + (SRC / 'style.css').read_text()
 pc = (SRC / 'paper.css').read_text()
 pc = re.sub(r'(-?\d*\.?\d+)px', lambda m: ('%g' % round(float(m.group(1)) * 3, 2)) + 'px', pc)

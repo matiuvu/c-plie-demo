@@ -31,10 +31,10 @@ html.dark .acc-home .ah-scan{background:#4B22E0!important}
 .acc-home .dz-gain.zero::before,.acc-home .dz-gain.zero::after{display:none!important}
 .acc-home .dz-gain.zero .dz-gk{color:var(--v2-m)!important}
 .acc-home .dz-gain.zero .dz-gn{color:var(--v2-t)!important;opacity:.25!important}
-.acc-home .dz-gain.zero .dz-gs{color:var(--v2-m)!important;font-size:13.5px!important}
+.acc-home .dz-gain.zero .dz-gs{color:var(--v2-m)!important;font-size:14px!important}
 
 /* Sections + listes */
-.acc .sec h2{font:800 21px/1.1 'Bricolage Grotesque',Onest,sans-serif!important;letter-spacing:-.03em!important;color:var(--v2-t)!important}
+.acc .sec h2{font:800 20px/1.1 'Bricolage Grotesque',Onest,sans-serif!important;letter-spacing:-.03em!important;color:var(--v2-t)!important}
 .acc .dz-ex{background:var(--v2-f)!important;border:0!important;color:var(--v2-m)!important;border-radius:99px!important;letter-spacing:.02em!important}
 .acc .card.list{background:var(--v2-card)!important;border:0!important;box-shadow:none!important;border-radius:22px!important;padding:4px 0!important}
 .acc .card.list .row{border:0!important;background:none!important;position:relative}
@@ -47,7 +47,7 @@ html.dark .acc-home .ah-scan{background:#4B22E0!important}
 .acc .sender.org::before,.acc .sender.org::after{display:none!important}
 
 /* Montants : texte simple, pas d'étiquette */
-.acc .row .pill{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:15px!important;font-weight:700!important;font-variant-numeric:tabular-nums;color:var(--v2-t)!important}
+.acc .row .pill{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:15px!important;font-weight:700!important;color:var(--v2-t)!important}
 .acc .row .pill.green{color:var(--v2-ok)!important}
 .acc .row .pill.u-red{color:var(--v2-bad)!important}
 .acc .row .pill.u-amber{color:var(--v2-warn)!important}

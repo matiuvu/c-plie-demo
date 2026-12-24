@@ -1382,18 +1382,13 @@ V.regle = () => {
 </section>`;
 };
 
-const fmtS = d => `${d.getDate() === 1 ? '1er' : d.getDate()} ${MOIS[d.getMonth()]}`; // « 2 janv. »
+const fmtS = d => `${d.getDate() === 1 ? '1er' : d.getDate()}\u00a0${MOIS[d.getMonth()]}`; // « 2 janv. »
 const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-function docRow(id, v8) {
-  const d = DOCS[id], ex = dosGet('ex-' + id);
-  let badge;
-  if (ex && ex.st !== 'todo') badge = `<span class="pill ${ex.st === 'done' ? 'green' : 'u-calm'}">${DOS_ST[ex.st][0]}</span>`;
-  else if (S.sent[id]) badge = `<span class="pill green">${S.sent[id]}</span>`;
-  else if (id === 'recouv') badge = `<span class="pill green">−69 €</span>`;
-  else if (d.sens === 'recevoir') badge = `<span class="pill green">+${fmtE(d.amount)}</span>`;
-  else { const n = daysLeft(d.deadline); badge = `<span class="pill ${n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm'}">J-${n}</span>`; }
-  const sub = S.sent[id] ? 'Réglé le 5 déc.' : id === 'recouv' ? '289 € réclamés' : d.sens === 'recevoir' ? 'Remboursement' : `${d.sens === 'payer' ? fmtE(d.amount) + ' · ' : ''}avant le ${fmtS(d.deadline)}`;
-  return `<button class="row" data-open="${id}">${v8 ? v8Tile(catK(DEMO_CAT[id] || 'autre')[2]) : sender(d.kind, 42)}<span class="rt"><b>${d.short}</b><small><em>${d.org}</em> · ${sub}</small></span>${badge}</button>`;
+function docRow(id, v8) { // exemples fictifs : ce qu'on y gagne, jamais un compte à rebours (leurs dates sont inventées)
+  const d = DOCS[id], ex = dosGet('ex-' + id), go = I('chevron-right', 18, 'currentColor', 2.2).replace('<svg', '<svg class="chev"');
+  const right = ex && ex.st !== 'todo' ? dosPill(ex) : S.sent[id] ? `<span class="pill green">${S.sent[id]}</span>` : id === 'recouv' ? '<b class="amt-g">−69&nbsp;€</b>' : d.sens === 'recevoir' ? `<b class="amt-g">+${nbsp(fmtE(d.amount))}</b>` : go;
+  const sub = id === 'recouv' ? '289\u00a0€ réclamés' : d.sens === 'recevoir' ? 'Remboursement' : d.sens === 'payer' ? nbsp(fmtE(d.amount)) + ' à payer' : '';
+  return `<button class="row" data-open="${id}">${v8 ? v8Tile(catK(DEMO_CAT[id] || 'autre')[2]) : sender(d.kind, 42)}<span class="rt"><b>${d.short}</b><small><em>${d.org}</em>${sub ? ' · ' + sub : ''}</small></span>${right}</button>`;
 }
 const urgC = n => n <= 14 ? 'u-red' : n <= 45 ? 'u-amber' : 'u-calm';
 /* ---------- Mes vrais courriers : mémoire locale (zone accueil) ----------
@@ -1608,8 +1603,8 @@ function dosPill(x) {
   return `<span class="pill ${DOS_ST[x.st][1]}">${DOS_ST[x.st][0]}</span>`;
 }
 function dosRow(x, v8) {
-  const d = dosDate(x), bits = [x.montant ? esc(x.montant) : '', d && x.st !== 'done' ? 'avant le ' + fmtS(d) : '', x.nb > 1 ? x.nb + ' courriers' : '', x.st === 'ready' ? 'réponse prête' : ''].filter(Boolean);
-  return `<button class="row dz-row ${x.st}" data-dos="${esc(x.id)}">${v8 ? v8Tile(catOf([x.org, x.type, x.titre].join(' '))[2]) : dosBadge(x)}<span class="rt"><b dir="auto">${esc(x.titre || x.type || 'Courrier')}</b><small><em dir="auto">${dosOrg(x)}</em>${bits.length ? ' · ' + bits.join(' · ') : ''}</small></span>${dosPill(x)}</button>`;
+  const t = String(x.titre || x.type || 'Courrier'), m = String(x.montant || ''), bits = [m && !t.replace(/\s/g, '').includes(m.replace(/\s/g, '').replace(/,00/, '')) ? esc(nbsp(m)) : '', x.nb > 1 ? x.nb + ' courriers' : '', x.st === 'ready' ? 'réponse prête' : ''].filter(Boolean);
+  return `<button class="row dz-row ${x.st}" data-dos="${esc(x.id)}">${v8 ? dosTile(x) : dosBadge(x)}<span class="rt"><b dir="auto">${esc(nbsp(t))}</b><small><em dir="auto">${dosOrg(x)}</em>${bits.length ? ' · ' + bits.join(' · ') : ''}</small></span>${dosPill(x)}</button>`;
 }
 const exTag = '<span class="dz-ex">Exemples fictifs</span>';
 /* Compteur « trouvé pour toi » : monte depuis la dernière valeur vue (effet « ça grimpe ») */
@@ -1627,9 +1622,9 @@ function dosRoll() {
 function dosBellSheet() {
   const L = dosSoon(), W = S.reminders ? relDue() : [], n = L.length + W.length;
   if (!n) return toast(S.reminders ? 'Rien d\'urgent dans les 7 prochains jours' : 'Rappels désactivés (Profil)', false);
-  const row = (x, sub, pill) => `<button class="dz-sl" data-dos="${esc(x.id)}">${dosBadge(x, 38)}<span><b dir="auto">${esc(x.titre || x.type || 'Courrier')}</b><small>${dosOrg(x)} · ${sub}</small></span>${pill}</button>`;
+  const row = (x, sub, pill) => `<button class="dz-sl" data-dos="${esc(x.id)}">${dosTile(x, 42)}<span><b dir="auto">${esc(x.titre || x.type || 'Courrier')}</b><small>${dosOrg(x)}${sub ? ' · ' + sub : ''}</small></span>${pill}</button>`;
   sheet(`<div class="sh-ic amber">${I('bell-ring', 24, '#9A5B00', 2.2)}</div><h3>${!L.length ? (W.length === 1 ? 'Une relance est prête' : W.length + ' relances sont prêtes') : n === 1 ? 'Une date approche' : n + ' choses à faire'}</h3>
-    <div class="dz-sheetlist">${L.map(x => row(x, fmtS(dosDate(x)), `<span class="pill ${leftC(dosLeft(x))}">${leftTxt(dosLeft(x))}</span>`)).join('')}${W.map(x => row(x, 'pas de réponse', '<span class="pill u-amber">À relancer</span>')).join('')}</div>
+    <div class="dz-sheetlist">${L.map(x => row(x, fmtS(dosDate(x)), `<span class="pill ${leftC(dosLeft(x))}">${leftTxt(dosLeft(x))}</span>`)).join('')}${W.map(x => row(x, '', '<span class="pill u-amber">À relancer</span>')).join('')}</div>
     <p class="small">Rappel affiché dans l'appli (pas de notification sur le téléphone pour l'instant).</p>`);
 }
 /* Écran « fiche » : le résumé d'un vrai courrier, rouvert depuis l'accueil, l'historique ou les échéances */
@@ -1648,16 +1643,19 @@ V.fiche = () => {
   const fact = (k, v, cls = '') => `<div class="fz-f ${cls}"><small>${k}</small><b dir="auto">${v}</b></div>`, [ic, t, p] = affNow(x), plan = x.st !== 'done' ? x.plan || [] : [];
   const ev = L.flatMap(y => [[affDay(y), 'file-text', y.titre || y.type || 'Courrier', y.suite && y.suite.n, dosOrg(y)], y.sentAt ? [y.sentAt.slice(0, 10), 'send', 'Ta réponse est partie', y.verdict, 'Toi', 1] : null, y.rel ? [y.rel.at.slice(0, 10), 'send', y.rel.n > 1 ? 'Ta dernière lettre est partie' : 'Ta relance est partie', '', 'Toi', 1] : null]).filter(Boolean);
   const others = x.demo ? [] : dosHeads().filter(h => affKey(h) !== affKey(x)), canKeep = !x.demo && !x.doc && S.real && S.real.dosId === x.id && (S.real.pages || []).length;
+  const ansBtn = `${I(an === 'sol' ? 'file-text' : an ? 'sparkles' : 'camera', 19, 'currentColor', 2.2)}${an === 'sol' ? (x.st === 'done' ? 'Revoir ma réponse' : 'Ouvrir ma réponse') : an ? (x.st === 'done' ? 'Revoir l\'analyse' : 'Préparer ma réponse') : 'Retrouver ma réponse'}`;
   return `
-<section class="screen light acc acc-fiche">
+<section class="screen light acc acc-fiche v3h v8">
+  <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
   ${hdr(multi ? 'Mon affaire' : x.demo ? 'Exemple' : 'Mon courrier')}
   <div class="scroll pad">
     ${x.demo ? '<span class="dz-ex fz-ex">Exemple fictif</span>' : ''}
-    <div class="fz-head">${dosBadge(x, 52)}<div><b dir="auto">${dosOrg(x)}</b><small dir="auto">${multi ? `${L.length} courriers · depuis le ${dayFR(affDay(L[0]))}` : `${esc(x.type || 'Courrier')} · ajouté le ${fmtS(new Date(x.at))}`}</small></div></div>
+    <div class="fz-head">${dosTile(x, 48)}<div><b dir="auto">${dosOrg(x)}</b><small dir="auto">${multi ? `${L.length} courriers · depuis le ${dayFR(affDay(L[0]))}` : `${esc(x.type || 'Courrier')} · ajouté le ${fmtS(new Date(x.at))}`}</small></div></div>
     <h1 class="fz-h1" dir="auto">${esc(nbsp(x.titre || x.type || 'Courrier'))}</h1>
     <div class="fz-seg" role="radiogroup" aria-label="Où en es-tu ?" style="--i:${['todo', 'ready', 'done'].indexOf(x.st)}"><i class="fz-thumb" aria-hidden="true"></i>${Object.entries(DOS_ST).map(([k, v]) => `<button role="radio" aria-checked="${x.st === k}" class="${x.st === k ? 'on' : ''}" data-dosact="st" data-v="${k}">${k === 'done' ? I('check', 14, 'currentColor', 3) : ''}${k === 'done' && affWait(x) ? 'Envoyé' : v[0]}</button>`).join('')}</div>
-    ${affWait(x) ? relCard(x) : `<button class="fz-now" data-dosact="answer"><i>${I(ic, 20, '#fff', 2.2)}</i><div><small>Maintenant</small><b dir="auto">${esc(t)}</b>${p ? `<p dir="auto">${esc(p)}</p>` : ''}</div>${I('chevron-right', 20, 'currentColor', 2.2)}</button>`}
-    <div class="fz-act"><button class="btn ${x.st === 'done' ? 'ghost' : ''}" data-dosact="answer">${I(an === 'sol' ? 'file-text' : an ? 'sparkles' : 'camera', 19, x.st === 'done' ? 'currentColor' : '#fff', 2.2)}${an === 'sol' ? (x.st === 'done' ? 'Revoir ma réponse' : 'Ouvrir ma réponse') : an ? (x.st === 'done' ? 'Revoir l\'analyse' : 'Préparer ma réponse') : 'Retrouver ma réponse'}</button></div>
+    ${affWait(x) ? relCard(x) : `<div class="rw" data-dosact="answer"><div class="rw-h"><i>${I(ic, 20, '#fff', 2.2)}</i><div>${x.st === 'done' ? '' : '<small>Maintenant</small>'}<b dir="auto">${esc(t)}</b>${p ? `<p dir="auto">${esc(p)}</p>` : ''}</div></div>
+      <button class="btn ${x.st === 'done' ? 'ghost' : ''}" data-dosact="answer">${ansBtn}</button></div>`}
+    ${affWait(x) ? `<div class="fz-act"><button class="btn ghost" data-dosact="answer">${ansBtn}</button></div>` : ''}
     ${plan.length ? `<h2 class="fz-h2">Ton plan<small>${plan.filter(q => q.ok).length}/${plan.length}</small></h2><div class="fz-plan">${plan.map((q, i) => `<button role="checkbox" aria-checked="${!!q.ok}" class="${q.ok ? 'on' : ''}" data-dosact="step" data-v="${i}"><i>${I('check', 13, 'currentColor', 3.4)}</i><span><b dir="auto">${esc(q.t)}</b>${q.q ? `<small dir="auto">${esc(q.q)}</small>` : ''}</span></button>`).join('')}</div>` : ''}
     <div class="fz-facts">
       ${x.montant ? fact('Montant', esc(x.montant)) : ''}
@@ -1668,9 +1666,9 @@ V.fiche = () => {
     ${x.doc || x.demo ? `<button class="fz-doc" data-dosact="doc"><i>${I('file-text', 18, 'currentColor', 2.2)}</i><span><b>Voir le courrier</b><small>${x.demo ? 'Document inventé' : `${x.doc} page${x.doc > 1 ? 's' : ''} · gardé sur ton téléphone`}</small></span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>` : canKeep ? `<button class="fz-doc" data-dosact="dockeep"><i>${I('file-text', 18, 'currentColor', 2.2)}</i><span><b>Garder la photo du courrier</b><small>Pour le revoir sans le rescanner</small></span>${I('plus', 18, 'currentColor', 2.2)}</button>` : ''}
     <div class="fz-act">${x.demo ? `<button class="btn ghost" data-dosact="replay">${I('sparkles', 19, 'currentColor', 2.2)}Rejouer l'analyse</button>` : `<button class="btn ghost" data-go="scan">${I('camera', 19, 'currentColor', 2.2)}${affWait(x) ? 'J\'ai reçu leur réponse' : 'Scanner la suite'}</button>`}</div>
     <p class="ah-legal">${I('shield-check', 14, 'currentColor', 2)}<span>${x.demo ? 'Courrier inventé pour essayer. Il ne compte pas dans tes gains.' : x.doc ? 'Ta fiche, ta réponse et la photo sont gardées sur ce téléphone seulement.' : 'Ta fiche et ta réponse sont gardées sur ce téléphone. La photo n\'est pas gardée.'}</span></p>
-    ${others.length && !multi ? `<button class="fz-del lk" data-dosact="linkask">${I('layers', 15, 'currentColor', 2.2)}Relier à une autre affaire</button>` : ''}
+    <div class="fz-links">${others.length && !multi ? `<button class="fz-del lk" data-dosact="linkask">${I('layers', 15, 'currentColor', 2.2)}Relier à une autre affaire</button>` : ''}
     ${multi && x.aff ? `<button class="fz-del lk" data-dosact="unlink">${I('undo-2', 15, 'currentColor', 2.2)}Séparer le dernier courrier</button>` : ''}
-    <button class="fz-del" data-dosact="del">${I('x', 15, 'currentColor', 2.4)}${multi ? 'Retirer cette affaire' : x.demo ? 'Retirer cet exemple' : 'Retirer de mes courriers'}</button>
+    <button class="fz-del" data-dosact="del">${I('x', 15, 'currentColor', 2.4)}${multi ? 'Retirer cette affaire' : x.demo ? 'Retirer cet exemple' : 'Retirer de mes courriers'}</button></div>
   </div>
 </section>`;
 };
@@ -1707,7 +1705,7 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
     case 'affsee': if (!S.real || !dosGet(S.real.dosId)) return; S.dosId = S.real.dosId; return go('fiche', 1);
     case 'affno': { const y = S.real && dosGet(S.real.dosId); if (!y) return; affUnlink(y); toast('C\'est noté : une affaire à part'); return rerender(); }
     case 'unlink': if (!x) return; affUnlink(x); toast('Courrier séparé'); return rerender();
-    case 'linkask': return sheet(`<h3>Il va avec quelle affaire ?</h3><div class="dz-sheetlist">${dosHeads().filter(h => affKey(h) !== affKey(x)).slice(0, 8).map(h => `<button class="dz-sl" data-dosact="linkok" data-v="${esc(affKey(h))}">${dosBadge(h, 38)}<span><b dir="auto">${esc(h.titre || h.type || 'Courrier')}</b><small>${dosOrg(h)}</small></span></button>`).join('')}</div>`);
+    case 'linkask': return sheet(`<h3>Il va avec quelle affaire ?</h3><div class="dz-sheetlist">${dosHeads().filter(h => affKey(h) !== affKey(x)).slice(0, 8).map(h => `<button class="dz-sl" data-dosact="linkok" data-v="${esc(affKey(h))}">${dosTile(h, 42)}<span><b dir="auto">${esc(h.titre || h.type || 'Courrier')}</b><small>${dosOrg(h)}</small></span></button>`).join('')}</div>`);
     case 'linkok': { if (!x) return; dosPut(dosAll().map(z => z.id === x.id ? { ...z, aff: ds.v } : z)); closeSheet(); toast('Courrier relié'); return rerender(); }
     case 'live': { const D = S.real && S.real.dossier; return go(D && (D.sol || D.cur || D.busy) ? 'dossier' : 'reel', 1); }
     case 'del': return sheet(`<div class="sh-ic">${I('circle-x', 24, '#6A3DFF', 2.2)}</div><h3>${affOf(x).length > 1 ? 'Retirer cette affaire' : 'Retirer ce courrier'} ?</h3><p>${affOf(x).length > 1 ? `Les résumés de ses ${affOf(x).length} courriers seront effacés` : 'Son résumé sera effacé'} de ce téléphone. Le vrai courrier n'est pas touché.</p><button class="btn" data-dosact="delok">Retirer</button><button class="btn ghost" data-act="close">Garder</button>`);
@@ -1743,7 +1741,7 @@ V.accueil = () => {
     } else if (nxR) {
       const n = dosLeft(nxR), d = dosDate(nxR), a = Math.abs(n);
       D = { cls: n <= 7 ? 'ht-red' : '', at: `data-dos="${esc(nxR.id)}"`, ic: n <= 7 ? 'bell-ring' : 'calendar-days', k: n < 0 ? 'En retard' : 'Échéance',
-        v: n === 0 ? '<b class="ht-w">Aujourd\'hui</b>' : n === 1 ? '<b class="ht-w">Demain</b>' : `<b>${a}</b><i class="ht-u">jour${a > 1 ? 's' : ''}</i>`, s: esc(court(nxR.titre || nxR.type)), cal: `<u>${MOIS[d.getMonth()].replace('.', '')}</u><b>${d.getDate()}</b>` };
+        v: n === 0 ? '<b class="ht-w">Aujourd\'hui</b>' : n === 1 ? '<b class="ht-w">Demain</b>' : `<b>${a}</b><i class="ht-u">jour${a > 1 ? 's' : ''}</i>`, s: esc(court(orgTxt(nxR))), cal: `<u>${MOIS[d.getMonth()].replace('.', '')}</u><b>${d.getDate()}</b>` };
     } else D = { cls: 'ht-calm', at: 'data-tab="calendrier"', ic: 'calendar-days', k: 'Échéance', v: '<b class="ht-w">Tranquille</b>', s: 'Aucune date', cal: `<u></u><s>${I('check', 25, 'currentColor', 3.4)}</s>` };
     const tot = total >= 1000 ? Math.floor(total) : total, txt = rlEur(tot, tot % 1 ? 2 : 0), nb = { done: 0, ready: 0, todo: 0 }; mine.forEach(x => nb[x.st]++);
     tiles = `<div class="ht-row"><button class="ht ht-g" data-tab="historique" aria-label="${fmtE(total)} trouvés pour toi">
@@ -1763,7 +1761,7 @@ V.accueil = () => {
   <header class="homebar">${logo(22, '#1B1340')}${instBtn()}<button class="iconbtn dz-bell ${soon.length ? 'on' : ''}" data-dosact="bell" aria-label="Rappels${soon.length ? ' : ' + soon.length + ' date' + (soon.length > 1 ? 's' : '') + ' proche' + (soon.length > 1 ? 's' : '') : ''}">${CI('cloche', 21)}${soon.length ? `<span class="dz-dot">${soon.length}</span>` : ''}</button></header>
   <div class="scroll pad tabpad">
     <p class="ah-date">${JOURS[NOW0().getDay()]} ${fmtS(NOW0()).replace('.', '')}</p>
-    <h1 class="ah-h1">Bonjour ${esc(S.prof.nom.split(' ')[0])}</h1>
+    <h1 class="ah-h1">Bonjour${prenom() ? ' ' + esc(prenom()) : ''}</h1>
     <p class="ah-sub">${sub}</p>
     ${tiles}
     <div class="ah-scan v3" data-tilt>
@@ -1782,7 +1780,7 @@ V.accueil = () => {
     ${mine.length ? `<div class="sec"><h2>Mes courriers</h2><button class="lnk" data-tab="historique">Tout voir</button></div>
     <div class="card list v8-lst">${mine.slice(0, 3).map(x => dosRow(x, 1)).join('')}</div>` : ''}
     <div class="sec"><h2>${mine.length ? 'Pour découvrir' : 'Mes courriers'}</h2>${exTag}</div>
-    <div class="card list dz-exl v8-lst">${dosGet('ex-saisie') ? dosRow(dosGet('ex-saisie'), 1) : ''}${(mine.length ? ['recouv', 'amende'] : ['recouv', 'amende', 'caf', 'impots']).map(k => docRow(k, 1)).join('')}</div>
+    <div class="card list dz-exl v8-lst">${dosGet('ex-saisie') ? dosRow(dosGet('ex-saisie'), 1) : ''}${['recouv', 'amende', 'caf', 'impots'].map(k => docRow(k, 1)).join('')}</div>
   </div>
   ${tabbar('accueil')}
 </section>`;
@@ -1797,6 +1795,9 @@ function PH(n, size = 22, grad = false) {
   const g = 'phg' + (++phN);
   return `<svg width="${size}" height="${size}" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs>${ps.map(d => `<path d="${d}" fill="url(#${g})"/>`).join('')}</svg>`;
 }
+const dosTile = (x, s = 42) => v8Tile(catOf([x.org, x.type, x.titre].join(' '))[2], s); // l'icône du thème, la même partout
+// Prénom : celui du compte, sinon celui que la personne a écrit. Jamais le nom fictif des exemples.
+const prenom = () => { const n = (ME && ME.name) || (S.prof.nom !== 'Inès Moreau' ? S.prof.nom : ''); return n.trim().split(/\s+/)[0]; };
 const v8Tile = (n, s = 42, cls = '') => `<span class="v8-ti ${cls}" style="--s:${s}px" aria-hidden="true">${cls.includes('so') ? PH(n, Math.round(s * .5)) : PH(n, Math.round(s * .52), true)}</span>`;
 // Thème d'un courrier (l'ordre compte : une relance de dette pour un opérateur reste une dette)
 const CATS = [
@@ -1863,7 +1864,7 @@ function v8Now(e, demo) {
   return `<div class="v8-nx">
     <span class="v8-aura" aria-hidden="true"></span>
     ${v8Letter(hl, e.st === 'ready' ? 'Prête' : 'Lu')}
-    <span class="v8-live"><span class="lv"><i></i></span><b>Maintenant</b><span class="sp"></span><svg class="cdr" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="8"/><circle class="f" cx="10" cy="10" r="8" pathLength="100" style="--r:${Math.round(ring * 100)}"/></svg><span class="dd">${cd}</span></span>
+    <span class="v8-live"><span class="lv"><i></i></span><b>Maintenant</b>${e.rel ? '' : `<span class="sp"></span><svg class="cdr" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="8"/><circle class="f" cx="10" cy="10" r="8" pathLength="100" style="--r:${Math.round(ring * 100)}"/></svg><span class="dd">${cd}</span>`}</span>
     <h3 dir="auto">${title}</h3><p class="v8-np" dir="auto">${sub}${demo ? ' · exemple fictif' : ''}</p>
     ${e.gain ? `<div class="v8-ng"><b class="num">${sg}${fmtE(Math.round(e.gain * 100) / 100).replace(/\s*€/, '')}</b><span>€</span><small>${e.real ? (e.real.sens === 'recupere' ? 'à récupérer' : e.real.sens === 'economise' ? 'à économiser' : 'en moins') : 'en moins'}<br>${e.why || 'trouvés pour toi'}</small></div>` : e.amt ? `<div class="v8-ng amt"><small>Montant réclamé</small><b>${e.amt}</b></div>` : ''}
     ${v8Steps(e)}
@@ -1872,7 +1873,7 @@ function v8Now(e, demo) {
 }
 function v8Row(e, swipe) {
   const up = e.real && e.real.sens === 'recupere', right = e.gain ? `<b class="gg num">${up ? '+' : '−'}${v8Eur(e.gain)}</b><small>${up ? 'à récupérer' : 'en moins'}</small>` : e.amt ? `<b class="am">${e.amt}</b><small>${e.n != null ? leftTxt(e.n) : 'à vérifier'}</small>` : `<span class="pill ${e.n != null ? leftC(e.n) : 'u-calm'}">${e.n != null ? leftTxt(e.n) : DOS_ST[e.st][0]}</span>`;
-  const sub = [e.rel ? 'À relancer' : e.date ? `Avant le ${fmtS(e.date)}` : '', e.real ? e.org : e.org.split(' · ')[0]].filter(Boolean).join(' · ');
+  const sub = e.rel ? 'À relancer' : e.date ? `Avant le ${fmtS(e.date)}` : e.real ? e.org : e.org.split(' · ')[0];
   return `<div class="v8-row ${swipe ? 'sw' : ''}" data-k="${esc(e.id)}">${swipe ? `<div class="bg">${I('check', 18, 'currentColor', 3)}C'est plié</div>` : ''}
     <button class="fg" ${v8Open(e)}>${v8Tile(e.cat[2])}<span class="tx"><b dir="auto">${e.real ? e.title : e.title}</b><small dir="auto">${sub}</small></span><span class="rt">${right}</span></button></div>`;
 }
@@ -1908,14 +1909,14 @@ V.calendrier = () => {
   <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="homebar"><h1 class="ah-h1">À faire</h1><button class="iconbtn dz-bell" data-dosact="bell" aria-label="Rappels">${CI('cloche', 21)}</button></header>
   <div class="scroll pad tabpad">
-    <p class="ah-date">${JOURS[T0.getDay()]} ${fmtS(T0).replace('.', '')}${demo ? ' · ' + exTag : ''}</p>
+    <p class="ah-date">${JOURS[T0.getDay()]} ${fmtS(T0).replace('.', '')}${demo ? ' ' + exTag : ''}</p>
     ${items.length ? `
     <div class="v8-vault" data-tilt>
       <span class="gl" aria-hidden="true"><i></i><i></i></span><span class="spec" aria-hidden="true"></span>
-      <div class="vt"><span>${total ? 'À récupérer pour toi' : 'Courriers à régler'}</span><em><i></i>${items.length} courrier${items.length > 1 ? 's' : ''}</em></div>
-      <div class="gauge">${v8Gauge(src)}<div class="gc"><small id="v8gl">${total ? 'Total trouvé' : 'Rien à payer en trop repéré'}</small><span class="ow" dir="ltr"><b class="odo" data-v8roll="${Math.round(total)}"></b><span class="cur">€</span></span></div></div>
+      <div class="vt"><span>${total ? 'Tes courriers en cours' : 'Courriers à régler'}</span><em><i></i>${items.length} courrier${items.length > 1 ? 's' : ''}</em></div>
+      <div class="gauge">${v8Gauge(src)}<div class="gc"><small id="v8gl">${total ? 'À récupérer' : 'Rien à payer en trop repéré'}</small><span class="ow" dir="ltr"><b class="odo" data-v8roll="${Math.round(total)}"></b><span class="cur">€</span></span></div></div>
       ${src.length ? `<div class="srcs">${src.map((s, i) => `<button class="src" data-v8src="${esc(s.id)}" data-v="${Math.round(s.gain)}" data-n="${esc(s.cat[1])}" style="--c:var(--g${i + 1})"><span><i></i>${s.cat[1]}</span><b class="num">${v8Eur(s.gain)}</b></button>`).join('')}</div>` : ''}
-      <div class="vp"><span>${nDone} sur ${nAll} réglé${nDone > 1 ? 's' : ''}</span><span class="bar"><i style="--p:${Math.round(100 * nDone / Math.max(1, nAll))}%"></i></span><span>${mins} min</span></div>
+      <div class="vp"><span>${nDone} sur ${nAll} réglé${nDone > 1 ? 's' : ''}</span><span class="bar"><i style="--p:${Math.round(100 * nDone / Math.max(1, nAll))}%"></i></span><span>≈ ${mins} min</span></div>
     </div>
     ${v8Now(now, demo)}
     ${soon.length ? `<div class="v8-sec"><b>Ce mois-ci</b>${sum(soon) ? `<small class="gg num">${v8Eur(sum(soon))} en jeu</small>` : ''}</div><div class="v8-card">${soon.map(e => v8Row(e, !demo)).join('')}</div>` : ''}
@@ -1942,20 +1943,21 @@ V.historique = () => {
   const mine = dosSort(dosHeads()), demo = !mine.length;
   const L = demo ? ['recouv', 'amende', 'caf', 'impots'].map(k => ({ doc: k, id: k, cat: catK(DEMO_CAT[k]), title: DOCS[k].short, org: DOCS[k].org, done: k === 'impots' || !!S.sent[k], date: DOCS[k].deadline, n: DOCS[k].deadline ? daysLeft(DOCS[k].deadline) : null, gain: k === 'impots' ? 214 : 0, st: 'todo' }))
     : mine.map(x => ({ real: x, id: x.id, cat: catOf([x.org, x.type, x.titre].join(' ')), title: esc(x.titre || x.type || 'Courrier'), org: dosOrg(x), done: x.st === 'done', date: dosDate(x), n: dosLeft(x), gain: +x.gain > 0 ? +x.gain : 0, st: x.st, amt: x.montant ? esc(x.montant) : '' }));
-  const f = S.v8cat, shown = f ? L.filter(e => e.cat[0] === f) : L, todo = shown.filter(e => !e.done), ok = shown.filter(e => e.done);
+  const f = S.v8cat, shown = f ? L.filter(e => e.cat[0] === f) : L, todo = shown.filter(e => !e.done), wait = shown.filter(e => e.done && e.real && affWait(e.real)), ok = shown.filter(e => e.done && !wait.includes(e));
   const cats = CATS.map(c => [c, L.filter(e => e.cat[0] === c[0]).length]).filter(c => c[1]);
-  const row = e => `<div class="v8-row" data-q="${esc((e.title + ' ' + e.org + ' ' + e.cat[1]).toLowerCase())}"><button class="fg" ${v8Open(e)}>${v8Tile(e.done ? 'seal-check' : e.cat[2], 42, e.done ? 'mi' : '')}<span class="tx"><b dir="auto">${e.title}</b><small dir="auto">${e.org}${e.real && e.real.nb > 1 ? ' · ' + e.real.nb + ' courriers' : ''}${e.date && !e.done ? ' · avant le ' + fmtS(e.date) : ''}</small></span><span class="rt">${e.done ? (e.real && affWait(e.real) ? dosPill(e.real) : e.gain ? `<b class="gg num">+${v8Eur(e.gain)}</b>` : `<span class="pill green">${I('check', 12, 'currentColor', 3)}Réglé</span>`) : e.real ? dosPill(e.real) : `<span class="pill ${urgC(e.n)}">J-${e.n}</span>`}</span></button></div>`;
+  const row = e => `<div class="v8-row" data-q="${esc((e.title + ' ' + e.org + ' ' + e.cat[1]).toLowerCase())}"><button class="fg" ${v8Open(e)}>${v8Tile(e.done && !(e.real && affWait(e.real)) ? 'seal-check' : e.cat[2], 42, e.done && !(e.real && affWait(e.real)) ? 'mi' : '')}<span class="tx"><b dir="auto">${e.title}</b><small dir="auto">${e.org}${e.real && e.real.nb > 1 ? ' · ' + e.real.nb + ' courriers' : ''}</small></span><span class="rt">${e.done ? (e.real && affWait(e.real) ? dosPill(e.real) : e.gain ? `<b class="gg num">+${v8Eur(e.gain)}</b>` : `<span class="pill green">${I('check', 12, 'currentColor', 3)}Réglé</span>`) : e.real ? dosPill(e.real) : `<span class="pill ${urgC(e.n)}">J-${e.n}</span>`}</span></button></div>`;
   return `
 <section class="screen light acc acc-hist v3h v8">
   <div class="v3-sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="homebar"><h1 class="ah-h1">Mes papiers</h1><button class="iconbtn" data-go="scan" aria-label="Ajouter un papier">${I('plus', 21, 'currentColor', 2.2)}</button></header>
   <div class="scroll pad tabpad">
-    <div class="v8-ps"><div><span class="psn num">${L.length}</span><span class="psl">${demo ? 'papiers d\'exemple' : L.length > 1 ? 'papiers rangés' : 'papier rangé'}</span><span class="pst">${L.filter(e => !e.done).length} à traiter · ${L.filter(e => e.done).length} réglé${L.filter(e => e.done).length > 1 ? 's' : ''}</span></div><span class="v8-stack" aria-hidden="true"><i></i><i></i><i></i><em>${PH('seal-check', 20)}</em></span></div>
-    <p class="v8-sub">${PH('lock-simple', 14)}Gardés sur ton téléphone seulement.</p>
+    <div class="v8-ps"><div><span class="psn num">${L.length}</span><span class="psl">${demo ? 'papiers d\'exemple' : L.length > 1 ? 'papiers rangés' : 'papier rangé'}</span><span class="pst">${[[L.filter(e => !e.done).length, 'à traiter'], [L.filter(e => e.done && e.real && affWait(e.real)).length, 'en attente'], [L.filter(e => e.done && !(e.real && affWait(e.real))).length, 'réglé']].filter(q => q[0]).map(q => `${q[0]} ${q[1]}${q[1] === 'réglé' && q[0] > 1 ? 's' : ''}`).join(' · ')}</span></div><span class="v8-stack" aria-hidden="true"><i></i><i></i><i></i><em>${PH('seal-check', 20)}</em></span></div>
+    <p class="v8-sub">${demo ? exTag : PH('lock-simple', 14) + 'Gardés sur ton téléphone seulement.'}</p>
     <label class="v8-srch">${PH('magnifying-glass', 19)}<input type="search" class="v8-q" placeholder="Cherche un papier…" aria-label="Chercher un papier" autocomplete="off"></label>
     <div class="v8-sec"><b>Mes dossiers</b>${f ? `<button class="lnk" data-v8cat="">Tout voir</button>` : `<small>Rangés tout seuls</small>`}</div>
     <div class="v8-grid">${cats.map(([c, n]) => `<button class="v8-fo ${f === c[0] ? 'on' : ''}" data-v8cat="${f === c[0] ? '' : c[0]}"><span class="tp">${v8Tile(c[2], 40)}<em>${n} papier${n > 1 ? 's' : ''}</em></span><b>${c[1]}</b></button>`).join('')}</div>
     ${todo.length ? `<div class="v8-sec"><b>À traiter</b><small>${todo.length}</small></div><div class="v8-card v8-list">${todo.map(row).join('')}</div>` : ''}
+    ${wait.length ? `<div class="v8-sec"><b>On attend leur réponse</b><small>${wait.length}</small></div><div class="v8-card v8-list">${wait.map(row).join('')}</div>` : ''}
     ${ok.length ? `<div class="v8-sec"><b>Réglés</b><small>${ok.length}</small></div><div class="v8-card v8-list">${ok.map(row).join('')}</div>` : ''}
     <p class="v8-none" hidden>Aucun papier ne correspond.</p>
     ${demo ? `<div class="v8-sec"><b>Prêts à envoyer</b>${exTag}</div>
@@ -1972,14 +1974,14 @@ function v8After() {
   const od = sc.querySelector('[data-v8roll]');
   const roll = to => { if (!od) return; const s = String(to); let c = [...od.children];
     if (c.length !== s.length) { od.innerHTML = s.split('').map(() => '<span class="dg"><span>' + '0123456789'.split('').map(n => '<i>' + n + '</i>').join('') + '</span></span>').join(''); c = [...od.children]; od.offsetWidth; }
-    s.split('').forEach((d, i) => { const r = c[i].firstChild; r.style.transitionDelay = (RM() ? 0 : .25 + i * .1) + 's'; r.style.transform = 'translateY(' + (-d * 10) + '%)'; }); };
+    s.split('').forEach((d, i) => { const r = c[i].firstChild; r.style.transitionDelay = (RM() ? 0 : .25 + i * .1) + 's'; r.style.transform = 'translateY(' + (-d * 10) + '%)'; const g = r.children[d]; if (g) c[i].style.width = g.offsetWidth + 'px'; }); }; // chaque chiffre prend sa vraie largeur (le « 1 » est fin)
   if (od) requestAnimationFrame(() => roll(+od.dataset.v8roll));
   // toucher une source : l'arc s'allume, le montant change
   let sel = null; const gl = sc.querySelector('#v8gl');
   sc.querySelectorAll('[data-v8src]').forEach(b => b.addEventListener('click', () => { buzz(); sel = sel === b.dataset.v8src ? null : b.dataset.v8src;
     sc.querySelectorAll('.src').forEach(x => x.classList.toggle('on', x.dataset.v8src === sel));
     sc.querySelectorAll('.sg').forEach(p => { p.classList.toggle('dim', !!sel && p.dataset.k !== sel); p.classList.toggle('hi', !p.classList.contains('gw') && p.dataset.k === sel); });
-    if (gl) gl.textContent = sel ? b.dataset.n : 'Total trouvé'; roll(sel ? +b.dataset.v : +od.dataset.v8roll); }));
+    if (gl) gl.textContent = sel ? b.dataset.n : 'À récupérer'; roll(sel ? +b.dataset.v : +od.dataset.v8roll); }));
   // glisser vers la droite = c'est plié (vrais courriers)
   sc.querySelectorAll('.v8-row.sw').forEach(sw => { const fg = sw.querySelector('.fg'); let x0 = null, id, moved = 0;
     fg.addEventListener('pointerdown', e => { x0 = e.clientX; id = e.pointerId; moved = 0; fg.style.transition = 'none'; });
@@ -2021,7 +2023,7 @@ function premBlock() {
       <div class="cv-pf-top">${v8Tile('diamond', 42, 'so')}<div><small>Ton offre</small><b>Gratuit</b></div><span class="cv-pf-st ${S.freeUsed ? 'used' : ''}">${I('gift', 13, 'currentColor', 2.4)}1,99 € le courrier</span></div>
       <p class="cv-pf-p">L'analyse de tes courriers est gratuite. Les solutions clé en main : 1,99&nbsp;€ par courrier ou 4,99&nbsp;€/mois.</p>
       ${won}
-      <button class="btn cv-pf-go" data-act="paywall" data-from="profil">${PH('sparkle', 18)}Découvrir Premium</button>
+      <button class="btn on-v cv-pf-go" data-act="paywall" data-from="profil">${PH('sparkle', 18)}Découvrir Premium</button>
     </div>`;
 }
 V.profil = () => `
@@ -2792,7 +2794,7 @@ V.reel = () => {
   const sec = (n, icon, t) => `<h3 class="rl-h"><span class="rl-hn">${I(icon, 15, 'currentColor', 2.4)}</span>${t}</h3>`;
   const body = d.courrier === false ? `<div class="rl-card rl-plain"><p>${esc(String(d.en_clair || ''))}</p></div>` : `
     <div class="rl-hero">
-      <div class="rl-from"><span class="rl-av" style="--c:${col}">${esc(org.trim().charAt(0).toUpperCase())}</span><div><b>${esc(org)}</b><span>${esc(String(d.type || ''))}</span></div></div>
+      <div class="rl-from">${v8Tile(catOf([org, d.type, d.titre].join(' '))[2], 44)}<div><b>${esc(org)}</b><span>${esc(String(d.type || ''))}</span></div></div>
       <h1 class="rl-title">${esc(nbsp(d.titre || ''))}</h1>
       <div class="rl-tags">${urg ? `<span class="rl-urg ${urg[0]}"><i></i>${esc(rui('urg')[d.urgence])}</span>` : ''}${R.data ? sayBtnHTML('reel', 'rl-say') : ''}</div>
     </div>
@@ -3619,7 +3621,7 @@ V.dossier = () => {
   ${hdr(R.bench ? esc(R.bench) : dui(0), true)}
   ${!s && !D.err ? `<div class="ds-prog" style="--n:${steps}">${Array.from({ length: steps }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'cur' : ''}"></i>`).join('')}</div>` : ''}
   <div class="scroll pad">
-    <div class="ds-ctx"><b>${esc(String(d.organisme || ''))}</b><span>${esc(String(d.titre || ''))}</span></div>
+    <div class="ds-ctx"><b>${esc(String(d.organisme || ''))}</b><span>${esc(String(d.type || d.titre || ''))}</span></div>
     <div class="rl-body" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}">${main}</div>
     ${s ? `<p class="rl-legal" dir="${L[3] ? 'rtl' : 'ltr'}">${duk('legal')}</p>` : ''}
   </div>
