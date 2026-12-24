@@ -62,6 +62,7 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 
 - État global `S` (écran, pile, thème, premium, courrier réel `S.real`, courrier ouvert `S.dosId`…).
 - Écrans dans `V.*` : `bienvenue`, `accueil`, `scan`, `lecture`, `reel` (résultat), `dossier` (questions puis solution), `fiche`, `calendrier` (À faire), `historique` (Mes papiers), `profil`, `lot`.
+- **Le lien ouvre toujours la page de bienvenue** (demande du fondateur, 24 déc. 2026), même pour quelqu'un déjà venu : son bouton du haut devient alors « Mes courriers ». `directe()` (`90-compte.js`) donne les cas où l'appli s'ouvre tout droit sur l'accueil : appli installée, page rechargée, retour de paiement, ou `?app` dans l'adresse (rappels d'agenda, essais).
 - `render(dir)`, `go(screen)`, `back()`, `rerender()`. `after()` lance ce qui dépend de l'écran affiché.
 - Un seul écouteur de clics : `data-go`, `data-act`, `data-dosact`, `data-dos`, `data-tab`…
 - `sheet(html)` / `closeSheet()` pour les fenêtres du bas, `toast()` pour les petits messages.
@@ -97,7 +98,7 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
 
 ## Comment tester
 
-- `python3 prototype/build.py`, puis `python3 -m http.server 8765` à la racine et `http://localhost:8765/`.
+- `python3 prototype/build.py`, puis `python3 -m http.server 8765` à la racine et `http://localhost:8765/` (page de bienvenue) ou `http://localhost:8765/?app` (accueil, si on est déjà entré une fois).
 - **D'abord le verrou** (voir `tests/LISEZMOI.md`) : `export NODE_PATH=$(npm root -g) NODE_OPTIONS="-r $PWD/tests/sans-ia.js"`. Puis `node tests/rejoue.js <dossier>` rejoue tout le parcours avec de vraies réponses gardées, sans rien dépenser.
 - Avec Playwright, fais des captures en 360×648, 390×633 et 360×592, en clair et en sombre.
 - Vérifie qu'aucun texte ne déborde, ne se chevauche ou n'est coupé, et qu'il n'y a aucune erreur dans la console.

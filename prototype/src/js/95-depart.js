@@ -2,7 +2,7 @@
 const splash = document.getElementById('ouverture'); if (splash) splash.remove();
 let MAJ = false, bouge = 0;
 ['pointerdown', 'keydown'].forEach(k => addEventListener(k, () => { bouge = 1; }, { once: true, passive: true, capture: true }));
-const calme = () => isTab(S.screen) && !SH.classList.contains('open') && !document.querySelector('.cv-cel') && !S.lotOn && !(S.real && S.real.dossier && S.real.dossier.busy); // rien en cours : on peut rafraîchir sans rien perdre
+const calme = () => (isTab(S.screen) || (S.screen === 'bienvenue' && !PUB)) && !SH.classList.contains('open') && !document.querySelector('.cv-cel') && !S.lotOn && !(S.real && S.real.dossier && S.real.dossier.busy); // rien en cours : on peut rafraîchir sans rien perdre
 function majPrete() { // nouvelle version déjà téléchargée : tout de suite si la personne n'a rien touché, sinon quand elle quitte l'appli des yeux
   if (MAJ) return; MAJ = true;
   if (!bouge && calme() && performance.now() < 12000) return location.reload();

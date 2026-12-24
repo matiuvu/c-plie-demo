@@ -36,7 +36,7 @@ async function rejoue(b, [n, photo, w, h, th, suite]) {
     const etape = JSON.parse(q.postData() || '{}').step; await dors(etape ? 900 : 2500);
     r.fulfill({ status: 200, headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ data: lis(etape ? suite[Math.min(pas++, suite.length - 1)] : n) }) });
   });
-  await p.addInitScript(() => localStorage.setItem('cplie-entree', '1')); await p.goto(ADR); await p.waitForTimeout(600);
+  await p.addInitScript(() => localStorage.setItem('cplie-entree', '1')); await p.goto(ADR + '?app'); await p.waitForTimeout(600);
   await p.evaluate(async f => { const bl = await shrink(new File([await (await fetch(f)).blob()], 'x.jpg', { type: 'image/jpeg' })); S.real = { pages: [{ blob: bl, url: URL.createObjectURL(bl) }], lang: 'fr', data: null }; go('lecture', 1); runReal(); }, photo);
   for (let vu = 0; ;) { // le scanner : une image aux deux premières trouvailles, puis on attend le résultat
     const [e, m] = await p.evaluate(() => [S.screen, document.querySelectorAll('.rx-mk,.rx-m').length]); if (e === 'reel') break;

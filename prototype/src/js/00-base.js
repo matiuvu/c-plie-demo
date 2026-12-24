@@ -19,6 +19,8 @@ const maj = t => String(t || '').trim().replace(/^./, c => c.toUpperCase());
 
 /* ---------- Mémoire du téléphone ---------- */
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+// Mémoire de l'onglet, oubliée quand on le ferme : « 1 » = la personne est déjà dans l'appli, « 2 » = partie payer, elle va revenir (voir directe() dans 90-compte.js)
+const onglet = v => { try { return v ? sessionStorage.setItem('cplie-onglet', v) : sessionStorage.getItem('cplie-onglet'); } catch (e) { return null; } };
 
 /* ---------- État de l'appli ---------- */
 const S = { screen: 'bienvenue', stack: [], reminders: ls.get('cplie-rappels') !== '0', selDay: null, big: false, pages: [] };

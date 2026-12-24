@@ -19,10 +19,11 @@ const heroFeuille = d => ['p0', 'p1', 'p2'].map(k => `<div class="aw-p ${k}"><di
 const heroClair = d => `<div class="t-top"><span>${I('sparkles', 13, '#fff', 2.2)}</span>En clair</div><div class="t-main">${d.clair}</div>
   <div class="t-row"><span>${I(d.a[0], 14, 'currentColor', 2)}${d.a[1]}</span><span class="t-ok">${I('check', 13, 'currentColor', 3)}${d.ok}</span></div>`;
 const HERO_T = 6800; // durée d'un courrier (ms)
+// Le lien ouvre toujours cette page. Qui a déjà des courriers ici y trouve son entrée : « Mes courriers ».
 V.bienvenue = () => `
 <section class="screen wel on-dark">
   <div class="aw-bg" aria-hidden="true"></div>
-  <header class="wl-h">${logo(22)}<button class="wl-s" data-act="skipwel">Passer${I('chevron-right', 16, 'currentColor', 2.4)}</button></header>
+  <header class="wl-h">${logo(22)}<button class="wl-s" data-act="skipwel">${dosAll().length ? 'Mes courriers' : 'Passer'}${I('chevron-right', 16, 'currentColor', 2.4)}</button></header>
   <div class="wl-t"><h1>Ta paperasse, <em>enfin pliée.</em></h1><p>Photographie n'importe quel courrier. Je t'explique, je repère les pièges et je prépare ta réponse.</p></div>
   <div class="aw-stage s-fold" style="--cyc:${HERO_T}ms" role="img" aria-label="Exemple : un courrier est lu, expliqué en clair, puis plié. Marche pour les aides, le loyer, l'énergie, les impôts et tout le reste.">
     <div class="aw-tags" aria-hidden="true">${HERO.map(d => `<span><i></i>${d.n}</span>`).join('')}<em>+ tout le reste</em></div>
@@ -32,7 +33,7 @@ V.bienvenue = () => `
   </div>
   <ol class="aw-steps" aria-label="Comment ça marche"><li class="c1"><i>${I('camera', 14, 'currentColor', 2.3)}</i>Une photo</li><li class="c2"><i>${I('sparkles', 14, 'currentColor', 2.3)}</i>Expliqué</li><li class="c3"><i>${I('check', 14, 'currentColor', 3)}</i>Réponse prête</li></ol>
   <div class="wl-b">
-    <button class="btn aw-cta" data-go="scan"><i>${I('camera', 20, '#fff', 2.1)}</i>Scanner mon premier courrier</button>
+    <button class="btn aw-cta" data-go="scan"><i>${I('camera', 20, '#fff', 2.1)}</i>${dosAll().length ? 'Scanner un courrier' : 'Scanner mon premier courrier'}</button>
     <button class="wl-x" data-act="importdemo"><i>${I('play', 11, 'currentColor', 2.6)}</i>Voir un exemple</button>
     <p class="wl-g">${I('gift', 15, 'currentColor', 2.1)}Analyse gratuite · Solution prête en 1 minute</p>
   </div>
@@ -42,6 +43,7 @@ function heroJoue(sc) {
   const st = sc.querySelector('.aw-stage'); if (!st) return;
   const L = st.querySelector('.aw-l'), T = st.querySelector('.aw-clear'), tags = st.querySelectorAll('.aw-tags span'), pas = (ms, c) => timers.push(setTimeout(() => { if (st.isConnected) st.className = 'aw-stage ' + c; }, ms));
   if (RM()) { st.className = 'aw-stage s-open s-scan s-clear'; tags[0].classList.add('on'); return; }
+  if (document.prerendering) return document.addEventListener('prerenderingchange', () => sc.isConnected && heroJoue(sc), { once: true }); // page préparée d'avance par Chrome : la lettre attend d'être regardée
   let i = 0;
   const joue = un => {
     tags.forEach((t, j) => { t.classList.toggle('on', j === i); t.classList.toggle('past', j < i); });

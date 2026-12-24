@@ -84,7 +84,7 @@ function rapJour(x) { // le jour du rappel : la relance, ou 3 jours avant la dat
 }
 function relAgenda(x) {
   const d = rapJour(x); if (!d) return; const p = v => String(v).padStart(2, '0'), k = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
-  const t = affWait(x) ? 'Pas de réponse ? Ma relance est prête sur C-Plié' : `C-Plié : courrier à régler avant le ${fmtS(dosDate(x))}`, u = location.origin + location.pathname;
+  const t = affWait(x) ? 'Pas de réponse ? Ma relance est prête sur C-Plié' : `C-Plié : courrier à régler avant le ${fmtS(dosDate(x))}`, u = location.origin + location.pathname + '?app';
   if (/android/i.test(navigator.userAgent)) return void window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t)}&dates=${k}T100000/${k}T101500&ctz=Europe/Paris&details=${encodeURIComponent(u)}`, '_blank', 'noopener');
   const f = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//C-Plie//FR', 'BEGIN:VEVENT', `UID:${x.id}-${k}@c-plie`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART:${k}T100000`, `DTEND:${k}T101500`, `SUMMARY:${t}`, `URL:${u}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${t}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const A = document.createElement('a'); A.href = URL.createObjectURL(new Blob([f], { type: 'text/calendar' })); A.download = 'rappel-c-plie.ics'; document.body.appendChild(A); A.click(); A.remove(); setTimeout(() => URL.revokeObjectURL(A.href), 60000);

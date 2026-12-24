@@ -434,3 +434,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Vitesse remesurée avec les effets : toujours 60 images par seconde, ouverture inchangée (environ 1 s sur un téléphone bridé).
 - Crédit IA : nouveau dossier `tests/` (verrou + vraies réponses gardées de courriers inventés). Plus aucun essai n'appelle l'IA.
 - Trouvé par les essais et corrigé avant la mise en ligne : l'accueil pouvait glisser de côté, la vidéo de pub appelait encore l'ancien film, la lettre passait sur le texte en « Grand texte », « C-Plié » et les guillemets se coupaient en fin de ligne.
+- « Le lien ramène pas à la page d'accueil de bienvenue » : la bienvenue ne s'affichait qu'à la toute première visite (règle du 15 déc.), donc il ne la voyait plus jamais. Maintenant **le lien l'ouvre toujours**. Qui a déjà des courriers y trouve « Mes courriers » à la place de « Passer ». L'accueil s'ouvre tout droit seulement si l'appli est installée, si la page est rechargée ou au retour d'un paiement (`directe()`).
+- Corrigé en même temps sur cette page : en « Grand texte », le bas était coupé (« Voir un exemple » introuvable) et les trois étapes se touchaient.

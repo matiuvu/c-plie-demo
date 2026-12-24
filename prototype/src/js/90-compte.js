@@ -83,8 +83,14 @@ function instChip() { // bouton « Installer » dans l'en-tête de l'accueil, qu
 }
 if (ls.get('cplie-premium') === '1') S.premium = true;
 if (ls.get('cplie-big') === '1') S.big = true;
-// Déjà venu : on ouvre directement l'appli (l'accueil). ?bienvenue pour revoir la page d'arrivée.
-try { if (S.screen === 'bienvenue' && localStorage.getItem('cplie-entree') === '1' && !/[?&]bienvenue\b/.test(location.search)) S.screen = 'accueil'; } catch (e) {}
+/* Où s'ouvre l'appli ? Le lien ouvre toujours la page de bienvenue : c'est la vitrine. On arrive directement à l'accueil si la personne est déjà entrée une fois ET :
+   l'appli est installée sur le téléphone, ou l'onglet était déjà dans l'appli (page rechargée, onglet endormi par le téléphone, retour en arrière, retour de paiement), ou le lien le demande (?app). */
+function directe() {
+  const q = location.search, o = onglet(), nav = (performance.getEntriesByType('navigation')[0] || {}).type;
+  if (ls.get('cplie-entree') !== '1' || /[?&]bienvenue\b/.test(q)) return false;
+  return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || !!SID || o === '2' || (o === '1' && (nav !== 'navigate' || document.wasDiscarded)) || /[?&](app|partage|testpaie|diag)\b/.test(q);
+}
+if (S.screen === 'bienvenue' && directe()) S.screen = 'accueil';
 render(null);
 shareIn();
 pubBoot();

@@ -118,7 +118,7 @@ function after(quiet) {
   if (!quiet && !RM()) sc.classList.add('fx'); // les entrées animées : à l'arrivée sur l'écran, jamais quand il se redessine
   if (isTab(s)) tabAfter(sc, quiet);
   if (s === 'accueil') { ls.set('cplie-entree', '1'); lettreLue(sc); }
-  if (s === 'bienvenue') heroJoue(sc);
+  if (s === 'bienvenue') heroJoue(sc); else onglet('1');
   if (s === 'lecture') lectureAnim();
   if (s === 'dossier') dossierAnim();
   if (s === 'reel') { winAnim(); setTimeout(payWarm, 800); if (sc.querySelector('.rv') && !RM()) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
@@ -250,7 +250,7 @@ app.addEventListener('click', e => {
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Touche encore pour tout supprimer'; return; }
       return void authApi({ a: 'del' }).then(() => { meSet(null); closeSheet(); toast('Compte supprimé'); rerender(); }).catch(() => toast('Ça n\'a pas marché. Réessaie.', false));
     case 'install': if (INSTALL) { const e = INSTALL; INSTALL = null; e.prompt(); e.userChoice.finally(() => { rerender(); instChip(); }); } return;
-    case 'unsub': if (ls.get('cplie-cus')) { toast('Ouverture de ton abonnement…'); return void payApi('/pay/portal', { customer: ls.get('cplie-cus') }).then(r => { location.href = r.url; }).catch(() => toast('Impossible pour le moment. Réessaie.', false)); } S.premium = false; ls.set('cplie-premium', null); toast('Premium arrêté sur ce téléphone (mode test)'); return rerender();
+    case 'unsub': if (ls.get('cplie-cus')) { toast('Ouverture de ton abonnement…'); return void payApi('/pay/portal', { customer: ls.get('cplie-cus') }).then(r => { onglet('2'); location.href = r.url; }).catch(() => toast('Impossible pour le moment. Réessaie.', false)); } S.premium = false; ls.set('cplie-premium', null); toast('Premium arrêté sur ce téléphone (mode test)'); return rerender();
     case 'close': payDrop(); return closeSheet();
     case 'remind': S.reminders = !S.reminders; ls.set('cplie-rappels', S.reminders ? null : '0'); swSet(b, S.reminders); return;
     case 'big': S.big = !S.big; ls.set('cplie-big', S.big ? '1' : null); swSet(b, S.big); scr().classList.toggle('big', S.big); return;
