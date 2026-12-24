@@ -1,0 +1,106 @@
+{
+ "etape": "solution",
+ "verdict": "Écris vite à l'agence et demande un nouveau rendez-vous",
+ "pourquoi": "Le rendez-vous du mercredi 9 décembre 2026 et la date d'envoi des papiers (4 décembre 2026) sont déjà passés. Le courrier dit seulement qu'une absence « non justifiée » peut entraîner la suspension de ton dossier. Avoir reçu le courrier trop tard est une bonne raison : il faut l'expliquer tout de suite à ta conseillère, envoyer tes papiers maintenant, même en retard, et demander un nouveau rendez-vous.",
+ "gain": "Tu évites la suspension de ton dossier, ou tu demandes à l'annuler si elle a déjà eu lieu.",
+ "gain_euros": null,
+ "gain_sens": null,
+ "complexite": 2,
+ "temps_gagne": 45,
+ "a_payer": null,
+ "a_payer_quand": null,
+ "date_limite": null,
+ "date_conseil": "Envoie tout aujourd'hui : les dates sont passées et les fêtes arrivent.",
+ "etapes": [
+  {
+   "titre": "Envoyer l'e-mail à ta conseillère",
+   "detail": "Envoie la lettre préparée ci-dessous à Claire Garnier, à l'adresse accompagnement@arvel.example. Avant d'envoyer, remplis seulement la date à laquelle tu as reçu le courrier et ton numéro de téléphone. Garde l'e-mail envoyé : c'est ta preuve.",
+   "quand": "aujourd'hui",
+   "type": "envoyer",
+   "lien": null,
+   "lettre": null
+  },
+  {
+   "titre": "Envoyer tes preuves de recherche d'emploi",
+   "detail": "Rassemble tes preuves de recherche d'emploi : candidatures envoyées, réponses des employeurs, inscriptions sur des sites d'emploi, captures d'écran. Envoie-les en pièces jointes à pieces@arvel.example avec le message ci-dessous.",
+   "quand": "aujourd'hui",
+   "type": "envoyer",
+   "lien": null,
+   "lettre": {
+    "destinataire": "Agence Emploi Arvel – Service Pièces",
+    "adresse_postale": "12 rue des Lilas, 69003 Lyon",
+    "email": "pieces@arvel.example",
+    "objet": "Justificatifs de recherche d'emploi – Identifiant ARV-778201",
+    "corps": "Madame, Monsieur,\n\nVous trouverez en pièces jointes mes justificatifs de recherche d'emploi, demandés par le courrier du 20 novembre 2026 (identifiant : ARV-778201).\n\nJe n'ai pas pu vous les envoyer avant le 4 décembre 2026, car j'ai reçu ce courrier trop tard. J'en ai informé ma conseillère, Madame Garnier.\n\nJe vous remercie de bien vouloir les ajouter à mon dossier et de m'en confirmer la bonne réception.\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\nInès Moreau\n8 allée des Tilleuls\n31000 Toulouse"
+   }
+  },
+  {
+   "titre": "Garder la preuve du retard",
+   "detail": "Si tu as encore l'enveloppe du courrier, garde-la : le cachet de la poste peut montrer quand il a été envoyé. Note aussi la date où tu l'as trouvé dans ta boîte aux lettres.",
+   "quand": "aujourd'hui",
+   "type": "verifier",
+   "lien": null,
+   "lettre": null
+  },
+  {
+   "titre": "Demander une copie de ton dossier si besoin",
+   "detail": "Fais-le seulement si tu n'as pas de réponse dans 10 jours ou si l'agence te dit que ton dossier est suspendu. Envoie cette lettre par courrier au service administratif : c'est l'adresse donnée sur le courrier pour obtenir une copie du dossier.",
+   "quand": "après réponse (ou sans réponse dans 10 jours)",
+   "type": "envoyer",
+   "lien": null,
+   "lettre": {
+    "destinataire": "Agence Emploi Arvel – Service administratif",
+    "adresse_postale": "5 place Bellecour, 69002 Lyon",
+    "email": null,
+    "objet": "Demande de copie de mon dossier – Identifiant ARV-778201",
+    "corps": "Madame, Monsieur,\n\nJe suis suivie par l'Agence Emploi Arvel de Lyon (identifiant : ARV-778201).\n\nPar un courrier du 20 novembre 2026, j'ai été convoquée à un entretien le 9 décembre 2026. J'ai reçu ce courrier trop tard pour m'y rendre et je l'ai expliqué à ma conseillère, Madame Garnier.\n\nJe vous demande de bien vouloir m'envoyer une copie de mon dossier. Je souhaite en particulier savoir si une décision de suspension a été prise, à quelle date et pour quel motif.\n\nJe vous remercie de m'envoyer ces documents à mon adresse : 8 allée des Tilleuls, 31000 Toulouse.\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\nInès Moreau"
+   }
+  },
+  {
+   "titre": "Attendre la réponse de l'agence",
+   "detail": "Regarde tes e-mails et ta boîte aux lettres tous les jours. Va au nouveau rendez-vous dès qu'on te le donne, ou réponds à l'appel s'il se fait par téléphone.",
+   "quand": "après réponse",
+   "type": "attendre",
+   "lien": null,
+   "lettre": null
+  }
+ ],
+ "documents": [
+  {
+   "nom": "Preuves de recherche d'emploi",
+   "detail": "Candidatures, réponses d'employeurs, captures d'écran des sites d'emploi : dans tes e-mails, sur ton téléphone ou dans tes papiers.",
+   "obligatoire": true
+  },
+  {
+   "nom": "Enveloppe du courrier avec le cachet de la poste",
+   "detail": "Si tu l'as encore. Elle peut prouver que le courrier est arrivé tard.",
+   "obligatoire": false
+  }
+ ],
+ "message": {
+  "canal_conseille": "email",
+  "canal_pourquoi": "Le courrier donne l'e-mail du service accompagnement : c'est le plus rapide pour prévenir ta conseillère dès aujourd'hui, et l'e-mail envoyé sert de preuve.",
+  "destinataire": "Claire Garnier, conseillère – Agence Emploi Arvel, Service accompagnement",
+  "email": "accompagnement@arvel.example",
+  "adresse_postale": "12 rue des Lilas, 69003 Lyon",
+  "expediteur": "Madame Inès MOREAU, 8 allée des Tilleuls, 31000 Toulouse",
+  "ville": "Toulouse",
+  "objet": "Absence au rendez-vous du 9 décembre 2026 : courrier reçu trop tard – Identifiant ARV-778201",
+  "corps": "Madame Garnier,\n\nJe vous écris au sujet de votre courrier du 20 novembre 2026 (identifiant : ARV-778201). Il me convoquait à un entretien de suivi le mercredi 9 décembre 2026 à 10 h 00, à l'agence du 12 rue des Lilas, 69003 Lyon.\n\nJe n'ai pas pu venir à ce rendez-vous, car j'ai reçu ce courrier trop tard : il m'est parvenu le [date à laquelle tu as reçu le courrier]. Je n'ai donc pas pu me présenter à l'entretien, ni envoyer mes justificatifs de recherche d'emploi avant le 4 décembre 2026. Mon absence n'est pas volontaire et je vous prie de bien vouloir la considérer comme justifiée.\n\nJ'envoie dès aujourd'hui mes justificatifs de recherche d'emploi au service Pièces (pieces@arvel.example).\n\nJe vous demande donc :\n- de ne pas suspendre mon dossier ou, s'il a déjà été suspendu, de réexaminer cette décision et de le rétablir ;\n- de me fixer un nouveau rendez-vous. Comme j'habite à Toulouse, je vous remercie de m'indiquer si cet entretien peut se faire par téléphone ou en visioconférence. Sinon, je viendrai à l'agence à la date que vous me proposerez ;\n- de me confirmer par écrit la situation de mon dossier.\n\nVous pouvez me joindre par e-mail ou au [ton numéro de téléphone].\n\nJe vous prie d'agréer, Madame Garnier, mes salutations distinguées.\n\nInès Moreau",
+  "champs": [
+   {
+    "cle": "[date à laquelle tu as reçu le courrier]",
+    "aide": "Écris le jour où tu as trouvé ce courrier dans ta boîte aux lettres. Si tu ne sais plus exactement, écris « après le 9 décembre 2026 ».",
+    "exemple": "15 décembre 2026"
+   },
+   {
+    "cle": "[ton numéro de téléphone]",
+    "aide": "Écris ton numéro de téléphone pour que la conseillère puisse t'appeler.",
+    "exemple": "06 12 34 56 78"
+   }
+  ],
+  "traduction": null
+ },
+ "apres": "L'agence devrait te répondre et te proposer un nouveau rendez-vous. Si tu n'as pas de réponse dans 10 jours, ou si on te dit que ton dossier est suspendu, envoie la lettre de l'étape 4 et reviens dans C-Plié avec la réponse.",
+ "prudence": "Si ton dossier est suspendu et que tu perds de l'argent à cause de ça, tu peux demander une aide gratuite au point-justice : 3039."
+}

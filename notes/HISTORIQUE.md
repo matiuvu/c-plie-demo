@@ -424,3 +424,13 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Le message « Trop de monde aujourd'hui » laissait croire à une foule : il dit maintenant que l'analyse gratuite est à sa limite du jour.
 - Étiquettes du scanner : plus aucun texte coupé par « … ». Une idée entière et deux lignes de précision au plus (`rxCourt`), le texte complet reste sur le résultat. L'animation elle-même n'a pas bougé.
 - La carte du gain n'affiche plus la phrase de l'IA quand elle ne fait que répéter le montant (`redit`).
+
+## 24 déc. 2026 — Retour des effets « waouh » : « Nuit violette »
+- Son retour sur « Papier et violet » : il préfère « largement » l'ancienne page de bienvenue et l'ancien appareil photo. « Tu as fait une version plus simple et homogène, mais on a perdu tous nos effets waouh. »
+- **Mes deux erreurs** : avoir remplacé des écrans qu'il aimait sans les lui montrer avant, et avoir presque vidé son crédit IA avec mes essais. Il a bloqué la limite lui-même.
+- Remis comme avant : la bienvenue (fond nuit, la lettre se déplie, s'explique, se plie, quatre courriers) et l'appareil photo (il s'ouvre depuis le bouton touché).
+- Gardé de la refonte : la mise en page propre, une marge, une taille de carte, les objets 3D, la vitesse.
+- Ajouté partout : ciel violet et menthe, nuit violette au lieu du gris, titres en Bricolage, reflets qui suivent l'inclinaison du téléphone, lettre de l'accueil qui se fait lire, jauge « À gagner », pochettes par thème, barre du bas avec une pastille qui glisse, révélation du gain (lueur, ondes, pièces), questions mot après mot, lettre verrouillée qui s'écrit, image à partager et fin de la vidéo de pub au même niveau.
+- Vitesse remesurée avec les effets : toujours 60 images par seconde, ouverture inchangée (environ 1 s sur un téléphone bridé).
+- Crédit IA : nouveau dossier `tests/` (verrou + vraies réponses gardées de courriers inventés). Plus aucun essai n'appelle l'IA.
+- Trouvé par les essais et corrigé avant la mise en ligne : l'accueil pouvait glisser de côté, la vidéo de pub appelait encore l'ancien film, la lettre passait sur le texte en « Grand texte », « C-Plié » et les guillemets se coupaient en fin de ligne.

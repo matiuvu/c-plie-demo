@@ -9,20 +9,22 @@ V.scan = () => `
     <div class="rs-shade"></div>
     <img class="rs-last" alt="Dernière page ajoutée" ${S.pages.length ? `src="${S.pages[S.pages.length - 1].url}"` : ''}>
     <button class="rs-nocam" data-act="snap">${ob('camera', 120)}<b>Prends ton courrier en photo</b><span>Une photo par page, à plat et bien éclairée.</span></button>
-    <div class="rs-guide"><i></i><i></i><i></i><i></i></div>
-    <div class="rs-wait" aria-live="polite"><span class="spin"></span><span class="rs-w1">Ouverture de l'appareil photo…</span><span class="rs-w2">Touche <b>Autoriser</b> pour ouvrir l'appareil photo</span></div>
+    <div class="rs-guide"><i></i><i></i><i></i><i></i><span class="rs-scan"><b></b></span></div>
+    <div class="rs-wait" aria-live="polite"><span class="rs-spin"></span><span class="rs-w1">Ouverture de l'appareil photo…</span><span class="rs-w2">Touche <b>Autoriser</b> pour ouvrir l'appareil photo</span></div>
     <div class="rs-perm" data-perm>${permHTML()}</div>
     <div class="rs-view" data-view>${viewHTML()}</div>
   </div>
   <header class="rs-top">
-    <button class="ib nr" data-act="back" aria-label="Fermer">${I('x', 24, '#fff', 2)}</button>
-    <span class="rs-tt" data-pgc>${pgCount()}</span>
-    <button class="ib nr ${CAM && CAM.torch ? 'on' : ''}" data-act="torch" aria-label="Flash">${I(CAM && CAM.torch ? 'zap' : 'zap-off', 22, 'currentColor', 2)}</button>
+    <button class="ib nr" data-act="back" aria-label="Fermer">${I('x', 21, '#fff', 2.2)}</button>
+    <h2 class="rs-tt">Nouveau courrier<small data-pgc>${pgCount()}</small></h2>
+    <button class="ib nr ${CAM && CAM.torch ? 'on' : ''}" data-act="torch" aria-label="Flash">${I(CAM && CAM.torch ? 'zap' : 'zap-off', 19, 'currentColor', 2.2)}</button>
   </header>
+  <div class="rs-tip">${I('scan-line', 16, 'currentColor', 2.2)}Cadre toute la page</div>
+  <div class="rs-tag" data-pgtag aria-live="polite">${pgTag()}</div>
   <div class="rs-dock">
     <div class="rs-strip" data-strip>${stripHTML()}</div>
     <div class="rs-bar">
-      <button class="rs-side" data-act="importpick" aria-label="Importer des photos ou un PDF"><i>${I('images', 24, '#fff', 1.8)}</i><small>Importer</small></button>
+      <button class="rs-side" data-act="importpick" aria-label="Importer des photos ou un PDF"><i>${I('images', 23, '#fff', 1.9)}</i><small>Importer</small></button>
       <button class="shutter" data-act="snap" aria-label="Prendre la page en photo"><span></span></button>
       ${doneHTML()}
     </div>
@@ -30,8 +32,9 @@ V.scan = () => `
   <input type="file" accept="image/*" capture="environment" data-file="cam" hidden>
   <div class="flash"></div>
 </section>`;
-const pgCount = () => S.pages.length ? `${S.pages.length} page${S.pages.length > 1 ? 's' : ''}` : 'Cadre toute la page';
-const stripHTML = () => S.pages.length ? S.pages.map((p, i) => `<button class="rs-th ${S.pgSel === i ? 'sel' : ''}" data-act="pgview" data-i="${i}" aria-label="Voir la page ${i + 1}" ${S.pgSel === i ? 'aria-pressed="true"' : ''}><img src="${p.url}" alt=""><span>${i + 1}</span></button>`).join('') + (S.pages.length < PG_MAX() ? `<button class="rs-add" data-act="snap" aria-label="Ajouter une page">${I('plus', 18, 'currentColor', 2.4)}</button>` : '') : '';
+const pgCount = () => S.pages.length ? `${S.pages.length} page${S.pages.length > 1 ? 's prêtes' : ' prête'}` : 'Une photo par page';
+const pgTag = () => S.pages.length ? `${I('check', 14, 'currentColor', 3)}Page ${S.pages.length} ajoutée` : '';
+const stripHTML = () => S.pages.length ? S.pages.map((p, i) => `<button class="rs-th ${S.pgSel === i ? 'sel' : ''}" data-act="pgview" data-i="${i}" aria-label="Voir la page ${i + 1}" ${S.pgSel === i ? 'aria-pressed="true"' : ''}><img src="${p.url}" alt=""><span>${i + 1}</span></button>`).join('') + (S.pages.length < PG_MAX() ? `<button class="rs-add" data-act="snap" aria-label="Ajouter une page">${I('plus', 18, 'currentColor', 2.4)}</button>` : '') : '<p class="rs-pl">Plusieurs pages ? Prends-les une par une.</p>';
 const doneHTML = () => `<button class="rs-side rs-done ${S.pages.length ? 'on' : ''}" data-act="scandone" aria-label="Analyser"><i>${I('arrow-right', 24, 'currentColor', 2.2)}${S.pages.length ? `<b class="pt">${S.pages.length}</b>` : ''}</i><small>Analyser</small></button>`;
 /* Une page en grand dans le cadre : la revoir, la déplacer, la retirer ; toucher le cadre revient à l'appareil photo */
 const viewHTML = () => {
@@ -68,6 +71,7 @@ function updStrip(flyFrom) {
   sc.classList.toggle('viewing', S.pgSel != null);
   const n = S.pages.length; sc.classList.toggle('has', !!n);
   if (flyFrom === false) return; // simple changement de sélection
+  const tg = sc.querySelector('[data-pgtag]'); tg.innerHTML = pgTag(); tg.classList.remove('pop'); void tg.offsetWidth; if (n) tg.classList.add('pop');
   if (n) { const im = sc.querySelector('.rs-last'); im.src = S.pages[n - 1].url; im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop'); }
 }
 const PG_MAX = () => 20;

@@ -1,0 +1,112 @@
+{
+ "courrier": true,
+ "organisme": "Finances publiques – Centre des impôts de Lyon",
+ "type": "avis d'impôt sur le revenu",
+ "titre": "Les impôts te remboursent 214 €",
+ "en_clair": "C'est ton avis d'impôt 2026 pour tes revenus de 2025. Tu as payé 1 320 € pendant l'année, mais tu devais seulement 1 106 €. Les impôts te rendent la différence, 214 €, par virement sur ton compte bancaire. Tu n'as rien à faire.",
+ "sens": "recevoir",
+ "montant": "214 €",
+ "date_limite": null,
+ "date_note": null,
+ "urgence": "basse",
+ "dates_cles": [],
+ "date_passee": null,
+ "risque": null,
+ "options": [
+  {
+   "titre": "Vérifier le virement sur ton compte",
+   "quand": "Regarde tes relevés bancaires : le remboursement de 214 € doit arriver par virement."
+  },
+  {
+   "titre": "Mettre à jour ton compte bancaire",
+   "quand": "Si tu as changé de banque, va dans ton espace particulier sur impots.gouv.fr pour donner ton nouveau compte."
+  },
+  {
+   "titre": "Écrire par la messagerie sécurisée",
+   "quand": "Si tu n'as rien reçu après quelques semaines, écris aux impôts depuis ton espace particulier sur impots.gouv.fr."
+  },
+  {
+   "titre": "Garder cet avis",
+   "quand": "Garde-le bien : on te le demande souvent pour un logement, la Caf ou une banque (revenu fiscal de référence : 21 480 €)."
+  }
+ ],
+ "a_verifier": [],
+ "references": [
+  {
+   "nom": "Numéro fiscal",
+   "valeur": "30 12 345 678 901"
+  },
+  {
+   "nom": "Référence de l'avis",
+   "valeur": "26 69 A123456 78"
+  },
+  {
+   "nom": "Revenu fiscal de référence",
+   "valeur": "21 480 €"
+  }
+ ],
+ "extraits": [
+  "FINANCES PUBLIQUES",
+  "Centre des impôts de Lyon",
+  "AVIS D'IMPÔT 2026 sur les revenus de l'année 2025",
+  "MME MOREAU INES",
+  "12 RUE DES TANNEURS",
+  "69001 LYON",
+  "Numéro fiscal : 30 12 345 678 901",
+  "Référence de l'avis : 26 69 A123456 78",
+  "Date d'établissement : 16/11/2026",
+  "Revenu fiscal de référence 21 480 €",
+  "Nombre de parts 1",
+  "Impôt sur le revenu net 1 106 €",
+  "Prélèvement à la source déjà payé en 2025 1 320 €",
+  "MONTANT QUI VOUS EST REMBOURSÉ 214 €",
+  "Vous avez payé plus que l'impôt dû : la différence vous est remboursée par virement sur le compte bancaire connu de l'administration.",
+  "Vous n'avez aucune démarche à faire.",
+  "Pour toute question, utilisez la messagerie sécurisée de votre espace particulier."
+ ],
+ "premiere_question": {
+  "question": "Ton compte bancaire a-t-il changé depuis l'année dernière ?",
+  "pourquoi": "Si les impôts ont un ancien compte, le virement de 214 € peut ne pas t'arriver.",
+  "choix": [
+   "Non, c'est le même compte",
+   "Oui, j'ai changé de compte",
+   "Je ne sais pas"
+  ]
+ },
+ "gain": {
+  "euros": null,
+  "sens": null,
+  "temps": 10,
+  "complexite": 1,
+  "phrase": "C-Plié t'explique cet avis en clair : tu es remboursée de 214 €, sans rien faire."
+ },
+ "radar": null,
+ "zones": [
+  {
+   "quoi": "organisme",
+   "page": 1,
+   "x": 27,
+   "y": 14
+  },
+  {
+   "quoi": "reference",
+   "page": 1,
+   "x": 30,
+   "y": 37
+  },
+  {
+   "quoi": "date",
+   "page": 1,
+   "x": 35,
+   "y": 40
+  },
+  {
+   "quoi": "montant",
+   "page": 1,
+   "x": 88,
+   "y": 64
+  }
+ ],
+ "confiance": "haute",
+ "confiance_note": null
+}

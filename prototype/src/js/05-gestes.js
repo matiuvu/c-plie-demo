@@ -22,15 +22,15 @@ function plieFX(o = {}, then) {
     share: g ? `J'ai gardé ${fmtE(g)} dans ma poche grâce à C-Plié, l'appli qui règle tes courriers.` : '' }, then);
 }
 document.addEventListener('click', e => { if (e.target.closest('.btn,.tab,.fab,.itr,.ck,.un-c,.op')) hap(6); }, { passive: true });
-/* Le bouton photo grandit jusqu'à devenir l'écran de l'appareil : un seul rond, agrandi par la carte graphique (aucun calcul de page). */
+/* Ce qu'on touche (la carte Scanner, le bouton du bas, « Scanner mon premier courrier ») s'agrandit jusqu'à remplir l'écran : violet, puis nuit, puis l'appareil photo apparaît dedans.
+   L'écran photo se prépare dessous pendant ce temps : l'appareil est déjà en train de s'ouvrir. */
 document.addEventListener('click', e => {
   const src = e.target.closest('[data-go="scan"]'); if (!src || RM() || S.screen === 'scan' || !app.animate) return;
   e.stopPropagation(); e.preventDefault(); closeSheet();
-  const from = src.querySelector('i') || src, r = from.getBoundingClientRect(), R = app.getBoundingClientRect(), x = r.left - R.left + r.width / 2, y = r.top - R.top + r.height / 2;
-  const d = 56, k = 2 * Math.hypot(Math.max(x, R.width - x), Math.max(y, R.height - y)) / d + .5, m = document.createElement('div'); m.className = 'ouv'; m.innerHTML = '<i></i>';
-  m.style.cssText = `left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px`; app.parentElement.appendChild(m); marche();
-  const a = m.animate([{ transform: 'scale(.6)' }, { transform: `scale(${k.toFixed(2)})` }], { duration: 420, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
-  m.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 60, fill: 'both' });
-  const ready = new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => { resetPages(); S.stack.push(S.screen); S.screen = 'scan'; render(null); requestAnimationFrame(ok); }))); // l'écran se prépare dessous, l'appareil photo s'ouvre déjà
-  Promise.all([ready, a.finished.catch(() => {})]).then(() => { m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' }).onfinish = () => m.remove(); });
+  const o = src.querySelector('[data-ouv]') || src, r = o.getBoundingClientRect(), R = app.getBoundingClientRect(), c = getComputedStyle(o).borderTopLeftRadius, rad = Math.min(/%/.test(c) ? 99 : parseFloat(c) || 20, r.width / 2, r.height / 2), px = v => Math.max(0, v).toFixed(1) + 'px';
+  const m = document.createElement('div'), old = scr(); m.className = 'ouv'; m.innerHTML = '<i></i>';
+  resetPages(); S.stack.push(S.screen); S.screen = 'scan'; marche(); render('dessous'); app.parentElement.appendChild(m);
+  m.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, delay: 130, easing: 'ease', fill: 'both' });
+  const a = m.animate([{ clipPath: `inset(${px(r.top - R.top)} ${px(R.right - r.right)} ${px(R.bottom - r.bottom)} ${px(r.left - R.left)} round ${px(rad)})` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 460, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+  const fin = () => { old && old.remove(); m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).onfinish = () => m.remove(); }; a.finished.then(fin, fin);
 }, true);

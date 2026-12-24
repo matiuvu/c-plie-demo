@@ -1,0 +1,145 @@
+{
+ "courrier": true,
+ "organisme": "ANTAI (Agence nationale de traitement automatisé des infractions), pour l'État, service CACIR",
+ "type": "avis de contravention radar",
+ "titre": "Excès de vitesse : agis avant le 2 janvier",
+ "en_clair": "Le délai de 15 jours pour payer 45 € par courrier est passé (18/12/2026). Mais en payant en ligne, tu peux encore payer 45 € jusqu'au 2 janvier 2027. Ta voiture AB-123-CD a été flashée à 87 km/h (vitesse retenue) au lieu de 80 km/h le 28/11/2026, près de VILLARS-LES-DOMBES. Payer, c'est reconnaître l'infraction et perdre 1 point. Si ce n'était pas toi ou pas ta voiture, ne paie pas : tu peux désigner le conducteur ou contester.",
+ "sens": "payer",
+ "montant": "45 €",
+ "date_limite": "sam. 2 janv. 2027",
+ "date_note": "Délai légal : 45 € si tu paies en ligne dans les 30 jours (jusqu'au 2 janv. 2027). Ensuite 68 € jusqu'à la fin des 45 jours (dim. 17 janv. 2027). Pour contester ou désigner le conducteur, agis au plus tard le vendredi 15 janvier par prudence.",
+ "urgence": "moyenne",
+ "dates_cles": [
+  {
+   "quoi": "Fin du tarif 45 € pour un paiement par courrier (15 jours) : PASSÉE",
+   "date": "2026-12-18"
+  },
+  {
+   "quoi": "Dernier jour pour payer 45 € en ligne ou par téléphone (30 jours)",
+   "date": "2027-01-02"
+  },
+  {
+   "quoi": "Fin des 45 jours : payer 68 €, désigner le conducteur ou contester",
+   "date": "2027-01-17"
+  }
+ ],
+ "date_passee": "Le délai de 15 jours (18/12/2026) est passé : tu ne peux plus payer 45 € par chèque. Tu peux encore payer 45 € en ligne ou par téléphone jusqu'au 2 janvier 2027.",
+ "risque": "Si tu ne fais rien dans les 45 jours, l'amende devient majorée : 180 €. Et payer, c'est reconnaître l'infraction : 1 point est retiré du permis.",
+ "options": [
+  {
+   "titre": "Désigner le vrai conducteur",
+   "quand": "Si quelqu'un d'autre conduisait ta voiture ce jour-là. Tu ne paies rien et tu ne perds pas de point."
+  },
+  {
+   "titre": "Contester sans payer (cas n° 1)",
+   "quand": "Si la voiture était vendue, volée, ou si tes plaques ont été copiées. Il faut joindre les preuves (déclaration de cession, plainte…)."
+  },
+  {
+   "titre": "Payer 45 € en ligne",
+   "quand": "Si c'était bien toi qui conduisais. À faire sur www.antai.gouv.fr avant le 2 janvier 2027. Une amende forfaitaire se paie en une seule fois."
+  },
+  {
+   "titre": "Contester pour un autre motif",
+   "quand": "Si tu as une autre raison sérieuse. Il faut alors verser une consignation de 68 € avant la fin des 45 jours."
+  }
+ ],
+ "a_verifier": [],
+ "references": [
+  {
+   "nom": "Numéro de l'avis de contravention",
+   "valeur": "2026 1083 2811"
+  },
+  {
+   "nom": "Immatriculation",
+   "valeur": "AB-123-CD"
+  },
+  {
+   "nom": "Code Service",
+   "valeur": "CACIR"
+  }
+ ],
+ "extraits": [
+  "Numéro de l'avis de contravention 2026 1083 2811",
+  "AVIS DE CONTRAVENTION",
+  "Date de l'avis de contravention 03/12/2026",
+  "MOREAU INES 12 RUE DES TANNEURS 69001 LYON",
+  "EXCÈS DE VITESSE INFÉRIEUR À 20 KM/H PAR CONDUCTEUR DE VÉHICULE À MOTEUR - VITESSE MAXIMALE AUTORISÉE SUPÉRIEURE À 50 KM/H",
+  "Prévue et réprimée par Art. R. 413-14 §I du C. de la route.",
+  "Votre véhicule a été contrôlé à : 92 km/h",
+  "Pour une vitesse limite autorisée de : 80 km/h",
+  "La vitesse retenue est de : 87 km/h",
+  "Date / heure : le 28/11/2026 à 17h42",
+  "D1083 · Direction : Lyon vers Bourg-en-Bresse VILLARS-LES-DOMBES · 01330",
+  "Immatriculation : AB-123-CD · Pays : FRANCE · Marque : PEUGEOT",
+  "Appareil de contrôle homologué : cinémomètre fixe · Date de dernière vérification : 14/03/2026",
+  "Code Service : CACIR",
+  "Cette infraction entraîne un retrait de 1 point(s) du permis de conduire.",
+  "Le paiement de l'amende entraîne la reconnaissance de l'infraction et le retrait de point(s).",
+  "AMENDE MINORÉE : Si vous payez dans les 15 jours à compter du 03/12/2026 (30 jours en cas de paiement en ligne) 45 €",
+  "AMENDE FORFAITAIRE : Si vous payez du 16e au 45e jour (60e jour en ligne) 68 €",
+  "AMENDE MAJORÉE : Si vous ne payez pas ou ne contestez pas dans les 45 jours 180 €",
+  "1. Si votre véhicule a été vendu, cédé, volé ou détruit, ou vos plaques usurpées,",
+  "2. ou si un autre conducteur utilisait votre véhicule : Dans ces deux cas, vous n'effectuez ni paiement ni consignation.",
+  "3. Pour tout autre motif, vous devez verser une consignation d'un montant égal à celui de l'amende forfaitaire.",
+  "Pour toute information complémentaire, consultez le site internet www.antai.gouv.fr"
+ ],
+ "premiere_question": {
+  "question": "Le 28/11/2026 à 17h42, qui conduisait la voiture AB-123-CD ?",
+  "pourquoi": "Si ce n'était pas toi ou si la voiture n'était plus à toi, tu ne dois pas payer : la démarche est différente et tu gardes ton point.",
+  "choix": [
+   "C'était moi",
+   "Quelqu'un d'autre conduisait",
+   "Voiture vendue, volée ou plaques copiées",
+   "Je ne sais pas"
+  ]
+ },
+ "gain": {
+  "euros": null,
+  "sens": null,
+  "temps": 30,
+  "complexite": 2,
+  "phrase": "C-Plié t'aide à choisir entre payer 45 € à temps, désigner le conducteur ou contester, sans risquer l'amende majorée de 180 €."
+ },
+ "radar": {
+  "mesuree": 92,
+  "retenue": 87,
+  "limite": 80,
+  "points": 1,
+  "lieu": "D1083 · Direction : Lyon vers Bourg-en-Bresse · VILLARS-LES-DOMBES · 01330",
+  "quand": "28/11/2026 · 17 h 42"
+ },
+ "zones": [
+  {
+   "quoi": "organisme",
+   "page": 1,
+   "x": 28,
+   "y": 23
+  },
+  {
+   "quoi": "reference",
+   "page": 1,
+   "x": 16,
+   "y": 20
+  },
+  {
+   "quoi": "date",
+   "page": 1,
+   "x": 50,
+   "y": 27
+  },
+  {
+   "quoi": "montant",
+   "page": 1,
+   "x": 50,
+   "y": 79
+  },
+  {
+   "quoi": "date",
+   "page": 1,
+   "x": 22,
+   "y": 55
+  }
+ ],
+ "confiance": "haute",
+ "confiance_note": "Le courrier est lisible. La fin du délai de 45 jours tombe un dimanche (17 janv. 2027) : agis avant par prudence."
+}

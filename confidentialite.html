@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F3F2F6">
+<meta name="theme-color" content="#E4DEFB">
 <title>Confidentialité · C-Plié</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Figtree;src:url(assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-:root{--bg:#F3F2F6;--card:#fff;--ink:#17151F;--ink2:#605C6B;--line:#EBE9EF;--v:#5B2EE5;--cta:linear-gradient(180deg,#7C55FF 0%,#6234F2 46%,#5125DD 100%)}
-html.dark{--bg:#0B0A0E;--card:#18171D;--ink:#F6F5F9;--ink2:#ADA9B8;--line:#292731;--v:#AC93FF;color-scheme:dark}
-*{box-sizing:border-box;margin:0}html{background:var(--bg);-webkit-text-size-adjust:100%}
+@font-face{font-family:Bricolage;src:url(assets/fonts/titre.woff2) format("woff2");font-weight:700;font-display:swap}
+h1,h2{font-family:Bricolage,Figtree,system-ui,sans-serif}
+:root{--bg:#F3F2F6;--card:#fff;--ink:#17151F;--ink2:#605C6B;--line:#EBE9EF;--v:#5B2EE5;--ciel:radial-gradient(78% 300px at 4% -20px,rgba(139,107,255,.34),rgba(139,107,255,0)),radial-gradient(62% 250px at 100% -10px,rgba(62,240,176,.26),rgba(62,240,176,0));--cta:linear-gradient(180deg,#7C55FF 0%,#6234F2 46%,#5125DD 100%)}
+html.dark{--bg:#0B0918;--card:#191530;--ink:#F7F5FF;--ink2:#B9B2D3;--line:#2A2448;--v:#B39CFF;--ciel:radial-gradient(82% 340px at 0% -30px,rgba(104,58,246,.62),rgba(104,58,246,0)),radial-gradient(64% 270px at 102% -20px,rgba(62,240,176,.2),rgba(62,240,176,0));color-scheme:dark}
+*{box-sizing:border-box;margin:0}html{background:var(--ciel) top/100% 420px no-repeat,var(--bg);-webkit-text-size-adjust:100%}
 body{color:var(--ink);font:400 16px/1.55 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:640px;margin:0 auto;padding:0 20px calc(64px + env(safe-area-inset-bottom,0px))}
-nav{position:sticky;top:0;display:flex;align-items:center;height:56px;margin:0 -20px 14px;padding:0 8px;background:var(--bg)}
+nav{display:flex;align-items:center;height:56px;margin:0 -20px 14px;padding:0 8px}
 nav a{display:grid;place-items:center;width:44px;height:44px;color:var(--ink)}nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 h1{font-size:30px;line-height:35px;letter-spacing:-.035em;font-weight:700;text-wrap:balance}h1+p{margin-top:8px;font-size:15px}
 h2{margin:36px 0 8px;font-size:20px;line-height:26px;letter-spacing:-.025em;font-weight:700}
@@ -25,7 +27,7 @@ main>ul li{position:relative;margin:8px 0;padding-left:18px}main>ul li::before{c
 button{width:100%;min-height:54px;margin-top:18px;padding:0 20px;border:0;border-radius:18px;background:var(--card);color:var(--ink);font:600 16px Figtree,system-ui,sans-serif;cursor:pointer}
 :focus-visible{outline:3px solid var(--v);outline-offset:2px}
 </style>
-<script>try{const t=localStorage.getItem('cplie-theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#0B0A0E'}}catch(e){}</script>
+<script>try{const t=localStorage.getItem('cplie-theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#231153'}}catch(e){}</script>
 </head>
 <body><main>
 <nav><a href="./" aria-label="Retour à l'appli" onclick="if(document.referrer.indexOf(location.origin)===0&&history.length>1){history.back();return false}"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a></nav>

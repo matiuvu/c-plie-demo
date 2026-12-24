@@ -8,10 +8,10 @@ function carteUne(x) {
   const t = W ? (i.a === 'recours' ? `Toujours rien de ${esc(orgCourt(x.org))}` : `${esc(orgCourt(x.org))} n'a pas répondu`) : esc(nbsp(net(x.titre || x.type || 'Courrier', 70)));
   return `<div class="un"><button class="un-c" data-dos="${esc(x.id)}">
       <span class="un-t"><em class="${E_C[e[0]]}">${ok && d && e[0] === 'v' ? `Prêt, à envoyer avant le ${fmtS(d)}` : e[1]}</em><b dir="auto">${t}</b><small dir="auto">${W ? 'Ta relance est déjà écrite' : esc(orgCourt(x.org))}</small>${g ? `<span class="tg g">${g}</span>` : ''}</span>
-      <span class="nx-o">${ob(catX(x), 104)}</span></button>
+      <span class="nx-o" data-penche>${ob(catX(x), 104)}</span></button>
     ${btn(`data-dos="${esc(x.id)}" data-do="${N.at}"`, N.ic || '', N.b)}</div>`;
 }
-const scanBloc = () => `<button class="scn" data-go="scan"><b>Scanner un courrier</b><small>Une photo, et c'est plié.</small><span class="scn-o">${I('camera', 21, 'currentColor', 2.1)}Ouvrir l'appareil</span><span class="scn-l"><img src="assets/lettre.webp?v=__ARRV__" alt="" width="512" height="485" decoding="async"></span></button>`;
+const scanBloc = () => `<button class="scn" data-go="scan">${reflet}<b>Scanner un courrier</b><small>Une photo, et c'est plié.</small><span class="scn-o">${I('camera', 21, 'currentColor', 2.1)}Ouvrir l'appareil</span><span class="scn-l" aria-hidden="true"><span class="scn-p" data-penche><img src="assets/lettre.webp?v=__ARRV__" alt="" width="512" height="484" decoding="async"><i class="scn-h h1"></i><i class="scn-h h2"></i><i class="scn-h h3"></i><span class="scn-s"><i></i></span><i class="scn-k">${I('check', 18, 'currentColor', 3.4)}</i></span></span></button>`;
 const THEMES = [['impots', 'Impôts'], ['logement', 'Loyer'], ['banque', 'Banque'], ['voiture', 'Amende'], ['aides', 'Aides'], ['sante', 'Santé'], ['energie', 'Énergie'], ['travail', 'Travail'], ['telecom', 'Téléphone'], ['ecole', 'École']];
 V.accueil = () => {
   const mine = dosSort(dosHeads()), un = premier(), n = dosOpen().length + relDue().length, done = mine.filter(x => x.st === 'done' && !affWait(x)).length, soon = dosSoon().length + (S.reminders ? relDue().length : 0), rest = mine.filter(x => !un || x.id !== un.id);

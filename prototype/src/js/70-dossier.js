@@ -259,7 +259,7 @@ function checkHoles(go) { // avant d'envoyer : il reste des [cases] à remplir ?
 }
 
 /* Le gain de la solution : le montant en grand quand la phrase commence par lui */
-const soGain = t => { const m = /^((?:jusqu.[àa]|up to|hasta)\s+)?(\d[\d\s\u00a0\u202f.,]*€)\s*(.*)$/i.exec(t); return `<div class="so-g">${m ? `<p dir="auto">${m[1] ? `<small>${esc(m[1].trim())}</small>` : ''}<b>${esc(m[2])}</b>${m[3] ? `<span>${esc(m[3])}</span>` : ''}</p>` : `<p dir="auto"><span class="s">${esc(t)}</span></p>`}${ob(m ? 'aides' : 'bouclier', 84)}</div>`; };
+const soGain = t => { const m = /^((?:jusqu.[àa]|up to|hasta)\s+)?(\d[\d\s\u00a0\u202f.,]*€)\s*(.*)$/i.exec(t); return `<div class="so-g">${reflet}${m ? `<p dir="auto">${m[1] ? `<small>${esc(m[1].trim())}</small>` : ''}<b>${esc(m[2])}</b>${m[3] ? `<span>${esc(m[3])}</span>` : ''}</p>` : `<p dir="auto"><span class="s">${esc(t)}</span></p>`}<i data-penche>${ob(m ? 'aides' : 'bouclier', 84)}</i></div>`; };
 V.dossier = () => {
   const R = S.real || {}, d = R.data || {}, D = R.dossier || { qa: [] }, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [], dir = L[3] ? 'rtl' : 'ltr';
   const n = D.qa.length, s = D.sol;
@@ -277,7 +277,7 @@ V.dossier = () => {
   else if (D.cur) main = `
     <div class="ds-q">
       <small class="q-k">${duk('asks')}</small>
-      <h1 dir="auto">${esc(nbsp(D.cur.question))}</h1>
+      <h1 dir="auto">${mots(D.cur.question)}</h1>
       ${D.cur.pourquoi ? `<p class="q-w" dir="auto">${esc(D.cur.pourquoi)}</p>` : ''}
       ${D.cur.mens ? mensHTML(D.cur.mens) : ''}
       ${D.cur.mens && D.cur.choix.length ? `<div class="ou"><span>${dui(24)}</span></div>` : ''}
@@ -290,7 +290,7 @@ V.dossier = () => {
     const F = [s.a_payer && [dui(4), esc(sous(s.a_payer)), maj(s.a_payer_quand)], s.date_limite && [dui(5), jour(s.date_limite), maj(s.date_conseil)]].filter(Boolean);
     main = `
     <div class="so-h"><span class="tg g">${I('check', 15, 'currentColor', 3)}${dui(20)}</span>
-      <h1 dir="auto">${esc(nbsp(String(s.verdict)))}</h1>${s.pourquoi ? `<p dir="auto">${esc(nbsp(String(s.pourquoi)))}</p>` : ''}
+      <h1 dir="auto">${mots(String(s.verdict))}</h1>${s.pourquoi ? `<p dir="auto">${esc(nbsp(String(s.pourquoi)))}</p>` : ''}
       </div>
     ${s.gain ? soGain(sous(s.gain)) : ''}
     ${kvs(F)}

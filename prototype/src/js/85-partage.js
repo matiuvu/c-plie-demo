@@ -21,32 +21,36 @@ function gainCat(d) {
 const shareGainBtn = d => { const { g, t } = gainOf(d || {}); return g || t ? `<div class="lks mid"><button class="lk" data-act="share-gain">Partager mon gain en image</button></div>` : ''; };
 const VG = { blob: null, url: null };
 function vgLoadImg(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
-/* Dessine l'image : le violet de C-Plié en haut (type de courrier, montant), une feuille blanche en bas (l'invitation). Rien d'autre du courrier. */
+/* Dessine l'image : le moment du gain (la nuit, la lueur menthe, les pièces), puis une feuille blanche en bas (l'invitation). Rien d'autre du courrier. */
 async function shareCard(d, demo) {
-  const { G, g, t } = gainOf(d || {}), W = 1080, H = 1920, B = 1430, F = 'Figtree, system-ui, sans-serif', M = W / 2;
-  try { await Promise.all(['800 64px Syne', '500 40px Figtree', '600 40px Figtree', '750 100px Figtree'].map(f => document.fonts.load(f))); } catch (e) {}
+  const { G, g, t } = gainOf(d || {}), W = 1080, H = 1920, B = 1430, F = 'Figtree, system-ui, sans-serif', FT = 'Bricolage, ' + F, M = W / 2, Y0 = 560;
+  try { await Promise.all(['800 64px Syne', '500 40px Figtree', '600 40px Figtree', '700 100px Bricolage'].map(f => document.fonts.load(f))); } catch (e) {}
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const sp = v => { if ('letterSpacing' in x) x.letterSpacing = v + 'px'; }, tx = (s, X, Y, f, col, ls = 0, al = 'center') => { x.font = f + ' ' + F; sp(ls); x.textAlign = al; x.fillStyle = col; x.fillText(s, X, Y); };
-  const deg = (a, l, cols) => { const r = (a - 90) * Math.PI / 180, k = Math.abs(W * Math.cos(r)) / 2 + Math.abs(l * Math.sin(r)) / 2, q = x.createLinearGradient(M - Math.cos(r) * k, l / 2 - Math.sin(r) * k, M + Math.cos(r) * k, l / 2 + Math.sin(r) * k); cols.forEach(([p, v]) => q.addColorStop(p, v)); return q; };
+  const sp = v => { if ('letterSpacing' in x) x.letterSpacing = v + 'px'; }, tx = (s, X, Y, f, col, ls = 0, al = 'center', fam = F) => { x.font = f + ' ' + fam; sp(ls); x.textAlign = al; x.fillStyle = col; x.fillText(s, X, Y); };
+  const lueur = (X, Y, rx, ry, cols) => { x.save(); x.translate(X, Y); x.scale(1, ry / rx); const q = x.createRadialGradient(0, 0, 0, 0, 0, rx); cols.forEach(([p, v]) => q.addColorStop(p, v)); x.fillStyle = q; x.fillRect(-rx, -rx, 2 * rx, 2 * rx); x.restore(); };
   const pave = (X, Y, w, h, r, col) => { x.fillStyle = col; x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); x.fill(); };
-  [deg(172, B + 80, [[0, '#7547FA'], [.48, '#5822EA'], [1, '#4314CB']]), deg(112, B + 80, [[.26, 'rgba(255,255,255,0)'], [.43, 'rgba(255,255,255,.13)'], [.57, 'rgba(255,255,255,0)'], [.78, 'rgba(255,255,255,.06)'], [.92, 'rgba(255,255,255,0)']])].forEach(q => { x.fillStyle = q; x.fillRect(0, 0, W, B + 80); });
+  x.fillStyle = '#0A0718'; x.fillRect(0, 0, W, H);
+  lueur(M, B + 170, 1250, 900, [[0, '#5A2BEA'], [.42, 'rgba(74,34,200,.55)'], [1, 'rgba(40,18,110,0)']]); lueur(M, -60, 900, 720, [[0, 'rgba(92,46,230,.55)'], [1, 'rgba(92,46,230,0)']]); lueur(M, Y0, 620, 620, [[0, 'rgba(62,240,176,.42)'], [.46, 'rgba(62,240,176,.13)'], [1, 'rgba(62,240,176,0)']]);
+  [[330, .34, 5], [455, .2, 4], [600, .1, 3]].forEach(([r, o, l]) => { x.beginPath(); x.arc(M, Y0, r, 0, 7); x.lineWidth = l; x.strokeStyle = `rgba(111,255,203,${o})`; x.stroke(); });
+  [[142, 420, 17], [236, 742, 11], [330, 318, 9], [748, 300, 13], [868, 452, 9], [934, 700, 18], [812, 812, 10], [196, 566, 8], [980, 560, 8], [92, 812, 12]].forEach(([X, Y, r], k) => { const q = x.createRadialGradient(X - r * .3, Y - r * .4, 0, X, Y, r); (k % 3 === 2 ? [[0, '#D9FFF1'], [1, '#5BFFC2']] : [[0, '#FFF3C4'], [.52, '#FFC93E'], [1, '#D98A12']]).forEach(([p, v]) => q.addColorStop(p, v)); x.fillStyle = q; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); });
   // la marque
   const L = 84; try { const u = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 100 100">${BRAND_SVG.replace(/@@/g, 'vg')}</svg>`], { type: 'image/svg+xml' })), im = await vgLoadImg(u); x.drawImage(im, L, 108, 100, 100); URL.revokeObjectURL(u); } catch (e) {}
-  x.textAlign = 'left'; x.font = '800 62px Syne, ' + F; sp(-3); const wm = x.measureText('C-Plié').width, q = x.createLinearGradient(L + 128, 0, L + 128 + wm, 0); q.addColorStop(0, '#FFFFFF'); q.addColorStop(.5, '#EBE5FF'); q.addColorStop(1, '#8FF8D4'); x.fillStyle = q; x.fillText('C-Plié', L + 128, 180);
+  x.textAlign = 'left'; x.font = '800 62px Syne, ' + F; sp(-3); const wm = x.measureText('C-Plié').width, q = x.createLinearGradient(L + 128, 0, L + 128 + wm, 0); q.addColorStop(0, '#FFFFFF'); q.addColorStop(.5, '#CBB9FF'); q.addColorStop(1, '#5EF2BE'); x.fillStyle = q; x.fillText('C-Plié', L + 128, 180);
   if (demo) { x.font = '600 32px ' + F; sp(0); const s = 'Exemple fictif', w = x.measureText(s).width + 56; pave(W - L - w, 126, w, 64, 32, 'rgba(255,255,255,.18)'); tx(s, W - L - w / 2, 169, '600 32px', '#fff'); }
   // le gain
-  try { const im = await vgLoadImg(`assets/o/g/${g ? 'aides' : 'sablier'}.webp?v=__OBJV__`); x.drawImage(im, M - 250, 300, 500, 500); } catch (e) {}
-  tx(gainCat(d || {}), M, 900, '500 44px', 'rgba(255,255,255,.8)');
-  tx(!g ? 'C-Plié m\'a fait gagner' : G.sens === 'recupere' ? 'Je peux récupérer' : G.sens === 'economise' ? 'Je peux économiser' : 'Je peux éviter de payer', M, 978, '650 66px', '#fff', -2);
-  const amt = g ? rlEur(g, g % 1 ? 2 : 0) : dur(t), u = g ? ' €' : ''; let fs = 300; const wd = () => { x.font = `750 ${fs}px ${F}`; sp(-fs * .045); const a = x.measureText(amt).width; x.font = `700 ${Math.round(fs * .56)}px ${F}`; sp(0); return [a, u ? x.measureText(u).width : 0]; };
+  try { const im = await vgLoadImg(`assets/o/g/${g ? 'aides' : 'sablier'}.webp?v=__OBJV__`); x.drawImage(im, M - 250, Y0 - 250, 500, 500); } catch (e) {}
+  tx(gainCat(d || {}), M, 910, '500 44px', 'rgba(236,232,255,.8)');
+  tx(!g ? 'C-Plié m\'a fait gagner' : G.sens === 'recupere' ? 'Je peux récupérer' : G.sens === 'economise' ? 'Je peux économiser' : 'Je peux éviter de payer', M, 988, '700 68px', '#fff', -2.7, 'center', FT);
+  const amt = g ? rlEur(g, g % 1 ? 2 : 0) : dur(t), u = g ? '€' : ''; let fs = 300; const wd = () => { x.font = `700 ${fs}px ${FT}`; sp(-fs * .06); const a = x.measureText(amt).width; x.font = `700 ${Math.round(fs * .54)}px ${FT}`; sp(0); return [a, u ? x.measureText(u).width + fs * .16 : 0]; };
   let [a, b] = wd(); while (a + b > W - 2 * L && fs > 110) { fs -= 8; [a, b] = wd(); }
-  tx(amt, M - (a + b) / 2, 1010 + fs * .8, `750 ${fs}px`, '#fff', -fs * .045, 'left'); if (u) tx(u, M - (a + b) / 2 + a, 1010 + fs * .8, `700 ${Math.round(fs * .56)}px`, '#fff', 0, 'left');
-  if (g && t) tx(`et environ ${dur(t)} de paperasse en moins`, M, 1096 + fs * .8, '500 40px', 'rgba(255,255,255,.8)');
+  const yb = 1016 + fs * .8, or = x.createLinearGradient(0, yb - fs * .74, 0, yb + fs * .06); or.addColorStop(.1, '#FFFFFF'); or.addColorStop(.55, '#A6FFDD'); or.addColorStop(1, '#3EF0B0');
+  tx(amt, M - (a + b) / 2, yb, `700 ${fs}px`, or, -fs * .06, 'left', FT); if (u) tx(u, M - (a + b) / 2 + a + fs * .16, yb, `700 ${Math.round(fs * .54)}px`, or, 0, 'left', FT);
+  if (g && t) tx(`et environ ${dur(t)} de paperasse en moins`, M, yb + 84, '500 40px', 'rgba(236,232,255,.85)');
   // l'invitation
-  x.fillStyle = '#F3F2F6'; x.beginPath(); x.moveTo(0, H); x.lineTo(0, B + 84); x.arcTo(0, B, 84, B, 84); x.lineTo(W - 84, B); x.arcTo(W, B, W, B + 84, 84); x.lineTo(W, H); x.fill();
-  tx('Un courrier qui t\'angoisse ?', L, B + 134, '750 70px', '#17151F', -2.8, 'left'); tx('Une photo, et c\'est plié.', L, B + 200, '500 44px', '#5E5B6B', 0, 'left');
+  x.fillStyle = '#F6F4FC'; x.beginPath(); x.moveTo(0, H); x.lineTo(0, B + 84); x.arcTo(0, B, 84, B, 84); x.lineTo(W - 84, B); x.arcTo(W, B, W, B + 84, 84); x.lineTo(W, H); x.fill();
+  tx('Un courrier qui t\'angoisse ?', L, B + 134, '700 72px', '#17151F', -2.9, 'left', FT); tx('Une photo, et c\'est plié.', L, B + 200, '500 44px', '#5E5B6B', 0, 'left');
   const host = SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''); const pg = x.createLinearGradient(L, B + 244, L + 60, B + 362); pg.addColorStop(0, '#7547FA'); pg.addColorStop(.5, '#5822EA'); pg.addColorStop(1, '#4314CB'); pave(L, B + 244, W - 2 * L, 118, 36, pg); tx(host, M, B + 318, '650 44px', '#fff', -.6);
-  tx('Analyse gratuite. C-Plié n\'est affilié à aucun organisme.', M, B + 424, '500 28px', '#7C7988');
+  tx('Analyse gratuite. C-Plié n\'est affilié à aucun organisme.', M, B + 424, '500 28px', '#6E6A7C');
   return new Promise(ok => c.toBlob(ok, 'image/png'));
 }
 async function shareGain(v) {
@@ -123,11 +127,14 @@ async function pubRun() {
   } catch (e) { pubEnd(); }
   H.classList.remove('pub-run');
 }
-function pubEnd() {
-  const o = document.createElement('div'); o.className = 'pub-end';
-  o.innerHTML = `<div class="wl-i on-dark">${film()}<header class="wl-h">${logo(24)}<button class="wl-s pe-again">Rejouer</button></header></div><div class="wl-t"><h1>Ton courrier ?<br>C'est plié.</h1><p>Analyse gratuite. Solution prête en 1 minute.</p><span class="pe-url">${SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span><small>Exemple fictif · C-Plié n'est affilié à aucun organisme</small></div>`;
+function pubEnd() { // la signature : le courrier se déplie, se lit, se plie. C'est plié.
+  const o = document.createElement('div'); o.className = 'pub-end wel on-dark';
+  o.innerHTML = `<div class="aw-bg"></div><header class="wl-h">${logo(24)}<button class="wl-s pe-again">Rejouer</button></header>
+  <div class="aw-stage s-fold s-in"><div class="aw-scene" aria-hidden="true"><div class="aw-glow"></div><div class="aw-move"><div class="aw-l">${heroFeuille(HERO[0])}</div><div class="aw-done"><span>${I('check', 16, '#0B0820', 3.2)}</span>C'est plié</div></div></div></div>
+  <div class="wl-t"><h1>Ton courrier ? <em>C'est plié.</em></h1><p>Analyse gratuite. Solution prête en 1 minute.</p><span class="pe-url">${reflet}${SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span><small>Exemple fictif · C-Plié n'est affilié à aucun organisme</small></div>`;
   o.querySelector('.pe-again').addEventListener('click', () => { o.remove(); S.real = null; S.stack = []; S.screen = 'bienvenue'; render(0); pubRun(); });
-  app.parentElement.appendChild(o); welFilm(o);
+  app.parentElement.appendChild(o); finTxt(o); const st = o.querySelector('.aw-stage');
+  [[400, 's-open'], [1150, 's-open s-scan'], [2700, 's-scan s-fold'], [3450, 's-scan s-fold s-done']].forEach(([t, c]) => setTimeout(() => { st.className = 'aw-stage ' + c; }, t));
 }
 function pubBoot() {
   if (!PUB) return;

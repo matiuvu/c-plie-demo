@@ -248,6 +248,13 @@ function dosRoll(root) {
   const st = t => { if (!el.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0) / dur)); el.textContent = p < 1 ? f(fr + (to - fr) * (1 - Math.pow(1 - p, 4))) : fmtE(to); if (p < 1) requestAnimationFrame(st); };
   requestAnimationFrame(st);
 }
+/* La somme de la jauge : elle monte de zéro à chaque arrivée sur l'écran */
+function monte(root) {
+  const el = root.querySelector('[data-monte]'); if (!el || RM()) return;
+  const to = +el.dataset.monte, t0 = performance.now() + 200, f = v => fmtE(Math.round(v)); el.textContent = f(0);
+  const st = t => { if (!el.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0) / 1250)); el.textContent = f(to * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(st); };
+  requestAnimationFrame(st);
+}
 /* Rappels : ce qui presse, en une fenêtre */
 function dosBellSheet() {
   const L = dosSoon(), W = S.reminders ? relDue() : [], n = L.length + W.length;

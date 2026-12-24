@@ -1,0 +1,12 @@
+{
+ "etape": "question",
+ "question": "Tu habites à Toulouse, mais l'agence est à Lyon. C'est bien ton agence ?",
+ "pourquoi": "Si tu as déménagé ou si ce n'est pas ton agence, la lettre doit le dire : ça explique ton absence et ça évite de nouveaux rendez-vous trop loin.",
+ "choix": [
+  "Oui, je suis suivie par l'agence de Lyon",
+  "J'ai déménagé de Lyon à Toulouse",
+  "Je ne connais pas cette agence",
+  "Je ne sais pas"
+ ],
+ "mensualites": null
+}

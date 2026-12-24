@@ -36,5 +36,9 @@ const vide = (o, t, p, b = '') => `<div class="vide">${ob(o, 148)}<b>${t}</b><p>
 /* ---------- Barre du bas ---------- */
 const TABS = [['accueil', 'house', 'Accueil'], ['calendrier', 'list-todo', 'À faire'], null, ['historique', 'folder', 'Papiers'], ['profil', 'user-round', 'Profil']];
 const isTab = s => TABS.some(t => t && t[0] === s);
-const tabbar = active => `<nav class="tabbar" aria-label="Navigation principale">${TABS.map(t => t ? `<button class="tab ${active === t[0] ? 'on' : ''}" data-tab="${t[0]}" ${active === t[0] ? 'aria-current="page"' : ''}>${I(t[1], 25, 'currentColor', active === t[0] ? 2.2 : 1.8)}<span>${t[2]}</span></button>`
-  : `<button class="fab" data-go="scan" aria-label="Scanner un courrier">${I('camera', 24, '#fff', 2)}</button>`).join('')}</nav>`;
+let TAB0 = null; // l'onglet d'avant : la pastille part de là
+const tabbar = active => {
+  const i = TABS.findIndex(t => t && t[0] === active), d = TAB0 == null ? 0 : TAB0 - i; TAB0 = i;
+  return `<nav class="tabbar" aria-label="Navigation principale">${TABS.map((t, k) => t ? `<button class="tab ${k === i ? 'on' : ''}" data-tab="${t[0]}" ${k === i ? 'aria-current="page"' : ''}>${k === i ? `<i class="tab-p" style="--d:${d}"></i>` : ''}${I(t[1], 25, 'currentColor', k === i ? 2.1 : 1.8)}<span>${t[2]}</span></button>`
+    : `<button class="fab" data-go="scan" aria-label="Scanner un courrier"><i data-ouv>${I('camera', 26, '#fff', 2)}</i><span>Scanner</span></button>`).join('')}</nav>`;
+};

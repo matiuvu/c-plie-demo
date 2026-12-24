@@ -1,0 +1,131 @@
+{
+ "courrier": true,
+ "organisme": "Cabinet Varenne (société de recouvrement), pour le compte de Novéa Shop",
+ "type": "relance amiable de recouvrement",
+ "titre": "Délai passé, mais pas de saisie sans juge",
+ "en_clair": "Le délai de 8 jours donné par la lettre (datée du 3 décembre 2026) est sans doute déjà passé. Ce n'est pas grave : c'est un délai commercial, pas un délai de la loi. Une société de recouvrement ne peut pas faire saisir ton salaire ou ton compte sans décision d'un juge. Elle te réclame 1 248,00 € pour une facture de smartphone de 2023, dont 107,30 € de frais que tu n'as pas à payer.",
+ "sens": "payer",
+ "montant": "1 248,00 €",
+ "date_limite": null,
+ "date_note": "Les « 8 jours » sont un délai commercial fixé par le cabinet, pas un délai légal. Le dépasser n'entraîne aucune saisie automatique.",
+ "urgence": "moyenne",
+ "dates_cles": [
+  {
+   "quoi": "fin du délai commercial de 8 jours (environ, selon la date de réception)",
+   "date": "2026-12-11"
+  }
+ ],
+ "date_passee": "Le délai de 8 jours demandé par le cabinet est probablement dépassé. Comme ce n'est qu'un délai commercial, rien ne se passe automatiquement : tu peux encore répondre par écrit maintenant.",
+ "risque": "Sans réponse, le créancier peut décider d'aller devant un juge. Seule une décision de justice (ou un autre titre exécutoire) permettrait ensuite une saisie.",
+ "options": [
+  {
+   "titre": "Contester les frais par écrit",
+   "quand": "Maintenant : tu refuses les 107,30 € de frais (art. L111-8 CPCE) et tu demandes la preuve de la dette (facture, détail des intérêts)."
+  },
+  {
+   "titre": "Envoyer la preuve de paiement",
+   "quand": "Si tu as déjà payé cette commande ou si tu l'as annulée."
+  },
+  {
+   "titre": "Payer en plusieurs fois",
+   "quand": "Si tu reconnais la commande et que tu ne peux pas tout payer d'un coup. Tu proposes un échéancier pour la somme hors frais (1 140,70 €)."
+  },
+  {
+   "titre": "Te faire aider gratuitement",
+   "quand": "Si tu reçois un courrier d'un tribunal ou d'un commissaire de justice. Appelle le point-justice au 3039, et tu peux signaler les pratiques du cabinet sur SignalConso."
+  }
+ ],
+ "a_verifier": [
+  "Les frais de recouvrement (79,00 €) et les frais de dossier (28,30 €), soit 107,30 €, sont à la charge du créancier en recouvrement amiable (art. L111-8 CPCE). Tu n'as pas à les payer.",
+  "La lettre menace d'une « saisie sur salaire et sur vos comptes bancaires » « sans autre avis ». C'est faux : aucune saisie n'est possible sans titre exécutoire, par exemple un jugement (art. L111-2 et L111-3 CPCE).",
+  "La lettre ne reproduit pas le texte de l'art. L111-8 CPCE. Pourtant, cette mention est obligatoire dans les courriers des sociétés de recouvrement (art. R124-4 CPCE).",
+  "La facture date du 14/02/2023, il y a presque 4 ans. Si aucun juge n'a été saisi, le délai pour agir en justice peut être dépassé. Il faut vérifier s'il s'agissait d'un achat simple ou d'un crédit."
+ ],
+ "references": [
+  {
+   "nom": "N° de dossier",
+   "valeur": "VAR-2026-08841"
+  },
+  {
+   "nom": "N° de facture",
+   "valeur": "NS-23-0412 du 14/02/2023"
+  },
+  {
+   "nom": "Créancier",
+   "valeur": "Novéa Shop"
+  }
+ ],
+ "extraits": [
+  "CABINET VARENNE – Recouvrement de créances",
+  "41 avenue des Platanes · 75012 Paris",
+  "Tél. 01 00 00 00 00 · contentieux@varenne-recouvrement.example",
+  "Madame Inès MOREAU, 8 allée des Tilleuls, 31000 Toulouse",
+  "Dossier n° VAR-2026-08841",
+  "Créancier Novéa Shop",
+  "Votre interlocuteur Service contentieux",
+  "Paris, le 3 décembre 2026",
+  "DERNIER AVIS AVANT SAISIE",
+  "Facture n° NS-23-0412 du 14/02/2023 (smartphone) 1 086,40 €",
+  "Intérêts de retard 54,30 €",
+  "Frais de recouvrement 79,00 €",
+  "Frais de dossier 28,30 €",
+  "TOTAL À RÉGLER 1 248,00 €",
+  "À défaut de règlement intégral sous HUIT JOURS à réception du présent avis, votre dossier sera transmis à notre commissaire de justice",
+  "afin de procéder, sans autre avis, à une saisie sur salaire et sur vos comptes bancaires.",
+  "Les frais de procédure resteront entièrement à votre charge.",
+  "Règlement par virement : IBAN FR76 0000 0000 0000 0000 0000 000 · BIC XXXXFRPPXXX",
+  "Référence obligatoire : VAR-2026-08841 · ou par carte sur varenne-recouvrement.example",
+  "Cabinet Varenne Recouvrement — SAS au capital de 10 000 € — RCS Paris 000 000 000"
+ ],
+ "premiere_question": {
+  "question": "As-tu déjà reçu un jugement ou une injonction de payer pour cette facture ?",
+  "pourquoi": "Sans jugement, il s'agit d'une simple relance et les frais ne sont pas dus. Avec un jugement, la démarche n'est pas la même.",
+  "choix": [
+   "Non, jamais",
+   "Oui",
+   "Je ne sais pas"
+  ]
+ },
+ "gain": {
+  "euros": 107.3,
+  "sens": "evite",
+  "temps": 90,
+  "complexite": 3,
+  "phrase": "C-Plié t'aide à refuser 107,30 € de frais non dus et à répondre sans céder à la menace de saisie."
+ },
+ "radar": null,
+ "zones": [
+  {
+   "quoi": "organisme",
+   "page": 1,
+   "x": 34,
+   "y": 12
+  },
+  {
+   "quoi": "reference",
+   "page": 1,
+   "x": 35,
+   "y": 26
+  },
+  {
+   "quoi": "danger",
+   "page": 1,
+   "x": 45,
+   "y": 50
+  },
+  {
+   "quoi": "montant",
+   "page": 1,
+   "x": 62,
+   "y": 54
+  },
+  {
+   "quoi": "danger",
+   "page": 1,
+   "x": 50,
+   "y": 58
+  }
+ ],
+ "confiance": "haute",
+ "confiance_note": "La photo est nette. La date de réception est inconnue, donc la fin exacte du délai de 8 jours est estimée."
+}

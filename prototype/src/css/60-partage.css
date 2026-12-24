@@ -20,13 +20,17 @@ html.pub #app.real .demo{display:flex!important;top:8px;transform:translateX(-50
 .pub-go,.pub-end{position:absolute;inset:0;z-index:240;display:flex;flex-direction:column}
 .pub-go{justify-content:center;padding:0 28px;color:#fff;background:var(--mt);cursor:pointer;transition:opacity .5s var(--eo)}
 .pub-go.bye{opacity:0}
-.pub-go h2{font-size:38px;line-height:42px;font-weight:750;letter-spacing:-.045em}
+.pub-go h2{font-family:var(--ft);font-size:38px;line-height:40px;font-weight:700;letter-spacing:-.045em}
 .pub-go ol{display:flex;flex-direction:column;gap:14px;margin:22px 0 30px;font-size:17px;line-height:26px;counter-reset:p}
 .pub-go li{display:flex;gap:12px;counter-increment:p}
 .pub-go li::before{content:counter(p);flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18);font-size:14px;font-weight:650;text-align:center}
 .pg-tap{display:inline-flex;align-items:center;gap:9px;height:54px;padding:0 24px;border-radius:27px;background:#fff;color:#4A1DD0;font-weight:650}
-.pub-end{background:var(--bg);animation:efFo .5s ease-out both}
-.pub-end .wl-t{padding-bottom:calc(30px + var(--sb))}
-.pe-url{display:grid;place-items:center;height:58px;margin-top:22px;border-radius:20px;background:var(--mt);color:#fff;font-size:18px;font-weight:650;letter-spacing:-.01em}
-.pub-end small{display:block;margin-top:14px;font-size:13px;line-height:18px;text-align:center;color:var(--ink3)}
+.pub-end{animation:efFo .5s ease-out both}
+.pub-end>.aw-stage{justify-content:center;margin:0}
+.pub-end .aw-move{left:73px}
+.pub-end h1{font-size:44px;line-height:45px}
+.pub-end .wl-t p{margin-top:12px;font-size:17px;line-height:24px}
+.pub-end .wl-t{padding-bottom:calc(26px + var(--sb))}
+.pe-url{display:grid;place-items:center;height:58px;margin-top:20px;border-radius:20px;isolation:isolate;position:relative;background:var(--mt);color:#fff;font-size:18px;font-weight:650;letter-spacing:-.01em}
+.pub-end small{display:block;margin-top:14px;font-size:13px;line-height:18px;text-align:center;color:rgba(236,232,255,.62)}
 .pe-again{opacity:0;animation:efFo .5s ease-out 6s forwards}

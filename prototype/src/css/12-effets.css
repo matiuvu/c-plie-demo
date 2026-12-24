@@ -1,0 +1,79 @@
+/* Les effets « waouh » : lumière, métal, relief. Seulement transform et opacity, rien ne tourne au repos (js/06-effets.js). */
+
+/* le métal : un éclat passe à l'arrivée, puis le reflet suit l'inclinaison du téléphone */
+.rfl{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none}
+.scn,.pr,.gn,.so-g,.jg{isolation:isolate}
+.rfl>i{position:absolute;top:0;bottom:0;left:-35%;width:170%;background:linear-gradient(112deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.15) 43%,rgba(255,255,255,.03) 52%,rgba(255,255,255,0) 58%,rgba(255,255,255,.08) 72%,rgba(255,255,255,0) 82%)}
+.rfl::after{content:'';position:absolute;top:0;bottom:0;left:0;width:44%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.3) 50%,rgba(255,255,255,0));transform:translate3d(-160%,0,0) skewX(-16deg)}
+.fx .rfl::after,.ds:not(.still) .rfl::after{animation:rfP 1.15s cubic-bezier(.35,.1,.3,1) .55s}
+@keyframes rfP{to{transform:translate3d(360%,0,0) skewX(-16deg)}}
+[data-penche]{display:block}
+
+/* le bouton métallisé : la lumière y passe quatre fois, puis il se repose */
+.btn.mt{overflow:hidden}
+.btn.mt::before{content:'';position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.42) 50%,rgba(255,255,255,0));transform:translate3d(-160%,0,0) skewX(-18deg);animation:rfB 4.4s cubic-bezier(.4,.1,.3,1) 1s 4}
+.btn.mt>span{position:relative}
+@keyframes rfB{26%,to{transform:translate3d(420%,0,0) skewX(-18deg)}}
+
+/* l'arrivée sur un onglet : les blocs montent l'un après l'autre */
+.fx .pad>*{animation:efMo .46s var(--eo) both}
+.fx .pad>:nth-child(2){animation-delay:.04s}.fx .pad>:nth-child(3){animation-delay:.08s}.fx .pad>:nth-child(4){animation-delay:.12s}.fx .pad>:nth-child(5){animation-delay:.16s}.fx .pad>:nth-child(n+6){animation-delay:.2s}
+.tri .pg-g{animation:efMo .36s var(--eo) both}
+.mo{display:inline-block}
+.fx .mo,.ds:not(.still) .mo{animation:moIn .5s var(--eo) calc(.05s + var(--i)*.045s) both}
+@keyframes moIn{from{opacity:0;transform:translate3d(0,.55em,0) scale(.96)}}
+
+/* la lettre du bloc violet se fait lire */
+.scn-p{position:relative;will-change:transform}
+.fx .scn-l{animation:scIn .95s cubic-bezier(.2,1.1,.3,1) .1s both}
+@keyframes scIn{from{opacity:0;transform:translate3d(46px,54px,0) rotate(16deg) scale(.86)}}
+.scn-s{position:absolute;inset:0;overflow:hidden;clip-path:polygon(5.3% 22.3%,62.8% 3%,74.6% 27.5%,82.2% 56.6%,94.7% 66.3%,32.6% 90.3%,24.4% 78.5%,15.6% 48.8%)}
+.scn-s i{position:absolute;left:-14%;width:128%;top:0;height:40%;opacity:0;transform:rotate(-18.2deg) translate3d(0,-70%,0);background:linear-gradient(180deg,rgba(62,240,176,0),rgba(62,240,176,.14) 45%,rgba(62,240,176,.5) 95%,#2BE3A2 96%,#C9FFEA 98.6%,rgba(62,240,176,0) 100%)}
+.lit .scn-s i{animation:scB 1.7s cubic-bezier(.42,.05,.45,1) both}
+@keyframes scB{0%{opacity:0;transform:rotate(-18.2deg) translate3d(0,-70%,0)}10%,90%{opacity:1}100%{opacity:0;transform:rotate(-18.2deg) translate3d(0,170%,0)}}
+.scn-h{position:absolute;border-radius:2px;opacity:0;transform-origin:0 50%;transform:rotate(-18.4deg) scaleX(0);transition:opacity .4s,transform 0s .4s}
+.scn-h.h1{left:11%;top:23.2%;width:20%;height:3.4%;background:rgba(139,107,255,.42)}
+.scn-h.h2{left:20.8%;top:45.4%;width:52.5%;height:4.4%;background:rgba(255,92,128,.36)}
+.scn-h.h3{left:27%;top:69%;width:38.5%;height:3.8%;background:rgba(255,205,60,.62)}
+.lit .scn-h,.lu .scn-h{opacity:1;transform:rotate(-18.4deg);transition:transform .4s var(--eo),opacity .12s}
+.lit .h1{transition-delay:.42s}.lit .h2{transition-delay:.72s}.lit .h3{transition-delay:1.08s}
+.scn-k{position:absolute;left:68%;top:2%;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#04331F;background:linear-gradient(160deg,#7BFFD0,#2BE3A2);box-shadow:0 0 0 4px rgba(255,255,255,.22),0 6px 14px -4px rgba(10,6,50,.6);transform:scale(0);transition:transform .22s}
+.lu .scn-k{transform:none;transition:transform .5s cubic-bezier(.3,1.8,.5,1)}
+.scn-k::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #5BFFC2;opacity:0}
+.lu .scn-k::after{animation:scR .9s ease-out .12s}
+@keyframes scR{0%{opacity:.9}100%{opacity:0;transform:scale(2.5)}}
+
+/* ce qui s'anime quand on le voit : la lettre encore fermée s'écrit toute seule, puis le cadenas se ferme */
+[data-vu]:not(.vu) .vr-p>*{opacity:0}
+[data-vu]:not(.vu) .vr-c{opacity:0}
+.vu:not(.calme) .vr-p>*{animation:efFo .3s ease-out both}
+.vu:not(.calme) .vr-p>i{transform-origin:0 50%;animation:vrT .42s var(--eo) both}
+.vu:not(.calme) .vr-p>:nth-child(1){animation-delay:.15s}.vu:not(.calme) .vr-p>:nth-child(2){animation-delay:.28s}.vu:not(.calme) .vr-p>:nth-child(3){animation-delay:.44s}.vu:not(.calme) .vr-p>:nth-child(4){animation-delay:.56s}.vu:not(.calme) .vr-p>:nth-child(5){animation-delay:.74s}
+.vu:not(.calme) .vr-p>:nth-child(6){animation-delay:.92s}.vu:not(.calme) .vr-p>:nth-child(7){animation-delay:1.1s}.vu:not(.calme) .vr-p>:nth-child(8){animation-delay:1.28s}.vu:not(.calme) .vr-p>:nth-child(9){animation-delay:1.46s}
+@keyframes vrT{from{transform:scaleX(0)}}
+.vu:not(.calme) .vr-c{animation:vrC .6s cubic-bezier(.3,1.7,.5,1) 1.75s both}
+@keyframes vrC{from{opacity:0;transform:scale(.2) rotate(-30deg)}}
+.vr-c::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #A98BFF;opacity:0}
+.vu:not(.calme) .vr-c::after{animation:scR 1.4s ease-out 2.2s 3}
+.vu:not(.calme) .vr-t>span{animation:efMo .4s var(--eo) both}
+.vu:not(.calme) .vr-t>:nth-child(2){animation-delay:.5s}.vu:not(.calme) .vr-t>:nth-child(3){animation-delay:.85s}.vu:not(.calme) .vr-t>:nth-child(4){animation-delay:1.2s}
+
+/* la solution arrive : le titre, puis chaque bloc ; les pièces sautent */
+.ds:not(.still) .so-h~*{animation:efMo .5s var(--eo) both}
+.ds:not(.still) .so-h+*{animation:soIn .7s cubic-bezier(.2,1.3,.4,1) .42s both}
+.ds:not(.still) .so-h+*+*{animation-delay:.56s}.ds:not(.still) .so-h+*+*+*{animation-delay:.68s}
+@keyframes soIn{from{opacity:0;transform:translate3d(0,34px,0) scale(.92)}}
+.ds:not(.still) .so-g .o3,.gn.go .o3{animation:gnO .85s cubic-bezier(.3,1.6,.5,1) .75s both}
+@keyframes gnO{from{opacity:0;transform:translate3d(0,26px,0) scale(.5) rotate(-18deg)}}
+
+/* l'offre s'installe : la lettre s'écrit, les formules arrivent, puis le bouton */
+.sheet-card.fx .cv-pw>*{animation:efMo .46s var(--eo) both}
+.sheet-card.fx .cv-pw>:nth-child(2){animation-delay:.1s}.sheet-card.fx .cv-pw>:nth-child(3){animation-delay:.18s}.sheet-card.fx .cv-pw>.pw-f{animation:none}
+.sheet-card.fx .pw-l li{animation:efMo .42s var(--eo) both}
+.sheet-card.fx .pw-l li:nth-child(1){animation-delay:.26s}.sheet-card.fx .pw-l li:nth-child(2){animation-delay:.34s}.sheet-card.fx .pw-l li:nth-child(3){animation-delay:.42s}.sheet-card.fx .pw-l li:nth-child(n+4){animation-delay:.5s}
+.sheet-card.fx .pw-h>.o3,.sheet-card.fx .sh-ob .o3{animation:gnO .75s cubic-bezier(.3,1.6,.5,1) .12s both}
+.sheet-card.fx .vr-p>i{transform-origin:0 50%;animation:vrT .42s var(--eo) both}
+.sheet-card.fx .vr-p>:nth-of-type(1){animation-delay:.3s}.sheet-card.fx .vr-p>i:nth-of-type(2){animation-delay:.46s}.sheet-card.fx .vr-p>i:nth-of-type(3){animation-delay:.62s}.sheet-card.fx .vr-p>i:nth-of-type(4){animation-delay:.78s}
+.sheet-card.fx .vr-c{animation:vrC .6s cubic-bezier(.3,1.7,.5,1) .95s both}
+.sheet-card.fx .vr-c::after{animation:scR 1.4s ease-out 1.4s 2}
+.sheet-card.fx .pw-g{animation:rvPop .6s cubic-bezier(.3,1.6,.5,1) .5s}

@@ -6,11 +6,12 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 
 - Un entrepreneur français, **débutant complet** en code. Il a peu de mémoire, **aucun budget**, **pas d'ordinateur** : il fait tout depuis son **téléphone Android**.
 - Il veut que tu sois **très autonome et franc**, et que tu agisses en expert de A à Z : produit, UI/UX, code, lancement, marketing TikTok.
-- Il juge **sur son téléphone, avec des captures d'écran**. Teste toujours en largeur mobile (390×633 et 360×592).
+- Il juge **sur son téléphone, avec des captures d'écran** : 360×648, en **mode sombre**. Teste là d'abord, puis en 390×633 et 360×592.
 - Il avance **étape par étape**. Une étape à la fois, puis tu lui montres le résultat.
 - Parle-lui en français simple, avec des messages courts. Pas de jargon. Si une étape doit être faite par lui (réglage GitHub, paiement, compte), donne-lui les étapes exactes, bouton par bouton, sur téléphone.
 - Il n'aime pas : ce qui est simpliste, ce qui fait « 2008 », les pages surchargées (« trop d'informations »), ce qui tourne uniquement autour de la CAF et des amendes.
 - Il aime : le premium, le « waouh » en 30 secondes, l'agréable, l'addictif, l'intuitif, les animations soignées.
+- **Simplifier ne veut pas dire éteindre.** Une refonte propre mais sans effets a été refusée (24 déc. 2026) : « on a perdu tout nos effet wahwe ». Avant de remplacer un écran qu'il aimait, montre-lui le nouveau à côté de l'ancien.
 
 ## Le produit
 
@@ -39,18 +40,20 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
   - La liste déjà vérifiée est dans `notes/FAITS-JURIDIQUES.md`. Revérifie-la avant le lancement, car les textes changent.
 - **Ne jamais publier les photos de vrais courriers de l'utilisateur** (données personnelles). Le dépôt doit être public pour GitHub Pages.
 - **Ne pas ajouter de clé API ou de secret dans le dépôt.**
+- **Ne jamais dépenser son crédit IA pour des essais.** Il l'a vu fondre à cause des tests et a bloqué la limite lui-même (24 déc. 2026). Tous les essais se font avec les réponses gardées dans `tests/` et le verrou `tests/sans-ia.js`. Un appel réel (routes `/`, `/lignes`, `step`) demande son accord avant, avec le prix annoncé.
 
 ## Ce qui existe
 
 - **Fichiers générés, à ne jamais éditer à la main** : `index.html`, `sw.js`, `assets/app.<empreinte>.css|js`, `assets/langues.<empreinte>.js`, `moteur/worker.js`, `tableau.html`, `confidentialite.html`, `conditions.html`. Ils sortent de `python3 prototype/build.py` (à lancer après chaque modification).
 - `prototype/src/` : les sources.
-  - `js/*.js` : l'appli, un fichier par sujet, assemblés dans l'ordre des noms en **un seul script** (vanilla JS, sans framework). Repères : `10-bienvenue`, `12-camera`, `20-offre` (offre, paiement, « C'est plié »), `30-memoire` (courriers gardés, relances), `32-fiche`, `34-accueil`, `36-onglets` (À faire, Mes papiers), `38-profil`, `50-moteur` (appel de l'IA), `55-exemples`, `60-resultat`, `62-scanner`, `70-dossier` (questions, solution, lettre), `80-noyau` (écrans, fenêtres, gestes), `90-compte`, `95-depart`.
-  - `css/*.css` : les styles, un fichier par écran. `00-base.css` = couleurs, tailles, espaces ; `10-elements.css` = éléments communs.
+  - `js/*.js` : l'appli, un fichier par sujet, assemblés dans l'ordre des noms en **un seul script** (vanilla JS, sans framework). Repères : `05-gestes`, `06-effets` (reflets, inclinaison, lettre qui se lit, jauge), `10-bienvenue`, `12-camera`, `20-offre` (offre, paiement, « C'est plié »), `30-memoire` (courriers gardés, relances), `32-fiche`, `34-accueil`, `36-onglets` (À faire, Mes papiers), `38-profil`, `50-moteur` (appel de l'IA), `55-exemples`, `60-resultat`, `62-scanner`, `70-dossier` (questions, solution, lettre), `80-noyau` (écrans, fenêtres, gestes), `90-compte`, `95-depart`.
+  - `css/*.css` : les styles, un fichier par écran. `00-base.css` = couleurs, tailles, espaces ; `10-elements.css` = éléments communs ; `12-effets.css` = les mouvements.
   - `commun.js` : fonctions partagées avec le moteur. `prompts.js` : les consignes de l'IA (moteur seulement ; éditer `moteur/worker.src.js`, jamais `worker.js`).
   - `i18n.js` : 40 langues, dans un fichier à part, chargé seulement si besoin. `icons.json` : icônes Lucide. `exemples.json` : généré par `demo/src/geometrie.py`.
   - `shell.html` : la page. `sw.js` : ouverture instantanée et hors ligne. `legal.html` : le cadre des pages Confidentialité et Conditions.
 - `demo/` : les 5 courriers **fictifs** (`saisie`, `recouv`, `caf`, `amende`, `impots`). Sources dans `demo/src/`.
-- `brand/objets/` : l'atelier 3D (objets, photos d'exemple, lettre qui se plie, film de l'arrivée). Mode d'emploi dans son `LISEZMOI.md`.
+- `tests/` : les essais sans IA (verrou, réponses gardées de courriers inventés, parcours rejoué). Mode d'emploi dans son `LISEZMOI.md`.
+- `brand/objets/` : l'atelier 3D (objets, photos d'exemple, lettre pliée de l'accueil). Mode d'emploi dans son `LISEZMOI.md`.
 - `brand/` : la recherche de logo (`svg/`, `planches/`, `scripts/`, `fonts/`).
 - `design/maquettes-canvas/` et `maquettes/` : anciennes maquettes, référence seulement.
 - `notes/` : l'historique, les faits juridiques vérifiés et la feuille de route.
@@ -64,24 +67,28 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 - `sheet(html)` / `closeSheet()` pour les fenêtres du bas, `toast()` pour les petits messages.
 - Une classe CSS doit être écrite **en entier** dans le JS, sinon `build.py` retire son style.
 
-### Le style « Papier et violet » (24 déc. 2026)
+### Le style « Nuit violette » (24 déc. 2026)
 
-Règle du fondateur : « juste un design pro qui fait pas IA ». S'inspirer du niveau de finition des grandes applis, **ne copier aucune** (Airbnb a été refusé).
+Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effet waouh. S'inspirer du niveau de finition des grandes applis, **ne copier aucune** (Airbnb a été refusé). Deux excès déjà refusés : trop d'effets partout (« trop IA »), et tout plat (« plus de waouh »).
 
-- Un fond doux, des cartes blanches **sans contour ni ombre**, un rayon (`--r` 24), une marge (`--g` 16). Une seule police : **Figtree**.
-- **Une seule matière forte : le violet métallisé** (`--mt`), un bloc par écran au plus, plus le bouton principal (`.btn.mt`). Pas de halo, de flou, de dégradé multicolore ni de lueur.
-- La couleur sert à dire un état : vert = gagné ou plié, orange = bientôt, rouge = urgent, violet = lien ou action. Pas de fond de couleur par thème.
-- Les objets 3D (`ob('voiture', 64)`) sont posés directement sur le blanc, jamais dans un carré de couleur. Un courrier = l'objet de son thème, jamais une initiale.
+- **Le décor** : un ciel violet et menthe en haut de chaque écran (`--ciel`), sur un fond nuit violette (sombre) ou lavande très claire (clair). Des cartes sans contour, un rayon (`--r` 24), une marge (`--g` 16). Aucun gris neutre en mode sombre.
+- **Deux polices** : **Bricolage Grotesque** (`--ft`) pour les titres et les montants, **Figtree** (`--f`) pour le texte.
+- **Une matière forte : le violet métallisé** (`--mt`), un bloc par écran, plus le bouton principal (`.btn.mt`). Un reflet passe à l'arrivée, puis suit l'inclinaison du téléphone (`${reflet}`).
+- **Un moment fort par écran** : la lettre de l'accueil se fait lire, la jauge d'À faire se remplit, les pochettes de Papiers, la révélation du gain (nuit, lueur menthe, ondes, pièces), les questions qui se disent mot après mot, la lettre verrouillée qui s'écrit.
+- La couleur sert à dire un état : menthe = gagné ou plié, orange = bientôt, rouge = urgent, violet = lien ou action. Pas de fond de couleur par thème.
+- Les objets 3D (`ob('voiture', 64)`) sont posés directement sur la carte, jamais dans un carré de couleur. Un courrier = l'objet de son thème, jamais une initiale.
 - Une phrase, une action. Noms d'organismes courts (`orgCourt`), titres jamais coupés par « … » (`net`). Rien en double sur un même écran.
 - Un nouvel écran réutilise `css/10-elements.css`, il n'invente pas d'élément.
-- **Validé, ne pas changer** : l'animation du scanner (détails un par un avec le surligneur), « C'est plié » (le papier se plie en enveloppe, `css/54-plie.css`), la lettre A4 réaliste, le bouton métallisé et ses mots « clé en main », le bonjour et le bloc « Scanner un courrier » de l'accueil.
+- **Outils d'effets** : classe `fx` (posée par `after()` à l'arrivée seulement), `data-penche` (l'objet suit l'inclinaison), `${reflet}`, `data-vu` (s'anime quand on le voit), `data-monte` (le montant monte), `mots(t)` (titre mot après mot). Tous s'éteignent si la personne demande moins d'animations (`RM()`).
+- **Validé, ne pas changer** : la page de bienvenue (fond nuit, la lettre se déplie, s'explique, se plie, quatre courriers), l'écran photo et son ouverture depuis le bouton touché, l'animation du scanner (détails un par un avec le surligneur), « C'est plié » (le papier se plie en enveloppe, `css/54-plie.css`), la lettre A4 réaliste, le bouton métallisé et ses mots « clé en main », le bonjour et le bloc « Scanner un courrier » de l'accueil.
 
 ### Vitesse (à garder)
 
 - Mesuré sur un téléphone 6 fois plus lent que ce serveur : ouverture 1 s (contre 2 s avant), téléphone bloqué 0,5 s à l'ouverture (contre 2,5 s), 60 images par seconde en faisant défiler (contre 18 à 30), aucune animation qui tourne au repos.
 - L'appli s'ouvre depuis le téléphone (`sw.js`) puis se met à jour seule en arrière-plan (`js/95-depart.js`). Le nom des fichiers change avec leur contenu.
 - Stripe pèse 4,5 Mo : il ne se charge **jamais** à l'ouverture, seulement au scan, sur un courrier à traiter ou à l'offre (`walSoon`, `payWarm`).
-- Animer seulement `transform` et `opacity`. Pas de `filter: blur`, pas d'animation infinie.
+- Animer seulement `transform` et `opacity` (exceptions courtes : l'ouverture de l'appareil photo en `clip-path`, la jauge). Pas de `filter: blur`, pas d'animation infinie : tout s'arrête quand plus rien ne bouge.
+- Après avoir ajouté des effets, remesurer : ils ne doivent rien coûter au défilement (60 images par seconde) ni à l'ouverture.
 
 ### Les exemples
 
@@ -91,7 +98,8 @@ Règle du fondateur : « juste un design pro qui fait pas IA ». S'inspirer du n
 ## Comment tester
 
 - `python3 prototype/build.py`, puis `python3 -m http.server 8765` à la racine et `http://localhost:8765/`.
-- Avec Playwright, fais des captures en 390×633 et 360×592, en clair et en sombre.
+- **D'abord le verrou** (voir `tests/LISEZMOI.md`) : `export NODE_PATH=$(npm root -g) NODE_OPTIONS="-r $PWD/tests/sans-ia.js"`. Puis `node tests/rejoue.js <dossier>` rejoue tout le parcours avec de vraies réponses gardées, sans rien dépenser.
+- Avec Playwright, fais des captures en 360×648, 390×633 et 360×592, en clair et en sombre.
 - Vérifie qu'aucun texte ne déborde, ne se chevauche ou n'est coupé, et qu'il n'y a aucune erreur dans la console.
 - Taille minimum d'un texte : 12 px (sauf la pastille de la cloche et les mini-étiquettes du scanner, 11 px).
 
@@ -119,8 +127,8 @@ Règle du fondateur : « juste un design pro qui fait pas IA ». S'inspirer du n
 
 ## Priorité immédiate
 
-Le site est en ligne et la refonte « Papier et violet » est faite (24 déc. 2026). La suite est dans `notes/FEUILLE-DE-ROUTE.md`, « Où on en est ». En bref :
+Le site est en ligne, avec le style « Nuit violette » (24 déc. 2026). La suite est dans `notes/FEUILLE-DE-ROUTE.md`, « Où on en est ». En bref :
 
-1. Recueillir son avis sur la refonte, écran par écran.
+1. Recueillir son avis sur les effets revenus, écran par écran.
 2. Avant de vendre : relecture juridique par son père, contact de l'éditeur, nom de domaine.
 3. Lancement TikTok.

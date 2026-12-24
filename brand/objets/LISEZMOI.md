@@ -1,7 +1,7 @@
 # Atelier 3D C-Plié
 
 Tout est fait maison avec Blender (gratuit) : aucun logo officiel, aucune image achetée, que des courriers **fictifs**.
-Il faut Python 3.13 avec `pip install bpy pillow numpy`, Node + Playwright (pour les lettres) et ffmpeg (pour le film).
+Il faut Python 3.13 avec `pip install bpy pillow numpy`, Node + Playwright (pour les lettres).
 
 | Fichier | Rôle |
 | --- | --- |
@@ -9,8 +9,7 @@ Il faut Python 3.13 avec `pip install bpy pillow numpy`, Node + Playwright (pour
 | `objets2.py` | un objet = une fonction (voiture, maison, pièces…) |
 | `rendu2.py` | rend les objets : `OUT=o3 RES=512 SPP=160 TH=4 python rendu2.py [<nom>…]` |
 | `scenes.py` | pose une lettre fictive à plat (photo à scanner) ou avec un objet (vignette « Exemple ») |
-| `pli.py` | la lettre qui se plie en trois (accueil et écran d'arrivée) |
-| `film.py` | assemble le film de l'écran d'arrivée |
+| `pli.py` | la lettre pliée en trois (bloc violet de l'accueil : `assets/lettre.webp`) |
 | `web.py` | des rendus PNG aux images légères de l'appli (WebP) |
 
 ## Ajouter un objet

@@ -1,0 +1,13 @@
+{
+ "etape": "question",
+ "question": "Pourquoi n'es-tu pas allée au rendez-vous du 9 décembre ?",
+ "pourquoi": "La lettre à l'agence doit donner la vraie raison de ton absence : c'est ce qui peut éviter la suspension de ton dossier.",
+ "choix": [
+  "J'habite à Toulouse, Lyon est trop loin (pas la bonne agence)",
+  "J'ai reçu le courrier trop tard ou pas du tout",
+  "J'étais malade ou j'avais un empêchement",
+  "J'ai oublié ou je n'ai pas compris le courrier",
+  "Autre raison"
+ ],
+ "mensualites": null
+}

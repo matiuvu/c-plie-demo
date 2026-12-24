@@ -4,26 +4,27 @@ const scr = () => { const l = app.querySelectorAll(':scope > .screen'); return l
 /* Apparence : comme le téléphone, clair ou sombre ; le choix est gardé sur l'appareil */
 S.theme = ls.get('cplie-theme') || 'auto';
 const DARKQ = matchMedia('(prefers-color-scheme: dark)');
-function applyTheme() { const d = S.theme === 'dark' || (S.theme === 'auto' && DARKQ.matches); document.documentElement.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#0B0A0E' : '#F3F2F6'; }
+function applyTheme() { const d = S.theme === 'dark' || (S.theme === 'auto' && DARKQ.matches); document.documentElement.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#231153' : '#E4DEFB'; }
 applyTheme(); DARKQ.addEventListener && DARKQ.addEventListener('change', applyTheme);
-/* Finition du texte : un montant, une référence ou un « ? » ne se retrouve jamais seul à la ligne */
-const FIN_T = /(\d)\s(?=[€%])|([A-Z]{2,})-(?=\d)|\s(?=[?!:;»])/g;
+/* Finition du texte : un montant, une référence, « C-Plié », un guillemet ou un « ? » ne se retrouve jamais seul en bout de ligne */
+const FIN_T = /(\d)\s(?=[€%])|([A-Z]{2,}|\bC)-(?=\d|Pli)|(«)\s|\s(?=[?!:;»])/g;
+const finT = v => v.replace(FIN_T, (m, a, b, c) => b ? b + '\u2011' : (a || c || '') + '\u00a0');
 function finTxt(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let t;
-  while ((t = w.nextNode())) { const v = t.nodeValue; if (v.length < 4 || !/\d\s[€%]|[A-Z]{2}-\d|\s[?!:;»]/.test(v) || t.parentElement.closest('[contenteditable],textarea,.lpar,script,style')) continue;
-    const n = v.replace(FIN_T, (m, a, b) => a ? a + '\u00a0' : b ? b + '\u2011' : '\u00a0'); if (n !== v) t.nodeValue = n; }
+  while ((t = w.nextNode())) { const v = t.nodeValue; if (v.length < 4 || !/\d\s[€%]|[A-Z]{2}-\d|C-Pli|«\s|\s[?!:;»]/.test(v) || t.parentElement.closest('[contenteditable],textarea,.lpar,script,style')) continue;
+    const n = finT(v); if (n !== v) t.nodeValue = n; }
 }
 
 /* ---------- Changer d'écran ----------
    L'ancien et le nouveau écran bougent ensemble, seulement en transform et opacity : c'est la carte graphique qui travaille.
-   dir : 1 ouvre (glisse de la droite), -1 revient, 0 onglet (fondu), null sans mouvement ; from : l'image touchée, qui grandit jusqu'à sa place. */
+   dir : 1 ouvre (glisse de la droite), -1 revient, 0 onglet (ses blocs montent, css/12-effets.css), null sans mouvement, 'dessous' prépare l'écran sous l'ancien (ouverture de l'appareil photo) ; from : l'image touchée, qui grandit jusqu'à sa place. */
 const EZ = 'cubic-bezier(.32,.72,0,1)';
 function render(dir = 0, from) {
   const L = [...app.querySelectorAll(':scope > .screen')], old = L.pop(); L.forEach(x => x.remove());
   const r0 = from && from.isConnected && from.getBoundingClientRect(), i0 = r0 && (from.tagName === 'IMG' ? from : from.querySelector('img'));
   app.insertAdjacentHTML('beforeend', V[S.screen]());
   const nu = app.lastElementChild; nu.classList.toggle('big', S.big); finTxt(nu);
-  if (old) { if (dir === null || RM() || !nu.animate) old.remove(); else glisse(old, nu, dir, r0 && i0 ? [i0, r0] : null); }
+  if (old) { if (dir === 'dessous') { old.classList.add('part'); old.inert = true; old.style.zIndex = 1; } else if (!dir || RM() || !nu.animate) old.remove(); else glisse(old, nu, dir, r0 && i0 ? [i0, r0] : null); }
   after();
 }
 function glisse(old, nu, dir, z) {
@@ -41,11 +42,8 @@ function glisse(old, nu, dir, z) {
     nu.animate([{ transform: 'translate3d(-24%,0,0)' }, { transform: 'none' }], o(360));
     return fin(old.animate([{ transform: 'none' }, { transform: 'translate3d(100%,0,0)' }], { ...o(360), fill: 'forwards' }));
   }
-  if (dir > 0) {
-    old.animate([{ transform: 'none' }, { transform: 'translate3d(-24%,0,0)' }], o(400));
-    return fin(nu.animate([{ transform: 'translate3d(100%,0,0)' }, { transform: 'none' }], o(400)));
-  }
-  fin(nu.animate([{ opacity: 0 }, { opacity: 1 }], o(150, 'ease-out')));
+  old.animate([{ transform: 'none' }, { transform: 'translate3d(-24%,0,0)' }], o(400));
+  fin(nu.animate([{ transform: 'translate3d(100%,0,0)' }, { transform: 'none' }], o(400)));
 }
 const visible = el => { const r = el.getBoundingClientRect(), R = app.getBoundingClientRect(); return r.width > 0 && r.bottom > R.top + 20 && r.top < R.bottom - 80; };
 function vole(im, r0, to, sc) { // une copie de l'image vole d'une place à l'autre
@@ -67,9 +65,9 @@ function back() {
 }
 function rerender() { // même écran, sans mouvement
   const old = scr(); if (!old) return render(null);
-  const y = old.querySelector('.scroll') ? old.querySelector('.scroll').scrollTop : 0, x = [...old.querySelectorAll('.car,.cts')].map(c => c.scrollLeft);
+  const y = old.querySelector('.scroll') ? old.querySelector('.scroll').scrollTop : 0, x = [...old.querySelectorAll('.car,.pcs')].map(c => c.scrollLeft);
   old.insertAdjacentHTML('afterend', V[S.screen]()); const nu = old.nextElementSibling; old.remove(); nu.classList.toggle('big', S.big); finTxt(nu);
-  const sc = nu.querySelector('.scroll'); if (sc) sc.scrollTop = y; nu.querySelectorAll('.car,.cts').forEach((c, i) => { if (x[i]) c.scrollLeft = x[i]; });
+  const sc = nu.querySelector('.scroll'); if (sc) sc.scrollTop = y; nu.querySelectorAll('.car,.pcs').forEach((c, i) => { if (x[i]) c.scrollLeft = x[i]; });
   after(true);
 }
 /* Bouton « retour » du téléphone : chaque écran ou fenêtre ouvert par un toucher ajoute une marche, « retour » en redescend une */
@@ -96,7 +94,7 @@ let sheetT;
 const shTop = () => `<div class="sh-p"><button class="ib plein sh-x" data-act="close" aria-label="Fermer">${I('x', 20, 'currentColor', 2.2)}</button></div>`; // la poignée et la croix, toujours en haut
 function sheet(html, cls = '') {
   clearTimeout(sheetT); const was = SH.classList.contains('open');
-  SH.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet-card ${cls}" role="dialog" aria-modal="true">${shTop()}${html}</div>`; finTxt(SH);
+  SH.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet-card ${cls} ${was || RM() ? '' : 'fx'}" role="dialog" aria-modal="true">${shTop()}${html}</div>`; finTxt(SH);
   SH.classList.add('open'); if (!was) marche(); photoIn(SH); tire(SH.lastElementChild);
 }
 function closeSheet() { if (!SH.classList.contains('open')) return; SH.classList.remove('open'); clearTimeout(sheetT); sheetT = setTimeout(() => { SH.innerHTML = ''; }, 300); }
@@ -117,13 +115,14 @@ function after(quiet) {
   sayStop(); if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
   const sc = scr(), s = S.screen, h = sc.querySelector('.scroll');
   if (h) { const lim = s === 'fiche' ? 40 : 6; h.addEventListener('scroll', () => sc.classList.toggle('sc-d', h.scrollTop > lim), { passive: true }); }
-  if (isTab(s)) tabAfter(sc);
-  if (s === 'accueil') ls.set('cplie-entree', '1');
-  if (s === 'bienvenue') welFilm(sc);
+  if (!quiet && !RM()) sc.classList.add('fx'); // les entrées animées : à l'arrivée sur l'écran, jamais quand il se redessine
+  if (isTab(s)) tabAfter(sc, quiet);
+  if (s === 'accueil') { ls.set('cplie-entree', '1'); lettreLue(sc); }
+  if (s === 'bienvenue') heroJoue(sc);
   if (s === 'lecture') lectureAnim();
   if (s === 'dossier') dossierAnim();
   if (s === 'reel') { winAnim(); setTimeout(payWarm, 800); if (sc.querySelector('.rv') && !RM()) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
-  photoIn(sc); instChip();
+  pencheOn(sc); quandVu(sc, quiet); photoIn(sc); instChip();
   if (s === 'scan') camStart(); else camStop();
   if (s === 'scan' || (s === 'fiche' && (dosAll().find(x => x.id === S.dosId) || {}).st === 'todo')) walSoon(); // Google Pay prêt avant l'offre
   app.classList.toggle('real', ['scan', 'lecture', 'reel', 'dossier'].includes(s));
@@ -138,7 +137,7 @@ app.addEventListener('click', e => {
   const ds = b.dataset;
   if (ds.go) { closeSheet(); if (ds.go === 'scan' && S.screen !== 'scan') resetPages(); return go(ds.go, 1); }
   if (ds.tab) { S.stack = []; if (ds.tab === S.screen) { const h = scr().querySelector('.scroll'); return h && h.scrollTo({ top: 0, behavior: 'smooth' }); } if (S.screen === 'accueil') marche(); S.screen = ds.tab; S.cat = null; return render(0); }
-  if (ds.cat !== undefined) { S.cat = ds.cat || null; return rerender(); }
+  if (ds.cat !== undefined) { S.cat = ds.cat || null; rerender(); return scr().classList.add('tri'); }
   if (ds.open) { const x = dosGet('ex-' + ds.open); if (!x) return startDemoReal(ds.open); S.dosId = x.id; return go('fiche', 1, b.querySelector('img')); } // exemple déjà essayé : sa fiche
   switch (ds.act) {
     case 'skipwel': S.stack = []; S.screen = 'accueil'; return render(1);
@@ -234,7 +233,7 @@ app.addEventListener('click', e => {
     case 'share-gain': return shareGain(ds.v);
     case 'importdemo': closeSheet(); return startDemoReal();
     case 'paywall': S.after = 'stay'; return (sheet(paywall(), 'pw'), pwQuick());
-    case 'plan': { S.plan = ds.p; const c = SH.querySelector('.sheet-card'); if (c) c.innerHTML = shTop() + paywall(); return pwQuick(); }
+    case 'plan': { S.plan = ds.p; const c = SH.querySelector('.sheet-card'); if (c) { c.classList.remove('fx'); c.innerHTML = shTop() + paywall(); } return pwQuick(); }
     case 'paycancel': payDrop(); return closeSheet();
     case 'payconfirm': return payConfirm(b);
     case 'subscribe': { const how = pwHow(); if (!realPay()) return cvUnlocked(how);

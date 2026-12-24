@@ -1,8 +1,8 @@
 /* ---------- Profil ---------- */
 const meCard = () => ME ? `<button class="cpt" data-act="me"><span class="av">${esc((ME.name || ME.email).slice(0, 1).toUpperCase())}</span><span><b>${esc(ME.name || 'Mon compte')}</b><small>${esc(ME.email)}</small></span>${I('chevron-right', 22, 'currentColor', 1.8)}</button>`
   : GID ? `<button class="cpt" data-act="auth"><span class="av n">${I('user-round', 28, 'currentColor', 1.8)}</span><span><b>Créer mon compte</b><small>Connexion avec Google</small></span>${I('chevron-right', 22, 'currentColor', 1.8)}</button>` : '';
-const premCard = () => S.premium ? `<div class="pr on"><div><b>Premium actif</b><small>Solutions, lettres et rappels pour tous tes courriers. 4,99&nbsp;€/mois, sans engagement.</small><button class="lk" data-act="unsub">Gérer ou arrêter Premium</button></div>${ob('couronne', 96)}</div>`
-  : `<button class="pr" data-act="paywall" data-from="profil"><span><b>C-Plié Premium</b><small>Toutes tes solutions, prêtes à envoyer. 4,99&nbsp;€/mois.</small><span class="lk">Découvrir</span></span>${ob('diamant', 104)}</button>`;
+const premCard = () => S.premium ? `<div class="pr on">${reflet}<div><b>Premium actif</b><small>Solutions, lettres et rappels pour tous tes courriers. 4,99&nbsp;€/mois, sans engagement.</small><button class="lk" data-act="unsub">Gérer ou arrêter Premium</button></div><i data-penche>${ob('couronne', 96)}</i></div>`
+  : `<button class="pr" data-act="paywall" data-from="profil">${reflet}<span><b>C-Plié Premium</b><small>Toutes tes solutions, prêtes à envoyer. 4,99&nbsp;€/mois.</small><span class="lk">Découvrir</span></span><i data-penche>${ob('diamant', 104)}</i></button>`;
 V.profil = () => {
   const n = dosAll().length, keep = docPref() === '1';
   const row = (ic, t, s, end, at) => `<${at ? 'button' : 'div'} class="rg" ${at || ''}>${I(ic, 25, 'currentColor', 1.7)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${end}</${at ? 'button' : 'div'}>`, go = I('chevron-right', 20, 'currentColor', 2);
@@ -35,4 +35,4 @@ V.profil = () => {
   ${tabbar('profil')}
 </section>`;
 };
-const themeSheet = () => sheet(`<h3>Apparence</h3><div class="sh-l" role="radiogroup" aria-label="Apparence">${[['auto', 'smartphone', 'Comme le téléphone'], ['light', 'sun', 'Clair'], ['dark', 'moon', 'Sombre']].map(([k, ic, t]) => `<button class="so" role="radio" aria-checked="${S.theme === k}" data-act="theme" data-v="${k}"><span class="so-i">${I(ic, 22, 'currentColor', 1.8)}</span><span><b>${t}</b></span><i class="rdo ${S.theme === k ? 'on' : ''}"></i></button>`).join('')}</div>`);
+const themeSheet = () => sheet(`<h3>Apparence</h3><div class="tp3" role="radiogroup" aria-label="Apparence">${[['auto', 'Auto', 'tpa'], ['light', 'Clair', 'tpl'], ['dark', 'Sombre', 'tpd']].map(([k, t, c]) => `<button class="tp ${S.theme === k ? 'on' : ''}" role="radio" aria-checked="${S.theme === k}" data-act="theme" data-v="${k}"><i class="tp-s ${c}"><u></u><u></u><u></u><u></u></i><b>${t}</b><i class="tp-k">${I('check', 14, '#fff', 3.4)}</i></button>`).join('')}</div><p class="small">Auto suit le réglage de ton téléphone.</p>`);

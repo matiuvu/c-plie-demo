@@ -1,0 +1,115 @@
+{
+ "courrier": true,
+ "organisme": "Caf (Caisse d'allocations familiales), Pôle logement, Lyon",
+ "type": "notification de dette (trop-perçu APL)",
+ "titre": "La Caf réclame 487,32 € d'APL",
+ "en_clair": "La Caf a recalculé ton aide au logement (APL) de juillet à septembre 2026. Elle dit que tu as reçu 487,32 € de trop. Elle va reprendre cette somme sur tes prochaines aides. Si tu n'es pas d'accord, tu peux contester avant le 02/02/2027.",
+ "sens": "payer",
+ "montant": "487,32 €",
+ "date_limite": "mar. 2 févr. 2027",
+ "date_note": "C'est un délai légal de 2 mois pour saisir la commission de recours amiable. Il compte à partir de la réception du courrier, donc le 02/02/2027 est la date la plus prudente.",
+ "urgence": "moyenne",
+ "dates_cles": [
+  {
+   "quoi": "date limite pour contester auprès de la commission de recours amiable",
+   "date": "2027-02-02"
+  }
+ ],
+ "date_passee": null,
+ "risque": "Si tu ne fais rien, la Caf reprend les 487,32 € en baissant tes prochaines prestations. C'est écrit dans le courrier.",
+ "options": [
+  {
+   "titre": "Demander pourquoi l'APL a baissé",
+   "quand": "Si tu ne comprends pas la raison : appelle le 3230 ou écris sur caf.fr pour connaître le motif exact."
+  },
+  {
+   "titre": "Contester la dette",
+   "quand": "Si le calcul est faux (ressources, loyer ou situation mal pris en compte) : écris à la commission de recours amiable avant le 02/02/2027."
+  },
+  {
+   "titre": "Demander une remise de dette",
+   "quand": "Si le montant est juste mais que tu as peu d'argent : tu peux demander à la Caf d'annuler tout ou une partie de la dette, à tout moment."
+  },
+  {
+   "titre": "Payer en plusieurs fois",
+   "quand": "Si le montant est juste et que les retenues sont trop lourdes : demande un remboursement adapté à tes ressources."
+  }
+ ],
+ "a_verifier": [
+  "Le courrier ne donne pas la raison de la baisse de l'APL (il dit seulement « réexamen de vos droits »). Vérifie que ce changement est juste."
+ ],
+ "references": [
+  {
+   "nom": "N° de dossier",
+   "valeur": "1234567 X"
+  },
+  {
+   "nom": "Référence",
+   "valeur": "2026-IND-4821"
+  }
+ ],
+ "extraits": [
+  "Caf - Caisse d'allocations familiales",
+  "Notification de dette",
+  "N° DOSSIER : 1234567 X",
+  "Référence 2026-IND-4821",
+  "MME MOREAU INES, 12 RUE DES TANNEURS, 69001 LYON",
+  "Le 02/12/2026",
+  "Nous téléphoner : 3230 Service gratuit + prix appel",
+  "Nous écrire : Caf TSA 00000 69000 LYON",
+  "Service : PÔLE LOGEMENT",
+  "Suite au réexamen de vos droits à l'aide personnalisée au logement, vous avez perçu à tort la somme de 487,32 € pour la période de 07/2026 à 09/2026.",
+  "07/2026 : Versé 312,40 - Dû 150,96 - Indu 161,44",
+  "08/2026 : Versé 312,40 - Dû 149,80 - Indu 162,60",
+  "09/2026 : Versé 312,40 - Dû 149,12 - Indu 163,28",
+  "Total : 487,32",
+  "Cette somme sera récupérée par retenues sur vos prochaines prestations.",
+  "Vous pouvez contester cette décision auprès de la commission de recours amiable avant le 02/02/2027."
+ ],
+ "premiere_question": {
+  "question": "Ce que dit la Caf te semble-t-il juste ?",
+  "pourquoi": "Si c'est une erreur, il faut contester. Si c'est juste mais trop lourd pour toi, il faut demander une remise ou un étalement.",
+  "choix": [
+   "Oui, c'est juste",
+   "Non, il y a une erreur",
+   "Je ne sais pas pourquoi l'APL a baissé",
+   "C'est juste, mais je ne peux pas payer"
+  ]
+ },
+ "gain": {
+  "euros": null,
+  "sens": null,
+  "temps": 60,
+  "complexite": 3,
+  "phrase": "C-Plié t'aide à comprendre la dette et à écrire à la Caf pour contester ou demander une remise."
+ },
+ "radar": null,
+ "zones": [
+  {
+   "quoi": "organisme",
+   "page": 1,
+   "x": 12,
+   "y": 13
+  },
+  {
+   "quoi": "reference",
+   "page": 1,
+   "x": 15,
+   "y": 23
+  },
+  {
+   "quoi": "montant",
+   "page": 1,
+   "x": 89,
+   "y": 54
+  },
+  {
+   "quoi": "date",
+   "page": 1,
+   "x": 44,
+   "y": 64
+  }
+ ],
+ "confiance": "haute",
+ "confiance_note": null
+}

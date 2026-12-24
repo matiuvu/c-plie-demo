@@ -56,9 +56,9 @@ const redit = (p, g) => g > 0 && (String(p).replace(/\s/g, '').match(/€?\d[\d.
 function gainCard(d, R) {
   const { G, g, t } = gainOf(d); if (!g && !t) return '';
   const done = R.won; R.won = true; const dec = g % 1 ? 2 : 0, n = g ? rlEur(g, dec) : dur(t);
-  return `<div class="gn ${done ? 'done' : ''}" data-win>
+  return `<div class="gn ${done ? 'done' : ''}" data-win>${reflet}
     <div class="gn-t"><small>${g ? gainTop(G) : gui('tg')}</small><p class="gn-n ${n.length > 5 ? 'lg' : ''}" dir="ltr">${g ? `<b data-count="${g}" data-dec="${dec}">${done ? n : '0'}</b><span>€</span>` : `<b>${n}</b>`}</p><p class="gn-w">${g ? gainMot(G) : gui('time')}</p></div>
-    ${ob(g ? 'aides' : 'sablier', 112)}
+    <i data-penche>${ob(g ? 'aides' : 'sablier', 112)}</i>
     ${G.phrase && !redit(G.phrase, g) ? `<p class="gn-p" dir="auto">${esc(String(G.phrase))}</p>` : ''}
   </div>`;
 }
@@ -74,7 +74,7 @@ function revealHTML(d, L) {
       <span class="rv-n ${String(n).length > 3 || cents ? 'lg' : ''}" dir="ltr" role="img" aria-label="${g ? rlEur(g, dec) + ' €' : dur(t)}">${big}</span>
       <span class="rv-w">${g ? gainMot(G) : gui('time')}</span>
     </span>
-    <span class="rv-burst" aria-hidden="true">${Array.from({ length: 16 }, (_, k) => `<i style="--a:${k * 22.5}deg;--d:${120 + (k % 3) * 46}px"></i>`).join('')}</span>
+    <span class="rv-burst" aria-hidden="true"><u></u><u></u><u></u>${Array.from({ length: 22 }, (_, k) => `<i style="--a:${Math.round(k * 16.4)}deg;--d:${130 + (k * 37 % 5) * 30}px;--t:${(k * 53 % 9) * 22}ms"></i>`).join('')}</span>
     <span class="rv-tap">${rui('tap')}</span>
   </label>`;
 }
@@ -121,7 +121,7 @@ V.reel = () => {
     ${d.risque ? `<div class="al r"><i>${I('triangle-alert', 22, 'currentColor', 2)}</i><div><b>${ui(1)}</b><p dir="auto">${esc(sansSi(d.risque))}</p></div></div>` : ''}
     ${radarReal(d)}
     ${opts.length ? `<div class="bl"><div class="bl-h"><h2>${ui(2)}</h2></div><ol class="nu">${opts.map(o => `<li><div><b dir="auto">${esc(String(o.titre || ''))}</b>${o.quand ? `<small dir="auto">${esc(String(o.quand))}</small>` : ''}</div></li>`).join('')}</ol></div>` : ''}
-    ${R.data && locked ? `<button class="vr" data-act="regler">
+    ${R.data && locked ? `<button class="vr" data-act="regler" data-vu>
       ${lettreV(d)}
       <span class="vr-t"><b>${rui('lockT')}</b>${rui('lk').map(x => `<span>${I('check', 18, 'currentColor', 2.6)}${x}</span>`).join('')}</span></button>` : ''}
     ${keepCard(R)}

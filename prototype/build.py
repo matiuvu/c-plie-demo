@@ -180,7 +180,7 @@ def serre(code, sorte):
 
 # ---------- Le code ----------
 GID = lire('google-id.txt').strip()  # identifiant public Google (connexion), pas un secret
-OBJV, DEMOV, ARRV = empreinte('assets/o/*.webp', 'assets/o/g/*.webp'), empreinte('demo/*.webp', 'demo/*.json'), empreinte('assets/arrivee.*', 'assets/lettre.webp')
+OBJV, DEMOV, ARRV = empreinte('assets/o/*.webp', 'assets/o/g/*.webp'), empreinte('demo/*.webp', 'demo/*.json'), empreinte('assets/lettre.webp')
 js = '\n'.join(f.read_text() for f in sorted((SRC / 'js').glob('*.js')))
 js = js.replace('/*COMMUN*/', lire('commun.js'))
 icons = {k: v for k, v in json.loads(lire('icons.json')).items() if re.search(r"['\"`]" + re.escape(k) + r"['\"`]", js)}
@@ -216,7 +216,7 @@ page = re.sub(r'<!--.*?-->\n?', '', page, flags=re.S)
 (ROOT / 'index.html').write_text(page)
 
 # ---------- Ouverture instantanée et hors ligne ----------
-coeur = ['./', CSS, JS, 'manifest.webmanifest', 'assets/fonts/figtree.woff2', 'assets/syne-800.woff2', 'assets/favicon.svg']
+coeur = ['./', CSS, JS, 'manifest.webmanifest', 'assets/fonts/figtree.woff2', 'assets/fonts/titre.woff2', 'assets/syne-800.woff2', 'assets/favicon.svg']
 images = [f'assets/o/{f.name}?v={OBJV}' for f in sorted((ASSETS / 'o').glob('*.webp'))] + [f'demo/{f.name}?v={DEMOV}' for f in sorted((ROOT / 'demo').glob('carte-*.webp'))]
 sw = lire('sw.js').replace('__COEUR__', json.dumps(coeur)).replace('__IMAGES__', json.dumps(images)).replace('__IMGV__', h8(OBJV + DEMOV))
 sw = sw.replace('__VERSION__', h8(page + sw))

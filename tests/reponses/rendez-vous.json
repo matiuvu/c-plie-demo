@@ -1,0 +1,120 @@
+{
+ "courrier": true,
+ "organisme": "Agence Emploi Arvel – Service accompagnement (Lyon)",
+ "type": "convocation à un entretien",
+ "titre": "Rendez-vous du 9 décembre déjà passé",
+ "en_clair": "Attention : le rendez-vous du mercredi 9 décembre 2026 à 10 h 00 est déjà passé, et la date pour envoyer tes justificatifs (4 décembre 2026) aussi. L'agence te convoquait à un entretien de suivi à Lyon et voulait tes justificatifs de recherche d'emploi avant. Si tu n'es pas allée au rendez-vous sans raison valable, ton dossier peut être suspendu : contacte l'agence vite.",
+ "sens": "info",
+ "montant": null,
+ "date_limite": null,
+ "date_note": "Les deux dates du courrier (4 et 9 décembre 2026) sont passées. Il n'y a plus de date à respecter, mais il faut agir vite pour éviter la suspension du dossier.",
+ "urgence": "haute",
+ "dates_cles": [
+  {
+   "quoi": "Date limite pour envoyer les justificatifs de recherche d'emploi",
+   "date": "2026-12-04"
+  },
+  {
+   "quoi": "Entretien de suivi à l'agence (10 h 00)",
+   "date": "2026-12-09"
+  }
+ ],
+ "date_passee": "Le rendez-vous du 9 décembre 2026 et la date limite du 4 décembre 2026 sont déjà passés. Si tu n'y es pas allée, l'agence peut suspendre ton dossier : il faut expliquer ton absence et demander un nouveau rendez-vous dès maintenant.",
+ "risque": "Le courrier dit : en cas d'absence non justifiée, ton dossier pourra être suspendu.",
+ "options": [
+  {
+   "titre": "Contacter l'agence tout de suite",
+   "quand": "Si tu n'es pas allée au rendez-vous ou si tu ne sais pas où en est ton dossier : écris à accompagnement@arvel.example pour savoir si ton dossier est suspendu."
+  },
+  {
+   "titre": "Justifier ton absence et demander un nouveau rendez-vous",
+   "quand": "Si tu avais une raison (maladie, courrier reçu en retard, déménagement…) : envoie un justificatif et demande un nouveau rendez-vous."
+  },
+  {
+   "titre": "Envoyer quand même tes justificatifs",
+   "quand": "Si tu ne les as pas encore envoyés : envoie-les maintenant à pieces@arvel.example, même en retard, pour montrer ta bonne foi."
+  },
+  {
+   "titre": "Demander une copie de ton dossier",
+   "quand": "Si ton dossier a été suspendu et que tu veux voir ce qui est écrit : écris au service administratif, 5 place Bellecour, 69002 Lyon."
+  }
+ ],
+ "a_verifier": [
+  "Tu habites à Toulouse, mais le rendez-vous a lieu à Lyon. Vérifie que l'agence a ta bonne adresse et que c'est bien l'agence qui doit suivre ton dossier."
+ ],
+ "references": [
+  {
+   "nom": "Identifiant",
+   "valeur": "ARV-778201"
+  }
+ ],
+ "extraits": [
+  "AGENCE EMPLOI ARVEL",
+  "Service accompagnement",
+  "12 rue des Lilas, 69003 Lyon",
+  "accompagnement@arvel.example",
+  "Madame Inès MOREAU",
+  "8 allée des Tilleuls",
+  "31000 Toulouse",
+  "Lyon, le 20 novembre 2026",
+  "Identifiant : ARV-778201",
+  "Objet : CONVOCATION À UN ENTRETIEN DE SITUATION",
+  "Vous êtes convoquée à un entretien de suivi de votre situation le mercredi 9 décembre 2026 à 10 h 00, à l'agence, 12 rue des Lilas, 69003 Lyon.",
+  "Avant cet entretien, merci d'envoyer vos justificatifs de recherche d'emploi au service Pièces avant le 4 décembre 2026, par e-mail à pieces@arvel.example.",
+  "En cas d'absence non justifiée, votre dossier pourra être suspendu.",
+  "Pour obtenir une copie de votre dossier, écrivez au service administratif, 5 place Bellecour, 69002 Lyon.",
+  "Claire Garnier, conseillère"
+ ],
+ "premiere_question": {
+  "question": "Es-tu allée au rendez-vous du 9 décembre 2026 ?",
+  "pourquoi": "Si tu y es allée, il n'y a rien à faire. Sinon, il faut justifier ton absence et demander un nouveau rendez-vous.",
+  "choix": [
+   "Oui, j'y suis allée",
+   "Non, je n'y suis pas allée",
+   "J'avais prévenu l'agence",
+   "J'ai reçu le courrier trop tard"
+  ]
+ },
+ "gain": {
+  "euros": null,
+  "sens": null,
+  "temps": 30,
+  "complexite": 2,
+  "phrase": "C-Plié t'aide à écrire vite à l'agence pour justifier ton absence et éviter la suspension de ton dossier."
+ },
+ "radar": null,
+ "zones": [
+  {
+   "quoi": "organisme",
+   "page": 1,
+   "x": 23,
+   "y": 5
+  },
+  {
+   "quoi": "reference",
+   "page": 1,
+   "x": 18,
+   "y": 26
+  },
+  {
+   "quoi": "date",
+   "page": 1,
+   "x": 56,
+   "y": 35
+  },
+  {
+   "quoi": "date",
+   "page": 1,
+   "x": 68,
+   "y": 40
+  },
+  {
+   "quoi": "danger",
+   "page": 1,
+   "x": 45,
+   "y": 43
+  }
+ ],
+ "confiance": "haute",
+ "confiance_note": null
+}
