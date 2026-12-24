@@ -93,9 +93,10 @@ function toast(msg, ok = true) {
   const d = Math.max(2400, Math.min(5200, 900 + String(msg).length * 55)); setTimeout(() => t.classList.add('bye'), d); setTimeout(() => t.remove(), d + 260);
 }
 let sheetT;
+const shTop = () => `<div class="sh-p"><button class="ib plein sh-x" data-act="close" aria-label="Fermer">${I('x', 20, 'currentColor', 2.2)}</button></div>`; // la poignée et la croix, toujours en haut
 function sheet(html, cls = '') {
   clearTimeout(sheetT); const was = SH.classList.contains('open');
-  SH.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet-card ${cls}" role="dialog" aria-modal="true"><i class="sh-p" aria-hidden="true"></i>${html}</div>`; finTxt(SH);
+  SH.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet-card ${cls}" role="dialog" aria-modal="true">${shTop()}${html}</div>`; finTxt(SH);
   SH.classList.add('open'); if (!was) marche(); photoIn(SH); tire(SH.lastElementChild);
 }
 function closeSheet() { if (!SH.classList.contains('open')) return; SH.classList.remove('open'); clearTimeout(sheetT); sheetT = setTimeout(() => { SH.innerHTML = ''; }, 300); }
@@ -212,7 +213,6 @@ app.addEventListener('click', e => {
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
     case 'langpick': { // langue du téléphone d'abord, puis la langue choisie et le français ; recherche sans accents
       const cur = S.real && S.real.lang, ph = phoneLang(), top = [...new Set([ph, cur, 'fr'].filter(Boolean))], T = RUI.fr;
-      const nrm = x => String(x).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
       const row = l => `<button class="so" role="radio" aria-checked="${l[0] === cur}" data-act="reallang" data-l="${l[0]}" data-n="${esc(nrm(l[1] + ' ' + l[2] + ' ' + l[0]))}"><span class="fl">${FLAG[l[0]]}</span><span><b dir="auto">${l[1]}</b><small>${l[0] === ph && ph !== 'fr' ? T.phone : l[2]}</small></span><i class="rdo ${l[0] === cur ? 'on' : ''}"></i></button>`;
       sheet(`<h3>${T.langT}</h3><p>${T.langP}</p><label class="srch">${I('search', 21, 'currentColor', 2.2)}<input type="search" placeholder="${T.find}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${T.find}"></label>
         <div class="sh-l lg" role="radiogroup">${top.map(c => row(langOf(c))).join('')}<hr>${LANGS.filter(l => !top.includes(l[0])).map(row).join('')}</div><p class="none" hidden>${T.none}</p>`, 'hi');
@@ -234,7 +234,7 @@ app.addEventListener('click', e => {
     case 'share-gain': return shareGain(ds.v);
     case 'importdemo': closeSheet(); return startDemoReal();
     case 'paywall': S.after = 'stay'; return (sheet(paywall(), 'pw'), pwQuick());
-    case 'plan': { S.plan = ds.p; const c = SH.querySelector('.sheet-card'); if (c) c.innerHTML = '<i class="sh-p" aria-hidden="true"></i>' + paywall(); return pwQuick(); }
+    case 'plan': { S.plan = ds.p; const c = SH.querySelector('.sheet-card'); if (c) c.innerHTML = shTop() + paywall(); return pwQuick(); }
     case 'paycancel': payDrop(); return closeSheet();
     case 'payconfirm': return payConfirm(b);
     case 'subscribe': { const how = pwHow(); if (!realPay()) return cvUnlocked(how);

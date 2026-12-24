@@ -43,10 +43,10 @@ const FLAG = { fr: '🇫🇷', ar: '<b class="fl-ar">ع</b>', en: '🇬🇧', es
 const langOf = c => LANGS.find(l => l[0] === c) || LANGS[0];
 const phoneLang = () => { const c = (navigator.language || 'fr').toLowerCase().replace(/^fa-af.*/, 'prs').split('-')[0]; return LANGS.some(l => l[0] === c) ? c : 'fr'; };
 const UI = { // petits textes de l'écran résultat, traduits ; le reste vient de l'IA dans la langue choisie
-  fr: ['En clair', 'Si tu ne fais rien', 'Ce que tu peux faire', 'À vérifier', 'Références', 'Tu dois payer', 'Tu vas recevoir', 'Montant', 'Date limite', 'Scanner un autre courrier'],
-  en: ['In plain words', 'If you do nothing', 'What you can do', 'To check', 'References', 'You must pay', 'You will receive', 'Amount', 'Deadline', 'Scan another letter'],
-  ar: ['بكلمات بسيطة', 'إذا لم تفعل شيئًا', 'ما يمكنك فعله', 'للتحقق', 'المراجع', 'عليك أن تدفع', 'ستتلقى', 'المبلغ', 'آخر أجل', 'مسح رسالة أخرى'],
-  es: ['En claro', 'Si no haces nada', 'Lo que puedes hacer', 'A verificar', 'Referencias', 'Debes pagar', 'Vas a recibir', 'Importe', 'Fecha límite', 'Escanear otra carta']
+  fr: ['En clair', 'Si tu ne fais rien', 'Ce que tu peux faire', 'À vérifier', 'Références', 'On te réclame', 'Tu vas recevoir', 'Montant', 'Date limite', 'Scanner un autre courrier'],
+  en: ['In plain words', 'If you do nothing', 'What you can do', 'To check', 'References', 'They ask you for', 'You will receive', 'Amount', 'Deadline', 'Scan another letter'],
+  ar: ['بكلمات بسيطة', 'إذا لم تفعل شيئًا', 'ما يمكنك فعله', 'للتحقق', 'المراجع', 'المبلغ المطلوب منك', 'ستتلقى', 'المبلغ', 'آخر أجل', 'مسح رسالة أخرى'],
+  es: ['En claro', 'Si no haces nada', 'Lo que puedes hacer', 'A verificar', 'Referencias', 'Te reclaman', 'Vas a recibir', 'Importe', 'Fecha límite', 'Escanear otra carta']
 };
 const ui = (i) => (UI[S.real && S.real.lang] || UI.fr)[i];
 /* Les autres langues sont dans un fichier à part, chargé seulement si on en a besoin (rien à télécharger en français) */

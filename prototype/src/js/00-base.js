@@ -9,9 +9,13 @@ const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août'
 const MOIS_L = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 const fmtE = n => n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + '\u00a0€';
+const nrm = x => String(x).toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''); // sans majuscule ni accent, pour comparer
 const fmtS = d => `${d.getDate() === 1 ? '1er' : d.getDate()}\u00a0${MOIS[d.getMonth()]}`; // « 2 janv. »
 const NOW0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
-const nbsp = t => String(t).replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d)\s€/g, '$1\u00a0€'); // un montant ne se coupe jamais en deux lignes
+const nbsp = t => String(t).replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d)\s€/g, '$1\u00a0€') // un montant ne se coupe jamais en deux lignes, « semble-t-elle » et « e-mail » non plus
+  .replace(/(\p{L})-(?=(?:t-)?(?:tu|ils?|elles?|on|nous|vous|les?|la|lui|leur|moi|toi|y|en|ce|ci|là|mails?)(?!\p{L}))/giu, '$1\u2011');
+const sous = t => nbsp(t).replace(/(\d)[,.]00(?=\s*€)/g, '$1'); // « 289,00 € » se lit « 289 € »
+const maj = t => String(t || '').trim().replace(/^./, c => c.toUpperCase());
 
 /* ---------- Mémoire du téléphone ---------- */
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
@@ -26,6 +30,7 @@ const btn = (at, ic, t, cls = '') => `<button class="btn ${cls}" ${at}>${ic ? I(
 /* une question, une valeur : [libellé, valeur déjà échappée, précision, couleur] */
 const kvs = F => F.length ? `<div class="kvs">${F.map(([k, v, q, c]) => `<div class="kv ${v.length > 17 ? 'col' : ''} ${c || ''}"><span><b>${k}</b>${q ? `<small dir="auto">${esc(String(q))}</small>` : ''}</span><strong dir="auto">${v}</strong></div>`).join('')}</div>` : '';
 const sw = (on, at, label) => `<button role="switch" aria-checked="${!!on}" aria-label="${label}" class="itr ${on ? 'on' : ''}" ${at}><i>${I('check', 14, 'currentColor', 3)}</i></button>`;
+const pli = (t, n, h) => `<details class="dt"><summary><b>${t}</b>${n ? `<small>${n}</small>` : ''}${I('chevron-down', 22, 'currentColor', 1.8)}</summary>${h}</details>`; // un détail replié, à mettre dans .bl.dts
 const vide = (o, t, p, b = '') => `<div class="vide">${ob(o, 148)}<b>${t}</b><p>${p}</p>${b}</div>`;
 
 /* ---------- Barre du bas ---------- */

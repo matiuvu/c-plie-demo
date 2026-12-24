@@ -28,10 +28,10 @@ function calHTML() {
   const cell = d => { const D = new Date(y, m, d), ev = all.filter(e => +e.date === +D), c = ev.some(e => e.c === 'r') ? 'r' : ev.length ? 'v' : '';
     return `<button class="cj ${+D === +T0 ? 'auj' : ''} ${D < T0 ? 'pas' : ''} ${c ? 'ev ' + c : ''} ${S.selDay === d ? 'sel' : ''}" data-day="${d}" aria-label="${d} ${MOIS_L[m]}${ev.length ? `, ${ev.length} échéance${ev.length > 1 ? 's' : ''}` : ''}"><b>${d}</b></button>`; };
   const inM = all.filter(e => e.date.getFullYear() === y && e.date.getMonth() === m && (!S.selDay || e.date.getDate() === S.selDay)).sort((a, b) => a.date - b.date);
-  return `<div class="cal"><div class="cal-h"><h3>${MOIS_L[m]} <span>${y}</span></h3><button class="ib plein" data-cal="-1" aria-label="Mois précédent">${I('chevron-left', 22, 'currentColor', 2)}</button><button class="ib plein" data-cal="1" aria-label="Mois suivant">${I('chevron-right', 22, 'currentColor', 2)}</button></div>
+  return `<div class="cal"><div class="cal-h"><button class="ib" data-cal="-1" aria-label="Mois précédent">${I('chevron-left', 24, 'currentColor', 2)}</button><h3>${MOIS_L[m]} <span>${y}</span></h3><button class="ib" data-cal="1" aria-label="Mois suivant">${I('chevron-right', 24, 'currentColor', 2)}</button></div>
     <div class="cal-g">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<i>${x}</i>`).join('')}${'<span></span>'.repeat(start)}${Array.from({ length: nd }, (_, k) => cell(k + 1)).join('')}</div>
-    <div class="cal-l">${inM.length ? inM.map(e => ligne(e.x, { date: 1 })).join('') : `<p>${S.selDay ? `Rien le ${S.selDay} ${MOIS_L[m].toLowerCase()}.` : `Aucune date en ${MOIS_L[m].toLowerCase()}.`}</p>`}</div>
-    <div class="rg cal-r">${I('bell', 24, 'currentColor', 1.8)}<span><b>Me prévenir</b><small>7 jours avant chaque date</small></span>${sw(S.reminders, 'data-act="remind"', 'Me prévenir')}</div></div>`;
+    <div class="cal-l">${inM.length ? inM.map(e => ligne(e.x, { date: e.date })).join('') : `<p>${S.selDay ? `Rien le ${S.selDay} ${MOIS_L[m].toLowerCase()}.` : `Aucune date en ${MOIS_L[m].toLowerCase()}.`}</p>`}</div>
+    <div class="rg cal-r">${I('bell', 24, 'currentColor', 1.8)}<span><b>Me prévenir</b><small>Dans l'appli, 7 jours avant</small></span>${sw(S.reminders, 'data-act="remind"', 'Me prévenir')}</div></div>`;
 }
 const calSheet = () => { const c = document.querySelector('#sheet.open .cal'); if (c) c.outerHTML = calHTML(); else sheet(calHTML()); };
 
@@ -45,9 +45,9 @@ V.calendrier = () => {
     <header class="ho"><h1>À faire</h1><button class="ib" data-act="calopen" aria-label="Calendrier">${I('calendar-days', 25, 'currentColor', 1.8)}</button></header>
     <div class="pad">
       ${un ? carteUne(un) : dosAll().length ? vide('pile', wait.length ? 'Rien à faire' : 'Tout est plié', wait.length ? 'On attend leur réponse. Je te préviens si rien n\'arrive.' : 'Un nouveau courrier ? Prends-le en photo.', btn('data-go="scan"', 'camera', 'Scanner un courrier')) : vide('calendrier', 'Rien à faire pour l\'instant', 'Scanne un courrier : sa date limite et la prochaine étape viendront ici.', btn('data-go="scan"', 'camera', 'Scanner un courrier'))}
-      ${gr('À relancer', rel)}${gr('Ce mois-ci', near, { date: 1, gli: 1 })}${gr(near.length || un ? 'Plus tard' : 'Sans urgence', later, { date: 1, gli: 1 })}
-      ${items.length ? `<p class="note">${I('hand', 20, 'currentColor', 1.8)}<span>Glisse un courrier vers la droite quand il est réglé.</span></p>` : ''}
-      ${gr('On attend leur réponse', wait)}${gr('C\'est plié', done)}
+      ${gr('À relancer', rel)}${gr('Bientôt', near, { date: 1, gli: 1 })}${gr(near.length || un ? 'Plus tard' : 'Sans urgence', later, { date: 1, gli: 1 })}
+      ${items.length ? `<p class="note">${I('hand', 20, 'currentColor', 1.8)}<span>Déjà réglé ? Glisse-le vers la droite.</span></p>` : ''}
+      ${gr('On attend leur réponse', wait)}${gr('C\'est plié', done, { nu: 1 })}
       ${dosAll().length ? '' : `<div class="se"><h2>Pour essayer</h2></div>${exemples()}`}
     </div>
   </div>
@@ -56,7 +56,7 @@ V.calendrier = () => {
 };
 V.historique = () => {
   const L = dosSort(dosHeads()), ex = exAll(), k = x => catX(x), cats = CATS.filter(c => L.some(x => k(x) === c[0])), f = cats.some(c => c[0] === S.cat) ? S.cat : null, M = f ? L.filter(x => k(x) === f) : L;
-  const todo = M.filter(x => x.st !== 'done'), wait = M.filter(affWait), ok = M.filter(x => x.st === 'done' && !affWait(x)), gr = (t, A) => A.length ? `<div class="pg-g"><div class="se"><h2>${t}</h2><small>${A.length}</small></div>${lignes(A, { q: 1 })}</div>` : '';
+  const todo = M.filter(x => x.st !== 'done'), wait = M.filter(affWait), ok = M.filter(x => x.st === 'done' && !affWait(x)), gr = (t, A, nu) => A.length ? `<div class="pg-g"><div class="se"><h2>${t}</h2><small>${A.length}</small></div>${lignes(A, { q: 1, nu })}</div>` : '';
   const cat = (c, t) => `<button class="ct ${f === c ? 'on' : ''}" data-cat="${c || ''}" aria-pressed="${f === c}">${t}</button>`;
   return `
 <section class="screen acc-hist">
@@ -65,7 +65,7 @@ V.historique = () => {
     ${L.length ? `<div class="pad"><label class="srch">${I('search', 21, 'currentColor', 2.2)}<input type="search" data-q0 placeholder="Chercher un courrier" aria-label="Chercher un courrier" autocomplete="off" enterkeyhint="search"></label></div>
     ${cats.length > 1 ? `<div class="cts">${cat(null, 'Tous')}${cats.map(c => cat(c[0], c[1])).join('')}</div>` : ''}` : ''}
     <div class="pad">
-      ${L.length ? `${gr('À traiter', todo)}${gr('On attend leur réponse', wait)}${gr('Réglés', ok)}<p class="none" hidden>Aucun courrier ne correspond.</p>`
+      ${L.length ? `${gr('À traiter', todo)}${gr('On attend leur réponse', wait)}${gr('C\'est plié', ok, 1)}<p class="none" hidden>Aucun courrier ne correspond.</p>`
       : vide('dossier', 'Tous tes papiers, rangés', 'Chaque courrier scanné se range ici tout seul : impôts, loyer, banque, santé…', btn('data-go="scan"', 'camera', 'Scanner un courrier'))}
       ${ex.length && !f ? `<div class="pg-g"><div class="se"><h2>Exemples essayés</h2></div>${lignes(ex, { q: 1 })}</div>` : ''}
       ${L.length ? `<p class="leg">Gardés sur ton téléphone seulement. <button class="lk pt0" data-dosact="clearask">Tout effacer</button></p>` : ex.length ? '' : `<div class="se"><h2>Pour essayer</h2></div>${exemples()}`}

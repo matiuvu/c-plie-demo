@@ -1,9 +1,11 @@
 /* Le résultat de l'analyse */
 .re-h{display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:center;margin-top:2px;padding:0 4px}
 .re-h small{display:block;font-size:15px;line-height:20px;font-weight:600;color:var(--ink2)}
-.re-h h1{margin-top:3px;font-size:26px;line-height:31px;font-weight:700;letter-spacing:-.03em;text-wrap:pretty}
+.re-h h1{margin-top:3px;font-size:26px;line-height:32px;font-weight:700;letter-spacing:-.03em;text-wrap:pretty}
 .re-h .o3{margin-right:-8px}
 .re-s{display:flex;align-items:center;gap:10px;margin:10px 0 16px;padding:0 4px;font-size:15px;line-height:20px;color:var(--ink2)}
+.re-s>em,.re-s>span{white-space:nowrap}
+@media (max-width:374px){.re-s .say{width:44px;height:44px;margin-block:-3px;padding:0;justify-content:center;border-radius:50%}.re-s .say>span{display:none}}
 .re-s em+span::before{content:'·';margin-right:10px}
 .say{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:19px;background:var(--card);font-size:14.5px;font-weight:600;transition:background-color .15s,transform .2s var(--eo)}
 .say:active{background:var(--fill2);transform:scale(.96)}
@@ -59,11 +61,13 @@
 .dt summary small{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--fill);font-size:13px;line-height:24px;font-weight:600;text-align:center;color:var(--ink2)}
 .dt summary svg{margin-inline-start:auto;color:var(--ink2);transition:transform .25s var(--eo)}
 .dt[open] summary svg{transform:rotate(180deg)}
+.dt .tx{padding-bottom:20px;font-size:16px;line-height:25px;color:var(--ink2)}
+.dt .rf .lk{justify-self:start;margin:0}
 .lang{display:flex;align-items:center;gap:6px;height:38px;padding:0 10px 0 12px;border-radius:19px;background:var(--card)}
 .lang:active{background:var(--fill2)}
 .lang .fl,.so .fl{display:block;font-size:20px;line-height:1}
+.fl-ar{font:800 16px/20px system-ui,sans-serif;color:var(--ok)}
 .lang .fl svg,.so .fl svg{width:24px;height:auto;border-radius:3px}
-.re .tb{grid-template-columns:44px 1fr auto}
 .re .leg{margin-top:20px}
 
 /* la révélation, juste après le scanner : le montant plein écran, puis le rideau se lève */
@@ -79,11 +83,13 @@
 .rv-n{display:flex;align-items:baseline;gap:8px;margin-top:2px;font-weight:750;letter-spacing:-.055em;animation:rvPop .55s cubic-bezier(.3,1.6,.5,1) 1.85s}
 .rv-n b{font-size:104px;line-height:112px;font-weight:750}
 .rv-n span{font-size:56px;font-weight:700}
-.rv-n.lg b{font-size:82px;line-height:92px}.rv-n.lg b+b{font-size:44px}.rv-n.lg span{font-size:44px}
+.rv-n.lg b{font-size:82px;line-height:92px}.rv-n.lg b+b{margin-left:-8px;font-size:44px}.rv-n.lg span{font-size:44px}
 .rv-n .rv-t{font-size:66px;line-height:78px}
 .rv-c{--rvn:0;counter-reset:rvn var(--rvn);animation:rvCount 1.5s cubic-bezier(.16,1,.3,1) .35s forwards}
 .rv-c::before{content:counter(rvn)}
 @keyframes rvCount{to{--rvn:var(--to)}}
+@counter-style trois{system:extends decimal;pad:3 "0"}
+@supports (width:round(down,1px,1px)){.rv-m{counter-reset:rvk round(down,var(--rvn)/1000,1) rvr mod(var(--rvn),1000)}.rv-m::before{content:counter(rvk) "\a0" counter(rvr,trois)}}
 @keyframes rvPop{40%{transform:scale(1.07)}}
 .rv-w{margin-top:6px;max-width:300px;font-size:21px;line-height:28px;font-weight:600;letter-spacing:-.012em;text-wrap:balance;animation:efMo .5s var(--eo) 1.5s both}
 .rv-tap{position:absolute;left:0;right:0;bottom:calc(34px + var(--sb));text-align:center;font-size:15px;color:rgba(255,255,255,.66);animation:efFo .5s ease-out 2.1s both}

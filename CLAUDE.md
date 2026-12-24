@@ -74,11 +74,11 @@ Règle du fondateur : « juste un design pro qui fait pas IA ». S'inspirer du n
 - Les objets 3D (`ob('voiture', 64)`) sont posés directement sur le blanc, jamais dans un carré de couleur. Un courrier = l'objet de son thème, jamais une initiale.
 - Une phrase, une action. Noms d'organismes courts (`orgCourt`), titres jamais coupés par « … » (`net`). Rien en double sur un même écran.
 - Un nouvel écran réutilise `css/10-elements.css`, il n'invente pas d'élément.
-- **Validé, ne pas changer** : l'animation du scanner (détails un par un avec le surligneur), « C'est plié », la lettre A4 réaliste, le bouton métallisé et ses mots « clé en main », le bonjour et le bloc « Scanner un courrier » de l'accueil.
+- **Validé, ne pas changer** : l'animation du scanner (détails un par un avec le surligneur), « C'est plié » (le papier se plie en enveloppe, `css/54-plie.css`), la lettre A4 réaliste, le bouton métallisé et ses mots « clé en main », le bonjour et le bloc « Scanner un courrier » de l'accueil.
 
 ### Vitesse (à garder)
 
-- Mesuré sur un téléphone 6 fois plus lent que ce serveur : ouverture 0,5 s (contre 1 à 2 s avant), 60 images par seconde en faisant défiler, aucune animation qui tourne au repos.
+- Mesuré sur un téléphone 6 fois plus lent que ce serveur : ouverture 1 s (contre 2 s avant), téléphone bloqué 0,5 s à l'ouverture (contre 2,5 s), 60 images par seconde en faisant défiler (contre 18 à 30), aucune animation qui tourne au repos.
 - L'appli s'ouvre depuis le téléphone (`sw.js`) puis se met à jour seule en arrière-plan (`js/95-depart.js`). Le nom des fichiers change avec leur contenu.
 - Stripe pèse 4,5 Mo : il ne se charge **jamais** à l'ouverture, seulement au scan, sur un courrier à traiter ou à l'offre (`walSoon`, `payWarm`).
 - Animer seulement `transform` et `opacity`. Pas de `filter: blur`, pas d'animation infinie.
@@ -106,20 +106,21 @@ Règle du fondateur : « juste un design pro qui fait pas IA ». S'inspirer du n
 - Moteur et paiements : worker Cloudflare `c-plie` (`moteur/worker.js`, généré). Déploiement par l'API Cloudflare (multipart, `keep_bindings`).
 - **Statistiques** : page `/tableau` (source `prototype/src/tableau.html`, générée par `build.py`), compteurs dans la classe `Stats` du worker (`/hit`, `/stats`). `keep_bindings` doit contenir `secret_text`, `plain_text` **et `durable_object_namespace`**. Clé `STATS_KEY` dans Cloudflare, jamais dans le dépôt. Aucun identifiant de visiteur ni contenu de courrier. Liens suivis : `/v/<nom>` (redirigés par `moteur/site.js`).
 - **Analyse rapide** (23 déc. 2026) : avec `v: 2`, le worker lance deux lectures en même temps (`fastPrompt` = comprendre, diffusé en direct ; `readPrompt` = recopier) réunies par `mergeRead`. L'animation du scanner démarre dès les trouvailles (`R.part`). `realPrompt` reste le chemin de secours. Mesuré : 9 à 23 s côté moteur contre 16 à 45 s. Le mode rapide payant de l'API est refusé par quota sur ce compte et coûte le double.
-- **Suivi des affaires** : `affKey/affOf/dosHeads` (`30-memoire.js`), `affNow/affHist` (`32-fiche.js`). Une affaire = les courriers qui partagent `aff`. L'IA reçoit un résumé des 12 dernières affaires (`affList`) et répond `suite` ; la personne peut séparer ou relier à la main. Tout est gardé sur le téléphone : si ce qui est gardé ou envoyé change, mettre à jour `confidentialite.html`.
+- **Suivi des affaires** : `affKey/affOf/dosHeads` (`30-memoire.js`), `affNow/suivi/affParti` (`32-fiche.js`). Une affaire = les courriers qui partagent `aff`. L'IA reçoit un résumé des 12 dernières affaires (`affList`) et répond `suite` ; la personne peut séparer ou relier à la main. Tout est gardé sur le téléphone : si ce qui est gardé ou envoyé change, mettre à jour `confidentialite.html`. La fiche montre l'avancée comme le suivi d'un colis (Lu, Réponse, Envoi, Plié) : `affNow(x)` donne l'étape, la phrase et le bouton ; l'accueil et la fiche s'en servent, pour ne jamais dire deux choses différentes. `affParti` est le seul endroit où une réponse devient « partie ».
 - **Réponse gardée** : `REP_K` (`cplie-rep`), `repSave/openAnswer/ansState` dans `30-memoire.js` : analyse + questions + solution + lettre modifiée, 60 courriers au plus (photo : voir plus bas). « Réponse prête », la carte « Maintenant » et le bouton de la fiche ouvrent la réponse. Un courrier payé ne se repaie pas.
 - **Animation du scanner** : les cases du bas restent vides et se remplissent une par une avec le surligneur (`land` dans `rxFind`). Ne pas les remplir à l'avance (demande de l'utilisateur).
 - **Surligneur exact** (vrais courriers) : `textBlocks` découpe la page redressée en morceaux de lignes, `blockSheets` les numérote sur une planche, la route `/lignes` du worker les fait recopier (petit modèle rapide, ~2 s, en fond), `lnFind/lnBox` posent le surligneur sur les mots de `zones[].texte`. En cas d'échec : `rxSnap` (position estimée). Mesuré sur 4 photos fictives de travers, 2 passages : 30 bien placés sur 32, contre 23 à 26 avant.
 - **Photos gardées** : seulement si la personne dit oui (`cplie-garde`, carte sur le résultat ou Profil), dans IndexedDB `cplie-docs` (`docKeep/docPages/docSheet`). Papier perdu : `openNoDoc` repart de la fiche.
 - **Exemples essayés** : une fiche chacun dans `EX_K` (`cplie-ex`, id `ex-<nom>`), jamais comptés dans les gains ni envoyés à l'IA.
 - **Verrou du paiement** : `entitled()` dans le worker. La route `step` (questions, solution) exige une preuve envoyée dans `pay` : `pid` (courrier payé, `pi_`/`cs_`, 30 appels au plus), `cus` (abonnement actif) ou `t` (compte abonné ou administrateur). Sinon `402 unpaid` et l'appli rouvre l'offre. Les courriers payés non utilisés sont dans `cplie-pids`.
-- **Relance** (23 déc. 2026) : `relInfo/relSol/openRelance/relCard/relDue` dans `30-memoire.js`. Après l'envoi : `x.sentAt`, `x.wait` (champ `silence` de la solution : jours, action `relancer`/`recours`/`rien`, conseil), `x.rel` (relances parties). 1re relance écrite sur le téléphone (gratuite, sans ajout juridique) avec la copie exacte de la lettre (`rep.envoi`). Ensuite : l'IA prépare l'étape d'après. Le dossier de relance est rangé dans `rep.rel`, la réponse d'origine n'est jamais remplacée. Pas de notification : seulement l'appli et l'agenda (`relAgenda`).
+- **Relance** (23 déc. 2026) : `relInfo/relSol/openRelance/relDue` dans `30-memoire.js`. Après l'envoi : `x.sentAt`, `x.wait` (champ `silence` de la solution : jours, action `relancer`/`recours`/`rien`, conseil), `x.rel` (relances parties). 1re relance écrite sur le téléphone (gratuite, sans ajout juridique) avec la copie exacte de la lettre (`rep.envoi`). Ensuite : l'IA prépare l'étape d'après. Le dossier de relance est rangé dans `rep.rel`, la réponse d'origine n'est jamais remplacée. Pas de notification : seulement l'appli et l'agenda (`relAgenda`).
 - **Budget IA** : chaque appel est chiffré (table `cost`), plafond par jour réglable dans `/tableau` (5 $ par défaut). Au-delà, l'analyse gratuite répond `busy` ; ce qui est payé continue. 60 analyses par jour et par connexion (empreinte brouillée, effacée). Changer `PRICE` si le modèle change.
 - **Comptes** : connexion Google (route `/auth` du worker, tables `user`/`ses` dans la classe `Stats`, instance `comptes`). Identifiant public Google dans `prototype/src/google-id.txt` (vide = comptes masqués) ET dans la variable Cloudflare `GOOGLE_ID`. L'e-mail administrateur est le secret Cloudflare `ADMIN_EMAIL` : **ne jamais l'écrire dans le dépôt** (public). Dès la première connexion de l'administrateur, l'ancien lien privé `STATS_KEY` est refusé.
 
 ## Priorité immédiate
 
-Voir `notes/FEUILLE-DE-ROUTE.md`. En bref :
+Le site est en ligne et la refonte « Papier et violet » est faite (24 déc. 2026). La suite est dans `notes/FEUILLE-DE-ROUTE.md`, « Où on en est ». En bref :
 
-1. Mettre le site en ligne et lui donner le lien.
-2. Logo choisi et intégré (« Ruban lumière » + nom en Syne dégradé). Prochaine étape : finitions du prototype (étape 2 de la feuille de route).
+1. Recueillir son avis sur la refonte, écran par écran.
+2. Avant de vendre : relecture juridique par son père, contact de l'éditeur, nom de domaine.
+3. Lancement TikTok.

@@ -17,8 +17,8 @@
 
 /* calendrier */
 .cal{margin-top:2px}
-.cal-h{display:flex;align-items:center;gap:8px}
-.cal-h h3{flex:1}
+.cal-h{display:flex;align-items:center;margin:-8px 0 0 -12px}
+.cal-h h3{width:176px;padding:0;text-align:center;white-space:nowrap}
 .cal-h h3 span{color:var(--ink3);font-weight:500}
 .cal-g{display:grid;grid-template-columns:repeat(7,1fr);margin:16px -6px 0;justify-items:center}
 .cal-g>i{height:28px;font-size:13px;line-height:28px;font-weight:600;color:var(--ink3)}

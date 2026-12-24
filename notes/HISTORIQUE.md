@@ -411,3 +411,14 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Higgsfield non utilisé : le site n'est pas accessible depuis l'environnement de travail.
 - Relecture par un œil neuf, corrigé : un courrier en attente n'est plus compté comme « plié » ; l'argent s'écrit d'une seule façon (« 12 € en moins », « 46 € pour toi », jamais de signe) ; la fiche a aussi sa feuille pliée ; l'offre Premium passe de 6 petites icônes à 4 promesses avec un objet chacune ; gris plus lisibles ; « Grand texte » agrandit vraiment et reste en mémoire.
 - Reste à faire : refaire les lettres d'exemple, leurs dates de décembre 2026 sont passées (seule `avis-saisie` a sa source dans `demo/src`).
+
+## 24 déc. 2026 — Refonte « Papier et violet » et vitesse
+- Sa demande : « toujours aussi grossier », « trop IA », des finitions de grande appli, et l'appli « lague ».
+- Airbnb cité comme exemple de finition, puis refusé comme modèle : « je veux juste un design pro qui fait pas IA ». Ne copier aucune appli.
+- Fait : fond doux, cartes blanches sans contour, une seule matière forte (le violet métallisé), une seule police (Figtree), objets 3D posés directement sur le blanc. Tout est réécrit, plus aucun style ancien.
+- Écran d'arrivée : une lettre qui se plie en enveloppe, en film. Exemples : vraies photos d'atelier, dates du jour recalculées, plus jamais périmées.
+- Fiche d'un courrier : un suivi comme un colis (Lu, Réponse, Envoi, Plié), une phrase et un seul bouton.
+- La solution commence par l'essentiel : le verdict, le gain, la lettre, le plan. Le reste est replié.
+- Vitesse mesurée sur un téléphone bridé : 60 images par seconde en faisant défiler (18 à 30 avant), ouverture deux fois plus rapide (1 s contre 2 s), téléphone bloqué cinq fois moins longtemps à l'ouverture (0,5 s contre 2,5 s), rien ne tourne au repos.
+- Mon erreur, corrigée avant la mise en ligne : le grand nettoyage avait effacé le pliage de « C'est plié ». Après un nettoyage de styles, toujours comparer les animations validées image par image avec la version en ligne.
+- Le message « Trop de monde aujourd'hui » laissait croire à une foule : il dit maintenant que l'analyse gratuite est à sa limite du jour.

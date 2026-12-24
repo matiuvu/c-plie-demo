@@ -27,7 +27,7 @@ function openAnswer(x) { // depuis la fiche : la réponse toute prête, en un to
   const r = repGet(x.id), live = S.real && S.real.dosId === x.id && S.real.data && !(S.real.dossier && S.real.dossier.rel);
   if (!live && r) { realFree(); S.real = { data: r.data, lang: r.lang || 'fr', demo: r.demo || undefined, dosId: x.id, dosH: x.h || '', pages: [], seen: true, paid: !!r.paid, pid: r.pid, solSaved: r.dossier && r.dossier.sol, dossier: r.dossier && (r.dossier.sol || r.dossier.cur) ? { ...r.dossier, err: null, busy: false } : null }; }
   else if (live && r && r.dossier && r.dossier.sol && !S.real.dossier) S.real.dossier = { ...r.dossier, err: null, busy: false };
-  else if (!live) return sheet(`${shOb('autre')}<h3>Tu as encore ce courrier ?</h3><p>Il date d'avant la mise à jour : seule sa fiche était gardée.</p>${btn('data-act="close" data-go="scan"', 'camera', 'Oui, je le rescanne')}${btn('data-dosact="nodoc"', '', 'Non, je continue sans', 'ghost')}<p class="small">Sans le courrier, l'IA part de ta fiche et te pose plus de questions.</p>`);
+  else if (!live) return sheet(`${shOb('autre')}<h3>Tu as encore ce courrier ?</h3><p>Sa photo n'a pas été gardée. Avec elle, ta réponse sera plus précise.</p>${btn('data-act="close" data-go="scan"', 'camera', 'Oui, je le rescanne')}${btn('data-dosact="nodoc"', '', 'Non, je continue sans', 'ghost')}<p class="small">Sans le courrier, je te pose juste plus de questions.</p>`);
   const R0 = S.real; if (!R0.pages.length && (x.doc || x.demo)) docPages(x).then(P => { if (S.real !== R0 || !P.length) return; R0.pages = P.map(p => ({ blob: p.blob, quad: p.quad || undefined, url: URL.createObjectURL(p.blob) })); if (S.screen === 'reel') rerender(); });
   const R = S.real; if (R.dossier && (R.dossier.sol || R.dossier.cur || R.dossier.busy)) return go('dossier', 1);
   return S.premium || R.paid ? openDossier() : go('reel', 1);
@@ -75,20 +75,19 @@ function openRelance(x) {
   }
   go('dossier', 1);
 }
-function relAgenda(x) { // un vrai rappel sur le téléphone, par son agenda (Google Agenda, ou fichier .ics ailleurs)
-  const i = relInfo(x); if (!i) return; const p = v => String(v).padStart(2, '0'), d = i.left > 0 ? i.date : new Date(+NOW0() + 864e5), k = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
-  const t = 'Pas de réponse ? Ma relance est prête sur C-Plié', u = location.origin + location.pathname;
+/* Un vrai rappel sur le téléphone, par son agenda (Google Agenda, ou fichier .ics ailleurs). Le texte reste général : ni organisme, ni montant. */
+const jourPlus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+function rapJour(x) { // le jour du rappel : la relance, ou 3 jours avant la date limite (demain si c'est plus proche) ; rien si c'est trop tard
+  const i = affWait(x) && relInfo(x), n = dosLeft(x);
+  if (i) return i.a === 'rien' || i.left <= 0 ? null : i.date;
+  return x.st === 'done' || n == null || n < 2 ? null : n > 3 ? jourPlus(dosDate(x), -3) : jourPlus(NOW0(), 1);
+}
+function relAgenda(x) {
+  const d = rapJour(x); if (!d) return; const p = v => String(v).padStart(2, '0'), k = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+  const t = affWait(x) ? 'Pas de réponse ? Ma relance est prête sur C-Plié' : `C-Plié : courrier à régler avant le ${fmtS(dosDate(x))}`, u = location.origin + location.pathname;
   if (/android/i.test(navigator.userAgent)) return void window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t)}&dates=${k}T100000/${k}T101500&ctz=Europe/Paris&details=${encodeURIComponent(u)}`, '_blank', 'noopener');
   const f = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//C-Plie//FR', 'BEGIN:VEVENT', `UID:${x.id}-${k}@c-plie`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART:${k}T100000`, `DTEND:${k}T101500`, `SUMMARY:${t}`, `URL:${u}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${t}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const A = document.createElement('a'); A.href = URL.createObjectURL(new Blob([f], { type: 'text/calendar' })); A.download = 'rappel-c-plie.ics'; document.body.appendChild(A); A.click(); A.remove(); setTimeout(() => URL.revokeObjectURL(A.href), 60000);
-}
-function relCard(x) { // fiche : ce qui se passe après l'envoi
-  const i = relInfo(x), due = i.left <= 0, org = dosOrg(x), rien = i.a === 'rien', p = Math.max(.04, Math.min(1, 1 - i.left / i.all));
-  const T = rien ? 'Pas de nouvelles, bonne nouvelle' : due ? (i.a === 'recours' ? 'Toujours rien : on passe à la suite' : `${org} n'a pas répondu ?`) : 'On attend leur réponse';
-  const P = rien ? esc(i.c || 'Tu n\'as rien à relancer. S\'ils t\'écrivent, scanne leur courrier.') : due ? (i.a === 'recours' ? (!i.n && i.c ? esc(i.c) : 'Je prépare l\'étape d\'après, à partir de tout ce que tu as déjà envoyé.') : 'Ta relance est prête. Il ne reste qu\'à la relire et l\'envoyer.') : `Rien reçu d'ici là ? ${i.a === 'recours' ? 'Je préparerai l\'étape d\'après.' : 'Ta relance t\'attendra ici, déjà écrite.'}`;
-  return `<div class="nw">${ob(rien ? 'bouclier' : due ? 'avion' : 'sablier', 72)}<div><h2 dir="auto">${T}</h2><p dir="auto">${P}</p></div></div>
-    ${rien ? '' : `<div class="att" style="--p:${p.toFixed(3)}"><span class="att-b"><i></i></span><div><span><small>${i.n ? 'Relance partie' : 'Envoyée'}</small><b>${fmtS(i.from)}</b></span><span><small>${due ? 'Prête depuis' : i.a === 'recours' ? 'La suite' : 'Relance'}</small><b>${fmtS(i.date)}</b></span></div></div>`}
-    <div class="lks">${rien ? '' : due ? '<button class="lk" data-dosact="relplus">Attendre encore</button>' : `<button class="lk" data-dosact="relcal">Me le rappeler</button><button class="lk" data-dosact="relance">${i.a === 'recours' ? 'Ne pas attendre' : 'Relancer maintenant'}</button>`}<button class="lk" data-dosact="fin">C'est réglé</button></div>`;
 }
 function openNoDoc(x) { // le papier est perdu : on repart de ce que dit la fiche, l'IA demande le reste
   realFree(); S.real = { lang: x.lang || 'fr', dosId: x.id, dosH: x.h || '', pages: [], seen: true, dossier: null, data: {
@@ -138,6 +137,11 @@ function keepCard(R) { // proposé une seule fois, puis la réponse est retenue 
 const dosDate = x => { if (!x || !x.due) return null; const [y, m, d] = x.due.split('-').map(Number); return new Date(y, m - 1, d); };
 const dosLeft = x => { const d = dosDate(x); return d ? Math.round((d - NOW0()) / 86400000) : null; };
 const MOIS_RE = { janv: 0, jan: 0, fevr: 1, fev: 1, feb: 1, mars: 2, mar: 2, avr: 3, apr: 3, mai: 4, may: 4, juin: 5, jun: 5, juil: 6, jul: 6, aout: 7, aug: 7, sept: 8, sep: 8, oct: 9, nov: 10, dec: 11 };
+/* « ven. 2 janvier 2027 » → « 2 janv. » ; l'année ne reste que si elle n'est pas évidente (date passée ou lointaine) */
+const jourC = t => { const s = String(t || '').trim(), m = /^(?:\p{L}+\.?,?\s+)?(\d{1,2}(?:er)?)(\s+(?:de\s+)?)(\p{L}+\.?)(?:\s+(?:de\s+)?(20\d\d))?$/u.exec(s); if (!m) return s;
+  const w = nrm(m[3]), k = moisOf(w) ?? { ene: 0, abr: 3, ago: 7, dic: 11 }[w.slice(0, 3)], f = MOIS_L.findIndex(x => nrm(x) === w); if (k == null && !m[4]) return s; // « dans 45 jours » reste tel quel
+  const n = new Date(), e = k == null ? 99 : m[4] ? (+m[4] - n.getFullYear()) * 12 + k - n.getMonth() : 0;
+  return m[1] + m[2] + (f >= 0 ? fmtS(new Date(2026, f, 2)).replace(/^\S+\s/, '') : m[3]) + (e >= -1 && e <= 9 ? '' : ' ' + m[4]); };
 const moisOf = w => MOIS_RE[w.slice(0, 4)] ?? MOIS_RE[w.slice(0, 3)] ?? null;
 function parseDue(s) { // « 18 décembre 2026, délai… », « 18/12/2026 », « 2026-12-18 », « December 18, 2026 » → 'AAAA-MM-JJ'
   const t = String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); let y, m, d, r;
@@ -171,7 +175,7 @@ async function dosSave(R) { // crochet appelé par runReal (analyse prête) et n
     if (L(d.a_verifier).length) x.pts = L(d.a_verifier).slice(0, 6).map(y => str(y, 260)); // ce que la suite de l'affaire doit savoir : points repérés et réponses déjà données
     if (R.dossier && L(R.dossier.qa).length) x.qa = R.dossier.qa.slice(0, 8).map(y => str(y.q, 160) + ' → ' + str(y.a, 160));
     if (!old && tgt && u.etat !== 'meme_courrier') { x.aff = tgt.aff || tgt.id; x.suite = { p: str(u.pourquoi, 200), n: str(u.nouveau, 300), e: str(u.etat, 14) }; } // suite d'une affaire : reconnue toute seule
-    if (s) { x.verdict = str(s.verdict, 160); if (x.st === 'todo') x.st = 'ready'; if (!x.plan || !old || s !== R.solSaved) { x.plan = L(s.etapes).slice(0, 5).map(y => ({ t: str(y.titre, 90), q: str(y.quand, 60) })); R.solSaved = s; } }
+    if (s) { x.verdict = str(s.verdict, 160); if (x.st === 'todo') x.st = 'ready'; if (!x.plan || !old || s !== R.solSaved) { x.plan = L(s.etapes).slice(0, 5).map(y => ({ t: str(y.titre, 90), q: str(y.quand, 60), k: str(y.type, 12) })); R.solSaved = s; } }
     R.dosId = x.id;
     (R.demo ? exPut : dosPut)([x].concat(all.filter(y => y.id !== x.id)));
     if (old && (repGet(old.id) || {}).paid) { R.paid = true; R.pid = R.pid || repGet(old.id).pid; } // déjà payé : on ne repaie pas en rescannant
@@ -194,19 +198,20 @@ const affList = () => dosHeads().sort((a, b) => (b.at || '').localeCompare(a.at 
 const affHist = R => { const x = R && R.dosId && dosGet(R.dosId); if (!x) return []; // ce qui s'est déjà passé, pour que la solution en tienne compte
   return affOf(x).filter(y => y.id !== x.id && affDay(y) <= affDay(x)).flatMap(y => [`${affDay(y)} : courrier de ${y.org}, ${y.type}. ${y.titre}.${y.montant ? ' Montant : ' + y.montant + '.' : ''}`, y.pts && y.pts.length ? `Points repérés alors : ${y.pts.join(' / ').slice(0, 800)}` : '', y.qa && y.qa.length ? `Réponses déjà données par la personne : ${y.qa.join(' / ').slice(0, 800)}` : '', y.verdict ? `Conseil donné alors : ${y.verdict}. ${y.sentAt ? 'La personne a envoyé sa réponse le ' + y.sentAt.slice(0, 10) + '.' : 'On ne sait pas si la réponse a été envoyée.'}` : '']).filter(Boolean).slice(-16); };
 const dosOpen = () => dosHeads().filter(x => x.st !== 'done');
-const dosSort = a => a.slice().sort((p, q) => (p.st === 'done') - (q.st === 'done') || (p.due ? 0 : 1) - (q.due ? 0 : 1) || (p.due || '').localeCompare(q.due || '') || (q.at || '').localeCompare(p.at || ''));
+const dosRang = x => { if (affWait(x)) { const i = relInfo(x); return i.a !== 'rien' && i.left <= 0 ? 1 : 4; } if (x.st === 'done') return 5; const n = dosLeft(x); return n == null || n < -30 ? 3 : n <= 7 ? 0 : 2; }; // ce qui presse, relance prête, autres dates, sans date, on attend, plié
+const dosSort = a => a.map(x => [dosRang(x), x]).sort(([a, p], [b, q]) => a - b || (a === 0 || a === 2 ? p.due.localeCompare(q.due) : 0) || (q.at || '').localeCompare(p.at || '')).map(p => p[1]);
 const dosSoon = () => S.reminders ? dosSort(dosOpen().filter(x => { const n = dosLeft(x); return n != null && n <= 7; })) : [];
 const dosTotal = () => Math.round(dosHeads().reduce((a, x) => a + (+x.gain > 0 ? +x.gain : 0), 0) * 100) / 100;
 const dosOrg = x => esc(String(x.org || '').replace(/\s*\([^)]*\)?\s*/g, ' ').replace(/\s+,/g, ',').trim() || 'Courrier');
 const affWait = x => x.st === 'done' && !!x.sentAt && !x.fin; // réponse partie : on attend la leur
 /* ---------- Un courrier en une ligne : qui écrit, de quoi il s'agit, où ça en est ---------- */
 const FIN_MOT = /[\s,;:(–—-]+(?:l[ea]s?|d[eu]s?|du|à|au|aux|et|ou|en|un|une|pour|par|sur|avec|chez|que|qui|ta|ton|tes|sa|son|ses|leur|n°)?$/i;
-const net = (t, n) => { t = String(t || '').replace(/\s*(?:…|\.\.\.)\s*$/, '').trim(); if (t.length > n) { t = t.slice(0, n + 1); t = t.slice(0, Math.max(t.lastIndexOf(' '), 12)); } for (let i = 0; i < 4 && FIN_MOT.test(t); i++) t = t.replace(FIN_MOT, ''); return t || 'Courrier'; };
+const net = (t, n) => { t = String(t || '').replace(/\s*(?:…|\.\.\.)\s*$/, '').trim(); if (t.length > n) { t = t.slice(0, n + 1); const i = t.lastIndexOf(' '); t = t.slice(0, i > 3 ? i : n); } for (let i = 0; i < 4 && FIN_MOT.test(t); i++) t = t.replace(FIN_MOT, ''); return t || 'Courrier'; };
 // Nom court d'un organisme : celui que tout le monde emploie, jamais une moitié de nom
 const ORG_N = [[/allocations? familiales|\bcaf\b/i, 'CAF'], [/traitement automatis[ée] des infractions|\bantai\b/i, 'ANTAI'], [/titres s[ée]curis[ée]s|\bants\b/i, 'ANTS'], [/direction g[ée]n[ée]rale des finances|\bdgfip\b|service des imp[ôo]ts/i, 'Impôts'], [/assurance maladie|\bcpam\b|\bameli\b/i, 'Assurance Maladie'], [/france travail|p[ôo]le emploi/i, 'France Travail'], [/\burssaf\b/i, 'URSSAF'], [/mutualit[ée] sociale agricole|\bmsa\b/i, 'MSA']];
 const orgCourt = (o, max = 30) => { const k = ORG_N.find(n => n[0].test(o)), sg = String(o || '').length > 30 && /\(([A-Z][A-Z.&-]{1,8})\)/.exec(o); if (k || sg) return k ? k[1] : sg[1]; let t = String(o || '').replace(/\s*\([^)]*\)?\s*/g, ' ').split(/\s*[,·–—]\s*/)[0].trim(); if (t.length > 26) t = t.replace(/^(?:le|la|les|l')\s*/i, ''); if (t.length > 26) { const i = t.slice(10).search(/\s(?:d[eu]s?|du|d')[\s']?/i); if (i >= 0) t = t.slice(0, i + 10); } t = net(t, max); return t[0].toUpperCase() + t.slice(1); };
 function etatOf(x) { // [couleur, phrase courte]
-  if (affWait(x)) { const i = relInfo(x); return i.a === 'rien' ? ['g', 'Rien à faire'] : i.left <= 0 ? ['a', 'Relance prête'] : ['g', 'On attend leur réponse']; }
+  if (affWait(x)) { const i = relInfo(x); return i.a === 'rien' ? ['g', 'Rien à faire'] : i.left <= 0 ? ['a', i.a === 'recours' ? 'La suite est à préparer' : 'Relance prête'] : ['g', `${i.n ? 'Relance partie' : 'Envoyée'} le ${fmtS(i.from)}`]; }
   if (x.st === 'done') return ['m', 'C\'est plié'];
   const n = dosLeft(x), d = dosDate(x), c = n == null ? 'g' : n <= 7 ? 'r' : n <= 30 ? 'a' : 'g';
   const q = n == null ? '' : n < 0 ? 'Date dépassée' : n === 0 ? 'À faire aujourd\'hui' : n === 1 ? 'À faire demain' : n <= 7 ? `Plus que ${n} jours` : `Avant le ${fmtS(d)}`;
@@ -214,13 +219,14 @@ function etatOf(x) { // [couleur, phrase courte]
 }
 const E_C = { v: 'e-v', a: 'e-a', r: 'e-r', m: 'e-m', g: 'e-g' }; // violet prêt, orange bientôt, rouge urgent, vert plié, gris rien ne presse
 const catX = x => catOf([x.org, x.type, x.titre].join(' '))[0];
-const gainTxt = (g, sens) => +g > 0 ? `<b>${fmtE(+g < 100 ? Math.round(+g * 100) / 100 : Math.round(+g))}</b><small>${sens === 'recupere' || sens === 'recevoir' ? 'pour toi' : 'en moins'}</small>` : ''; // « 12 € en moins », « 46 € pour toi » : jamais de signe
-// o : { date } case du jour à la place de l'objet ; { gli } glisser vers la droite = plié ; { q } cherchable
+const gainMini = sens => sens === 'recupere' || sens === 'recevoir' ? 'à récupérer' : 'en moins'; // les deux seuls mots du gain, partout pareils
+const gainTxt = (g, sens) => +g > 0 ? `<b>${fmtE(+g < 100 ? Math.round(+g * 100) / 100 : Math.round(+g))}</b><small>${gainMini(sens)}</small>` : '';
+// o : { date } case du jour à la place de l'objet (1 = date limite, sinon la date donnée) ; { gli } glisser vers la droite = plié ; { q } cherchable ; { nu } sans l'état (le titre du groupe le dit déjà)
 function ligne(x, o = {}) {
-  const e = etatOf(x), d = o.date && dosDate(x), q = o.q ? [x.titre, x.org, x.type, catOf([x.org, x.type, x.titre].join(' '))[1]].join(' ') : '';
+  const e = etatOf(x), d = o.date && (o.date === 1 ? dosDate(x) : o.date), t = d && /^Avant le/.test(e[1]) ? `Dans ${dosLeft(x)} jours` : e[1], q = o.q ? [x.titre, x.org, x.type, catOf([x.org, x.type, x.titre].join(' '))[1]].join(' ') : '';
   return `<div class="fr ${o.gli ? 'gli' : ''}" data-k="${esc(x.id)}" ${q ? `data-q="${esc(q.toLowerCase())}"` : ''}>${o.gli ? `<div class="bg">${I('check', 22, 'currentColor', 2.6)}C'est plié</div>` : ''}<button class="fg" data-dos="${esc(x.id)}">
     ${d ? `<span class="li-d ${e[0] === 'r' ? 'r' : ''}"><small>${MOIS[d.getMonth()].replace('.', '')}</small><b>${d.getDate()}</b></span>` : `<span class="li-i">${ob(catX(x), 48)}</span>`}
-    <span class="li-t"><b dir="auto">${esc(orgCourt(x.org, 21))}</b><small dir="auto">${esc(nbsp(net(x.titre || x.type || 'Courrier', 34)))}</small><em class="${E_C[e[0]]}">${e[0] === 'm' ? I('check', 15, 'currentColor', 2.6) : ''}${e[1]}${x.nb > 1 ? ` · ${x.nb} courriers` : ''}</em></span>
+    <span class="li-t"><b dir="auto">${esc(orgCourt(x.org, 21))}</b><small dir="auto">${esc(nbsp(net(x.titre || x.type || 'Courrier', 34)))}</small>${o.nu ? '' : `<em class="${E_C[e[0]]}">${e[0] === 'm' ? I('check', 15, 'currentColor', 2.6) : ''}${t}${x.nb > 1 ? ` · ${x.nb} courriers` : ''}</em>`}</span>
     <span class="li-g">${gainTxt(x.gain, x.sens)}</span></button></div>`;
 }
 const lignes = (L, o) => `<div class="lis">${L.map(x => ligne(x, o)).join('')}</div>`;

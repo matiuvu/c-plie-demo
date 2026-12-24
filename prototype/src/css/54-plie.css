@@ -5,14 +5,27 @@
 .cl-stage{position:relative;width:136px;height:204px;margin-bottom:22px;perspective:700px;animation:clShrink .5s cubic-bezier(.6,0,.2,1) .8s both}
 .cl-paper{position:absolute;inset:0;transform-style:preserve-3d;animation:clIn .55s cubic-bezier(.34,1.56,.64,1) .05s both}
 .cl-pn{position:absolute;left:0;width:136px;height:68px;transform-style:preserve-3d}
+.cl-pn.top{top:0;transform-origin:50% 100%;animation:clTop .5s cubic-bezier(.6,0,.2,1) .78s both;z-index:3}
+.cl-pn.mid{top:68px;z-index:1;animation:clHide .15s linear 1.2s forwards}
+.cl-pn.bot{top:136px;transform-origin:50% 0;animation:clBot .5s cubic-bezier(.6,0,.2,1) .45s both;z-index:2}
 .cl-f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);display:flex;flex-direction:column;justify-content:center;gap:7px;padding:0 16px}
 .cl-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:0 16px}
 .cl-b{transform:rotateX(180deg);background:linear-gradient(160deg,#3B2A8C,#1C1350 60%,#140D3A);border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.cl-pn.top .cl-f{border-radius:10px 10px 0 0}
+.cl-pn.bot .cl-f{border-radius:0 0 10px 10px}
+.cl-pn.mid .cl-f{box-shadow:0 1px 0 var(--line2),0 -1px 0 var(--line2)}
+.cl-pn.top .cl-b{padding:0;overflow:hidden;border-radius:8px;background:linear-gradient(170deg,#2E2170,#1A1149 70%,#150D3D)}
+/* les coutures de l'enveloppe, en V depuis les coins du bas */
+.cl-pn.top .cl-b::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#30237A,#1B124D);clip-path:polygon(0 100%,50% 40%,100% 100%)}
+.cl-pn.top .cl-b::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - .6px),rgba(255,255,255,.16) 50%,transparent calc(50% + .6px)) left bottom/50% 60% no-repeat,linear-gradient(to top left,transparent calc(50% - .6px),rgba(255,255,255,.16) 50%,transparent calc(50% + .6px)) right bottom/50% 60% no-repeat}
+.cl-pn.bot .cl-b{background:var(--fill2);box-shadow:none;animation:clHide .15s linear 1.2s forwards}
 .cl-flap{position:absolute;left:0;right:0;top:0;height:72%;background:linear-gradient(180deg,#4A37B0,#2B1E72);clip-path:polygon(0 0,100% 0,50% 100%)}
 .cl-flap::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 30%)}
 .cl-flapw{position:absolute;inset:0;filter:drop-shadow(0 4px 4px rgba(5,2,20,.45))}
 .cl-paper::before{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:0 22px 40px -18px rgba(40,20,120,.45),0 0 0 1px var(--line2);animation:clShadow .5s cubic-bezier(.6,0,.2,1) .78s both}
 .cl-l{display:block;height:5px;width:100%;border-radius:3px;background:var(--fill2)}
+.cl-l.w1{width:82%}
+.cl-l.w2{width:58%}
 .cl-hd{display:block;height:7px;width:44%;border-radius:3px;background:var(--line2)}
 .cl-hl{display:block;height:7px;width:70%;border-radius:3px;background:linear-gradient(90deg,#8B6BFF,#3EF0B0)}
 .cl-sheen{position:absolute;left:0;right:0;top:68px;height:68px;border-radius:10px;overflow:hidden;pointer-events:none;transform:translateZ(3px)}
@@ -40,6 +53,12 @@ html.dark .cl-g{color:#5EF2BE}
 @keyframes clShrink{to{margin:-68px 0 -42px}
 }
 @keyframes clIn{from{opacity:0;transform:translateY(18px) scale(.92)}
+}
+@keyframes clBot{to{transform:rotateX(180deg) translateZ(-1px)}
+}
+@keyframes clTop{to{transform:rotateX(-180deg) translateZ(2px)}
+}
+@keyframes clHide{to{opacity:0}
 }
 @keyframes clShadow{to{inset:68px 0;border-radius:8px;box-shadow:0 18px 30px -14px rgba(40,20,120,.55)}
 }

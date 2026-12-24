@@ -1,18 +1,15 @@
 /* ---------- Accueil ----------
    Jamais venu : scanner, essayer un exemple. Avec des courriers : ce qui presse d'abord. */
 const prenom = () => ((ME && ME.name) || '').trim().split(/\s+/)[0]; // celui du compte, sinon rien
-/* La carte « à faire en premier » : une phrase, une action (la relance prête passe devant une date lointaine) */
-function premier() {
-  const todo = dosSort(dosOpen()), a = todo.find(x => x.due && dosLeft(x) >= -30) || todo[0], w = relDue()[0];
-  return w && (!a || dosLeft(a) == null || dosLeft(a) > 7) ? w : a;
-}
+/* La carte « à faire en premier » : une phrase, une action (l'ordre vient de dosRang) */
+const premier = () => dosSort(dosOpen().concat(relDue()))[0];
 function carteUne(x) {
-  const e = etatOf(x), W = affWait(x), i = W && relInfo(x), ok = x.st === 'ready', d = dosDate(x), g = +x.gain > 0 ? `${fmtE(+x.gain)} ${x.sens === 'recupere' ? 'à récupérer' : 'en moins'}` : '';
+  const e = etatOf(x), W = affWait(x), i = W && relInfo(x), ok = x.st === 'ready', d = dosDate(x), N = affNow(x), g = +x.gain > 0 ? `${fmtE(+x.gain)} ${gainMini(x.sens)}` : '';
   const t = W ? (i.a === 'recours' ? `Toujours rien de ${esc(orgCourt(x.org))}` : `${esc(orgCourt(x.org))} n'a pas répondu`) : esc(nbsp(net(x.titre || x.type || 'Courrier', 70)));
   return `<div class="un"><button class="un-c" data-dos="${esc(x.id)}">
       <span class="un-t"><em class="${E_C[e[0]]}">${ok && d && e[0] === 'v' ? `Prêt, à envoyer avant le ${fmtS(d)}` : e[1]}</em><b dir="auto">${t}</b><small dir="auto">${W ? 'Ta relance est déjà écrite' : esc(orgCourt(x.org))}</small>${g ? `<span class="tg g">${g}</span>` : ''}</span>
       <span class="nx-o">${ob(catX(x), 104)}</span></button>
-    ${btn(`data-dos="${esc(x.id)}" data-do="${W ? 'relance' : 'answer'}"`, '', W ? (i.a === 'recours' ? 'Préparer la suite' : 'Voir ma relance') : ok ? 'Relire et envoyer' : 'Voir mes solutions')}</div>`;
+    ${btn(`data-dos="${esc(x.id)}" data-do="${N.at}"`, N.ic || '', N.b)}</div>`;
 }
 const scanBloc = () => `<button class="scn" data-go="scan"><b>Scanner un courrier</b><small>Une photo, et c'est plié.</small><span class="scn-o">${I('camera', 21, 'currentColor', 2.1)}Ouvrir l'appareil</span><span class="scn-l"><img src="assets/lettre.webp?v=__ARRV__" alt="" width="512" height="485" decoding="async"></span></button>`;
 const THEMES = [['impots', 'Impôts'], ['logement', 'Loyer'], ['banque', 'Banque'], ['voiture', 'Amende'], ['aides', 'Aides'], ['sante', 'Santé'], ['energie', 'Énergie'], ['travail', 'Travail'], ['telecom', 'Téléphone'], ['ecole', 'École']];
@@ -32,7 +29,7 @@ V.accueil = () => {
       ${rest.length ? `<div class="se"><h2>Mes courriers</h2><button class="lk" data-tab="historique">Tout voir</button></div>${lignes(rest.slice(0, 4))}` : ''}
       <div class="se"><h2>Pour essayer</h2></div>${exemples()}`
       : `<div class="se"><h2>Essaie avec un exemple</h2></div>${exemples('gd')}
-      <div class="se"><h2>Tous tes courriers</h2></div><div class="car th">${THEMES.map(([k, t]) => `<button class="thm" data-go="scan"><span>${ob(k, 64)}</span><b>${t}</b></button>`).join('')}</div>`}
+      <div class="se"><h2>Ça marche avec</h2></div><div class="car th">${THEMES.map(([k, t]) => `<div class="thm">${ob(k, 64)}<b>${t}</b></div>`).join('')}</div>`}
       <p class="leg">Exemples inventés. C-Plié est indépendant : il n'est affilié à aucun organisme.</p>
     </div>
   </div>

@@ -54,6 +54,8 @@ def mats2():
     q('badger', '#D21F3C', .26, coat=.9); q('badgev', '#168A5C', .26, coat=.9); q('blancb', '#FFFFFF', .4); q('ecran', '#4B8DF0', .16, coat=1, emit=.35); q('ecran2', '#F4F6FA', .2, coat=1, emit=.2); q('touche', '#F1EFEA', .5); q('touche2', '#E8772E', .45); q('bulle', '#FFFFFF', .36, coat=.3); q('vertb', '#34B46F', .32, coat=.5)
     q('sable', '#E7C48A', .9, bump=.3, ech=90); q('peau', '#E3C7A6', .55, sss=.1); q('lin', '#CFC8BC', .8, bump=.2, ech=60); q('violet', '#6A3BF0', .28, coat=.8); q('violetf', '#4A20C4', .32, coat=.7); q('ampoule', '#FFD372', .16, coat=1, sss=.25, emit=.22); q('filament', '#FFB545', .4, emit=4)
     M['verre'] = verre('verre', '#EAF2F6'); M['cristal'] = verre('cristal', '#BFDDF2', .5, .97, .02)
+    q('mauve', '#C9BBFA', .56, bump=.05, ech=60, sss=.05); q('mauve2', '#A995EE', .58, bump=.05, ech=60)
+    m = M['brillant'] = nat('brillant', '#EEEAFF', 0, trans=1); m.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = 2
 
 def sol():
     """Ombre au sol douce, posée sous le point le plus bas."""

@@ -132,12 +132,14 @@ def dossier():
 def bouclier():
     g = empty(rot=(0, -4, -16)); P = arrondi([(0, 1.28), (.5, 1.06), (1.04, .98), (1.04, .1), (.7, -.7), (0, -1.28), (-.7, -.7), (-1.04, .1), (-1.04, .98), (-.5, 1.06)], .24); forme(P, .34, 'laiton', .1, par=g); forme([(x * .84, y * .84) for x, y in P], .1, 'marine', .04, (0, -.16, 0), par=g)
     tube([(-.36, 0, .02), (-.08, 0, -.28), (.42, 0, .34)], .085, 'laiton', (0, -.23, 0), par=g, smooth=False); ball(.085, 'laiton', (-.08, -.23, -.28), par=g)
-def diamant():
-    g = empty(rot=(10, 0, 12)); me = bpy.data.meshes.new('d'); o = bpy.data.objects.new('d', me); bpy.context.scene.collection.objects.link(o); bm = bmesh.new(); n = 8
-    R = lambda r, z, d=0: [bm.verts.new((r * math.cos((i + d) * 2 * math.pi / n), r * math.sin((i + d) * 2 * math.pi / n), z)) for i in range(n)]
-    a, m, b, c = R(.7, .78), R(1.02, .54, .5), R(1.24, .28), bm.verts.new((0, 0, -1.2)); bm.faces.new(a)
-    for i in range(n): j = (i + 1) % n; bm.faces.new((a[i], m[i], a[j])); bm.faces.new((a[j], m[i], b[j])); bm.faces.new((m[i], b[i], b[j])) ; bm.faces.new((a[i], b[i], m[i])); bm.faces.new((b[i], c, b[j]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); me.materials.append(M['cristal']); o.parent = g
+def diamant():  # taille brillant : table, étoiles, bezels, couronne et culasse ; la lumière traverse vraiment la pierre
+    g = empty(rot=(10, 0, 12)); me = bpy.data.meshes.new('d'); o = bpy.data.objects.new('d', me); bpy.context.scene.collection.objects.link(o); bm = bmesh.new(); n = 8; p = 2 * math.pi / n
+    V = lambda r, z, a: bm.verts.new((r * math.cos(a), r * math.sin(a), z)); F = bm.faces.new
+    t = [V(.7, .72, i * p) for i in range(n)]; k = [V(1.01, .52, (i + .5) * p) for i in range(n)]; h = [V(1.26, .24, i * p / 2) for i in range(2 * n)]; b = [V(1.26, .18, i * p / 2) for i in range(2 * n)]; q = [V(.36, -.76, (i + .5) * p) for i in range(n)]; c = bm.verts.new((0, 0, -1.12)); F(t)
+    for i in range(n):
+        F((t[i], k[i], t[(i + 1) % n])); F((t[i], k[i - 1], h[2 * i], k[i])); F((c, q[i], b[2 * i], q[i - 1]))
+        for u in (2 * i, 2 * i + 1): v = (u + 1) % (2 * n); F((k[i], h[u], h[v])); F((h[u], b[u], b[v], h[v])); F((b[u], q[i], b[v]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); me.materials.append(M['brillant']); o.parent = g; bpy.context.scene.cycles.max_bounces = 12
 def couronne():
     g = empty(rot=(8, 0, -10)); n = 5; N = 180; me = bpy.data.meshes.new('k'); o = bpy.data.objects.new('k', me); bpy.context.scene.collection.objects.link(o); bm = bmesh.new(); L = []
     for i in range(N):
@@ -151,7 +153,7 @@ def couronne():
 def avion():
     g = empty(rot=(0, 0, 0))
     def aile(P, m): me = bpy.data.meshes.new('a'); me.from_pydata(P, [], [tuple(range(len(P)))]); o = bpy.data.objects.new('a', me); bpy.context.scene.collection.objects.link(o); o.data.materials.append(M[m]); o.parent = g; s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .03; s.offset = 0
-    n, q = (1.35, -.2, .85), (-.62, .1, -.28); aile([n, (-1.35, -.25, .25), q], 'papier'); aile([n, q, (-.5, .15, -1.05)], 'papier2'); aile([n, (-.5, .15, -1.05), (-.12, -.1, -.32)], 'papier2'); aile([n, (-.12, -.1, -.32), (.55, -.35, -.95)], 'papier')
+    n, q = (1.35, -.2, .85), (-.62, .1, -.28); aile([n, (-1.35, -.25, .25), q], 'mauve'); aile([n, q, (-.5, .15, -1.05)], 'mauve2'); aile([n, (-.5, .15, -1.05), (-.12, -.1, -.32)], 'mauve2'); aile([n, (-.12, -.1, -.32), (.55, -.35, -.95)], 'mauve')
 def sablier():
     g = empty(rot=(0, 12, 0))
     for z in (-1.2, 1.2): cyl(.88, .2, 'bois', .06, (0, 0, z), par=g); tore(.72, .035, 'laiton', (0, 0, z - math.copysign(.11, z)), par=g)

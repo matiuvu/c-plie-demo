@@ -1,5 +1,5 @@
 /* L'appareil photo, plein écran */
-.rs{--rs-top:calc(60px + var(--st));--rs-bot:calc(184px + var(--sb));background:#0B0A10;color:#fff}
+.rs{--rs-top:calc(60px + var(--st));--rs-bot:calc(194px + var(--sb));background:#0B0A10;color:#fff}
 .rs-stage{position:absolute;inset:0;overflow:hidden}
 .rs-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
 .rs.live .rs-video{opacity:1}
@@ -10,7 +10,7 @@
 .rs-notorch{opacity:.4}
 .rs-tt{text-align:center;font-size:16px;font-weight:600}
 .rs-dock{position:relative;z-index:4;margin-top:auto;padding-bottom:calc(18px + var(--sb))}
-.rs-strip{display:flex;align-items:center;gap:12px;height:72px;padding:0 20px;overflow:auto hidden;scrollbar-width:none}
+.rs-strip{display:flex;align-items:center;gap:12px;height:82px;padding:0 20px 10px;overflow:auto hidden;scrollbar-width:none}
 .rs-strip::-webkit-scrollbar{display:none}
 .rs-strip>:first-child{margin-left:auto}.rs-strip>:last-child{margin-right:auto}
 .rs-bar{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;padding:0 22px}
@@ -20,8 +20,8 @@
 .rs-side:last-child{justify-self:end}
 .rs-done{opacity:.4}.rs-done.on{opacity:1}
 .rs-done.on i{background:var(--cta)}
-.rs-done .pt{background:#fff;color:#17151F;box-shadow:none;top:-3px;right:-3px}
-.shutter{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;border:4px solid #fff;transition:opacity .2s}
+.rs-done i .pt.pt{background:#fff;color:#17151F;box-shadow:none;top:-3px;right:-3px}
+.shutter{justify-self:center;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;border:4px solid #fff;transition:opacity .2s}
 .shutter span{width:62px;height:62px;border-radius:50%;background:#fff;transition:transform .16s var(--eo)}
 .shutter:active span{transform:scale(.86)}
 .rs.wait .shutter{opacity:.45}
@@ -42,6 +42,8 @@
 .rs.nocam:not(.has) .rs-nocam{opacity:1;pointer-events:auto}
 .rs-last{position:absolute;inset:calc(var(--rs-top) + 8px) 24px calc(var(--rs-bot) + 8px);width:calc(100% - 48px);height:calc(100% - var(--rs-top) - var(--rs-bot) - 16px);object-fit:contain;opacity:0;transition:opacity .3s}
 .rs.nocam.has:not(.viewing) .rs-last{opacity:1}
+.rs-last.pop{animation:rsPop .45s var(--eo)}
+@keyframes rsPop{from{opacity:0;transform:scale(.94)}}
 /* demande d'accès */
 .rs-perm{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;padding:var(--rs-top) 12px calc(12px + var(--sb));background:#0B0A10;opacity:0;pointer-events:none;transition:opacity .25s;overflow:hidden auto}
 .rs.perm .rs-perm{opacity:1;pointer-events:auto}
@@ -77,4 +79,6 @@ html.dark .rs-pcard{background:var(--card)}
 @keyframes rsFocus{0%{transform:scale(1.5);opacity:0}25%,70%{transform:none;opacity:1}100%{opacity:0}}
 .rs-fly{position:absolute;z-index:6;object-fit:cover;border-radius:10px;pointer-events:none;transform-origin:50% 50%;will-change:transform;box-shadow:0 0 0 2px #fff}
 .flash{position:absolute;inset:0;z-index:9;background:#fff;opacity:0;pointer-events:none}
-@media (max-height:600px){.rs{--rs-bot:calc(170px + var(--sb))}.rs-strip{height:62px}}
+.shot .flash{animation:flash .4s ease-out}
+@keyframes flash{0%{opacity:.75}100%{opacity:0}}
+@media (max-height:600px){.rs{--rs-bot:calc(184px + var(--sb))}.rs-strip{height:76px}}

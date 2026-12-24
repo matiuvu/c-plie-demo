@@ -53,7 +53,7 @@ const meLink = cus => { if (ME && cus) authApi({ a: 'link', cus }).catch(() => {
 let gsiJs = null;
 const loadGsi = () => gsiJs || (gsiJs = new Promise((ok, ko) => { const t = document.createElement('script'); t.src = 'https://accounts.google.com/gsi/client'; t.onload = ok; t.onerror = () => { gsiJs = null; ko(); }; document.head.appendChild(t); }));
 const inApp = /musical_ly|bytedance|tiktok|instagram|FBAN|FBAV|snapchat|; wv\)/i.test(navigator.userAgent); // Google refuse la connexion dans ces navigateurs
-const authSheet = () => `<div class="au">${ob('perso', 104)}
+const authSheet = () => `<div class="au">${brandIcon(76)}
     <h3>Retrouve C-Plié partout</h3><p>Ton Premium te suit sur tous tes téléphones.</p>
     ${inApp ? `<p class="au-ld">Google bloque la connexion ici. Ouvre C-Plié dans Chrome ou Safari, puis reviens dans Profil.</p>` : `<div class="au-g" aria-live="polite"><span class="au-ld">Chargement…</span></div>`}
     <p class="small">Sans mot de passe. On garde seulement ton prénom, ton e-mail et ton abonnement, jamais tes courriers. Tu peux supprimer ton compte quand tu veux. <a href="confidentialite">Confidentialité</a> · <a href="conditions">Conditions</a></p></div>`;

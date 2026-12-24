@@ -2,6 +2,21 @@
 
 Avance une étape à la fois. Montre chaque résultat à l'utilisateur en capture mobile avant de passer à la suite.
 
+## Où on en est (24 déc. 2026)
+
+FAIT : moteur IA, paiement (mode test), comptes Google, tableau de bord, suivi des affaires, relances, photos gardées, refonte « Papier et violet », vitesse.
+
+À FAIRE, dans l'ordre :
+1. Son avis sur la refonte, écran par écran.
+2. Détecteur d'arnaques (pas encore validé par lui).
+3. Avant de vendre : relecture juridique par son père, identité et contact de l'éditeur, nom de domaine, puis passage de Stripe en réel après les premières ventes.
+4. Inscription par code reçu par e-mail (il faut un service d'envoi).
+5. Lancement TikTok (`?pub=1`).
+
+Petits plus à faire au prochain déploiement du moteur :
+- `prompts.js`, champ `gain.phrase` : demander POURQUOI l'argent n'est pas dû, sans répéter le montant (il est déjà écrit en grand juste au-dessus).
+- `moteur/site.js` (worker `app`) : la version du dépôt garde les images et les polices en mémoire et accepte la lecture d'un film par morceaux (utile sur iPhone). À envoyer sur Cloudflare.
+
 ## AVANT LA COMMERCIALISATION DE LA V1 (liste du 12 déc. 2026, par ordre)
 
 Prototype : FAIT (design, démo, caméra testée OK sur le téléphone du fondateur le 12 déc.).

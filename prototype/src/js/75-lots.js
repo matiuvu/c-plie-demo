@@ -20,13 +20,13 @@ function lotAdd(files) {
 }
 const LOT_ERR = { busy: 'Limite du jour atteinte : réessaie demain', rate_limited: 'Limite atteinte : réessaie plus tard', network: 'Pas de connexion', image_rejected: 'Fichier illisible', cancelled: 'Arrêté' };
 const lotUrg = { haute: ['e-r', 'Urgent'], moyenne: ['e-a', 'À traiter'], basse: ['e-g', 'Pas urgent'] };
-const lotDate = s => String(s || '').split(/[,(;]/)[0].trim();
+const lotDate = s => jourC(String(s || '').split(/[,(;]/)[0].replace(/^avant (?:le )?/i, ''));
 function lotRow(it) {
   const d = it.R && it.R.data, ico = `<span class="li-i ${it.thumb ? 'im' : ''}">${it.thumb ? `<img src="${it.thumb}" alt="">` : I(it.pdf ? 'file-text' : 'image', 26, 'currentColor', 1.6)}</span>`;
   const T = (a, b, c = '') => `<span class="li-t"><b dir="auto">${a}</b><small dir="auto">${b}</small>${c}</span>`;
   if (it.st === 'ok' && d) {
     const u = lotUrg[d.urgence], dl = lotDate(d.date_limite), { g, G } = gainOf(d);
-    return `<div class="fr"><button class="fg" data-act="lotopen" data-i="${it.id}">${ico}${d.courrier === false ? T('Pas un courrier administratif', esc(it.name)) : `${T(esc(orgCourt(d.organisme || it.name)), esc(nbsp(net(d.titre || it.name, 60))), `<em class="${u ? u[0] : 'e-g'}">${dl ? `Avant le ${esc(dl.replace(/^avant (le )?/i, ''))}` : u ? u[1] : ''}</em>`)}<span class="li-g">${gainTxt(g, G.sens)}</span>`}</button></div>`;
+    return `<div class="fr"><button class="fg" data-act="lotopen" data-i="${it.id}">${ico}${d.courrier === false ? T('Pas un courrier administratif', esc(it.name)) : `${T(esc(orgCourt(d.organisme || it.name)), esc(nbsp(net(d.titre || it.name, 60))), `<em class="${u ? u[0] : 'e-g'}">${dl ? `Avant le ${esc(dl)}` : u ? u[1] : ''}</em>`)}<span class="li-g">${gainTxt(g, G.sens)}</span>`}</button></div>`;
   }
   const sub = it.st === 'wait' ? (it.files.length > 1 ? `${it.files.length} photos, un seul courrier` : it.pdf ? 'PDF' : 'Photo') : it.st === 'prep' ? 'Je prépare les pages…' : it.st === 'run' ? 'Je lis et je vérifie…' : esc(LOT_ERR[it.err] || 'Je n\'ai pas pu le lire');
   const side = it.st === 'wait' && !S.lotOn ? `${it.files.length > 1 ? `<button class="lk" data-act="lotsplit" data-i="${it.id}">Séparer</button>` : ''}<button class="ib" data-act="lotdel" data-i="${it.id}" aria-label="Retirer ${esc(it.name)}">${I('x', 22, 'currentColor', 1.8)}</button>` : it.st === 'run' || it.st === 'prep' ? '<span class="spin"></span>' : '';
@@ -44,11 +44,11 @@ V.lot = () => {
   <div class="scroll pad">${n ? `
     <h1 class="hl">${t}</h1><p class="hl-s">${p}</p>
     ${S.lotOn ? `<div class="ds-prog in"><i style="--p:${(ok.length + .4) / n}"></i></div>` : ''}
-    ${allDone && (urg || gain) ? `<div class="fa">${urg ? `<div class="no"><b>${urg}</b><small>urgent${urg > 1 ? 's' : ''}</small></div>` : ''}${gain ? `<div class="ok"><b>${fmtE(gain)}</b><small>à gagner</small></div>` : ''}</div>` : ''}
+    ${allDone && gain && !urg ? kvs([['À gagner', fmtE(gain), '', 'ok']]) : allDone && (urg || gain) ? `<div class="fa">${urg ? `<div class="no"><b>${urg}</b><small>urgent${urg > 1 ? 's' : ''}</small></div>` : ''}${gain ? `<div class="ok"><b>${fmtE(gain)}</b><small>à gagner</small></div>` : ''}</div>` : ''}
     ${S.lotMsg ? `<p class="note">${I('info', 20, 'currentColor', 1.8)}<span>${esc(S.lotMsg)}</span></p>` : ''}
     <div class="lis">${order.map(lotRow).join('')}</div>
     ${imgs > 1 && !S.lotOn && !allDone ? `<p class="note">${I('layers', 20, 'currentColor', 1.8)}<span>Ces ${imgs} photos sont un seul courrier ? <button class="lk" data-act="lotgroup">Les regrouper</button></span></p>` : ''}`
-    : vide('pile', 'Tous tes courriers d\'un coup', `Choisis tes photos ou tes PDF : ${LOT_MAX} courriers au plus, ${PG_MAX()} pages chacun. Je les lis un par un.`)}</div>
+    : vide('pile', 'Tous tes courriers d\'un coup', `Photos ou PDF, ${LOT_MAX} au plus. Je les lis un par un.`)}</div>
   <div class="dock">${!n ? pick('', 'Choisir mes courriers', 'file-up') : S.lotOn ? `<button class="btn" disabled><span class="spin"></span>Analyse en cours</button>` : todo ? `<button class="btn" data-act="lotrun">Analyser ${todo > 1 ? `les ${todo} courriers` : 'le courrier'}</button>${n < LOT_MAX ? pick('ghost', 'En ajouter', 'plus') : ''}` : n < LOT_MAX ? pick('ghost', 'En ajouter', 'plus') : ''}</div>
 </section>`;
 };

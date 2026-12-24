@@ -1,6 +1,6 @@
 /* Accueil */
 .acc-home .ho{padding-bottom:0}
-.hl{padding:0 4px;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+.hl{padding:0 4px;font-size:30px;line-height:36px;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
 .hl-s{margin-top:2px;padding:0 4px;font-size:16px;line-height:23px;color:var(--ink2)}
 .acc-home .hl{margin-top:8px}
 .ins{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:18px;background:var(--card);font-size:14px;font-weight:600}
@@ -17,7 +17,7 @@
 @media (max-width:374px){.scn-l{width:186px;top:-20px}.scn b{font-size:22px}}
 
 /* à faire en premier */
-.un{border-radius:var(--r);background:var(--card);padding:18px}
+.un{border-radius:var(--r);background:var(--card);padding:20px}
 .un-c{width:100%;display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:center}
 .un-t{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .un-t em{font-size:14px;line-height:19px}
@@ -43,8 +43,7 @@
 .car.gd .xc{width:min(70vw,272px)}
 .device .car.gd .xc-i{aspect-ratio:1/.74}
 .car.th{gap:10px}
-.thm{width:96px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0 13px;border-radius:22px;background:var(--card);transition:transform .2s var(--eo)}
-.thm:active{transform:scale(.96)}
+.thm{width:96px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0 13px;border-radius:22px;background:var(--card)}
 .thm b{font-size:14px;line-height:18px;font-weight:600}
 /* l'image glisse un peu dans son cadre pendant le défilement (fait par la carte graphique) */
 @supports (animation-timeline:view(inline)){

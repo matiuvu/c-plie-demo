@@ -41,35 +41,38 @@ function listen(lang, onText, btn) {
 }
 /* Après le scanner : ce que la personne peut gagner (argent, sinon temps), pour donner envie de débloquer la solution */
 const RUI = { // petits textes de l'écran résultat (zone « resultat »)
-  fr: { price2: '1,99 € ce courrier, ou 4,99 €/mois pour tous tes courriers', title: 'Ton courrier', real: 'Vraie analyse', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'À traiter bientôt', basse: 'Pas urgent' }, lockT: 'Ta réponse est prête', lockS: 'Lettre pré-remplie, e-mail et étapes à suivre', lk: ['Lettre pré-remplie à ton nom', 'E-mail prêt à envoyer', 'Les étapes, dans l\'ordre'], price: '1er courrier offert, puis 1,99 € ou 4,99 €/mois', more: 'Détails', rvK: 'Bonne nouvelle', rvT: 'J\'ai trouvé un raccourci', tap: 'Touche pour voir', langT: 'Dans quelle langue ?', langP: 'Je t\'explique ton courrier dans ta langue. La lettre à l\'administration reste en français.', find: 'Chercher une langue', sug: 'Suggérées', all: 'Toutes les langues', none: 'Aucune langue trouvée', phone: 'Ton téléphone' },
-  en: { price2: '€1.99 this letter, or €4.99/month for all your letters', title: 'Your letter', real: 'Real analysis', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'Deal with it soon', basse: 'Not urgent' }, lockT: 'Your reply is ready', lockS: 'Pre-filled letter, e-mail and next steps', lk: ['Letter pre-filled with your name', 'E-mail ready to send', 'The steps, in order'], price: '1st letter free, then €1.99 or €4.99/month', more: 'Details', rvK: 'Good news', rvT: 'I found a shortcut', tap: 'Tap to see' },
-  ar: { price2: '1,99 € لهذه الرسالة، أو 4,99 € شهريًا لكل رسائلك', title: 'رسالتك', real: 'تحليل حقيقي', pages: 'صفحات', urg: { haute: 'عاجل', moyenne: 'يُعالج قريبًا', basse: 'غير عاجل' }, lockT: 'ردّك جاهز', lockS: 'رسالة مملوءة مسبقًا وبريد إلكتروني وخطوات', lk: ['رسالة مملوءة باسمك', 'بريد إلكتروني جاهز للإرسال', 'الخطوات بالترتيب'], price: 'الرسالة الأولى مجانًا، ثم 1,99 € أو 4,99 € شهريًا', more: 'تفاصيل', rvK: 'خبر سار', rvT: 'وجدت طريقًا أقصر', tap: 'المس للعرض' },
-  es: { price2: '1,99 € esta carta, o 4,99 €/mes para todas tus cartas', title: 'Tu carta', real: 'Análisis real', pages: 'páginas', urg: { haute: 'Urgente', moyenne: 'A tratar pronto', basse: 'No urgente' }, lockT: 'Tu respuesta está lista', lockS: 'Carta rellenada, e-mail y pasos a seguir', lk: ['Carta rellenada a tu nombre', 'E-mail listo para enviar', 'Los pasos, en orden'], price: '1.ª carta gratis, luego 1,99 € o 4,99 €/mes', more: 'Detalles', rvK: 'Buenas noticias', rvT: 'Encontré un atajo', tap: 'Toca para ver' }
+  fr: { title: 'Ton courrier', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'À traiter bientôt', basse: 'Pas urgent' }, lockT: 'Ta réponse est prête', lk: ['Lettre à ton nom', 'E-mail prêt à envoyer', 'Les étapes, dans l\'ordre'], rvK: 'Bonne nouvelle', rvT: 'J\'ai trouvé un raccourci', tap: 'Touche pour voir', langT: 'Dans quelle langue ?', langP: 'Je t\'explique ton courrier dans ta langue. La lettre à l\'administration reste en français.', find: 'Chercher une langue', none: 'Aucune langue trouvée', phone: 'Ton téléphone' },
+  en: { title: 'Your letter', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'Deal with it soon', basse: 'Not urgent' }, lockT: 'Your reply is ready', lk: ['Letter in your name', 'E-mail ready to send', 'The steps, in order'], rvK: 'Good news', rvT: 'I found a shortcut', tap: 'Tap to see' },
+  ar: { title: 'رسالتك', pages: 'صفحات', urg: { haute: 'عاجل', moyenne: 'يُعالج قريبًا', basse: 'غير عاجل' }, lockT: 'ردّك جاهز', lk: ['رسالة مملوءة باسمك', 'بريد إلكتروني جاهز للإرسال', 'الخطوات بالترتيب'], rvK: 'خبر سار', rvT: 'وجدت طريقًا أقصر', tap: 'المس للعرض' },
+  es: { title: 'Tu carta', pages: 'páginas', urg: { haute: 'Urgente', moyenne: 'A tratar pronto', basse: 'No urgente' }, lockT: 'Tu respuesta está lista', lk: ['Carta a tu nombre', 'E-mail listo para enviar', 'Los pasos, en orden'], rvK: 'Buenas noticias', rvT: 'Encontré un atajo', tap: 'Toca para ver' }
 };
 const rui = k => (RUI[S.real && S.real.lang] || RUI.fr)[k] ?? RUI.fr[k];
 const gainOf = d => { const G = d.gain && typeof d.gain === 'object' ? d.gain : {}; return { G, g: +G.euros > 0 ? Math.round(+G.euros * 100) / 100 : 0, t: +G.temps > 0 ? Math.min(+G.temps, 600) : 0 }; };
 const rlEur = (g, dec) => g.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const gainTop = G => G.sur ? rui('rvK') : maj(gui('upTo')); // montant certain : pas de « jusqu'à »
 const gainMot = G => gui(G.sens === 'recupere' ? 'recupere' : G.sens === 'economise' ? 'economise' : 'evite');
+// la phrase de l'IA redit parfois le montant écrit en grand juste au-dessus : dans ce cas on ne l'affiche pas
+const redit = (p, g) => g > 0 && (String(p).replace(/\s/g, '').match(/€?\d[\d.,]*€?/g) || []).some(x => x.includes('€') && +x.replace(/€|[.,]+$/g, '').replace(/[.,](?=\d{3}(?!\d))/g, '').replace(',', '.') === g);
 function gainCard(d, R) {
   const { G, g, t } = gainOf(d); if (!g && !t) return '';
   const done = R.won; R.won = true; const dec = g % 1 ? 2 : 0, n = g ? rlEur(g, dec) : dur(t);
   return `<div class="gn ${done ? 'done' : ''}" data-win>
-    <div class="gn-t"><small>${g ? gui('upTo') : gui('tg')}</small><p class="gn-n ${n.length > 5 ? 'lg' : ''}" dir="ltr">${g ? `<b data-count="${g}" data-dec="${dec}">${done ? n : '0'}</b><span>€</span>` : `<b>${n}</b>`}</p><p class="gn-w">${g ? gainMot(G) : gui('time')}</p></div>
+    <div class="gn-t"><small>${g ? gainTop(G) : gui('tg')}</small><p class="gn-n ${n.length > 5 ? 'lg' : ''}" dir="ltr">${g ? `<b data-count="${g}" data-dec="${dec}">${done ? n : '0'}</b><span>€</span>` : `<b>${n}</b>`}</p><p class="gn-w">${g ? gainMot(G) : gui('time')}</p></div>
     ${ob(g ? 'aides' : 'sablier', 112)}
-    ${G.phrase ? `<p class="gn-p" dir="auto">${esc(String(G.phrase))}</p>` : ''}
+    ${G.phrase && !redit(G.phrase, g) ? `<p class="gn-p" dir="auto">${esc(String(G.phrase))}</p>` : ''}
   </div>`;
 }
 /* Le « moment de révélation » : juste après le scanner, le gain plein écran, puis le rideau se lève (CSS seul ; toucher = passer) */
 function revealHTML(d, L) {
   const { G, g, t } = gainOf(d); if (!g && !t) return '';
   const dec = g % 1 ? 2 : 0, n = Math.floor(g), cents = dec ? ',' + rlEur(g, 2).split(',')[1] : '';
-  const big = g ? (g < 10000 ? `<b class="rv-c" style="--to:${n}" aria-hidden="true"></b>${cents ? `<b>${cents}</b>` : ''}<span>€</span>` : `<b>${rlEur(g, dec)}</b><span>€</span>`) : `<b class="rv-t">${dur(t)}</b>`;
+  const big = g ? (g < 10000 ? `<b class="rv-c ${n > 999 ? 'rv-m' : ''}" style="--to:${n}" aria-hidden="true"></b>${cents ? `<b>${cents}</b>` : ''}<span>€</span>` : `<b>${rlEur(g, dec)}</b><span>€</span>`) : `<b class="rv-t">${dur(t)}</b>`;
   return `<label class="rv" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"><input type="checkbox" class="rv-x" aria-label="${rui('tap')}">
     <span class="rv-in">
       <span class="rv-o">${ob(g ? 'aides' : 'sablier', 176)}</span>
-      <span class="rv-k">${g ? rui('rvK') : rui('rvT')}</span>
+      <span class="rv-k">${g ? rui('rvK') + (G.sur ? '' : (L[0] === 'fr' ? '\u00a0: ' : ': ') + gui('upTo')) : rui('rvT')}</span>
       <span class="rv-n ${String(n).length > 3 || cents ? 'lg' : ''}" dir="ltr" role="img" aria-label="${g ? rlEur(g, dec) + ' €' : dur(t)}">${big}</span>
-      <span class="rv-w">${g ? `${gui('upTo')} ${rlEur(g, dec)}\u00a0€ ${gainMot(G)}` : gui('time')}</span>
+      <span class="rv-w">${g ? gainMot(G) : gui('time')}</span>
     </span>
     <span class="rv-burst" aria-hidden="true">${Array.from({ length: 16 }, (_, k) => `<i style="--a:${k * 22.5}deg;--d:${120 + (k % 3) * 46}px"></i>`).join('')}</span>
     <span class="rv-tap">${rui('tap')}</span>
@@ -89,6 +92,9 @@ function lkObj(d) { // objet de la lettre (aperçu verrouillé) : uniquement ce 
   if (r) return 'Dossier ' + String(r.valeur).slice(0, 28);
   const t = String(d.type || '').trim(); return t ? 'Votre ' + t.charAt(0).toLowerCase() + t.slice(1, 40) : 'Votre courrier';
 }
+/* La lettre, encore fermée : ce que l'analyse a lu, puis un cadenas */
+const lettreV = d => `<span class="vr-l" aria-hidden="true"><span class="vr-p" dir="ltr" lang="fr"><small>À l'attention de</small><b>${esc(orgCourt(d.organisme || ''))}</b><small>Objet :</small><b>${esc(lkObj(d))}</b><span>Madame, Monsieur,</span><i></i><i></i><i></i><i></i></span><span class="vr-c">${I('lock', 22, '#fff', 2.2)}</span></span>`;
+const sansSi = t => String(t || '').replace(/^\s*si (?:tu|vous) ne fai(?:s|tes) rien\s*[,:]?\s*/i, '').replace(/^./, c => c.toUpperCase()); // le titre le dit déjà
 const latePara = d => { // une date du courrier est passée : l'IA le dit, sinon le code le calcule
   if (d.date_passee) return String(d.date_passee);
   const p = pastDates(d); if (!p.length) return '';
@@ -98,30 +104,29 @@ const latePara = d => { // une date du courrier est passée : l'IA le dit, sinon
 V.reel = () => {
   const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [], dir = L[3] ? 'rtl' : 'ltr';
   const org = String(d.organisme || '?'), urg = { haute: 'e-r', moyenne: 'e-a', basse: 'e-m' }[d.urgence], late = latePara(d);
-  const sens = d.sens === 'payer' ? ui(5) : d.sens === 'recevoir' ? ui(6) : ui(7);
+  const sens = d.sens === 'payer' ? ui(['fr', 'en', 'ar', 'es'].includes(L[0]) || !gainOf(d).g ? 5 : 7) : d.sens === 'recevoir' ? ui(6) : ui(7); // « tu dois payer » serait faux quand une partie n'est pas due
   const first = R.data && !R.seen; if (R.data) R.seen = true;
   const locked = !(R.dossier && R.dossier.sol), pg = (R.pages || []).length > 1 ? R.pages.length : 0, opts = A(d.options);
   const rv = first && d.courrier !== false ? revealHTML(d, L) : '';
   const langs = R.data && !(R.pages || []).length ? '' : `<button class="lang" data-act="langpick" aria-label="Changer de langue : ${esc(L[1])}"><span class="fl">${FLAG[L[0]]}</span>${I('chevron-down', 16, 'currentColor', 2.4)}</button>`;
-  const [dt, ...dn] = String(d.date_limite || '').split(/,\s+/), F = [d.montant && [sens, esc(nbsp(String(d.montant))), '', d.sens === 'recevoir' ? 'ok' : ''], d.date_limite && [ui(8), esc(nbsp(dt)), dn.join(', '), urg === 'e-r' ? 'no' : '']].filter(Boolean);
-  const plus = (t, n, h) => `<details class="dt"><summary><b>${t}</b><small>${n}</small>${I('chevron-down', 22, 'currentColor', 1.8)}</summary>${h}</details>`;
+  const [dt, ...dn] = String(d.date_limite || '').split(/,\s+/), F = [d.montant && [sens, esc(sous(d.montant)), '', d.sens === 'recevoir' ? 'ok' : ''], d.date_limite && [ui(8), esc(jourC(dt).replace(/\s/g, '\u00a0')), maj(dn.join(', ')), urg === 'e-r' ? 'no' : '']].filter(Boolean);
   const body = d.courrier === false ? `<p class="tx">${esc(String(d.en_clair || ''))}</p>` : `
     <div class="re-h"><div><small dir="auto">${esc(orgCourt(org))}</small><h1 dir="auto">${esc(nbsp(d.titre || ''))}</h1></div>${ob(catOf([org, d.type, d.titre].join(' '))[0], 92)}</div>
-    <p class="re-s">${urg ? `<em class="${urg}">${esc(rui('urg')[d.urgence])}</em>` : ''}<span>${R.demo ? 'Exemple fictif' : rui('real')}${pg ? `, ${pg} ${rui('pages')}` : ''}</span>${R.data ? sayBtnHTML('reel') : ''}</p>
+    <p class="re-s">${urg ? `<em class="${urg}">${esc(rui('urg')[d.urgence])}</em>` : ''}${R.demo || pg ? `<span>${R.demo ? 'Exemple fictif' : `${pg} ${rui('pages')}`}</span>` : ''}${R.data ? sayBtnHTML('reel') : ''}</p>
     ${suiteCard(R)}
     ${late ? `<div class="al"><i>${I('triangle-alert', 22, 'currentColor', 2)}</i><div><b>Date déjà passée</b><p dir="auto">${esc(late)}</p></div></div>` : ''}
     ${gainCard(d, R)}
     ${kvs(F)}
     <div class="bl"><div class="bl-h"><h2>${ui(0)}</h2></div><p class="tx" dir="auto">${esc(String(d.en_clair || ''))}</p></div>
-    ${d.risque ? `<div class="al r"><i>${I('triangle-alert', 22, 'currentColor', 2)}</i><div><b>${ui(1)}</b><p dir="auto">${esc(String(d.risque))}</p></div></div>` : ''}
+    ${d.risque ? `<div class="al r"><i>${I('triangle-alert', 22, 'currentColor', 2)}</i><div><b>${ui(1)}</b><p dir="auto">${esc(sansSi(d.risque))}</p></div></div>` : ''}
     ${radarReal(d)}
     ${opts.length ? `<div class="bl"><div class="bl-h"><h2>${ui(2)}</h2></div><ol class="nu">${opts.map(o => `<li><div><b dir="auto">${esc(String(o.titre || ''))}</b>${o.quand ? `<small dir="auto">${esc(String(o.quand))}</small>` : ''}</div></li>`).join('')}</ol></div>` : ''}
     ${R.data && locked ? `<button class="vr" data-act="regler">
-      <span class="vr-l" aria-hidden="true"><span class="vr-p" dir="ltr" lang="fr"><small>À l'attention de</small><b>${esc(orgCourt(org))}</b><small>Objet :</small><b>${esc(lkObj(d))}</b><span>Madame, Monsieur,</span><i></i><i></i><i></i><i></i></span><span class="vr-c">${I('lock', 22, '#fff', 2.2)}</span></span>
+      ${lettreV(d)}
       <span class="vr-t"><b>${rui('lockT')}</b>${rui('lk').map(x => `<span>${I('check', 18, 'currentColor', 2.6)}${x}</span>`).join('')}</span></button>` : ''}
     ${keepCard(R)}
-    ${A(d.a_verifier).length || A(d.references).length ? `<div class="bl dts">${A(d.a_verifier).length ? plus(ui(3), A(d.a_verifier).length, `<ul class="pu">${A(d.a_verifier).map(x => `<li dir="auto">${esc(String(x))}</li>`).join('')}</ul>`) : ''}
-      ${A(d.references).length ? plus(ui(4), A(d.references).length, `<div class="rf">${A(d.references).map(r => `<div><small dir="auto">${esc(String(r.nom || ''))}</small><b dir="ltr">${esc(String(r.valeur || ''))}</b></div>`).join('')}</div>`) : ''}</div>` : ''}
+    ${A(d.a_verifier).length || A(d.references).length ? `<div class="bl dts">${A(d.a_verifier).length ? pli(ui(3), A(d.a_verifier).length, `<ul class="pu">${A(d.a_verifier).map(x => `<li dir="auto">${esc(String(x))}</li>`).join('')}</ul>`) : ''}
+      ${A(d.references).length ? pli(ui(4), A(d.references).length, `<div class="rf">${A(d.references).map(r => `<div><small dir="auto">${esc(String(r.nom || ''))}</small><b dir="ltr">${esc(String(r.valeur || ''))}</b></div>`).join('')}</div>`) : ''}</div>` : ''}
     ${d.confiance_note ? `<p class="note">${I('info', 20, 'currentColor', 1.8)}<span dir="auto">${esc(String(d.confiance_note))}</span></p>` : ''}
     ${shareGainBtn(d)}`;
   return `

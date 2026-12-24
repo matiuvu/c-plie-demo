@@ -317,7 +317,7 @@ function rxNice(v) {
   v = String(v || '').replace(/\s+/g, ' ').trim(); if (!v) return ['', ''];
   const SMALL = /^(de|du|des|la|le|les|et|à|au|aux|en|sur|pour|d|l)$/i;
   const soft = t => { const L = t.replace(/[^\p{L}]/gu, ''); if (L.length < 5 || L !== L.toUpperCase()) return t; return t.split(/(\s+|-|['’])/).map((w, i) => !/\p{L}/u.test(w) ? w : w.length <= 3 && !SMALL.test(w) ? w : i && SMALL.test(w) ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase()).join(''); };
-  const m = v.match(/^(.{4,}?)(?:\s+[—–-]\s+|\s*,\s+|\s*;\s*|\s+(?=\())(.+)$/);
+  const m = v.match(/^(.{4,}?)(?:\s*:\s+|\s+[—–-]\s+|\s*,\s+|\s*;\s*|\s+(?=\())(.+)$/);
   let a = soft(m ? m[1] : v), b = m ? soft(m[2]) : '';
   a = a.charAt(0).toUpperCase() + a.slice(1);
   return [a, b];
