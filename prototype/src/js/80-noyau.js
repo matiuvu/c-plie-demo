@@ -6,12 +6,12 @@ S.theme = ls.get('cplie-theme') || 'auto';
 const DARKQ = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() { const d = S.theme === 'dark' || (S.theme === 'auto' && DARKQ.matches); document.documentElement.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#231153' : '#E4DEFB'; }
 applyTheme(); DARKQ.addEventListener && DARKQ.addEventListener('change', applyTheme);
-/* Finition du texte : un montant, une référence, « C-Plié », un guillemet ou un « ? » ne se retrouve jamais seul en bout de ligne */
-const FIN_T = /(\d)\s(?=[€%])|([A-Z]{2,}|\bC)-(?=\d|Pli)|(«)\s|\s(?=[?!:;»])/g;
+/* Finition du texte : un montant, une référence, « C-Plié », « e-mail », un guillemet ou un « ? » ne se retrouve jamais seul en bout de ligne */
+const FIN_T = /(\d)\s(?=[€%])|([A-Z]{2,}|\bC|\b[eE])-(?=\d|Pli|mail)|(«)\s|\s(?=[?!:;»])/g;
 const finT = v => v.replace(FIN_T, (m, a, b, c) => b ? b + '\u2011' : (a || c || '') + '\u00a0');
 function finTxt(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let t;
-  while ((t = w.nextNode())) { const v = t.nodeValue; if (v.length < 4 || !/\d\s[€%]|[A-Z]{2}-\d|C-Pli|«\s|\s[?!:;»]/.test(v) || t.parentElement.closest('[contenteditable],textarea,.lpar,script,style')) continue;
+  while ((t = w.nextNode())) { const v = t.nodeValue; if (v.length < 4 || !/\d\s[€%]|[A-Z]{2}-\d|C-Pli|[eE]-mail|«\s|\s[?!:;»]/.test(v) || t.parentElement.closest('[contenteditable],textarea,.lpar,script,style')) continue;
     const n = finT(v); if (n !== v) t.nodeValue = n; }
 }
 
@@ -79,6 +79,7 @@ addEventListener('popstate', e => {
   if (SH.classList.contains('open')) { payDrop(); return closeSheet(); }
   if (S.screen === 'lecture' && S.real && S.real.ctl) S.real.ctl.abort();
   if (S.stack.length) return back();
+  if (S.screen === 'bienvenue' && scr().querySelector('.scroll').scrollTop > 40) return scr().querySelector('.scroll').scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' }); // « retour » referme le mode d'emploi
   if (isTab(S.screen) && S.screen !== 'accueil') { S.screen = 'accueil'; return render(0); }
   if (HN) history.go(-HN); // plus rien à fermer : le prochain « retour » quitte l'appli
 });
@@ -114,11 +115,12 @@ function after(quiet) {
   timers.forEach(clearTimeout); timers = [];
   sayStop(); if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
   const sc = scr(), s = S.screen, h = sc.querySelector('.scroll');
-  if (h) { const lim = s === 'fiche' ? 40 : 6; h.addEventListener('scroll', () => sc.classList.toggle('sc-d', h.scrollTop > lim), { passive: true }); }
+  if (h) { const lim = s === 'fiche' ? 40 : s === 'bienvenue' ? h.clientHeight - 90 : 6; // la barre du haut se remplit ; sur la bienvenue : le mode d'emploi est ouvert
+    h.addEventListener('scroll', () => sc.classList.toggle('sc-d', h.scrollTop > lim), { passive: true }); }
   if (!quiet && !RM()) sc.classList.add('fx'); // les entrées animées : à l'arrivée sur l'écran, jamais quand il se redessine
   if (isTab(s)) tabAfter(sc, quiet);
   if (s === 'accueil') { ls.set('cplie-entree', '1'); lettreLue(sc); }
-  if (s === 'bienvenue') heroJoue(sc); else onglet('1');
+  if (s === 'bienvenue') { heroJoue(sc); modeOn(sc); } else { onglet('1'); mdStop(); }
   if (s === 'lecture') lectureAnim();
   if (s === 'dossier') dossierAnim();
   if (s === 'reel') { winAnim(); setTimeout(payWarm, 800); if (sc.querySelector('.rv') && !RM()) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
@@ -135,7 +137,8 @@ app.addEventListener('click', e => {
   const b = e.target.closest('[data-go],[data-act],[data-tab],[data-open],[data-cat]');
   if (!b) return;
   const ds = b.dataset;
-  if (ds.go) { closeSheet(); if (ds.go === 'scan' && S.screen !== 'scan') resetPages(); return go(ds.go, 1); }
+  if (ds.go) { closeSheet(); if (ds.go === 'scan' && S.screen === 'bienvenue' && S.stack[S.stack.length - 1] === 'scan') return back(); // le mode d'emploi, ouvert depuis le scanner : on y retourne, photos gardées
+    if (ds.go === 'scan' && S.screen !== 'scan') resetPages(); return go(ds.go, 1); }
   if (ds.tab) { S.stack = []; if (ds.tab === S.screen) { const h = scr().querySelector('.scroll'); return h && h.scrollTo({ top: 0, behavior: 'smooth' }); } if (S.screen === 'accueil') marche(); S.screen = ds.tab; S.cat = null; return render(0); }
   if (ds.cat !== undefined) { S.cat = ds.cat || null; rerender(); return scr().classList.add('tri'); }
   if (ds.open) { const x = dosGet('ex-' + ds.open); if (!x) return startDemoReal(ds.open); S.dosId = x.id; return go('fiche', 1, b.querySelector('img')); } // exemple déjà essayé : sa fiche
@@ -228,7 +231,8 @@ app.addEventListener('click', e => {
       return sheet(`<h3>Ajouter un courrier</h3><div class="sh-l">
         ${o('label', '', 'images', 'Des photos', 'Une par page, toutes d\'un coup', '<input type="file" accept="image/*" multiple data-file hidden>')}
         ${o('label', '', 'file-text', 'Un PDF', 'Dans tes fichiers ou téléchargements', '<input type="file" accept="application/pdf,.pdf" multiple data-file hidden>')}
-        ${o('button', 'data-go="lot"', 'layers', 'Plusieurs courriers', `Jusqu'à ${LOT_MAX} : un fichier = un courrier`)}</div>`);
+        ${o('button', 'data-go="lot"', 'layers', 'Plusieurs courriers', `Jusqu'à ${LOT_MAX} : un fichier = un courrier`)}
+        ${o('button', 'data-act="mode" data-v="mail"', 'mail', 'Un e-mail ou un SMS', 'Voir comment faire')}</div>`);
     }
     case 'share-gain': return shareGain(ds.v);
     case 'importdemo': closeSheet(); return startDemoReal();
@@ -254,7 +258,13 @@ app.addEventListener('click', e => {
     case 'close': payDrop(); return closeSheet();
     case 'remind': S.reminders = !S.reminders; ls.set('cplie-rappels', S.reminders ? null : '0'); swSet(b, S.reminders); return;
     case 'big': S.big = !S.big; ls.set('cplie-big', S.big ? '1' : null); swSet(b, S.big); scr().classList.toggle('big', S.big); return;
-    case 'restart': S.stack = []; S.selDay = null; S.screen = 'bienvenue'; return render(0);
+    case 'mode': if (S.screen === 'bienvenue') return modeVa(); closeSheet(); MD.s = ds.v || 'courrier'; MD.v = null; S.mode = 1; return go('bienvenue', 1);
+    case 'mdsrc': return mdSrc(ds.v);
+    case 'mdvia': return mdSrc(MD.s, ds.v);
+    case 'mdpas': MD.n = 0; return mdJoue(+ds.i);
+    case 'mdinst': return mdInstall();
+    case 'mdlang': { MD.l = +ds.i; sayStop(); b.parentElement.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-checked', i === MD.l)); const t = scr().querySelector('[data-cr]'); t.innerHTML = mdPhrase(); return; }
+    case 'mddit': return say(MD_L[MD.l][1], MD_L[MD.l][0], b);
   }
 });
 SH.addEventListener('click', e => {

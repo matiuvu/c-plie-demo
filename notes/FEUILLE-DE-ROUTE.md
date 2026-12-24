@@ -9,7 +9,7 @@ FAIT : moteur IA, paiement (mode test), comptes Google, tableau de bord, suivi d
 À SAVOIR : il a bloqué lui-même la limite d'IA du jour (24 déc. 2026) pour protéger son crédit. Tant qu'elle est bloquée, un vrai courrier n'est pas analysé (« l'analyse gratuite est à sa limite du jour ») ; les exemples marchent. C'est son choix : ne pas insister, le rappeler seulement avant un lancement ou un essai par sa famille.
 
 À FAIRE, dans l'ordre :
-1. Son avis sur les effets revenus, écran par écran.
+1. Son avis sur le mode d'emploi (en bas de la bienvenue) et sur les effets revenus, écran par écran.
 2. Détecteur d'arnaques (pas encore validé par lui).
 3. Avant de vendre : relecture juridique par son père, identité et contact de l'éditeur, nom de domaine, puis passage de Stripe en réel après les premières ventes. Deux points à lui montrer : la phrase « Ta réponse est prête » s'affiche avant que l'IA écrive la lettre (elle l'écrit après le paiement et les questions) ; et un courrier où il n'y a « rien à faire » propose quand même une solution payante.
 4. Inscription par code reçu par e-mail (il faut un service d'envoi).

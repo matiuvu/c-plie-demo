@@ -23,8 +23,10 @@ const HERO_T = 6800; // durée d'un courrier (ms)
 V.bienvenue = () => `
 <section class="screen wel on-dark">
   <div class="aw-bg" aria-hidden="true"></div>
+  <div class="scroll wl-d">
+  <div class="wl-p">
   <header class="wl-h">${logo(22)}<button class="wl-s" data-act="skipwel">${dosAll().length ? 'Mes courriers' : 'Passer'}${I('chevron-right', 16, 'currentColor', 2.4)}</button></header>
-  <div class="wl-t"><h1>Ta paperasse, <em>enfin pliée.</em></h1><p>Photographie n'importe quel courrier. Je t'explique, je repère les pièges et je prépare ta réponse.</p></div>
+  <div class="wl-t"><h1>Tes courriers administratifs, <em>enfin compris.</em></h1><p>Une photo suffit. Je&nbsp;vérifie, je&nbsp;t'explique et je&nbsp;prépare ta&nbsp;réponse.</p></div>
   <div class="aw-stage s-fold" style="--cyc:${HERO_T}ms" role="img" aria-label="Exemple : un courrier est lu, expliqué en clair, puis plié. Marche pour les aides, le loyer, l'énergie, les impôts et tout le reste.">
     <div class="aw-tags" aria-hidden="true">${HERO.map(d => `<span><i></i>${d.n}</span>`).join('')}<em>+ tout le reste</em></div>
     <div class="aw-scene" aria-hidden="true"><div class="aw-glow"></div>
@@ -37,8 +39,11 @@ V.bienvenue = () => `
     <button class="wl-x" data-act="importdemo"><i>${I('play', 11, 'currentColor', 2.6)}</i>Voir un exemple</button>
     <p class="wl-g">${I('gift', 15, 'currentColor', 2.1)}Analyse gratuite · Solution prête en 1 minute</p>
   </div>
+  </div>
+  ${modeEmploi()}
+  </div>
 </section>`;
-/* Une seule horloge : chaque courrier dure HERO_T, et la dernière image reste affichée quand la page n'est plus à l'écran. */
+/* Une seule horloge : chaque courrier dure HERO_T, et la dernière image reste affichée quand la page n'est plus à l'écran ou que le mode d'emploi la recouvre. */
 function heroJoue(sc) {
   const st = sc.querySelector('.aw-stage'); if (!st) return;
   const L = st.querySelector('.aw-l'), T = st.querySelector('.aw-clear'), tags = st.querySelectorAll('.aw-tags span'), pas = (ms, c) => timers.push(setTimeout(() => { if (st.isConnected) st.className = 'aw-stage ' + c; }, ms));
@@ -49,7 +54,7 @@ function heroJoue(sc) {
     tags.forEach((t, j) => { t.classList.toggle('on', j === i); t.classList.toggle('past', j < i); });
     st.className = 'aw-stage s-fold ' + (un ? 's-first' : 's-in');
     pas(un ? 450 : 380, 's-open'); pas(1150, 's-open s-scan'); pas(1900, 's-open s-scan s-clear'); pas(4700, 's-scan s-fold'); pas(5450, 's-scan s-fold s-done'); pas(6350, 's-fold s-done s-out');
-    timers.push(setTimeout(() => { if (!st.isConnected) return; i = (i + 1) % HERO.length; L.innerHTML = heroFeuille(HERO[i]); T.innerHTML = heroClair(HERO[i]); joue(false); }, HERO_T));
+    timers.push(setTimeout(function suite() { if (!st.isConnected) return; const h = st.closest('.scroll'); if (h && h.scrollTop > h.clientHeight * .7) return timers.push(setTimeout(suite, 700)); i = (i + 1) % HERO.length; L.innerHTML = heroFeuille(HERO[i]); T.innerHTML = heroClair(HERO[i]); joue(false); }, HERO_T));
   };
   joue(true);
 }

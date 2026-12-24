@@ -25,7 +25,7 @@ document.addEventListener('click', e => { if (e.target.closest('.btn,.tab,.fab,.
 /* Ce qu'on touche (la carte Scanner, le bouton du bas, « Scanner mon premier courrier ») s'agrandit jusqu'à remplir l'écran : violet, puis nuit, puis l'appareil photo apparaît dedans.
    L'écran photo se prépare dessous pendant ce temps : l'appareil est déjà en train de s'ouvrir. */
 document.addEventListener('click', e => {
-  const src = e.target.closest('[data-go="scan"]'); if (!src || RM() || S.screen === 'scan' || !app.animate) return;
+  const src = e.target.closest('[data-go="scan"]'); if (!src || RM() || S.screen === 'scan' || !app.animate || (S.screen === 'bienvenue' && S.stack[S.stack.length - 1] === 'scan')) return; // mode d'emploi ouvert depuis le scanner : 80-noyau.js y retourne
   e.stopPropagation(); e.preventDefault(); closeSheet();
   const o = src.querySelector('[data-ouv]') || src, r = o.getBoundingClientRect(), R = app.getBoundingClientRect(), c = getComputedStyle(o).borderTopLeftRadius, rad = Math.min(/%/.test(c) ? 99 : parseFloat(c) || 20, r.width / 2, r.height / 2), px = v => Math.max(0, v).toFixed(1) + 'px';
   const m = document.createElement('div'), old = scr(); m.className = 'ouv'; m.innerHTML = '<i></i>';

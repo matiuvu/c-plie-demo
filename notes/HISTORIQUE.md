@@ -436,3 +436,14 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Trouvé par les essais et corrigé avant la mise en ligne : l'accueil pouvait glisser de côté, la vidéo de pub appelait encore l'ancien film, la lettre passait sur le texte en « Grand texte », « C-Plié » et les guillemets se coupaient en fin de ligne.
 - « Le lien ramène pas à la page d'accueil de bienvenue » : la bienvenue ne s'affichait qu'à la toute première visite (règle du 15 déc.), donc il ne la voyait plus jamais. Maintenant **le lien l'ouvre toujours**. Qui a déjà des courriers y trouve « Mes courriers » à la place de « Passer ». L'accueil s'ouvre tout droit seulement si l'appli est installée, si la page est rechargée ou au retour d'un paiement (`directe()`).
 - Corrigé en même temps sur cette page : en « Grand texte », le bas était coupé (« Voir un exemple » introuvable) et les trois étapes se touchaient.
+
+## 24 déc. 2026 — Le texte de la bienvenue et le mode d'emploi
+- Son retour : la page de bienvenue « est bien parfaite », il ne veut changer que des détails.
+- **Le texte** : il préfère celui de l'ancienne page, « plus percutant ». Remis, avec la phrase dans l'ordre qu'il a demandé : « Tes courriers administratifs, enfin compris. Une photo suffit. Je vérifie, je t'explique et je prépare ta réponse. » L'animation n'a pas bougé.
+- **Le mode d'emploi**, à sa demande, en bas de la page : comment se servir de l'appli, tout ce qu'elle fait (l'anti-arnaque, etc.), comment scanner un e-mail.
+  - Cinq chapitres qui reprennent sa phrase : Une photo suffit, Je vérifie, Je t'explique, Je prépare ta réponse, Et je te suis. Puis « Bon à savoir » (prix, vie privée, erreurs, pas une appli de l'État).
+  - Un petit téléphone montre le geste en film pour un courrier, un e-mail, un PDF et un SMS, avec les mêmes trois étapes écrites dessous. Il s'adapte au téléphone (Android, iPhone, appli installée ou non).
+  - Il se retrouve aussi dans Profil et dans Importer.
+- Vérifié avant d'écrire : la consigne du moteur dit bien « arnaque probable » quand plusieurs signes se croisent.
+- Vitesse : construit d'un coup, il ralentissait l'ouverture (1,2 s au lieu de 0,7 s sur un téléphone bridé). Les chapitres se posent maintenant un par un après l'ouverture : retour à 0,7 s.
+- Corrigé au passage : la lecture à voix haute coupait un montant en deux à la virgule ou au point (« 487.32 »).

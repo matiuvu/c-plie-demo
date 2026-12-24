@@ -74,8 +74,8 @@ const meSheet = () => sheet(`<div class="au"><span class="av g">${esc((ME.name |
     ${btn('data-act="authout"', '', 'Se déconnecter', 'ghost')}<button class="lk" data-act="authdel">Supprimer mon compte</button></div>`);
 /* Installer C-Plié sur l'écran d'accueil (Chrome Android) : l'appli apparaît alors dans « Partager » */
 let INSTALL = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (S.screen === 'profil') rerender(); instChip(); });
-addEventListener('appinstalled', () => { INSTALL = null; toast('C-Plié est installé ✓'); if (S.screen === 'profil') rerender(); instChip(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (S.screen === 'profil') rerender(); instChip(); mdMaj(); });
+addEventListener('appinstalled', () => { INSTALL = null; MD.ok = 1; toast('C-Plié est installé ✓'); if (S.screen === 'profil') rerender(); instChip(); mdMaj(); });
 const instBtn = () => INSTALL ? `<button class="ins" data-act="install">${I('download', 16, 'currentColor', 2.2)}Installer</button>` : '';
 function instChip() { // bouton « Installer » dans l'en-tête de l'accueil, quand Chrome le propose
   const sc = scr(), h = sc && sc.querySelector('.ins'), b = sc && sc.querySelector('.acc-home .dz-bell, .dz-bell'); if (!INSTALL) return h && h.remove();

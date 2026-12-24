@@ -9,8 +9,11 @@
 .wl-t h1{font-family:var(--ft);font-size:35px;line-height:37px;font-weight:700;letter-spacing:-.045em}
 .wl-t em{display:block;width:max-content;padding-right:4px;background:linear-gradient(100deg,#D9CCFF 0%,#A68CFF 45%,#5EF2BE 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .wl-t p{margin-top:9px;max-width:330px;font-size:16px;line-height:22px;color:rgba(236,232,255,.76)}
+/* la promesse : une ligne calme, puis le mot fort en grand */
+.wl-p .wl-t h1{font-size:min(26.5px,6.7vw);line-height:1.16;letter-spacing:-.035em}
+.wl-p .wl-t em{margin-top:-1px;font-size:min(50px,12.3vw);line-height:1.05;letter-spacing:-.045em}
 /* la scène */
-.wel>.aw-stage{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;margin-top:16px;padding:0 20px}
+.wel .aw-stage{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;margin-top:16px;padding:0 20px}
 .aw-tags{align-self:stretch;display:flex;align-items:flex-start;gap:8px}
 .aw-tags span,.aw-tags em{font-size:12px;line-height:16px;font-weight:600}
 .aw-tags span{flex:1;display:flex;flex-direction:column;gap:5px;color:rgba(236,232,255,.5);transition:color .3s}
@@ -98,13 +101,14 @@
 @media (max-width:374px){.aw-steps li{gap:6px;font-size:13px}.aw-steps li i{width:24px;height:24px}.btn.aw-cta{font-size:17px;gap:11px;padding:0 14px}.aw-cta i{width:34px;height:34px}}
 @media (max-width:339px){.aw-steps li{gap:5px;font-size:12px}.aw-steps li i{width:20px;height:20px}.btn.aw-cta{font-size:15px;gap:9px;padding:0 10px}.aw-cta i{width:30px;height:30px}}
 /* petits et grands téléphones : la scène prend la place qui reste */
-@media (max-height:700px){.wl-t{padding-top:10px}.wel>.aw-stage{margin-top:12px}.aw-scene{transform:scale(.92);margin-bottom:-18px}.wl-b{padding-top:14px}}
-@media (max-height:640px){.wl-h{padding-top:calc(8px + var(--st))}.wl-t{padding-top:6px}.wl-t h1{font-size:31px;line-height:33px}.wl-t p{margin-top:7px;font-size:15px;line-height:20px}.wel>.aw-stage{margin-top:10px}.aw-scene{transform:scale(.86);margin-bottom:-32px}.btn.aw-cta{min-height:56px}.wl-x{height:42px}.wl-b{padding-top:12px;padding-bottom:calc(10px + var(--sb))}}
-@media (max-height:600px){.aw-scene{transform:scale(.76);margin:4px 0 -54px}.wl-b{padding-top:10px;padding-bottom:calc(8px + var(--sb))}}
-@media (min-height:760px){.wl-t{padding-top:28px}.wl-t h1{font-size:40px;line-height:42px}.wl-t p{font-size:17px;line-height:24px}.wel>.aw-stage{margin-top:24px}.aw-scene{transform:scale(1.08);margin:20px 0 34px}.wl-b{padding-top:24px}}
+@media (max-height:700px){.wl-t{padding-top:7px}.wel .aw-stage{margin-top:12px}.aw-scene{transform:scale(.9);margin-bottom:-16px}.wl-b{padding:12px 20px calc(10px + var(--sb))}.btn.aw-cta{min-height:58px}.wl-x{height:40px}}
+@media (max-height:640px){.wl-h{padding-top:calc(8px + var(--st))}.wl-t{padding-top:6px}.wl-t h1{font-size:31px;line-height:33px}.wl-t p{margin-top:7px;font-size:15px;line-height:20px}.wl-p .wl-t em{font-size:min(46px,11.6vw)}.wel .aw-stage{margin-top:10px}.aw-scene{transform:scale(.85);margin-bottom:-27px}.btn.aw-cta{min-height:56px}.wl-b{padding-top:11px}}
+@media (max-height:600px){.aw-scene{transform:scale(.74);margin:4px 0 -51px}.wl-b{padding-top:10px}}
+@media (max-height:580px){.aw-scene{transform:scale(.67);margin:4px 0 -67px}.btn.aw-cta{min-height:54px}.wl-x{height:38px}}
+@media (min-height:760px){.wl-t{padding-top:22px}.wl-t h1{font-size:40px;line-height:42px}.wl-t p{font-size:17px;line-height:24px}.wel .aw-stage{margin-top:24px}.aw-scene{transform:scale(1.08);margin:20px 0 34px}.wl-b{padding-top:24px}}
 @media (min-height:840px){.aw-scene{transform:scale(1.14);margin:40px 0 48px}}
 /* Grand texte : la scène garde sa taille, les mots grandissent ; sur un tout petit écran, la page défile */
-.wel.big{zoom:1;overflow:hidden auto}
+.wel.big{zoom:1}.big .wl-p{position:relative}.big .me-h,.big .me-c{zoom:1.14}
 .big .wl-s{font-size:16px}.big .wl-t p{max-width:none;font-size:18px;line-height:24px}.big .aw-steps li{font-size:14px}.big .wl-x{font-size:18px}.big .wl-g{font-size:14px}
 @media (max-width:374px){.big .aw-steps li{gap:5px}.big .aw-steps li i{width:22px;height:22px}}
 @media (min-width:375px){.big .aw-steps li{font-size:15px}.big .wl-g{font-size:15px}.big .aw-cta{font-size:20px}}

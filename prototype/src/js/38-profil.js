@@ -14,8 +14,9 @@ V.profil = () => {
       ${meCard()}
       ${premCard()}
       ${ME && ME.admin ? `<div class="rgs"><a class="rg" href="/tableau">${I('chart-no-axes-column', 25, 'currentColor', 1.7)}<span><b>Mon tableau</b><small>Visites et ventes</small></span>${go}</a></div>` : ''}
-      <div class="se"><h2>Réglages</h2></div>
+      <div class="se"><h2>Aide et réglages</h2></div>
       <div class="rgs">
+        ${row('book-open', 'Mode d\'emploi', 'Courrier, e-mail, PDF, SMS', go, 'data-act="mode"')}
         ${row('bell-ring', 'Me prévenir', 'Dans l\'appli, 7 jours avant', sw(S.reminders, 'data-act="remind"', 'Me prévenir'))}
         ${row('file-image', 'Garder mes courriers', 'Sur ce téléphone seulement', sw(keep, 'data-dosact="keepsw"', 'Garder mes courriers'))}
         ${row('a-large-small', 'Grand texte', 'Plus facile à lire', sw(S.big, 'data-act="big"', 'Grand texte'))}
@@ -27,7 +28,6 @@ V.profil = () => {
         ${n ? row('trash-2', 'Effacer mes courriers', `${n} courrier${n > 1 ? 's' : ''}, sur ce téléphone`, go, 'data-dosact="clearask"') : row('shield-check', 'Rien de gardé pour l\'instant', 'Tes courriers resteront sur ce téléphone', '')}
         <a class="rg" href="confidentialite">${I('lock', 25, 'currentColor', 1.7)}<span><b>Confidentialité</b></span>${go}</a>
         <a class="rg" href="conditions">${I('file-text', 25, 'currentColor', 1.7)}<span><b>Conditions</b></span>${go}</a>
-        ${row('play', 'Revoir la présentation', '', go, 'data-act="restart"')}
       </div>
       <p class="leg">C-Plié est une appli indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</p>
     </div>

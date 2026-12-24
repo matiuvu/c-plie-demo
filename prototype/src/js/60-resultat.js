@@ -6,7 +6,7 @@ function say(text, lang, btn) {
   const ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) return toast(gui('noVoice'), false);
   const again = btn && btn === sayBtn; sayStop(); if (again) return;
   // Android : on lit phrase par phrase (une à la fois), avec une petite pause après cancel(), sinon Chrome avale la lecture
-  const parts = (String(text).replace(/\s+/g, ' ').match(/[^.!?؟。]+[.!?؟。]*/g) || [String(text)]).map(p => p.trim()).filter(Boolean), code = BCP[lang] || 'fr-FR';
+  const parts = (String(text).replace(/\s+/g, ' ').match(/(?:[^.!?؟。]|\.(?=\d))+[.!?؟。]*/g) || [String(text)]).map(p => p.trim()).filter(Boolean), code = BCP[lang] || 'fr-FR';
   const vs = ss.getVoices(), v = vs.find(v => v.lang.replace('_', '-') === code) || vs.find(v => v.lang.slice(0, 2) === code.slice(0, 2));
   sayBtn = btn || null; btn && btn.classList.add('on'); let started = false, i = 0;
   const next = () => {
