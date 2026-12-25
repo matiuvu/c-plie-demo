@@ -191,8 +191,6 @@
 .md-n{margin:10px 0 0;font-size:14.5px;line-height:20px;color:var(--ink3)}
 .md-n+.md-n{margin-top:7px}
 .md-n .lk{font-size:14.5px;color:var(--vt)}
-.me-u p{min-width:0;font-size:15px;line-height:20px;color:var(--ink2)}
-.me-u p b{display:block;margin-bottom:1px;font-family:var(--ft);font-size:19px;line-height:23px;font-weight:700;letter-spacing:-.035em;color:var(--ink)}
 
 /* le faux message, démonté sous tes yeux : chaque mot louche est surligné, relié, nommé */
 .aq{position:relative;margin-top:20px;padding:16px 14px 14px;border-radius:26px;background:radial-gradient(120% 200px at 50% 0,rgba(124,85,255,.2),rgba(124,85,255,0)),var(--card);box-shadow:var(--hl)}
@@ -284,36 +282,65 @@
 .cr-l button[aria-checked=true]{background:#fff;color:#1B1140}
 .cr-l span{padding:0 6px;background:none}
 
-/* la réponse qui s'écrit */
-.rp{display:grid;grid-template-columns:136px 1fr;align-items:center;gap:20px;margin-top:20px;padding:20px 16px 20px 20px;border-radius:26px;background:var(--card);box-shadow:var(--hl)}
-.rp-l{position:relative;display:block;height:186px;padding:13px 12px 0;border-radius:5px;background:#FFFEFB;color:#241C40;font-size:6.6px;line-height:9.5px;transform:rotate(-3deg);box-shadow:0 18px 30px -12px rgba(0,0,0,.7)}
-.rp-l>*{display:block}
-.rp-l small{color:#5D5676}.rp-l .d{margin:6px 0 0 70px;font-weight:700}
-.rp-l b{margin-top:9px;font-size:7.4px;line-height:10px;font-weight:800;text-wrap:balance}
-.rp-l span{margin:7px 0 6px}
-.rp-l i{height:3.5px;margin-bottom:5.5px;border-radius:2px;background:#E1DCEE}
-.rp-l i:nth-of-type(3){width:94%}.rp-l i:nth-of-type(5){width:97%}.rp-l i:nth-of-type(6){width:58%}
-.rp-l em{margin:5px 1px 0 14px;text-align:right;font-family:Caveat,cursive;font-size:19px;line-height:20px;font-weight:600;color:#3A1BC4;white-space:nowrap}
-.rp ul{display:flex;flex-direction:column;gap:14px}
-.rp li{display:grid;grid-template-columns:24px 1fr;gap:10px;font-family:var(--ft);font-size:18px;line-height:21px;font-weight:700;letter-spacing:-.035em;white-space:nowrap}
-.rp li i{display:grid;place-items:center;width:24px;height:24px;margin-top:-1px;border-radius:50%;background:#3EF0B0}
-.rp:not(.vu) .rp-l>*,.rp:not(.vu) li{opacity:0}
-.rp.vu:not(.calme) .rp-l>*{animation:efFo .3s ease-out both}
-.rp.vu:not(.calme) .rp-l>i{transform-origin:0 50%;animation:vrT .34s var(--eo) both}
-.rp.vu:not(.calme) .rp-l>:nth-child(2){animation-delay:.15s}.rp.vu:not(.calme) .rp-l>:nth-child(3){animation-delay:.32s}.rp.vu:not(.calme) .rp-l>:nth-child(4){animation-delay:.5s}
-.rp.vu:not(.calme) .rp-l>:nth-child(5){animation-delay:.62s}.rp.vu:not(.calme) .rp-l>:nth-child(6){animation-delay:.76s}.rp.vu:not(.calme) .rp-l>:nth-child(7){animation-delay:.9s}.rp.vu:not(.calme) .rp-l>:nth-child(8){animation-delay:1.04s}.rp.vu:not(.calme) .rp-l>:nth-child(9){animation-delay:1.18s}.rp.vu:not(.calme) .rp-l>:nth-child(10){animation-delay:1.32s}
-.rp.vu:not(.calme) .rp-l>em{animation:rpS .7s cubic-bezier(.4,0,.3,1) 1.6s both}
+/* la réponse qui s'écrit : même mise en scène que le faux SMS, mais c'est C-Plié qui travaille (violet), et ça finit bien (menthe) */
 @keyframes rpS{from{opacity:0;clip-path:inset(0 100% 0 0)}30%{opacity:1}to{clip-path:inset(-4px -10px -4px 0)}}
-.rp.vu:not(.calme) li{animation:efMo .42s var(--eo) .5s both}
-.rp.vu:not(.calme) li:nth-child(2){animation-delay:.95s}.rp.vu:not(.calme) li:nth-child(3){animation-delay:1.75s}
+.rq-q{padding:2px 4px 0;font-family:var(--ft);font-size:20px;line-height:25px;font-weight:700;letter-spacing:-.035em}
+.rq-c{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:11px}
+.rq-c b{position:relative;height:40px;border-radius:20px;background:rgba(255,255,255,.1);font-size:15px;line-height:40px;font-weight:650;text-align:center;color:var(--ink2)}
+.rq-c .on{z-index:3;background:#fff;color:#4A1FD6}
+.rq-c .on::before{content:attr(data-t);position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0}
+.rq-c .on::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:2px solid #C3B0FF;opacity:0}
+.rq .aq-m{margin-top:16px;padding:9px 0 13px 16px;border-radius:5px 5px 14px 14px;background:linear-gradient(180deg,transparent 32.500%,rgba(60,30,140,.1) 32.700%,transparent 34%),linear-gradient(180deg,transparent 65.500%,rgba(60,30,140,.1) 65.700%,transparent 67%),#FFFEFB;font-size:15px;line-height:20px;box-shadow:0 18px 30px -16px rgba(4,1,20,.8)}
+.rq .aq-m p{display:flex;align-items:center;min-height:52px}
+.rq .aq-m small{position:relative;display:block;margin-top:-13px;font-size:13px;line-height:17px;color:#5D5676}
+.rq .aq-m small b{position:absolute;right:16px;bottom:-12px;font-weight:650;color:#2B2247}
+.rq .aq-m>strong{display:block;margin:27px 0 -2px;font-size:14.5px;font-weight:750;letter-spacing:-.01em}
+.rq .aq-m>i{position:static;display:block;height:4px;margin:4px 16px 7px 0;border-radius:2px;background:#E4DFF0}.rq .aq-m>i::before{content:none}.rq .aq-m>i+i{margin:0 104px 0 0}
+.rq .aq-m mark::before{background:#D8CBFF}.rq .aq-m u{background:#7C55FF}
+.rq .aq-m span{background:linear-gradient(172deg,#8A63FF 0%,#5D28EC 56%,#4314CB 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 8px 16px -6px rgba(50,14,160,.62)}
+.rq .aq-m em{display:block;margin:4px 22px 0 0;text-align:right;font-family:Caveat,cursive;font-size:30px;line-height:32px;font-weight:600;color:#3A1BC4}
+.rq .aq-f{margin-top:22px}
+.rq .aq-v{background:radial-gradient(90% 130% at 100% 0,rgba(140,255,212,.5),rgba(140,255,212,0) 62%),linear-gradient(172deg,#13AC78 0%,#0A875D 52%,#045C41 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 26px -14px rgba(8,150,102,.9);color:#fff}
+.rq .aq-v .o3{left:-7px;top:-24px}
+.rq:not(.vu) .aq-m{opacity:0}
+.rq.vu:not(.calme){--t:1.150s;--e:.54s}
+.rq.vu:not(.calme) .rq-c .on{animation:rqOn .22s ease-out .62s both}
+@keyframes rqOn{from{background-color:rgba(255,255,255,.1);color:#CFC6EC}}
+.rq.vu:not(.calme) .rq-c .on::after{animation:mdRond .6s ease-out .5s}
+.rq.vu:not(.calme) .rq-c .on::before{animation:rqTo .56s cubic-bezier(.5,0,.75,.5) 1.200s}
+@keyframes rqTo{0%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate3d(12px,186px,0) scale(.82)}}
+.rq.vu:not(.calme) .aq-m{animation:soIn .6s cubic-bezier(.2,1.1,.4,1) .72s both}
+.rq.vu:not(.calme) mark::before{animation-delay:calc(var(--t) + var(--k)*var(--e))}.rq.vu:not(.calme) .aq-m u{animation-delay:calc(var(--t) + .2s + var(--k)*var(--e))}.rq.vu:not(.calme) .aq-m span{animation-delay:calc(var(--t) + .32s + var(--k)*var(--e))}
+.rq.vu:not(.calme) .aq-m>i{transform-origin:0 50%;animation:vrT .4s var(--eo) 1.950s both}.rq.vu:not(.calme) .aq-m>p~p~i{animation-delay:2.500s}
+.rq.vu:not(.calme) .aq-m em{animation:rpS .7s cubic-bezier(.4,0,.3,1) 2.750s both}
+.rq.vu:not(.calme) .aq-f>i{animation-delay:3.100s}.rq.vu:not(.calme) .aq-v{animation-delay:3.200s}
+.rq.vu:not(.calme) .aq-v .o3{animation:rqAv 1s cubic-bezier(.2,1.25,.4,1) 3.350s both}
+@keyframes rqAv{from{opacity:0;transform:translate3d(-80px,70px,0) rotate(-24deg) scale(.5)}35%{opacity:1}}
 
-/* le suivi */
-.me-v{margin-top:20px;padding:20px;border-radius:26px;background:var(--card);box-shadow:var(--hl)}
-.me-v .sv li{font-size:14px}
-.me-v:not(.vu) .sv i::before{transform:scaleX(0)}
-.me-v.vu:not(.calme) .sv i::before{animation:svIn .42s var(--eo) calc(.2s + var(--k)*.3s) both}
-.me-u{display:flex;flex-direction:column;gap:14px}
-.me-u li{display:flex;align-items:center;gap:14px}
+/* le chemin du courrier : la ligne avance, chaque arrêt s'allume, et ça finit plié */
+.rt{--o:64px;position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px;padding:24px 6px 18px;border-radius:26px;background:radial-gradient(130px 130px at 87% 38%,rgba(62,240,176,.34),rgba(62,240,176,0)),radial-gradient(120% 200px at 40% 0,rgba(124,85,255,.24),rgba(124,85,255,0)),var(--card);box-shadow:var(--hl)}
+.rt li{position:relative;display:flex;flex-direction:column;align-items:center;font-family:var(--ft);font-size:16px;line-height:20px;font-weight:700;letter-spacing:-.03em}
+.rt .o3{width:var(--o);height:var(--o)}.rt li:last-child{color:#4FEBB4}.rt li:last-child .o3{width:calc(var(--o) + 14px);height:calc(var(--o) + 14px);margin:-9px 0 -5px}
+.rt i{position:relative;z-index:1;width:24px;height:24px;margin:12px 0 8px;border-radius:50%;display:grid;place-items:center;background:#3EF0B0}
+.rt i::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #3EF0B0;opacity:0}
+.rt li+li::before,.rt li+li::after{content:'';position:absolute;top:calc(var(--o) + 22px);left:calc(-50% + 15px);right:calc(50% + 15px);height:4px;border-radius:2px;background:rgba(255,255,255,.13)}
+.rt li+li::after{background:#3EF0B0;transform-origin:0 50%}
+.rt:not(.vu) :is(.o3,i){opacity:0}.rt:not(.vu) li+li::after{transform:scaleX(0)}
+.rt.vu:not(.calme) .o3{animation:gnO .75s cubic-bezier(.3,1.6,.5,1) calc(.15s + var(--k)*.5s) both}
+.rt.vu:not(.calme) i{animation:aqPop .4s cubic-bezier(.3,1.7,.5,1) calc(.45s + var(--k)*.5s) both}
+.rt.vu:not(.calme) li+li::after{animation:vrT .34s var(--eo) calc(.12s + var(--k)*.5s) both}
+.rt.vu:not(.calme) li:last-child i::after{animation:mdRond .8s ease-out 2.250s 2}
+/* ce qu'il fait tout seul : l'objet, la question, et sa réponse dans la bulle */
+.su-c{position:relative;min-width:0;padding:16px 14px 15px;border-radius:24px;background:radial-gradient(110% 130px at 50% 0,rgba(124,85,255,.3),rgba(124,85,255,0)),var(--card);box-shadow:var(--hl)}
+.su-c>.o3{margin:-2px 0 10px -5px}.su-c:nth-child(2)>.o3{margin-left:-18px}
+.su-c>p{font-family:var(--ft);font-size:20px;line-height:23px;font-weight:700;letter-spacing:-.035em}.su-c>p em{display:block;color:#4FEBB4}
+.su-c>span{display:block;width:fit-content;margin:11px -6px 0 -4px;padding:0 12px;height:31px;border-radius:16px;background:#fff;color:#1B1140;font-size:13px;line-height:31px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 8px 16px -6px rgba(4,1,20,.7),0 0 0 4px rgba(124,85,255,.3)}
+.su-1{grid-column:1/-1;display:grid;grid-template-columns:112px 1fr;align-items:center;align-content:center;column-gap:12px;padding:16px 14px}
+.su-1>.o3{grid-row:1/3;margin:-6px 0 -6px -4px}.su-1>p{align-self:end;font-size:23px;line-height:26px}.su-1>span{align-self:start;margin-left:-2px}
+.su-c:not(.vu)>:is(.o3,span){opacity:0}
+.su-c.vu:not(.calme)>.o3{animation:gnO .75s cubic-bezier(.3,1.6,.5,1) .1s both}
+.su-c.vu:not(.calme)>span{animation:aqPop .46s cubic-bezier(.3,1.7,.5,1) .7s both;transform-origin:12% 50%}
+.su-c.vu:not(.calme):nth-child(3)>.o3{animation-delay:.28s}.su-c.vu:not(.calme):nth-child(3)>span{animation-delay:.88s}
 
 /* les questions, puis le dernier bouton */
 .fq-t{display:block!important;margin-bottom:20px}
@@ -332,8 +359,8 @@
 @supports (interpolate-size:allow-keywords){.fq::details-content{height:0;overflow:clip;transition:height .32s var(--eo),content-visibility .32s allow-discrete}.fq[open]::details-content{height:auto}}
 .fq-d{position:relative;margin:0 14px;padding:15px 2px 18px;border-top:1px solid rgba(255,255,255,.1);font-size:16px;line-height:23px;color:#D5CEEE}
 .fq-d>p{text-wrap:pretty}.fq-d>*+p{margin-top:12px}.fq-d>p a{color:var(--vt);font-weight:650;text-decoration:underline;text-underline-offset:3px}
-.fq-g{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:13px 0}
-.fq-g li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;line-height:16px;font-weight:600;color:#E9E4FA}
+.fq-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 0}
+.fq-g li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;line-height:17px;font-weight:600;white-space:nowrap;color:#E9E4FA}
 .fq-p{overflow:hidden;border-radius:16px;background:rgba(10,5,32,.42)}
 .fq-p li{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px 0 12px;font-size:15.5px;line-height:20px;font-weight:600;color:#fff}
 .fq-p li+li{border-top:1px solid rgba(255,255,255,.08)}
@@ -354,12 +381,19 @@
 .me-f{margin-top:18px;font-size:12.5px;line-height:17px;text-align:center;text-wrap:balance;color:var(--ink3)}
 html.pub .me{display:none}html.pub .wel{--pk:0px}
 /* Place réelle dans la page (écran étroit, ou « Grand texte ») : tout se resserre, rien ne déborde */
-@container me (max-width:334px){.me-t{font-size:31px;line-height:34px}.rp{grid-template-columns:128px 1fr;gap:16px;padding:18px 14px 18px 18px}}
-@container me (max-width:304px){.md-l span{font-size:15px}.rp{grid-template-columns:1fr;justify-items:center}.rp-l{width:136px}.rp ul{width:100%}.rp li br{display:none}.sg4 button{font-size:13px}.me-v .sv li{flex:1 1 auto;font-size:13px}
+@container me (max-width:334px){.me-t{font-size:31px;line-height:34px}}
+@container me (max-width:304px){.md-l span{font-size:15px}.sg4 button{font-size:13px}
 .aq{padding-inline:10px}.aq-m{padding-left:14px;font-size:15.5px}.aq-m u{min-width:8px}.aq-m span{padding-inline:11px;font-size:12px}.aq-m span b{font-size:16px}
 .aq-v{padding:14px 12px 15px 86px}.aq-v .o3{width:90px;height:90px;top:-14px}.aq-v b{font-size:19px;line-height:24px}.aq-v p{font-size:14px;line-height:19px}
 .tq{gap:10px}.tq-c{padding-inline:12px}.tq-c>p{font-size:17.5px;line-height:21px}.tq-p{left:-2px;right:6px;padding-inline:9px}.tq-o{padding:0 10px;font-size:12.5px;letter-spacing:-.02em}.tq-3 .tq-p>b{width:84px}
 .tq-1{grid-template-columns:1fr 160px}.tq-1 .tq-p{padding-inline:12px}
-.fq summary b{font-size:17.5px;line-height:21px}.fq-g li{font-size:12px}.fq-r li{font-size:12.5px;letter-spacing:-.015em}.fq-p li{font-size:14.5px}}
+.rq .aq-m{padding-left:13px;font-size:14px}.rq .aq-m span{margin-right:-7px;padding-inline:10px}.rq .aq-m span b{font-size:15.5px}.rq .aq-m small{font-size:12.5px}.rq .aq-v b{font-size:20px}
+.rt{--o:52px}.rt li{font-size:14.5px}
+.su-1{grid-template-columns:92px 1fr}.su-1>.o3{grid-row:1;width:92px;height:92px}.su-1>p{align-self:center}.su-1>span{grid-column:1/-1;margin:12px 0 0}.su-c:not(.su-1)>span{padding:0 10px;font-size:12.5px}
+.fq summary b{font-size:17.5px;line-height:21px}.fq-g li{font-size:12px;letter-spacing:-.02em}.fq-r li{font-size:12.5px;letter-spacing:-.015em}.fq-p li{font-size:14.5px}}
 @container me (max-width:262px){.aq-m{padding-left:11px;font-size:14px}.aq-m span{margin-right:-6px;padding-inline:9px}.aq-v b{line-height:21px;white-space:normal}.aq-h small{display:none}.aq-h b::after{content:' · fictif';font-weight:500;color:var(--ink3)}
+.rq-q{font-size:18px}.rq-c{gap:6px}.rq-c b{font-size:13.5px}.rq .aq-m{padding-left:10px;font-size:12px}.rq .aq-m span{padding-inline:7px}.rq .aq-m span b{font-size:14px}.rq .aq-m small{font-size:12px}.rq .aq-m>strong{font-size:13px}
+.rq .aq-v{padding-left:80px}.rq .aq-v b{font-size:17.5px;white-space:nowrap}
+.rt{--o:44px}.rt li{font-size:13px}.su-c{padding-inline:11px}.su-1>p{font-size:20px;line-height:23px}.su-c:not(.su-1)>span{margin-left:-6px;padding:0 8px;font-size:12px;letter-spacing:-.025em}
+.fq-g{grid-template-columns:repeat(3,minmax(0,1fr))}.fq-g li:last-child{display:none}
 .tq-c>p{font-size:15.5px;line-height:19px}.tq-o{padding:0 8px;font-size:12px;letter-spacing:-.035em}.tq-2 .tq-p>b{font-size:21px}.tq-1{grid-template-columns:1fr 140px}.tq-1 .tq-p{font-size:12.5px}}

@@ -167,6 +167,7 @@ async function runReal() {
     if (S.screen === 'lecture') lectureDone(R); else if (S.screen === 'reel') rerender();
   } catch (e) {
     if (S.real !== R || (e && e.code) === 'cancelled') return;
+    if (e && e.code === 'compte') { meSet(null); if (S.screen === 'lecture') back(); return avecCompte(() => { S.real = R; go('lecture', 1); runReal(); }, R.pages.map(p => p.url)); } // session finie : on se reconnecte, et l'analyse repart
     if (!R.demo) cnt('fail');
     const msg = gui('err')[e && e.code] || gui('err').def;
     if (S.screen === 'lecture') back(); toast(msg, false);

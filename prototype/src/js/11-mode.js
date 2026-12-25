@@ -120,16 +120,28 @@ const mdClair = () => `<div class="cr"><p class="cr-a">« Vous avez perçu à to
   <div class="cr-b"><div data-cr>${mdPhrase()}</div><button class="ib plein" data-act="mddit" aria-label="Écouter">${I('volume-2', 21, 'currentColor', 2)}</button></div>
   <div class="cr-l" role="radiogroup" aria-label="Langue">${MD_L.map(([l], i) => `<button role="radio" aria-checked="${i === MD.l}" data-act="mdlang" data-i="${i}">${mdNom(l)}</button>`).join('')}<span>+ ${LANGS.length - MD_L.length} autres</span></div></div>`;
 
-/* La réponse qui s'écrit */
-const mdLettre = () => `<div class="rp" data-vu><span class="rp-l" aria-hidden="true"><small>Inès Moreau<br>12 rue des Tanneurs<br>69001 Lyon</small><small class="d">Caf</small><b>Objet : contestation de la dette</b><span>Madame, Monsieur,</span>${'<i></i>'.repeat(6)}<em>Inès Moreau</em></span>
-  <ul>${['Écrite <br>à ton nom', 'Lettre, e-mail <br>ou PDF', 'Tu relis, <br>tu envoies'].map(t => `<li><i>${I('check', 15, '#0B0820', 3.4)}</i>${t}</li>`).join('')}</ul></div>`;
+/* La réponse s'écrit sous tes yeux : ce que tu réponds tombe dans la lettre, puis chaque phrase qui compte est nommée (comme le faux SMS de l'étape 2).
+   L'article cité est dans notes/FAITS-JURIDIQUES.md (Caf : la contestation passe d'abord par la commission de recours amiable). */
+const MD_RP = [['Inès Moreau', 'À ton nom', 'ton adresse aussi'], ['J\'ai déménagé en juin', 'Ton histoire', 'bien racontée'], ['l\'article L. 142-4', 'La loi', 'quand elle t\'aide']];
+const mdReponse = () => { const l = i => { const [t, n, p] = MD_RP[i]; return `<p style="--k:${i}"><mark>${t}</mark><u></u><span><b>${n}</b>${p}</span></p>`; }; return `<div class="aq rq" data-vu>
+  <p class="rq-q">Quand as-tu déménagé ?</p>
+  <div class="rq-c"><b>En mai</b><b class="on" data-t="En juin">En juin</b><b>En juillet</b></div>
+  <div class="aq-m">${l(0)}<small>12 rue des Tanneurs<br>69001 Lyon<b>Caf du Rhône</b></small><strong>Objet : je conteste la dette</strong>${l(1)}${mdLg(2)}${l(2)}${mdLg(2)}<em>Inès Moreau</em></div>
+  <div class="aq-f"><i aria-hidden="true">J'écris ta réponse…</i><div class="aq-v">${reflet}${ob('envoi', 112)}<p><b>Réponse prête</b>Par la Poste ou par e-mail.<strong>Tu relis, tu envoies.</strong></p></div></div></div>`; };
+
+/* Le chemin d'un courrier, un objet par arrêt, puis ce que C-Plié fait tout seul : la question dans le titre, sa réponse dans la bulle.
+   Rien ici ne promet une notification : l'appli prévient à l'ouverture (À faire) et propose un rappel dans l'agenda. */
+const MD_RT = [['loupe', 'Lu'], ['stylo', 'Réponse'], ['envoi', 'Envoi'], ['plie', 'Plié']];
+const mdChemin = () => `<ol class="rt" data-vu aria-label="Le suivi d'un courrier">${MD_RT.map(([o, t], k) => `<li style="--k:${k}">${ob(o, k > 2 ? 78 : 64)}<i>${I('check', 13, '#07281D', 3.6)}</i>${t}</li>`).join('')}</ol>`;
+const mdVeille = () => `<h3 class="me-s">Je ne lâche rien</h3><ul class="tq su">${[['calendrier', 'Une date', 'approche ?', 'Je te préviens dans l\'appli'], ['sablier', 'Pas de', 'réponse ?', 'J\'écris la relance'], ['dossier', 'Une suite', 'arrive ?', 'Je relie les deux']]
+  .map(([o, a, b, r], i) => `<li class="su-c ${i ? '' : 'su-1'}" data-vu>${ob(o, i ? 96 : 116)}<p>${a} <em>${b}</em></p><span>${r}</span></li>`).join('')}</ul>`;
 
 /* Les questions : la réponse courte se lit sans rien ouvrir, le détail est dedans. Tout est vrai et vérifiable (confidentialite.html, conditions.html). */
 const mdQ = (o, q, r, h, on) => `<details class="fq" ${on ? 'open' : ''}><summary>${ob(o, 48)}<span><b>${q}</b>${r}</span><i></i></summary><div class="fq-d">${h}</div></details>`;
 const mdPrix = (i, t, p, m = '') => `<li>${I(i, 20, 'currentColor', 2)}${t}<b>${p}${m ? `<small>${m}</small>` : ''}</b></li>`;
 const mdRoute = E => `<ol class="fq-r">${E.map(([i, t]) => `<li><i>${I(i, 21, 'currentColor', 2)}</i>${t}</li>`).join('')}</ol>`; // trois étapes reliées
 const mdFaq = () => `<h2 class="me-t fq-t"><b>Tes questions, <em>mes réponses.</em></b></h2><div class="fqs">
-  ${mdQ('lettres', 'Quels courriers ?', 'Tous ceux qui fâchent.', `<ul class="fq-g">${THEMES.map(([k, t]) => `<li>${ob(k, 46)}${k === 'telecom' ? 'Mobile' : t}</li>`).join('')}</ul>`, 1)}
+  ${mdQ('lettres', 'Quels courriers ?', 'Tous ceux qui fâchent.', `<ul class="fq-g">${THEMES.slice(0, 16).map(([k, t]) => `<li>${ob(k, 52)}${k === 'telecom' ? 'Mobile' : t}</li>`).join('')}</ul>`, 1)}
   ${mdQ('aides', 'C\'est gratuit ?', 'L\'analyse, oui.', `<ul class="fq-p">${mdPrix('scan-text', 'L\'analyse', 'Gratuit')}${mdPrix('pen-line', 'La solution et ta lettre', '1,99&nbsp;€')}${mdPrix('layers', 'Tous tes courriers', '4,99&nbsp;€', '&nbsp;/mois')}</ul>
     <p>Tu paies seulement si tu veux la solution. Le Premium est sans engagement&nbsp;: tu l'arrêtes dans Profil.</p>`)}
   ${mdQ('bouclier', 'Qui lit mon courrier ?', 'Une IA, pas nous.', `${mdRoute([['smartphone', 'Ton téléphone'], ['lock', 'Envoi chiffré'], ['sparkles', 'L\'IA le lit']])}
@@ -138,11 +150,12 @@ const mdFaq = () => `<h2 class="me-t fq-t"><b>Tes questions, <em>mes réponses.<
     <p>Oui, une IA peut se tromper. Alors rien ne part sans toi.</p>
     <a class="fq-c" href="tel:3039"><i>${I('phone', 20, 'currentColor', 2.1)}</i><span><b>Situation grave ?</b>Appelle le 3039, c'est gratuit. On t'oriente vers un point-justice, près de chez toi.</span></a>`)}
   ${mdQ('banque', 'Tu viens de l\'État ?', 'Non. Je suis de ton côté.', `<p>C-Plié est indépendant&nbsp;: ni la Caf, ni les impôts, ni aucun autre organisme n'est derrière. Et quand un courrier exagère, je te le dis.</p>`)}
-  ${mdQ('camera', 'Il faut un compte ?', 'Non. Tu scannes, c\'est tout.', `<p>Tes courriers restent sur ton téléphone. Le compte sert seulement à retrouver ton Premium si tu en changes.</p>`)}
+  ${mdQ('perso', 'Il faut un compte ?', 'Oui, et c\'est gratuit.', `${mdRoute([['camera', 'Ta photo'], ['user-round', 'Ton compte'], ['scan-text', 'Ton analyse']])}
+    <p>Tu continues avec Google, sans mot de passe, et l'analyse démarre toute seule. C'est une seule fois.</p>
+    <p>Je garde ton prénom et ton e-mail, jamais tes courriers. Les exemples s'ouvrent sans compte.</p>`)}
 </div>`;
 
 const mdTitre = (n, a, b) => `<h2 class="me-t"><span>${n}</span><b>${a} <em>${b}</em></b></h2>`;
-const mdLigne = (o, t, p) => `<li>${ob(o, 56)}<p><b>${t}</b>${p}</p></li>`;
 /* Les chapitres, dans l'ordre */
 const MD_CH = [
   () => `${mdTitre(1, 'Une photo', 'suffit.')}<p class="me-p">Courrier, e-mail, PDF ou SMS : je lis tout.</p>
@@ -155,10 +168,10 @@ const MD_CH = [
   () => `${mdTitre(3, 'Je', 't\'explique.')}<p class="me-p">En mots simples, dans ta langue.</p>
     ${mdClair()}`,
   () => `${mdTitre(4, 'Je prépare', 'ta réponse.')}<p class="me-p">Quelques questions, et elle est écrite.</p>
-    ${mdLettre()}`,
+    ${mdReponse()}`,
   () => `${mdTitre(5, 'Et je', 'te suis.')}<p class="me-p">Jusqu'à ce que ce soit plié.</p>
-    <div class="me-v" data-vu><ol class="sv fin" aria-label="Le suivi d'un courrier">${['Lu', 'Réponse', 'Envoi', 'Plié'].map((t, k) => `<li class="ok ${k === 3 ? 'la' : ''}" style="--k:${k}"><i></i>${t}</li>`).join('')}</ol>
-    <ul class="me-u">${mdLigne('calendrier', 'Une date approche ?', 'Je te préviens dans l\'appli.')}${mdLigne('sablier', 'Pas de réponse ?', 'J\'écris la relance.')}${mdLigne('dossier', 'Une suite arrive ?', 'Je la range dans la bonne affaire.')}</ul></div>`,
+    ${mdChemin()}
+    ${mdVeille()}`,
   () => `${mdFaq()}
     <h2 class="me-t fi-n">Un courrier <em>traîne ?</em></h2>
     <button class="btn aw-cta" data-go="scan"><i>${I('camera', 20, '#fff', 2.1)}</i>Le scanner maintenant</button>

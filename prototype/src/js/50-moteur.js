@@ -5,7 +5,7 @@ async function engineJSON(lang, pages, signal, onPart, aff) { // avec onPart, le
   const images = await Promise.all(pages.map(async p => ({ type: p.blob.type || 'image/jpeg', data: await b64(p.blob) })));
   const call = async live => {
     let r;
-    try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, images, ...(live ? { stream: 1, v: 2, aff: aff || [] } : {}) }), signal }); }
+    try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, images, t: ls.get('cplie-ses'), ...(live ? { stream: 1, v: 2, aff: aff || [] } : {}) }), signal }); }
     catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; }
     if (live && r.ok && r.body && /text\/plain/.test(r.headers.get('Content-Type') || '')) {
       const rd = r.body.getReader(), dec = new TextDecoder(); let t = '', last = 0;

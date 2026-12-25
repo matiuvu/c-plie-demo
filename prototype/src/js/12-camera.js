@@ -79,7 +79,7 @@ function addPages(blobs) {
   const room = PG_MAX() - S.pages.length;
   if (blobs.length > room) toast(`${PG_MAX()} pages maximum par courrier`, false);
   S.pages.push(...blobs.slice(0, Math.max(0, room)).map(pageDe));
-  S.pgSel = null; updStrip();
+  S.pgSel = null; updStrip(); if (sansCompte() && !inApp) loadGsi().catch(() => {}); // la fenêtre du compte s'ouvrira sans attendre
 }
 function pgView(i) { // i : page à voir en grand ; null : retour à l'appareil photo
   S.pgSel = i == null || S.pgSel === i || !S.pages[i] ? null : i;

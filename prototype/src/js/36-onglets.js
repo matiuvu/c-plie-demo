@@ -1,21 +1,31 @@
 /* ---------- Onglets « À faire » et « Mes papiers » ---------- */
-/* Objets 3D C-Plié (brand/objets, rendus avec Blender) : assets/o/<nom>.webp, et en grand dans assets/o/g/ */
+/* Objets 3D C-Plié (brand/objets/canva.py : dessinés avec Canva, une couleur vraie par objet) : assets/o/<nom>.webp, et en grand dans assets/o/g/ */
 const ob = (n, s = 64, cls = '') => `<img class="o3 ${cls}" src="assets/o/${s > 104 ? 'g/' : ''}${n}.webp?v=__OBJV__" width="${s}" height="${s}" alt="" decoding="sync">`;
 const shOb = n => `<div class="sh-ob">${ob(n, 88)}</div>`;
-// Thème d'un courrier (l'ordre compte : une relance de dette pour un opérateur reste une dette)
+// Thème d'un courrier (l'ordre compte). D'abord qui écrit quand ça saute aux yeux, puis tout ce qui tourne autour d'une dette, puis le reste :
+// une relance de recouvrement pour un opérateur reste du recouvrement, une saisie faite par un huissier reste une saisie.
 const CATS = [
-  ['aides', 'Aides', /\b(caf|apl|allocation|aide au logement|prestation|rsa|msa|france travail|p[ôo]le emploi)\b/i],
-  ['impots', 'Impôts', /(imp[ôo]t|dgfip|fiscal|\btaxe)/i],
-  ['voiture', 'Voiture', /(amende|antai|radar|contravention|stationnement|v[ée]hicule|carte grise|fourri[èe]re|permis)/i],
-  ['dette', 'Dettes', /(recouvrement|mise en demeure|\bsaisie|huissier|commissaire de justice|cr[ée]ance|impay[ée]|\bdette)/i],
-  ['justice', 'Justice', /(tribunal|justice|\bjuge|jugement|\bpeine|p[ée]nitentiaire|greffe|avocat|audience|procureur|police|gendarmerie)/i],
+  ['urssaf', 'Urssaf', /(urssaf|cotisations? sociales?|\bcipav\b|auto-?entrepreneur|micro-?entrepr)/i],
+  ['aides', 'Aides', /\b(caf|apl|allocations?|aide au logement|prestations?|rsa|msa|france travail|p[ôo]le emploi|assurance ch[ôo]mage)\b/i],
+  ['impots', 'Impôts', /^(?!.*(forfaitaire|contravention|radar|stationnement)).*(imp[ôo]t|dgfip|fiscal|finances publiques|\btaxe)/i],
+  ['voiture', 'Voiture', /(amende|antai|radar|contravention|stationnement|carte grise|fourri[èe]re|permis (de conduire|[àa] points)|^(?!.*(assur|sinistre)).*v[ée]hicule)/i],
+  ['saisie', 'Saisie', /(\bsaisie|compte bloqu|bloqu[ée]e?s? sur (ton|votre) compte|tiers d[ée]tenteur)/i],
+  ['huissier', 'Huissier', /(huissier|commissaires? de justice|commandement de|titre ex[ée]cutoire|expulsion)/i],
+  ['recouv', 'Recouvrement', /(recouvrement|cr[ée]anc)/i],
+  ['dette', 'Dettes', /(mise en demeure|impay[ée]|\bdettes?\b|surendettement|relance|dernier (avis|rappel))/i],
+  ['justice', 'Justice', /(tribunal|justice|\bjuge|jugement|\bpeine|p[ée]nitentiaire|greffe|avocat|audience|procureur|police|gendarmerie|plainte)/i],
+  ['assurance', 'Assurance', /(assurance(?! (maladie|retraite|vieillesse))|assureur|sinistre)/i],
+  ['identite', 'Identité', /(d.identit[ée]|passeport|titre de s[ée]jour|naturalisation|pr[ée]fecture|[ée]tat civil|acte de naissance|livret de famille|\bvisa\b)/i],
   ['energie', 'Énergie', /([ée]nergie|[ée]lectricit|\bgaz\b|\bedf\b|engie|r[ée]gularisation(?! des charges))/i],
+  ['credit', 'Crédit', /(cr[ée]dit(?! (agricole|mutuel|lyonnais|coop|industriel|municipal|du nord))|(offre|contrat|demande|mensualit[ée]s?) de pr[êe]t|pr[êe]ts? (immobilier|personnel|[ée]tudiant|conso|travaux|auto|bancaire|[àa] taux)|emprunt)/i],
   ['logement', 'Logement', /(loyer|\bbail|logement|charges locatives|syndic|habitation|bailleur|immobili|locataire|copropri)/i],
-  ['banque', 'Banque', /(banque|bancaire|cr[ée]dit|\bpr[êe]t\b|compte courant|frais de tenue)/i],
-  ['sante', 'Santé', /(sant[ée]|ameli|cpam|mutuelle|h[ôo]pital|m[ée]dical|soins)/i],
-  ['travail', 'Travail', /(employeur|contrat de travail|licenciement|salaire|urssaf|prud'?hom|formation)/i],
+  ['banque', 'Banque', /(banque|bancaire|cr[ée]dit|compte courant|frais de tenue|d[ée]couvert)/i],
+  ['sante', 'Santé', /(sant[ée]|ameli|cpam|maladie|mutuelle|h[ôo]pital|m[ée]dical|soins)/i],
+  ['travail', 'Travail', /(employeur|contrat de travail|licenciement|salaire|prud'?hom|formation)/i],
   ['ecole', 'École', /([ée]cole|coll[èe]ge|lyc[ée]e|universit|cr[èe]che|cantine|bourse|rectorat|scolaire)/i],
-  ['telecom', 'Téléphone', /(t[ée]l[ée]com|internet|mobile|\bbox\b|op[ée]rateur|forfait)/i],
+  ['telecom', 'Téléphone', /(t[ée]l[ée]com|internet|mobile|\bbox\b|\bfibre\b|op[ée]rateur|forfait)/i],
+  ['colis', 'Colis', /(\bcolis|livraison)/i],
+  ['facture', 'Factures', /(facture|[ée]ch[ée]ancier|abonnement)/i],
   ['autre', 'Autres', /$^/]
 ];
 const catOf = t => CATS.find(c => c[2].test(t)) || CATS[CATS.length - 1];

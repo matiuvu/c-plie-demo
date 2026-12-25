@@ -137,6 +137,7 @@ app.addEventListener('click', e => {
   const b = e.target.closest('[data-go],[data-act],[data-tab],[data-open],[data-cat]');
   if (!b) return;
   const ds = b.dataset;
+  if (/^(scan|lot)$/.test(ds.go || '') && inApp && sansCompte()) return ailleurs();
   if (ds.go) { closeSheet(); if (ds.go === 'scan' && S.screen === 'bienvenue' && S.stack[S.stack.length - 1] === 'scan') return back(); // le mode d'emploi, ouvert depuis le scanner : on y retourne, photos gardées
     if (ds.go === 'scan' && S.screen !== 'scan') resetPages(); return go(ds.go, 1); }
   if (ds.tab) { S.stack = []; if (ds.tab === S.screen) { const h = scr().querySelector('.scroll'); return h && h.scrollTo({ top: 0, behavior: 'smooth' }); } if (S.screen === 'accueil') marche(); S.screen = ds.tab; S.cat = null; return render(0); }
@@ -153,14 +154,14 @@ app.addEventListener('click', e => {
     case 'stagetap': return stageTap(e);
     case 'camretry': return camStart(true).then(() => { if (CAM_ST === 'denied') toast('L\'appareil photo est encore bloqué', false); });
     case 'camnative': { const sc = camOn(); return sc && sc.querySelector('[data-file="cam"]').click(); }
-    case 'lotrun': return lotRun();
+    case 'lotrun': return avecCompte(lotRun, S.lot.filter(x => x.st === 'wait' || x.st === 'err').map(x => x.thumb));
     case 'lotopen': { const it = S.lot.find(x => x.id === +ds.i); if (!it || !it.R) return; S.real = it.R; return go('reel', 1); }
     case 'lotdel': { const it = S.lot.find(x => x.id === +ds.i); if (!it || S.lotOn) return; lotFree(it); S.lot = S.lot.filter(x => x !== it); return rerender(); }
     case 'lotgroup': return lotGroup();
     case 'lotsplit': return lotSplit(+ds.i);
     case 'scandone': {
       if (!S.pages.length) return toast('Prends d\'abord ton courrier en photo', false);
-      return startReal();
+      return avecCompte(startReal, S.pages.map(p => p.url));
     }
     case 'torch': {
       if (!CAM) return toast(CAM_ST === 'none' ? 'Le flash marche avec l\'appareil photo en direct' : 'Le flash s\'allume quand l\'appareil photo est ouvert', false);
@@ -247,7 +248,9 @@ app.addEventListener('click', e => {
         return void walWait(how, 3800).then(ok => { if (b) b.classList.remove('busy'); if (ok) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show2:' + e.message); } } payStart(how); }); }
       return payStart(how); }
     case 'paycard': return payStart(pwHow());
-    case 'auth': return void authOpen();
+    case 'auth': AU = null; return void authOpen();
+    case 'authre': return void authOpen();
+    case 'lien': { const ok = () => toast(`Lien copié. Colle-le dans ${IOS ? 'Safari' : 'Chrome'}.`), t = suiteUrl(); return void (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok).catch(() => { const z = document.createElement('textarea'); z.value = t; z.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(z); z.select(); let c = false; try { c = document.execCommand('copy'); } catch (e) {} z.remove(); c ? ok() : toast(`Écris cette adresse dans ${IOS ? 'Safari' : 'Chrome'} : ${t.replace(/^https:\/\/|\/\?.*$/g, '')}`, false); }); }
     case 'me': return meSheet();
     case 'authout': authApi({ a: 'out' }).catch(() => {}); meSet(null); closeSheet(); toast('Tu es déconnecté'); return rerender();
     case 'authdel': if (S.premium && ls.get('cplie-cus')) return toast('Résilie d\'abord ton abonnement, juste en dessous de ton nom.', false);

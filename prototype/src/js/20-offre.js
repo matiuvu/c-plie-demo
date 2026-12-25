@@ -228,7 +228,7 @@ function paywall() {
   const c = pwCtx(), lg = pwLang(), L = langOf(lg), T = pwT; if (c === 'profil') S.plan = 'm';
   const m = (S.plan || 'm') === 'm', { g, t, sens } = pwGain(), w = realPay() && walLikely(pwHow());
   const mot = (GUI[lg] || GUI.fr)[sens === 'recupere' || sens === 'economise' ? sens : 'evite']; // les mêmes mots que sur le résultat
-  const tete = c === 'profil' ? `<div class="pw-h">${ob('diamant', 120)}<h3>${T('premT')}</h3><p>${T('premS')}</p></div>`
+  const tete = c === 'profil' ? `<div class="pw-h">${ob('premium', 120)}<h3>${T('premT')}</h3><p>${T('premS')}</p></div>`
     : `<div class="pw-h l">${lettreV(S.real.data)}<div>${g ? `<small>${T('ready')}</small><p class="pw-g ${pwEur(g).length > 8 ? 'lg' : ''}" dir="ltr">${pwEur(g).replace(/\s/g, '\u00a0')}</p><p>${mot}</p>` : `<h3>${T('ready')}</h3><p>${t ? `≈ ${dur(t)} ${T('time')}` : T('incU')[0]}</p>`}</div></div>`;
   const plan = (k, on, a, b, prix, par, plus = '') => `<button role="radio" aria-checked="${on}" class="pl-b ${on ? 'on' : ''}" data-act="plan" data-p="${k}"><i class="rdo ${on ? 'on' : ''}"></i><span><b>${a}${plus}</b><small>${b}</small></span><span class="pl-p" dir="ltr"><b>${prix}</b><small>${par}</small></span></button>`;
   return `<div class="cv-pw" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${lg}">

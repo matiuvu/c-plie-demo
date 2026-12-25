@@ -44,7 +44,7 @@
 .car.gd .xc{width:min(70vw,272px)}
 .device .car.gd .xc-i{aspect-ratio:1/.74}
 .car.th{gap:10px}
-.thm{width:96px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0 13px;border-radius:22px;background:var(--card)}
+.thm{min-width:96px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 13px;border-radius:22px;background:var(--card)}
 .thm b{font-size:14px;line-height:18px;font-weight:600}
 /* l'image glisse un peu dans son cadre pendant le défilement (fait par la carte graphique) */
 @supports (animation-timeline:view(inline)){

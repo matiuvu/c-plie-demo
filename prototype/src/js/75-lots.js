@@ -83,6 +83,7 @@ async function lotRun() {
       it.st = 'ok'; dosSave(it.R); // mémoire locale des dossiers, comme une analyse seule
     } catch (e) {
       it.st = 'err'; it.err = (e && e.code) || 'def';
+      if (it.err === 'compte') { it.st = 'wait'; S.lotOn = false; meSet(null); lotUpd(); return avecCompte(lotRun, S.lot.filter(x => x.st === 'wait').map(x => x.thumb)); } // session finie
       if (it.err === 'rate_limited') { S.lotMsg = 'Limite d\'utilisation atteinte : réessaie plus tard. Les courriers déjà lus sont gardés.'; lotUpd(); break; }
     }
     lotUpd();

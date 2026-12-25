@@ -1,8 +1,8 @@
 /* ---------- Profil ---------- */
 const meCard = () => ME ? `<button class="cpt" data-act="me"><span class="av">${esc((ME.name || ME.email).slice(0, 1).toUpperCase())}</span><span><b>${esc(ME.name || 'Mon compte')}</b><small>${esc(ME.email)}</small></span>${I('chevron-right', 22, 'currentColor', 1.8)}</button>`
   : GID ? `<button class="cpt" data-act="auth"><span class="av n">${I('user-round', 28, 'currentColor', 1.8)}</span><span><b>Créer mon compte</b><small>Connexion avec Google</small></span>${I('chevron-right', 22, 'currentColor', 1.8)}</button>` : '';
-const premCard = () => S.premium ? `<div class="pr on">${reflet}<div><b>Premium actif</b><small>Solutions, lettres et rappels pour tous tes courriers. 4,99&nbsp;€/mois, sans engagement.</small><button class="lk" data-act="unsub">Gérer ou arrêter Premium</button></div><i data-penche>${ob('couronne', 96)}</i></div>`
-  : `<button class="pr" data-act="paywall" data-from="profil">${reflet}<span><b>C-Plié Premium</b><small>Toutes tes solutions, prêtes à envoyer. 4,99&nbsp;€/mois.</small><span class="lk">Découvrir</span></span><i data-penche>${ob('diamant', 104)}</i></button>`;
+const premCard = () => S.premium ? `<div class="pr on">${reflet}<div><b>Premium actif</b><small>Solutions, lettres et rappels pour tous tes courriers. 4,99&nbsp;€/mois, sans engagement.</small><button class="lk" data-act="unsub">Gérer ou arrêter Premium</button></div><i data-penche>${ob('premium', 96)}</i></div>`
+  : `<button class="pr" data-act="paywall" data-from="profil">${reflet}<span><b>C-Plié Premium</b><small>Toutes tes solutions, prêtes à envoyer. 4,99&nbsp;€/mois.</small><span class="lk">Découvrir</span></span><i data-penche>${ob('premium', 104)}</i></button>`;
 V.profil = () => {
   const n = dosAll().length, keep = docPref() === '1';
   const row = (ic, t, s, end, at) => `<${at ? 'button' : 'div'} class="rg" ${at || ''}>${I(ic, 25, 'currentColor', 1.7)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${end}</${at ? 'button' : 'div'}>`, go = I('chevron-right', 20, 'currentColor', 2);

@@ -249,7 +249,7 @@ function dPlie() {
 }
 document.addEventListener('visibilitychange', () => {
   const D = S.real && S.real.dossier; if (document.hidden || S.screen !== 'dossier' || !D || !D.tried || D.asked || D.plie || Date.now() - D.tried > 3600e3) return;
-  D.asked = 1; setTimeout(() => sheet(`${shOb('avion')}<h3>Ta lettre est partie ?</h3><p>Si tu l'as envoyée, on range ce courrier : c'est plié.</p>${btn('data-act="dplie"', '', 'Oui, c\'est plié')}${btn('data-act="dnot"', '', 'Pas encore', 'ghost')}`), 450);
+  D.asked = 1; setTimeout(() => sheet(`${shOb('envoi')}<h3>Ta lettre est partie ?</h3><p>Si tu l'as envoyée, on range ce courrier : c'est plié.</p>${btn('data-act="dplie"', '', 'Oui, c\'est plié')}${btn('data-act="dnot"', '', 'Pas encore', 'ghost')}`), 450);
 });
 function checkHoles(go) { // avant d'envoyer : il reste des [cases] à remplir ?
   const m = S.real.dossier.sol.message, h = holes(curText(m)), u = [...new Set(h)];

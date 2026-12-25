@@ -183,7 +183,7 @@ function blockSheets(cv, T) { // la planche : morceaux rangés les uns après le
 }
 async function rxLines(cv, signal, plein) { // → morceaux avec leur texte ; [] si la lecture échoue (on garde alors la position estimée)
   try { const T = textBlocks(cv, plein); if (!T.K.length) return null;
-    const r = await fetch(ENGINE_URL + '/lignes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ images: blockSheets(cv, T) }), signal }); if (!r.ok) return null;
+    const r = await fetch(ENGINE_URL + '/lignes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ images: blockSheets(cv, T), t: ls.get('cplie-ses') }), signal }); if (!r.ok) return null;
     String((await r.json()).t || '').split('\n').forEach(l => { const m = l.match(/^\s*(\d+)\s*\|\s*(.+?)\s*$/), b = m && T.K[m[1] - 1]; if (b) b.txt = m[2]; });
     return T; } catch (e) { return null; }
 }

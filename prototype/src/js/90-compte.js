@@ -35,8 +35,10 @@ async function shareIn() {
     if (txt.length > 15) toast('Il manque la fin ou une image ? Fais plutôt une capture d\'écran.'); // un texte sélectionné dans un mail est souvent coupé
   } catch (e) { console.warn('partage', e && e.message); }
 }
-/* ---------- Compte : Google en 1 toucher, sans mot de passe ----------
-   Le serveur vérifie la connexion (worker, /auth). Sert à retrouver son Premium sur un autre téléphone. L'administrateur voit « Mon tableau ». */
+/* ---------- Compte : avec Google, sans mot de passe ----------
+   Il faut un compte (gratuit) pour lancer une analyse : demande du fondateur, 25 déc. 2026. La fenêtre s'ouvre quand la personne touche « Analyser », avec sa photo dedans.
+   La photo n'est jamais perdue, et l'analyse part toute seule dès que le compte est créé. Les exemples restent ouverts à tous.
+   Le serveur vérifie la connexion (worker, /auth). Le compte retrouve aussi le Premium sur un autre téléphone. L'administrateur voit « Mon tableau ». */
 const GID = '__GID__'; // identifiant public de l'appli chez Google (prototype/src/google-id.txt) ; vide = comptes masqués
 let ME = (() => { try { return GID && ls.get('cplie-ses') ? JSON.parse(ls.get('cplie-me')) : null; } catch (e) { return null; } })();
 const authApi = b => payApi('/auth', { ...b, ...(b.a === 'google' ? {} : { t: ls.get('cplie-ses') }) });
@@ -52,23 +54,51 @@ const premSync = () => payApi('/pay/premium', { customer: ls.get('cplie-cus') })
 const meLink = cus => { if (ME && cus) authApi({ a: 'link', cus }).catch(() => {}); };
 let gsiJs = null;
 const loadGsi = () => gsiJs || (gsiJs = new Promise((ok, ko) => { const t = document.createElement('script'); t.src = 'https://accounts.google.com/gsi/client'; t.onload = ok; t.onerror = () => { gsiJs = null; ko(); }; document.head.appendChild(t); }));
-const inApp = /musical_ly|bytedance|tiktok|instagram|FBAN|FBAV|snapchat|; wv\)/i.test(navigator.userAgent); // Google refuse la connexion dans ces navigateurs
-const authSheet = () => `<div class="au">${brandIcon(76)}
-    <h3>Retrouve C-Plié partout</h3><p>Ton Premium te suit sur tous tes téléphones.</p>
-    ${inApp ? `<p class="au-ld">Google bloque la connexion ici. Ouvre C-Plié dans Chrome ou Safari, puis reviens dans Profil.</p>` : `<div class="au-g" aria-live="polite"><span class="au-ld">Chargement…</span></div>`}
-    <p class="small">Sans mot de passe. On garde seulement ton prénom, ton e-mail et ton abonnement, jamais tes courriers. Tu peux supprimer ton compte quand tu veux. <a href="confidentialite">Confidentialité</a> · <a href="conditions">Conditions</a></p></div>`;
+const inApp = /musical_ly|bytedance|trill|tiktok|instagram|FBAN|FBAV|snapchat|pinterest|linkedinapp|twitter for|; wv\)/i.test(navigator.userAgent); // Google refuse la connexion dans ces navigateurs
+let AU = null; // { f : l'analyse qui attend le compte, v : les pages à montrer }
+const sansCompte = () => !!GID && !ME;
+function avecCompte(f, v) { if (!sansCompte()) return f(); AU = { f, v }; cnt('porte'); scanGarde(); return void authOpen(); }
+/* Pendant la connexion, le téléphone peut fermer l'onglet pour gagner de la mémoire : les photos sont rangées à côté, et reviennent si la page se recharge */
+const scanVide = () => { if (!ls.get('cplie-att')) return; ls.set('cplie-att', null); return payDB('readwrite', st => st.delete('scan')); };
+function scanGarde() { if (S.screen !== 'scan' || !S.pages.length) return; ls.set('cplie-att', '1'); payDB('readwrite', st => st.put({ t: Date.now(), p: S.pages.map(p => ({ b: p.blob, plein: !!p.quad })) }, 'scan')); }
+async function scanRend() {
+  if (!ls.get('cplie-att')) return; const v = await payDB('readonly', st => st.get('scan')), n = (performance.getEntriesByType('navigation')[0] || {}).type; scanVide();
+  if (!v || Date.now() - v.t > 3600e3 || (n === 'navigate' && !document.wasDiscarded) || S.screen !== 'accueil' || S.stack.length) return;
+  S.pages = v.p.map(({ b, plein }) => { if (plein) b.plein = 1; return pageDe(b); }); S.stack = ['accueil']; S.screen = 'scan'; render(null); toast(S.pages.length > 1 ? 'Tes photos sont là' : 'Ta photo est là');
+}
+const auVue = v => `<div class="au-ph" aria-hidden="true">${v.slice(0, 3).reverse().map(u => `<span class="au-f">${u ? `<img src="${u}" alt="">` : '<u></u><u></u><u></u><u></u><u></u>'}<i></i></span>`).join('')}${ob('loupe', 104)}</div>`;
+const authSheet = () => { const n = AU && S.screen === 'lot' ? AU.v.length : 1; return `<div class="au">${AU ? auVue(AU.v) : brandIcon(76)}
+    <h3>${!AU ? 'Retrouve C-Plié partout' : n > 1 ? `Tes ${n} courriers sont prêts` : 'Ton courrier est prêt'}</h3><p>${!AU ? 'Ton Premium te suit sur tous tes téléphones.' : `Crée ton compte gratuit, je ${n > 1 ? 'les' : 'le'} lis juste après.`}</p>
+    <div class="au-g" aria-live="polite"><span class="au-ld"><span class="spin"></span></span></div>
+    <p class="small">Sans mot de passe. Je garde ton prénom et ton e-mail, jamais tes courriers. En continuant, tu acceptes les <a href="conditions" target="_blank" rel="noopener">conditions</a>. <a href="confidentialite" target="_blank" rel="noopener">Tes données, en clair</a></p></div>`; };
 async function authOpen() {
-  sheet(authSheet()); if (inApp) return;
-  const box = document.querySelector('#sheet .au-g');
+  if (inApp) return ailleurs();
+  sheet(authSheet()); const box = SH.querySelector('.au-g');
   try {
     await loadGsi(); if (!box.isConnected) return;
     google.accounts.id.initialize({ client_id: GID, callback: authIn, ux_mode: 'popup' });
     box.textContent = ''; google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', locale: 'fr', width: Math.min(400, Math.round(box.clientWidth)) });
-  } catch (e) { box.innerHTML = '<span class="au-ld">Google ne répond pas. Vérifie ton réseau et réessaie.</span>'; }
+  } catch (e) { if (box.isConnected) box.innerHTML = '<span class="au-ld">Google ne répond pas. Vérifie ton réseau.</span><button class="btn ghost" data-act="authre">Réessayer</button>'; }
 }
 async function authIn(r) {
-  try { const u = await authApi({ a: 'google', cred: r.credential, cus: ls.get('cplie-cus') }); meSet(u); closeSheet(); hap([16, 40, 24]); toast(u.name ? `Bienvenue ${u.name}` : 'Tu es connecté'); rerender(); }
-  catch (e) { toast('Connexion impossible. Réessaie.', false); }
+  const box = SH.querySelector('.au-g'), g = AU; if (box) box.classList.add('att');
+  try {
+    const u = await authApi({ a: 'google', cred: r.credential, cus: ls.get('cplie-cus') }), la = SH.classList.contains('open'); meSet(u); AU = null; scanVide(); closeSheet(); hap([16, 40, 24]);
+    if (g) cnt('compte');
+    if (g && la) return g.f(); // l'analyse demandée part toute seule
+    toast(u.name ? `Bienvenue ${esc(u.name)}` : 'Tu es connecté'); rerender();
+  } catch (e) { if (box) box.classList.remove('att'); toast('Connexion impossible. Réessaie.', false); }
+}
+/* Dans le navigateur de TikTok, d'Instagram… Google refuse la connexion : on passe dans celui du téléphone AVANT la photo, pour ne pas la perdre.
+   Le bouton n'ouvre Chrome que si l'appli le permet ; copier le lien marche partout. ?suite : on arrive tout droit sur l'accueil ; ?s= : la provenance reste comptée. */
+const RESO = [[/musical_ly|bytedance|trill|tiktok/i, 'TikTok'], [/instagram/i, 'Instagram'], [/FBAN|FBAV/, 'Facebook'], [/snapchat/i, 'Snapchat']].filter(([r]) => r.test(navigator.userAgent)).map(x => x[1])[0] || '';
+const suiteUrl = () => `${SITE_URL}?suite&s=${(ls.get('cplie-src') || '').split('|')[0] || RESO.toLowerCase() || 'autre'}`;
+function ailleurs() {
+  const u = suiteUrl(), nav = IOS ? 'Safari' : 'Chrome';
+  sheet(`<div class="au">${ob('telecom', 112)}<h3>On continue dans ${nav}&nbsp;?</h3><p>${RESO ? `Dans ${RESO}, Google` : 'Ici, Google'} bloque la création de ton compte gratuit.</p>
+    ${IOS ? '' : `<a class="btn mt" href="intent://${u.replace(/^https:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end">Ouvrir dans Chrome</a>`}
+    <button class="btn ${IOS ? 'mt' : 'ghost'}" data-act="lien">${I('copy', 20, 'currentColor', 2)}Copier le lien</button>
+    <p class="small">Tu peux aussi toucher ⋯ en haut, puis « Ouvrir dans le navigateur ».</p><button class="lk" data-act="importdemo">Voir un exemple d'abord</button></div>`);
 }
 const meSheet = () => sheet(`<div class="au"><span class="av g">${esc((ME.name || ME.email).slice(0, 1).toUpperCase())}</span><h3>${esc(ME.name || 'Ton compte')}</h3><p>${esc(ME.email)}</p>
     ${btn('data-act="authout"', '', 'Se déconnecter', 'ghost')}<button class="lk" data-act="authdel">Supprimer mon compte</button></div>`);
@@ -87,12 +117,14 @@ if (ls.get('cplie-big') === '1') S.big = true;
    l'appli est installée sur le téléphone, ou l'onglet était déjà dans l'appli (page rechargée, onglet endormi par le téléphone, retour en arrière, retour de paiement), ou le lien le demande (?app). */
 function directe() {
   const q = location.search, o = onglet(), nav = (performance.getEntriesByType('navigation')[0] || {}).type;
+  if (/[?&]suite\b/.test(q)) return true; // la personne arrive de TikTok, d'Instagram… (ailleurs) : elle a déjà vu la page de bienvenue
   if (ls.get('cplie-entree') !== '1' || /[?&]bienvenue\b/.test(q)) return false;
   return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || !!SID || o === '2' || (o === '1' && (nav !== 'navigate' || document.wasDiscarded)) || /[?&](app|partage|testpaie|diag)\b/.test(q);
 }
 if (S.screen === 'bienvenue' && directe()) S.screen = 'accueil';
 render(null);
 shareIn();
+scanRend();
 pubBoot();
 if (SID) payBackSid();
 else if (ls.get('cplie-cus')) premSync();

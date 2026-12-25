@@ -106,6 +106,7 @@ function advice(t) {
   const v = g(t, 'visit'), s = g(t, 'scan'), p = g(t, 'pay'), y = vrai(t) + test(t), f = g(t, 'fail'), sx = g(t, 'scans');
   if (v < 20) return ['bulb', '', 'Encore trop tôt pour juger', `Il faut au moins 20 visites pour voir ce qui marche. ${v ? `Tu en as ${v}.` : 'Partage un lien pour commencer.'}`];
   if (sx >= 5 && f / sx > .25) return ['bulb', '', 'Des photos ne marchent pas', `${pl(f, 'analyse a raté', 'analyses ont raté')} sur ${nf(sx)}. Dis-le à Claude pour qu'il cherche pourquoi.`];
+  if (g(t, 'porte') >= 10 && g(t, 'compte') / g(t, 'porte') < .6) return ['bulb', '', 'Beaucoup s\'arrêtent à l\'inscription', `${pl(g(t, 'porte') - g(t, 'compte'), 'personne avait sa photo prête et n\'a', 'personnes avaient leur photo prête et n\'ont')} pas créé de compte.`];
   if (s / v < .2) return ['bulb', '', 'Les gens viennent, mais peu scannent', `Le début de l'appli est à améliorer.${g(t, 'demo') ? ` ${pl(g(t, 'demo'), 'visite a essayé', 'visites ont essayé')} seulement l'exemple.` : ' La vidéo doit montrer le geste : photo, puis réponse.'}`];
   if (p / Math.max(1, s) < .4) return ['bulb', '', 'Ils scannent, mais ne vont pas voir le prix', 'L\'analyse doit donner plus envie de voir la solution.'];
   if (y / Math.max(1, p) < .1) return ['bulb', '', 'Ils voient le prix, mais ne paient pas', 'C\'est la page de paiement ou le prix qu\'il faut travailler.'];
@@ -143,6 +144,7 @@ function draw() {
   ${hero(t)}
   <h2>Jusqu'où vont les gens ?</h2><p>Imagine 10 visites. En violet, celles qui arrivent à l'étape.</p>
   <section class="card way">${steps.map(([i, l, n], k) => `<div class="st"><div><span class="ti">${I(i)}</span><b>${l}</b><strong>${nf(n)}</strong></div>${people(n, v)}<p class="sub">${k ? onTen(n, v) : v ? 'Le point de départ' : 'Personne pour l\'instant'}${k === 3 && test(t) ? ` · ${pl(test(t), 'paiement')} de test` : ''}</p></div>`).join('')}</section>
+  ${g(t, 'porte') ? `<section class="note ${g(t, 'compte') / g(t, 'porte') >= .6 ? 'g' : ''}">${I('users', 22)}<div><b>${pl(g(t, 'compte'), 'compte créé', 'comptes créés')}</b><p>L'appli l'a demandé à ${pl(g(t, 'porte'), 'personne qui avait sa photo prête', 'personnes qui avaient leur photo prête')}.</p></div></section>` : ''}
   <section class="note ${A[1]}">${I(A[0], 22)}<div><b>${A[2]}</b><p>${A[3]}</p></div></section>
   <section class="card cash"><span class="ti">${I('euro')}</span><div><p class="sub">Argent gagné ${PER.find(p => p[0] === days)[2]}</p><strong>${eur(cash(t))}</strong>${test(t) ? '<p class="sub">Les paiements de test ne comptent pas.</p>' : ''}${g(t, 'vrai_m') ? '<p class="sub">Premier mois des abonnements, avant les frais de Stripe.</p>' : ''}</div></section>
   ${D.ai ? aiCard(D.ai) : ''}

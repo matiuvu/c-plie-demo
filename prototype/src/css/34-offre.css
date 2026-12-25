@@ -54,7 +54,25 @@
 .pay-sheet>.pw-s{flex:none;margin:0;padding:12px 20px calc(14px + var(--sb));border-top:1px solid var(--line);font-size:13px}
 /* compte */
 .au{text-align:center}
-.au .av,.au .brand-ic{margin:0 auto 16px}
+.au .av,.au>.brand-ic,.au>.o3{margin:0 auto 14px}
 .au .lk{display:block;margin:10px auto 0;padding:12px}
-.au-g{min-height:44px;margin-top:22px}
-.au-ld{display:flex;justify-content:center;padding:8px 0;color:var(--vt)}
+.au-g{position:relative;min-height:44px;margin-top:22px;color-scheme:light}
+.au-g .btn{color-scheme:auto}
+.au-ld{display:flex;justify-content:center;align-items:center;min-height:44px;color:var(--vt)}
+.au-g.att::after{content:'';position:absolute;inset:-4px 0;background:var(--card);opacity:.72}
+.au .small a{white-space:nowrap}
+/* la page qu'on vient de prendre attend sous la loupe */
+.au-ph{position:relative;display:grid;place-items:center;height:176px;margin:-10px -22px 14px;background:radial-gradient(168px 88px at 50% 50%,color-mix(in srgb,var(--v) 40%,transparent),color-mix(in srgb,var(--v) 14%,transparent) 55%,transparent)}
+.au-f{grid-area:1/1;position:relative;width:114px;height:152px;padding:0;border:4px solid #fff;border-radius:9px;overflow:hidden;background:#fff;box-shadow:0 16px 28px -10px rgba(10,2,50,.6),0 2px 5px rgba(10,2,50,.2);transform:rotate(-5deg)}
+.au-f:nth-last-of-type(2){transform:translate3d(14px,3px,0) rotate(4deg)}.au-f:nth-last-of-type(3){transform:translate3d(-20px,6px,0) rotate(-13deg)}
+.au-f img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:5px}
+.au-f u{display:block;height:5px;margin:12px 34px 0 12px;border-radius:3px;background:#DDD6EF}.au-f u:nth-child(n+3){margin-right:12px}
+.au-f i{display:none;position:absolute;left:0;right:0;top:0;height:54px;opacity:0;background:linear-gradient(180deg,rgba(109,69,255,0),rgba(109,69,255,.34));border-bottom:2px solid #7C55FF}
+.au-f:last-of-type i{display:block}
+.au-ph .o3{position:absolute;left:calc(50% + 6px);top:78px;margin:0}
+.fx .au-f{animation:auF .55s cubic-bezier(.2,1.2,.4,1) .12s both}
+@keyframes auF{from{opacity:0;transform:translate3d(0,60px,0) scale(.8)}}
+.fx .au-ph .o3{animation:gnO .7s cubic-bezier(.3,1.5,.5,1) .42s both}
+.fx .au-f i{animation:auB 1.5s cubic-bezier(.5,0,.5,1) .75s 2 both}
+@keyframes auB{0%{opacity:0;transform:translate3d(0,-54px,0)}12%,86%{opacity:1}100%{opacity:0;transform:translate3d(0,146px,0)}}
+@media (max-height:560px){.au-ph{height:150px}.au-f{width:96px;height:128px}}

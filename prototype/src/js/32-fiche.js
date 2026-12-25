@@ -7,12 +7,12 @@ function affNow(x) {
   const revoir = { b: an === 'sol' ? 'Revoir ma réponse' : an ? 'Revoir l\'analyse' : '', at: 'answer', c: 'ghost' };
   if (i) {
     if (i.a === 'rien') return { n: 3, f: .5, o: 'bouclier', t: 'Rien à relancer', p: i.c || 'S\'ils t\'écrivent, scanne leur courrier.', ...revoir };
-    if (i.left <= 0) return i.a === 'recours' ? { n: 3, f: 1, o: 'avion', t: 'Toujours rien : on passe à la suite', p: !i.n && i.c ? i.c : 'Je prépare l\'étape d\'après, avec tout ce que tu as déjà envoyé.', b: 'Préparer la suite', at: 'relance' }
-      : { n: 3, f: 1, o: 'avion', t: 'Pas de réponse ?', p: 'Ta relance est écrite. Il reste à la relire et à l\'envoyer.', b: 'Voir ma relance', at: 'relance' };
+    if (i.left <= 0) return i.a === 'recours' ? { n: 3, f: 1, o: 'envoi', t: 'Toujours rien : on passe à la suite', p: !i.n && i.c ? i.c : 'Je prépare l\'étape d\'après, avec tout ce que tu as déjà envoyé.', b: 'Préparer la suite', at: 'relance' }
+      : { n: 3, f: 1, o: 'envoi', t: 'Pas de réponse ?', p: 'Ta relance est écrite. Il reste à la relire et à l\'envoyer.', b: 'Voir ma relance', at: 'relance' };
     return { n: 3, f: Math.max(.08, Math.min(1, 1 - i.left / i.all)), o: 'sablier', t: 'On attend leur réponse', p: `${i.n ? 'Relance partie' : 'Partie'} le ${fmtS(i.from)}. Toujours rien le ${fmtS(i.date)} ? ${i.a === 'recours' ? 'Je préparerai la suite.' : 'Ta relance t\'attendra ici.'}`.replace('..', '.'), ...revoir };
   }
   if (x.st === 'done') return { n: 4, o: 'plie', t: 'C\'est plié', p: 'Rien à faire. S\'ils t\'écrivent encore, scanne leur courrier : l\'affaire reprendra ici.', ...revoir };
-  if (x.st === 'ready') return L ? { n: 2, f: .5, o: 'avion', t: 'Envoie ta réponse', p: 'Elle est écrite, à ton nom. Il reste à la relire et à l\'envoyer.', b: 'Relire et envoyer', at: 'answer' }
+  if (x.st === 'ready') return L ? { n: 2, f: .5, o: 'envoi', t: 'Envoie ta réponse', p: 'Elle est écrite, à ton nom. Il reste à la relire et à l\'envoyer.', b: 'Relire et envoyer', at: 'answer' }
     : { n: 1, f: .5, o: 'dossier', t: next ? next.t : 'Ta solution est prête', p: next ? maj(next.q) : x.verdict || '', b: 'Voir ma solution', at: 'answer' };
   return an ? { n: 1, f: .5, o: 'lettres', t: 'Prépare ta réponse', p: 'Ton courrier est lu et expliqué. Il reste à choisir ta solution.', b: 'Préparer ma réponse', at: 'answer' }
     : { n: 1, f: 0, o: 'lettres', t: 'Reprends ton courrier en photo', p: 'Je n\'ai plus sa photo. Avec elle, je prépare ta réponse.', b: 'Reprendre en photo', ic: 'camera', at: 'answer' };

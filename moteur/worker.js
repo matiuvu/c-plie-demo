@@ -107,6 +107,8 @@ const costOf = (m, u) => u ? Math.round(((u.input_tokens || 0) + (u.cache_creati
 const spend = (env, ctx, m, u) => { try { const c = costOf(m, u); if (c > 0) ctx.waitUntil(book(env, { a: 'cost', c }).catch(() => {})); } catch (e) {} };
 const gate = async (env, b) => (await book(env, b)).json();
 const ipKey = ip => { if (!ip.includes(':')) return ip; const [a, z = ''] = ip.split('::'), A = a.split(':').filter(Boolean), Z = z.split(':').filter(Boolean); return (ip.includes('::') ? [...A, ...Array(Math.max(0, 8 - A.length - Z.length)).fill('0'), ...Z] : A).slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':'); }; // IPv6 : une box = un bloc /64
+/* L'analyse est gratuite, mais il faut un compte (demande du fondateur, 25 déc. 2026). Rien de l'analyse n'est noté dans le compte. Variable COMPTE = « non » dans Cloudflare : ouvert à tous. */
+const membre = async (env, t) => !env.STATS || !env.GOOGLE_ID || env.COMPTE === 'non' || (typeof t === 'string' && /^[0-9a-f]{64}$/.test(t) && (await acct(env, { a: 'me', t })).status === 200);
 const okPay = new Map(); // paiements déjà vérifiés chez Stripe (quelques minutes, en mémoire)
 async function entitled(env, w) { // → null si rien n'est payé, sinon { k: clé de comptage, max }
   w = w && typeof w === 'object' ? w : {}; let cus = typeof w.cus === 'string' && /^cus_\w+$/.test(w.cus) ? w.cus : null, own = null;
@@ -123,7 +125,7 @@ async function entitled(env, w) { // → null si rien n'est payé, sinon { k: cl
    On compte des étapes (visite, courrier scanné, prix vu, paiement) par jour et par provenance (lien d'influenceur, pub…).
    Jamais gardés : le courrier, l'analyse, le nom, l'e-mail, l'adresse IP, ni aucun identifiant de visiteur.
    La lecture demande la clé STATS_KEY (secrète, rangée dans Cloudflare). Une panne ici ne bloque jamais l'appli ni un paiement. */
-const EVS = ['visit', 'new', 'demo', 'scan', 'scans', 'ok', 'fail', 'pay'];
+const EVS = ['visit', 'new', 'demo', 'scan', 'scans', 'ok', 'fail', 'pay', 'porte', 'compte']; // porte : la fenêtre du compte a été montrée ; compte : il a été créé juste après
 const AUTO = ['direct', 'tiktok', 'instagram', 'facebook', 'snapchat', 'youtube', 'google', 'whatsapp', 'autre'];
 const KINDS = ['influenceur', 'pub', 'video', 'autre'];
 const SLUG = /^[a-z0-9][a-z0-9-]{0,29}$/;
@@ -449,6 +451,7 @@ async function lignes(req, env, out, ctx) {
   let b; try { b = await req.json(); } catch (e) { return out({ code: 'bad_request' }, 400); }
   const P = b && Array.isArray(b.images) ? b.images.slice(0, 4) : [];
   if (!P.length || P.some(p => typeof p !== 'string' || p.length > 3e6)) return out({ code: 'image_rejected' }, 400);
+  if (!(await membre(env, b.t))) return out({ code: 'compte' }, 401);
   const gt = await gate(env, { a: 'gate', l: 1, ip: ipKey(req.headers.get('CF-Connecting-IP') || '?'), max: 400 }); if (gt.code) return out({ code: gt.code }, 429);
   const T = await Promise.all(P.map(async data => {
     try {
@@ -489,7 +492,7 @@ export default {
     // qui peut demander quoi : la solution = payé ; l'analyse = gratuite, dans la limite du budget du jour
     try {
       if (body.step) { const w = await entitled(env, body.pay); if (!w) return out({ code: 'unpaid' }, 402); if (w.k && (await gate(env, { a: 'use', k: w.k, max: w.max })).code) return out({ code: 'rate_limited' }, 429); }
-      else { const w = await gate(env, { a: 'gate', ip: ipKey(ip), max: PER_IP_PER_DAY }); if (w.code) return out({ code: w.code }, w.code === 'busy' ? 503 : 429); }
+      else { if (!(await membre(env, body.t))) return out({ code: 'compte' }, 401); const w = await gate(env, { a: 'gate', ip: ipKey(ip), max: PER_IP_PER_DAY }); if (w.code) return out({ code: w.code }, w.code === 'busy' ? 503 : 429); }
     } catch (e) { return out({ code: 'api', detail: 'gate' }, 503); }
     let content, readC = null; // readC : 2e lecture (recopie), faite en même temps que l'analyse
     if (body.step) { // étape suivante : une question de plus, ou la solution (texte seul)
