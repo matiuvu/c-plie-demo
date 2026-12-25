@@ -9,7 +9,7 @@ FAIT : moteur IA, paiement (mode test), comptes Google, tableau de bord, suivi d
 À SAVOIR : il a bloqué lui-même la limite d'IA du jour (24 déc. 2026) pour protéger son crédit. Tant qu'elle est bloquée, un vrai courrier n'est pas analysé (« l'analyse gratuite est à sa limite du jour ») ; les exemples marchent. C'est son choix : ne pas insister, le rappeler seulement avant un lancement ou un essai par sa famille.
 
 À FAIRE, dans l'ordre :
-1. **Envoyer le nouveau moteur sur Cloudflare** (`moteur/worker.js`, worker `c-plie`), avec son accord. Il est essayé (`node tests/moteur.mjs`) mais pas envoyé. Il apporte : le compte vérifié par le serveur, `forme` et `arnaque` donnés par l'IA, la réponse adaptée (e-mail court, SMS à vérifier, lettre à la banque), les compteurs « inscription ». Garder les liaisons `secret_text`, `plain_text` et `durable_object_namespace`.
+1. FAIT le 25 déc. 2026, avec son accord : nouveau moteur (`c-plie`) et site (`app`) envoyés sur Cloudflare, liaisons gardées, compte exigé vérifié en ligne. **Reste** : un essai avec la vraie IA (un SMS, un e-mail, une arnaque), avec son accord et le prix annoncé. Retour en arrière : `git show 30e4cf4:moteur/worker.js`.
 2. Son avis sur les objets et sur les étapes 4 et 5. Ses essais sur son téléphone : ouvrir le lien depuis TikTok (« Ouvrir dans Chrome » n'est pas prouvé dans TikTok, « Copier le lien » marche partout), et la capture défilante dans sa boîte mail.
 3. Avant de vendre : relecture juridique par son père, identité et contact de l'éditeur, nom de domaine, puis passage de Stripe en réel après les premières ventes. Trois points à lui montrer : le **compte obligatoire** (les autorités européennes de protection des données ont publié des recommandations sur les sites de vente qui forcent à créer un compte : voir `FAITS-JURIDIQUES.md`) ; la phrase « Ta réponse est prête » s'affiche avant que l'IA écrive la lettre (elle l'écrit après le paiement et les questions) ; et un courrier où il n'y a « rien à faire » propose quand même une solution payante.
 4. **Transférer un mail à C-Plié** (il trouve l'idée « très intéressante », 25 déc. 2026). La meilleure méthode : le mail entier, ses images et ses pièces jointes, sans capture.
@@ -23,7 +23,7 @@ FAIT : moteur IA, paiement (mode test), comptes Google, tableau de bord, suivi d
 
 Petits plus à faire au prochain déploiement du moteur :
 - `prompts.js`, champ `gain.phrase` : demander POURQUOI l'argent n'est pas dû, sans répéter le montant (il est déjà écrit en grand juste au-dessus).
-- `moteur/site.js` (worker `app`) : la version du dépôt garde les images et les polices en mémoire et accepte la lecture d'un film par morceaux (utile sur iPhone). À envoyer sur Cloudflare. Elle garde aussi les fichiers chez Cloudflare, près de la personne, au lieu de les redemander à GitHub à chaque fois (25 déc. 2026). Retour en arrière du moteur : la version en ligne avant cet envoi est exactement `git show 30e4cf4:moteur/worker.js`.
+- `moteur/site.js` (worker `app`) : FAIT le 25 déc. 2026 (images et polices gardées en mémoire, fichiers gardés chez Cloudflare).
 
 ## AVANT LA COMMERCIALISATION DE LA V1 (liste du 12 déc. 2026, par ordre)
 

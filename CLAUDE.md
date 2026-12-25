@@ -147,7 +147,7 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
 
 Le site est en ligne : style « Nuit violette », objets Canva, mode d'emploi refait (étapes 4 et 5), compte demandé au moment d'analyser, courrier / e-mail / SMS / arnaque. La suite est dans `notes/FEUILLE-DE-ROUTE.md`, « Où on en est ». En bref :
 
-1. **Envoyer le nouveau moteur sur Cloudflare** (worker `c-plie`), seulement avec son accord : sans lui, le serveur ne vérifie pas le compte et l'IA ne dit pas encore courrier, e-mail, SMS ou arnaque (l'appli devine).
+1. **Un vrai essai de l'IA** avec les nouvelles consignes (moteur envoyé le 25 déc. 2026, jamais essayé avec la vraie IA) : seulement avec son accord et le prix annoncé.
 2. Recueillir son avis sur les objets, les étapes 4 et 5, et l'inscription depuis TikTok.
 3. Avant de vendre : relecture juridique par son père, contact de l'éditeur, nom de domaine.
 4. Lancement TikTok.
