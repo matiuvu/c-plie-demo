@@ -109,12 +109,12 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 @keyframes rvBurst{0%{opacity:0;transform:rotate(var(--a)) translate3d(0,0,0) scale(.4)}2%{opacity:1}62%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translate3d(0,calc(-1*var(--d) - 90px),0) scale(.8) rotateY(540deg)}}
 /* arnaque probable : le même moment fort, en rouge. Les ondes, sans les pièces */
 .gn.arn{background:radial-gradient(90% 130% at 100% 0,rgba(255,140,164,.5),rgba(255,140,164,0) 62%),linear-gradient(172deg,#DE3A61 0%,#B31D45 52%,#8C1236 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.26)}
-.gn.arn .gn-n{font-size:34px;line-height:40px;letter-spacing:-.045em}.gn.arn .gn-n b{font-size:inherit;line-height:inherit}
+.gn.arn .gn-t{container-type:inline-size}.gn.arn .gn-n{letter-spacing:-.045em;white-space:normal}.gn.arn .gn-n b{font-size:28px;font-size:min(34px,18.6cqi);line-height:1.18}
 .gn.arn .gn-w{font-size:16px;color:rgba(255,255,255,.92)}
 .pu.pg{padding-bottom:0}.pu.pg li{padding-left:24px;color:var(--ink)}.pu.pg li::before{left:2px;top:7px;width:10px;height:10px;border-radius:3px;background:var(--bad);transform:rotate(45deg) scale(.8)}
 [dir=rtl] .pu.pg li{padding:0 24px 0 0}
 .rv.arn{background:radial-gradient(120% 52% at 50% 112%,#C2264F 0%,rgba(140,24,60,.55) 42%,rgba(70,12,40,0) 100%),radial-gradient(80% 40% at 50% -6%,rgba(180,36,80,.45),rgba(180,36,80,0)),#0D0612}
 .rv.arn::before{background:radial-gradient(closest-side,rgba(255,92,128,.42),rgba(255,92,128,.13) 46%,rgba(255,92,128,0))}
-.rv.arn .rv-k{color:#FFE1E8}.rv.arn .rv-n .rv-t{font-size:54px;line-height:66px;text-wrap:balance}.rv.arn .rv-n b{background-image:linear-gradient(180deg,#fff 22%,#FFD0DA 62%,#FF8FA8 98%)}.rv.arn .rv-burst u{border-color:#FF9DB3}
+.rv.arn .rv-k{color:#FFE1E8}.rv.arn{container-type:inline-size}.rv.arn .rv-n .rv-t{font-size:46px;font-size:min(54px,calc((100cqi - 48px)/5.55));line-height:1.22;text-wrap:balance}.rv.arn .rv-n b{background-image:linear-gradient(180deg,#fff 22%,#FFD0DA 62%,#FF8FA8 98%)}.rv.arn .rv-burst u{border-color:#FF9DB3}
 @media (max-height:600px){.rv-n b{font-size:96px;line-height:102px}}
 @media (prefers-reduced-motion:reduce){.rv{display:none}}

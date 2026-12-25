@@ -58,7 +58,7 @@ V.fiche = () => {
       ${ev.length > 1 ? `<div class="bl"><div class="bl-h"><h2>Le fil de l'affaire</h2></div><ol class="fil">${ev.map(([day, a, b, who, me]) => `<li class="${me ? 'moi' : ''}"><i></i><small>${dayFR(day)} · ${who}</small><b dir="auto">${esc(a)}</b>${b ? `<p dir="auto">${esc(b)}</p>` : ''}</li>`).join('')}</ol></div>` : ''}
       <div class="bl nb rgs">
         ${x.doc || x.demo ? row('data-dosact="doc"', fo(x, 0), `Voir ${fo(x, 4)}`, x.demo ? 'Document inventé' : `${x.doc} page${x.doc > 1 ? 's' : ''} sur ton téléphone`) : canKeep ? row('data-dosact="dockeep"', 'file-image', estLettre(x) ? 'Garder la photo' : 'Garder l\'image', `Pour revoir ${fo(x, 2)} sans le rescanner`, 'plus') : ''}
-        ${x.demo ? row('data-dosact="replay"', 'rotate-ccw', 'Rejouer l\'analyse', 'Revoir le scanner lire ce courrier') : row('data-go="scan"', 'camera', W ? 'J\'ai reçu leur réponse' : 'Ajouter la suite', W ? 'Je la relie à cette affaire' : 'Un nouveau courrier pour cette affaire')}
+        ${x.demo ? row('data-dosact="replay"', 'rotate-ccw', 'Rejouer l\'analyse', 'Revoir le scanner lire ce courrier') : x.arn && !W ? '' : row('data-go="scan"', 'camera', W ? 'J\'ai reçu leur réponse' : 'Ajouter la suite', W ? 'Je la relie à cette affaire' : 'Un nouveau courrier pour cette affaire')}
         ${rap ? row('data-dosact="relcal"', 'bell', 'Me le rappeler', `Dans ton agenda, le ${fmtS(rap)}`) : ''}
         ${x.st !== 'done' ? row('data-dosact="st" data-v="done"', 'circle-check', 'C\'est déjà réglé', 'Je le range avec tes courriers pliés', '') : W ? row('data-dosact="fin"', 'circle-check', 'C\'est réglé', 'Je le range avec tes courriers pliés', '') : ''}
       </div>
