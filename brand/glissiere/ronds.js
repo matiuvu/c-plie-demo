@@ -1,4 +1,5 @@
-// le logo (C en ruban plié) dans le rond de métal, avec une flèche : plusieurs façons
+// Le logo (C en ruban plié) dans le rond de la glissière : les trois essais montrés au fondateur le 25 déc. 2026.
+// C = n° 1, médaillon nuit et flèche menthe (choisi, posé dans prototype/src/js/40-marque.js) ; A = n° 2, gravé dans le métal (sur disque.py) ; D = n° 3, logo exact.
 const H='M23.11 60.86 A29 29 0 0 1 71.55 30.60 L60.77 38.85 A15.5 15.5 0 0 0 34.84 46.78 Z', B='M70.15 70.86 A29 29 0 0 1 23.11 60.86 L34.84 46.78 A15.5 15.5 0 0 0 61.52 60.37 Z';
 const lg=(id,x1,y1,x2,y2,...s)=>`<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${s.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!=null?` stop-opacity="${a}"`:''}/>`).join('')}</linearGradient>`;
 const defs=lg('xa',.1,0,.7,.9,[0,'#9B7DFF'],[.5,'#7347FA'],[1,'#5527E8'])+lg('xb',0,.3,1,.9,[0,'#1A0870'],[.42,'#3A14C0'],[1,'#6B47F5'])+lg('ya',.1,0,.7,.9,[0,'#fff'],[.6,'#F1ECFF'],[1,'#C7B6FF'])+lg('yb',0,.3,1,.9,[0,'#3A12C9'],[.5,'#7A52FF'],[1,'#B9A3FF'])

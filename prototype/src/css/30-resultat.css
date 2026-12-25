@@ -119,12 +119,12 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 @media (max-height:600px){.rv-n b{font-size:96px;line-height:102px}}
 @media (prefers-reduced-motion:reduce){.rv{display:none}}
 
-/* la glissière : une rainure de métal anodisé, un bouton d'aluminium tourné, un logement gravé au bout. Une seule lumière, elle vient d'en haut : bord haut clair, creux sombre dessous, rebond en bas.
+/* la glissière : une rainure de métal anodisé, un médaillon d'émail nuit cerclé d'aluminium avec le logo (40-marque.js), un logement gravé au bout. Une seule lumière, elle vient d'en haut : bord haut clair, creux sombre dessous, rebond en bas.
    En clair, la rainure est violet nuit ; en sombre elle ressemblait à la page, elle est en platine avec une traînée violette (choix du fondateur parmi trois, 25 déc. 2026). */
-.gl{--b1:#6A55B8;--b2:#3A2A7C;--b3:#7A64CC;--c:linear-gradient(100deg,#180E40,#24175C 48%,#34217F);--bas:rgba(160,132,255,.34);--creux:rgba(6,0,40,.5);--fil:rgba(255,255,255,.26);--l:rgba(126,84,255,0) 34%,rgba(126,84,255,.62) 74%,#A78AFF;--rf:rgba(178,156,255,.17);--e:rgba(190,168,255,.6);--ombre:rgba(64,28,180,.55);--mt2:rgba(84,54,205,.34);--ha:rgba(6,0,40,.26),rgba(6,0,40,.05) 34%,transparent 60%;--q:rgba(6,0,44,.3),rgba(6,0,44,.1);--qc:rgba(255,255,255,.72);--tx:#fff;--tx2:rgba(255,255,255,.9);--txo:0 1px 1px rgba(8,0,50,.3);--gr:#241A4C;--on:#fff;
+.gl{--b1:#6A55B8;--b2:#3A2A7C;--b3:#7A64CC;--c:linear-gradient(100deg,#180E40,#24175C 48%,#34217F);--bas:rgba(160,132,255,.34);--creux:rgba(6,0,40,.5);--fil:rgba(255,255,255,.26);--l:rgba(126,84,255,0) 34%,rgba(126,84,255,.62) 74%,#A78AFF;--rf:rgba(178,156,255,.17);--e:rgba(190,168,255,.6);--ombre:rgba(64,28,180,.55);--ha:rgba(6,0,40,.26),rgba(6,0,40,.05) 34%,transparent 60%;--q:rgba(6,0,44,.3),rgba(6,0,44,.1);--qc:rgba(255,255,255,.72);--tx:#fff;--tx2:rgba(255,255,255,.9);--txo:0 1px 1px rgba(8,0,50,.3);--on:#fff;
   position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:8px 62px;border-radius:30px;color:#fff;text-align:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;
   background:linear-gradient(180deg,var(--b1),var(--b2) 45%,var(--b3));box-shadow:0 1px 2px rgba(10,0,50,.3),0 16px 28px -14px var(--ombre)}
-.dark .gl{--b1:#fff;--b2:#C9C4DA;--b3:#F4F2FA;--c:linear-gradient(100deg,#F4F3F9,#E3E0EC 30%,#D3CFE0 62%,#C5C0D6);--bas:rgba(255,255,255,.95);--creux:rgba(50,36,110,.34);--fil:#fff;--l:rgba(110,70,255,0) 30%,rgba(110,70,255,.62) 74%,#6D45FF;--rf:rgba(255,255,255,.6);--e:rgba(255,255,255,.95);--ombre:rgba(180,170,240,.4);--mt2:rgba(120,96,230,.2);--ha:rgba(40,24,110,.16),rgba(40,24,110,.03) 34%,transparent 60%;--q:rgba(60,44,130,.2),rgba(60,44,130,.05);--qc:#4A3F78;--tx:#1B1040;--tx2:#51487A;--txo:0 1px 0 rgba(255,255,255,.75);--gr:#4A1FE0;--on:#7E57FF}
+.dark .gl{--b1:#fff;--b2:#C9C4DA;--b3:#F4F2FA;--c:linear-gradient(100deg,#F4F3F9,#E3E0EC 30%,#D3CFE0 62%,#C5C0D6);--bas:rgba(255,255,255,.95);--creux:rgba(50,36,110,.34);--fil:#fff;--l:rgba(110,70,255,0) 30%,rgba(110,70,255,.62) 74%,#6D45FF;--rf:rgba(255,255,255,.6);--e:rgba(255,255,255,.95);--ombre:rgba(180,170,240,.4);--ha:rgba(40,24,110,.16),rgba(40,24,110,.03) 34%,transparent 60%;--q:rgba(60,44,130,.2),rgba(60,44,130,.05);--qc:#4A3F78;--tx:#1B1040;--tx2:#51487A;--txo:0 1px 0 rgba(255,255,255,.75);--on:#7E57FF}
 .gl-s{position:absolute;inset:1.5px;z-index:-1;container-type:inline-size;border-radius:28.5px;overflow:hidden;background:radial-gradient(120% 90% at 50% 120%,var(--bas),transparent 62%),linear-gradient(180deg,var(--ha)),var(--c)}
 .gl-s::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 2px 5px var(--creux),inset 0 .75px 1px var(--creux),inset 0 -.75px .5px var(--fil)}
 .gl .rfl>i{background:linear-gradient(112deg,transparent 30%,var(--rf) 43%,transparent 57%,transparent 64%,var(--rf) 73%,transparent 82%)}
@@ -138,19 +138,23 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 .gl-t{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;color:var(--tx);text-shadow:var(--txo)}
 .gl-t b{font:680 clamp(14.6px,4.6vw,16.5px)/21px var(--f);letter-spacing:-.017em}
 .gl-t small{font:560 12.5px/16px var(--f);color:var(--tx2)}
-.gl-k{position:absolute;left:6px;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;display:grid;place-items:center;color:var(--gr);background:linear-gradient(160deg,#fff 6%,#EFEEF4 28%,#B4B1C4 66%,#9390A6 84%,#DAD8E4);
+.gl-k{position:absolute;left:6px;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;display:grid;place-items:center;color:#3EF0B0;background:linear-gradient(160deg,#fff 6%,#EFEEF4 28%,#B4B1C4 66%,#9390A6 84%,#DAD8E4);
   box-shadow:0 0 0 .5px rgba(8,0,44,.4),0 1px 1px rgba(8,0,44,.35),0 3px 5px -1px rgba(8,0,44,.4),0 9px 16px -4px rgba(8,0,44,.5);animation:glK 3.4s cubic-bezier(.3,.7,.3,1) 1.3s 3}
 @keyframes glK{0%,22%,to{transform:none}9%{transform:translate3d(7px,0,0)}15%{transform:translate3d(-1px,0,0)}}
-.gl-k img{position:absolute;inset:2px;width:44px;height:44px;border-radius:50%;pointer-events:none}
-.gl-k::after{content:'';position:absolute;inset:2px;border-radius:50%;background:radial-gradient(90% 60% at 50% 112%,var(--mt2),transparent 70%);box-shadow:inset 0 0 0 .5px rgba(40,30,90,.24),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(40,30,90,.18)}
-.gl-k>span{position:relative;z-index:1;grid-area:1/1;display:grid;transition:opacity .16s,transform .26s cubic-bezier(.3,1.5,.5,1)}
-.gl-k svg{display:block;filter:drop-shadow(0 .75px 0 rgba(255,255,255,.95))}
+.gl-k::before{content:'';position:absolute;inset:3.75px;border-radius:50%;background:radial-gradient(56% 56% at 88% 86%,rgba(43,227,166,.5),transparent),radial-gradient(100% 100% at 32% 8%,#4F38CC,#1D1160 50%,#080523);box-shadow:0 0 0 1px rgba(12,4,50,.75),0 1px 0 1px rgba(255,255,255,.95),inset 0 1.5px 2.5px rgba(4,0,30,.6)}
+.gl-g{position:absolute;inset:3.75px;border-radius:50%;overflow:hidden}
+.gl-g>i{position:absolute;inset:0 -24px 0 -14px;background:radial-gradient(35px 22px at 39px 0,rgba(255,255,255,.27),transparent)}
+.gl-k>span{position:relative;grid-area:1/1;display:grid;place-items:center;transition:opacity .16s,transform .26s cubic-bezier(.3,1.5,.5,1)}
+.gl-k svg{display:block;grid-area:1/1;filter:drop-shadow(0 1.1px 1.1px rgba(3,1,15,.65))}
+.gl-f{animation:glF 3.4s cubic-bezier(.3,.7,.3,1) 1.3s 3;transition:transform .24s cubic-bezier(.3,1.5,.5,1)}
+@keyframes glF{0%,24%,to{transform:none}11%{transform:translate3d(2px,0,0)}}
+.gl.tenu .gl-f{transform:translate3d(2px,0,0)}
 .gl-1{opacity:0;transform:scale(.5)}
 .gl.ouvert .gl-0{opacity:0;transform:scale(.5)}.gl.ouvert .gl-1{opacity:1;transform:none}
 .gl-o{right:6px;width:48px;height:48px;margin-top:-24px;box-shadow:0 0 0 2px var(--on);opacity:0}
 .gl.ouvert .gl-o{animation:glO .5s ease-out}
 @keyframes glO{0%{opacity:.95}to{transform:scale(1.55);opacity:0}}
-.gl.tenu :is(.gl-k,.gl-e),.gl.tenu .gl-q::after{animation:none}
+.gl.tenu :is(.gl-k,.gl-e,.gl-f),.gl.tenu .gl-q::after{animation:none}
 .dock:has(.gl){padding-top:8px}.dock:has(.gl)::before{height:56px;background:linear-gradient(180deg,transparent,var(--bg) 78%)}
 .gl:focus-visible{outline:2px solid var(--v);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.gl .gl-k,.gl .gl-e,.gl .gl-q::after,.gl.ouvert .gl-o{animation:none}}
+@media (prefers-reduced-motion:reduce){.gl .gl-k,.gl .gl-e,.gl .gl-f,.gl .gl-q::after,.gl.ouvert .gl-o{animation:none}}

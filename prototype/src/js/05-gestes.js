@@ -23,8 +23,8 @@ function plieFX(o = {}, then) {
 }
 document.addEventListener('click', e => { if (e.target.closest('.btn,.gl,.tab,.fab,.itr,.ck,.un-c,.op')) hap(6); }, { passive: true });
 /* La glissière (60-resultat.js) : elle suit le doigt ; dès qu'on la lâche, où qu'on soit, elle finit seule et l'offre s'ouvre. Clavier et lecteur d'écran : un bouton normal. */
-const glPos = (g, x, ms) => { const [k, r, d, t] = ['.gl-k', '.gl-l', '.gl-k img', '.gl-t'].map(s => g.querySelector(s)), m = g.clientWidth - k.offsetWidth - 2 * k.offsetLeft, v = Math.max(0, Math.min(m, x)), w = ms ? `transform ${ms}ms cubic-bezier(.3,.9,.3,1),opacity ${ms}ms` : 'none';
-  [k, r, d, t].forEach(e => { e.style.transition = w; }); k.style.transform = `translate3d(${v}px,0,0)${g.classList.contains('tenu') && !ms ? ' scale(.965)' : ''}`; r.style.transform = v ? `translate3d(${v - m}px,0,0)` : ''; d.style.transform = `rotate(${v * 1.3}deg)`; t.style.opacity = v ? Math.max(0, 1 - v / m * 1.9) : ''; return v / m; };
+const glPos = (g, x, ms) => { const [k, r, d, t] = ['.gl-k', '.gl-l', '.gl-g>i', '.gl-t'].map(s => g.querySelector(s)), m = g.clientWidth - k.offsetWidth - 2 * k.offsetLeft, v = Math.max(0, Math.min(m, x)), w = ms ? `transform ${ms}ms cubic-bezier(.3,.9,.3,1),opacity ${ms}ms` : 'none';
+  [k, r, d, t].forEach(e => { e.style.transition = w; }); k.style.transform = `translate3d(${v}px,0,0)${g.classList.contains('tenu') && !ms ? ' scale(.965)' : ''}`; r.style.transform = v ? `translate3d(${v - m}px,0,0)` : ''; d.style.transform = v ? `translate3d(${v / m * -18}px,0,0)` : ''; t.style.opacity = v ? Math.max(0, 1 - v / m * 1.9) : ''; return v / m; };
 function glVa(g) {
   if (g.dataset.va) return; g.dataset.va = 1; const ms = RM() ? 1 : 260;
   g.classList.add('tenu'); glPos(g, 1e4, ms); setTimeout(() => { g.classList.add('ouvert'); hap([10, 30, 16]); }, ms * .7);

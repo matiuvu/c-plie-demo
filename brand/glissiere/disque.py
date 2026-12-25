@@ -1,6 +1,6 @@
-# La face du bouton de la glissière « Débloquer ma solution » : un disque d'aluminium tourné (assets/o/disque.webp).
+# Essai gardé : la face du bouton de la glissière « Débloquer ma solution » en aluminium tourné. L'appli porte maintenant le médaillon au logo (40-marque.js).
 # Chaque sillon renvoie la lumière sur le côté, d'où les reflets en éventail : on les calcule, on ne les dessine pas.
-#   python3 brand/objets/disque.py assets/o/disque.webp        (numpy et Pillow ; un 2e nom de fichier donne un aperçu agrandi)
+#   python3 brand/glissiere/disque.py disque.webp        (numpy et Pillow ; un 2e nom de fichier donne un aperçu agrandi)
 import sys, numpy as np
 from PIL import Image
 N=768; y,x=np.mgrid[0:N,0:N]; X=(x+.5)/N*2-1; Y=(y+.5)/N*2-1; R=np.hypot(X,Y); T=np.arctan2(Y,X)
