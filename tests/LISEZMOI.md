@@ -10,6 +10,7 @@
   `node tests/capture.js <dossier des captures>`
 - `glissiere.js` : la glissière « Débloquer ma solution » (toucher, demi-geste, geste complet, clavier, langues). `node tests/glissiere.js <dossier>`
 - `attente.js` : l'attente pendant l'analyse, avec un faux moteur au rythme du vrai (ancien et nouveau) : ligne de scan, premières trouvailles, temps jusqu'au résultat. `node tests/attente.js <dossier> [adresse] [sms,caf]`
+- `maj.js` : une nouvelle version mise en ligne pendant qu'on s'en sert arrive toute seule sur l'accueil, sans couper un résultat. `node tests/maj.js`
 - `compte.js` : l'inscription au moment d'analyser, avec un faux Google et un faux moteur (`faux-google.js`) : photo gardée pendant la connexion, plusieurs courriers, refus, panne, navigateur de TikTok, exemples sans compte.
   `node tests/compte.js [dossier] [adresse] [cas,cas]`
 - `formes.js` : un SMS, un e-mail, une arnaque, une carte déjà donnée, une ancienne analyse, une correction à la main. Vérifie les mots à l'écran et qu'une arnaque ne vend rien.

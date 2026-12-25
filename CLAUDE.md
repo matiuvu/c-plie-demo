@@ -100,7 +100,7 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
 ### Vitesse (à garder)
 
 - Mesuré sur un téléphone 6 fois plus lent que ce serveur : ouverture 1 s (contre 2 s avant), téléphone bloqué 0,5 s à l'ouverture (contre 2,5 s), 60 images par seconde en faisant défiler (contre 18 à 30), aucune animation qui tourne au repos.
-- L'appli s'ouvre depuis le téléphone (`sw.js`) puis se met à jour seule en arrière-plan (`js/95-depart.js`). Le nom des fichiers change avec leur contenu.
+- L'appli s'ouvre depuis le téléphone (`sw.js`) puis se met à jour seule en arrière-plan (`js/95-depart.js`). Le nom des fichiers change avec leur contenu. Une nouvelle version s'applique au calme sur l'accueil (2,5 s sans geste) ou quand on quitte l'appli ; jamais pendant un scan ou un résultat (`node tests/maj.js`).
 - Stripe pèse 4,5 Mo : il ne se charge **jamais** à l'ouverture, seulement au scan, sur un courrier à traiter ou à l'offre (`walSoon`, `payWarm`).
 - Animer seulement `transform` et `opacity` (exceptions courtes : l'ouverture de l'appareil photo en `clip-path`, la jauge). Pas de `filter: blur`, pas d'animation infinie : tout s'arrête quand plus rien ne bouge.
 - Après avoir ajouté des effets, remesurer : ils ne doivent rien coûter au défilement (60 images par seconde) ni à l'ouverture.
