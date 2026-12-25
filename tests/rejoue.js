@@ -51,7 +51,7 @@ async function rejoue(b, [n, photo, w, h, th, suite]) {
     await p.evaluate(() => { S.real.paid = true; openDossier(); });
     for (let i = 0; i < 8; i++) { await p.waitForTimeout(1900); const fini = await p.evaluate(() => !!(S.real.dossier && S.real.dossier.sol)); if (fini) break; await vois('question'); await p.evaluate(() => { const D = S.real.dossier; if (D.cur) answer((D.cur.choix || ['Oui'])[0] || 'Oui'); }); }
     await p.waitForTimeout(900); await vois('solution'); await descend('solution', 7);
-  } else { const a = await p.evaluate(() => { const x = [...document.querySelectorAll('.screen:last-of-type .dock .btn')].pop(); if (x) x.click(); return !!x; }); if (a) { await p.waitForTimeout(1500); await cap('suite'); } }
+  } else { const a = await p.evaluate(() => { const x = [...document.querySelectorAll('.screen:last-of-type .dock :is(.btn,.gl)')].pop(); if (x) x.click(); return !!x; }); if (a) { await p.waitForTimeout(1500); await cap('suite'); } }
   console.log(`  ${n} : ${k} images, ${ko ? ko + ' défaut(s)' : 'aucun défaut'}, ${Math.round((Date.now() - T0) / 1000)} s`); await c.close(); return ko;
 }
 

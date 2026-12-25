@@ -156,7 +156,7 @@ async function runReal() {
     else if (hit && hit.lang === R.lang) d = JSON.parse(JSON.stringify(hit.data));
     else {
       cnt('scan', 'scans');
-      d = await engineJSON(R.lang, R.pages, R.ctl.signal, (t, d) => { if (S.real !== R || S.screen !== 'lecture') return; liveFeed(t); if (d && !R.part) { R.part = d; lectureDone(R); } }, affList()); // les trouvailles s'animent pendant que la fin s'écrit
+      d = await engineJSON(R.lang, R.pages, R.ctl.signal, (t, d, z) => { if (S.real !== R || S.screen !== 'lecture') return; if (z) lectureTot(z); liveFeed(t); if (d && !R.part) { R.part = d; lectureDone(R); } }, affList()); // les trouvailles s'animent pendant que la fin s'écrit
       if (key && d && typeof d === 'object') ACACHE.set(key, { lang: R.lang, data: JSON.parse(JSON.stringify(d)) });
     }
     if (S.real !== R) return;

@@ -10,12 +10,12 @@ const carnets = {}, carnet = n => { if (carnets[n]) return carnets[n]; const db 
 let panne = false; const STATS = { idFromName: n => n, get: n => ({ fetch: async (u, o) => { if (panne) throw new Error('carnet en panne'); return carnet(n).fetch(new Request(u, o)); } }) };
 const env = { STATS, GOOGLE_ID: 'moi.apps', ADMIN_EMAIL: 'Chef@exemple.example', STATS_KEY: 'vieille-cle', ANTHROPIC_API_KEY: 'fausse-cle', STRIPE_SK: 'faux', STRIPE_PK: 'faux' };
 const cle = () => crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
-const A = await cle(), B = await cle(), jwk = { ...(await crypto.subtle.exportKey('jwk', A.publicKey)), kid: 'k1' }, ia = []; let usage = { input_tokens: 1000, output_tokens: 100 };
+const A = await cle(), B = await cle(), jwk = { ...(await crypto.subtle.exportKey('jwk', A.publicKey)), kid: 'k1' }, ia = []; let lent = 0, sature = false, usage = { input_tokens: 1000, output_tokens: 100 };
 globalThis.fetch = async (u, o = {}) => {
   const h = new URL(u).hostname, J = (x, s = 200) => new Response(JSON.stringify(x), { status: s });
   if (h === 'www.googleapis.com') return J({ keys: [jwk] });
   if (h === 'api.stripe.com') return String(u).endsWith('/pi_paye') ? J({ status: 'succeeded', amount_received: 199 }) : J({ error: { type: 'x' } }, 404);
-  if (h === 'api.anthropic.com') { const b = JSON.parse(o.body), t = b.messages[0].content.filter(x => x.type === 'text').map(x => x.text).join('\n'); ia.push({ t, model: b.model, stream: !!b.stream }); const r = '{"ok":true}';
+  if (h === 'api.anthropic.com') { const b = JSON.parse(o.body), t = b.messages[0].content.filter(x => x.type === 'text').map(x => x.text).join('\n'); ia.push({ t, model: b.model, stream: !!b.stream, speed: b.speed }); if (b.speed && sature) return J({ error: { type: 'rate_limit_error' } }, 429); if (lent && b.stream && !/"extraits"/.test(t)) await new Promise(r => setTimeout(r, lent)); const r = '{"ok":true}';
     return b.stream ? new Response(['message_start', 'content_block_delta', 'message_delta'].map((type, i) => 'data: ' + JSON.stringify([{ type, message: { usage } }, { type, delta: { type: 'text_delta', text: r } }, { type, delta: { stop_reason: 'end_turn' }, usage }][i]) + '\n\n').join('')) : J({ content: [{ type: 'text', text: r }], usage, stop_reason: 'end_turn' }); }
   throw new Error('sortie interdite pendant un essai : ' + h);
 };
@@ -61,6 +61,13 @@ const [ps] = await dit(() => suite({ forme: 'sms', titre: 'x' })), [pe] = await 
 ok('SMS : règles du SMS', /analysé un SMS/.test(ps) && /Reçu par SMS/.test(ps) && !/Reçu par E-MAIL|COURRIER PAPIER|ARNAQUE PROBABLE/.test(ps)); ok('e-mail : règles de l\'e-mail', /analysé un e-mail/.test(pe) && /Reçu par E-MAIL/.test(pe) && !/Reçu par SMS|ARNAQUE PROBABLE/.test(pe)); ok('courrier : règles du courrier', /Reçu par COURRIER PAPIER/.test(pc) && !/Reçu par (?:SMS|E-MAIL)|ARNAQUE PROBABLE/.test(pc));
 ok('ancienne analyse, sans forme : comme avant', /analysé le courrier/.test(pv) && !/Reçu par|ARNAQUE PROBABLE|undefined/.test(pv)); ok('arnaque : jamais de réponse à l\'expéditeur', /ARNAQUE PROBABLE/.test(pa) && /SA BANQUE/.test(pa) && !/Reçu par SMS/.test(pa)); ok('valeurs bizarres : ignorées', !/ARNAQUE PROBABLE|Reçu par|undefined|\[object/.test(pp));
 ok('aucun modèle inattendu', ia.every(x => typeof x.model === 'string' && x.model.startsWith('claude-')));
+
+/* ---------- La recopie au fil de l'eau, la vitesse rapide ---------- */
+for (const l of [0, 60]) { lent = l; const [, x] = await lire({ t: v.t, stream: true, v: 2, m: 1 }); const b = [...String(x).matchAll(/\u0001([^\u0002]*)\u0002/g)].map(k => k[1]).join(''), a = String(x).replace(/\u0001[^\u0002]*\u0002/g, ''); ok(`recopie entière au fil de l'eau (${l ? 'elle arrive la première' : 'ensemble'})`, a === '{"ok":true}' && b === '{"ok":true}'); } lent = 0;
+{ const [, x] = await lire({ t: v.t, stream: true, v: 2 }); ok('ancienne appli : un seul morceau', String(x).split('\u0001').length === 2); }
+const vit = async (e, f = () => lire({ t: v.t, stream: true, v: 2, m: 1 }, e)) => { const n = ia.length, [st] = await f(); return [st, ia.slice(n).map(x => x.speed || '-').join(' ')]; };
+ok('vitesse normale par défaut', (await vit(env))[1] === '- -'); ok('RAPIDE = oui : les deux lectures', (await vit({ ...env, RAPIDE: 'oui' }))[1] === 'fast fast');
+sature = true; { const [st, s] = await vit({ ...env, RAPIDE: 'oui' }); ok('vitesse rapide saturée : vitesse normale', st === 200 && s.split(' ').sort().join(' ') === '- - fast fast'); } sature = false;
 
 /* ---------- Le tableau et le budget du jour ---------- */
 ok('inscription comptée', (await appel('/hit', { e: ['porte', 'compte', 'inventé'], s: 'tiktok' }))[1].ok === true); const [, tb] = await appel('/stats', { t: m.t, a: 'get', days: 7 }); ok('et visible dans le tableau', JSON.stringify(tb).includes('"porte"') && JSON.stringify(tb).includes('"compte"') && !JSON.stringify(tb).includes('inventé'));

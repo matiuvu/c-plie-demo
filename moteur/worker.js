@@ -103,7 +103,7 @@ async function pay(path, req, env, out, ctx) {
    La solution n'est préparée que si le serveur retrouve le paiement : courrier payé (pid), abonnement actif (cus, ou celui du compte) ou administrateur.
    Chaque appel à l'IA est chiffré ; au-delà du budget du jour (réglable dans le tableau), l'analyse gratuite s'arrête, jamais ce qui est payé. */
 const PRICE = { opus: [4, 20], haiku: [.1, .5] }; // dollars par million de mots-morceaux (entrée, sortie)
-const costOf = (m, u) => u ? Math.round(((u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0)) * PRICE[m][0] + (u.output_tokens || 0) * PRICE[m][1]) : 0; // en millionièmes de dollar
+const costOf = (m, u) => u ? Math.round((u.speed === 'fast' ? 2 : 1) * (((u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0)) * PRICE[m][0] + (u.output_tokens || 0) * PRICE[m][1])) : 0; // en millionièmes de dollar
 const spend = (env, ctx, m, u) => { try { const c = costOf(m, u); if (c > 0) ctx.waitUntil(book(env, { a: 'cost', c }).catch(() => {})); } catch (e) {} };
 const gate = async (env, b) => (await book(env, b)).json();
 const ipKey = ip => { if (!ip.includes(':')) return ip; const [a, z = ''] = ip.split('::'), A = a.split(':').filter(Boolean), Z = z.split(':').filter(Boolean); return (ip.includes('::') ? [...A, ...Array(Math.max(0, 8 - A.length - Z.length)).fill('0'), ...Z] : A).slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':'); }; // IPv6 : une box = un bloc /64
@@ -377,6 +377,7 @@ const fastPrompt = (lang, n, aff, src) => {
   return p
     + `
 Contrôles à faire à chaque fois avant d'écrire "a_verifier" (n'y mets que ce qui cloche vraiment, sans rien inventer) : 1) refais les additions et les délais ; 2) frais, intérêts ou pénalités ajoutés : sont-ils dus ? leur taux et leur calcul sont-ils expliqués ? 3) menace ou délai : est-ce légalement possible ? 4) dette ou facture ancienne : le délai pour agir en justice est-il peut-être dépassé (cite l'article) ? 4 bis) mentions obligatoires absentes : pour une société de recouvrement, le courrier reproduit-il l'article L111-8 CPCE comme l'exige l'art. R124-4 CPCE ? S'il ne le fait pas et que tu vois le courrier en entier, c'est un point à part ; 5) une décision ou une somme réclamée sans que le courrier dise pourquoi (le motif n'est pas expliqué) ; 6) une incohérence entre les informations : ville ou agence qui ne correspond pas à l'adresse de la personne, nom, référence, dates qui se contredisent ; 7) signes d'arnaque. Passe les 7 contrôles un par un : aucun point réel ne doit manquer, même secondaire. Range-les du plus important au moins important.
+Message court (SMS, publicité, simple information, e-mail de quelques lignes) : ces contrôles se font d'un coup d'œil, ne garde que ceux qui s'appliquent et écris le JSON sans attendre. Courrier avec une somme réclamée, un calcul ou un délai légal : fais-les tous.
 S'il y a plusieurs dates limites à venir, "date_limite" = la plus proche qui change ce que la personne paie ou peut faire ; les autres vont dans "date_note" et "dates_cles". "gain" : payer à temps ou choisir le tarif réduit n'est pas un gain. Recopie exactement quels moyens de paiement donnent droit à quel délai.`
     + (L ? `
 
@@ -490,6 +491,10 @@ async function lignes(req, env, out, ctx) {
   if (T.every(t => t.startsWith('\u0000'))) return out({ code: 'api', detail: T[0].slice(1) }, 502);
   return out({ t: T.map(t => t.startsWith('\u0000') ? '' : t).join('\n') });
 }
+const sse = f => { const dec = new TextDecoder(); let buf = ''; return c => { // lit un flux de l'API : f reçoit chaque évènement
+  buf += dec.decode(c, { stream: true }); let i;
+  while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (l.startsWith('data:')) { let ev; try { ev = JSON.parse(l.slice(5)); } catch (e) { continue; } f(ev); } }
+}; };
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get('Origin') || '';
@@ -533,18 +538,30 @@ export default {
     }
 
     const live = !!body.stream && !body.step; // analyse en direct : le texte est renvoyé au fil de l'eau
-    const ask = (content, effort, extra) => fetch('https://api.anthropic.com/v1/messages', {
+    // vitesse rapide : le même modèle, donc la même précision, au double du prix. Seulement l'analyse, et seulement si RAPIDE = oui dans Cloudflare.
+    const ask = async (content, effort, extra) => {
+      if (env.RAPIDE === 'oui' && !body.step) { const r = await envoi(content, effort, { ...extra, speed: 'fast' }); if (r.ok || ![400, 403, 429].includes(r.status)) return r; } // refusée ou saturée : vitesse normale
+      return envoi(content, effort, extra);
+    };
+    const envoi = (content, effort, extra) => fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
       body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 16000, output_config: { effort }, ...extra, messages: [{ role: 'user', content }] })
     });
-    const reading = readC && ask(readC, 'low', { fallbacks: 'default' }).then(async q => { const z = await q.json(); spend(env, ctx, 'opus', z.usage); return q.ok && z.stop_reason !== 'refusal' ? (z.content || []).filter(b => b.type === 'text').map(b => b.text).join('') : ''; }).catch(() => '');
+    const multi = live && body.m === 1; let tot = '', envoie = x => { tot += x; }; // tot : ce qui arrive avant que le flux soit ouvert ; appli récente : la recopie part elle aussi au fil de l'eau, morceau par morceau
+    const reading = readC && multi ? ask(readC, 'low', { stream: true }).then(async q => {
+      if (!q.ok || !q.body) return; let us = {}, len = 0; const lit = sse(ev => {
+        if (ev.type === 'message_start' && ev.message) us = { ...ev.message.usage, output_tokens: 0 }; else if (ev.type === 'message_delta' && ev.usage) us = { ...us, output_tokens: ev.usage.output_tokens };
+        if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') { len += ev.delta.text.length; envoie('\u0001' + ev.delta.text + '\u0002'); }
+      });
+      try { for await (const c of q.body) lit(c); } finally { spend(env, ctx, 'opus', { ...us, output_tokens: us.output_tokens || Math.ceil(len / 3) }); }
+    }).catch(() => {}) : readC && ask(readC, 'low', { fallbacks: 'default' }).then(async q => { const z = await q.json(); spend(env, ctx, 'opus', z.usage); return q.ok && z.stop_reason !== 'refusal' ? (z.content || []).filter(b => b.type === 'text').map(b => b.text).join('') : ''; }).catch(() => '');
     // sans direct : si le modèle refuse par prudence, l'API réessaie sur un autre modèle (en direct, l'appli redemande sans direct)
     const r = await ask(content, readC ? 'low' : 'medium', live ? { stream: true } : { fallbacks: 'default' });
     if (live && r.ok && r.body) {
       const enc = new TextEncoder(), dec = new TextDecoder(); let buf = '', us = {}, len = 0, done = false; const bill = () => { if (done) return; done = true; spend(env, ctx, 'opus', { ...us, output_tokens: us.output_tokens || Math.ceil(len / 3) }); };
       const ts = new TransformStream({
-        start(ctl) { if (reading) reading.then(t => { try { ctl.enqueue(enc.encode('\u0001' + t + '\u0002')); } catch (e) {} }); }, // la recopie est glissée dans le flux dès qu'elle est prête
+        start(ctl) { envoie = x => { try { ctl.enqueue(enc.encode(x)); } catch (e) {} }; if (tot) envoie(tot); if (reading && !multi) reading.then(t => { try { ctl.enqueue(enc.encode('\u0001' + t + '\u0002')); } catch (e) {} }); }, // la recopie est glissée dans le flux dès qu'elle est prête
         transform(chunk, ctl) {
           buf += dec.decode(chunk, { stream: true }); let i;
           while ((i = buf.indexOf('\n')) >= 0) {

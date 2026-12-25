@@ -15,7 +15,7 @@ V.lecture = () => {
     <div class="rx-amb"></div>
     ${P[0] ? `<img class="rx-photo" src="${P[0].url}" alt="${esc(gui('page')(1))}">` : ''}
     <svg class="rx-quad" aria-hidden="true"><path class="rx-dim" fill-rule="evenodd"></path><path class="rx-qpath"></path><path class="rx-kpath"></path></svg>
-    <div class="rx-cam"><div class="rx-page">${P.map((p, i) => `<div class="rx-pg ${i ? '' : 'on'}" data-pg="${i}"><canvas class="rx-cv" role="img" aria-label="${esc(gui('page')(i + 1))}"></canvas><div class="rx-marks"></div></div>`).join('')}<i class="rx-beam"></i><i class="rx-gl"></i></div></div>
+    <div class="rx-cam"><div class="rx-page">${P.map((p, i) => `<div class="rx-pg ${i ? '' : 'on'}" data-pg="${i}"><canvas class="rx-cv" role="img" aria-label="${esc(gui('page')(i + 1))}"></canvas><div class="rx-marks"></div></div>`).join('')}<i class="rx-beam"></i><span class="rx-scan"><i></i></span><i class="rx-gl"></i></div></div>
     <div class="rx-seal">${I('check', 28, '#fff', 3.2)}</div>
     ${P.length > 1 ? `<span class="rx-pgn" data-lpg>1 / ${P.length}</span>` : ''}
   </div>
@@ -292,25 +292,41 @@ function lectureAnim() {
     pe.style.transform = ''; X.flat = false; stg.classList.add('flat2'); if (!alive()) return;
     // 3. Balayage : une seule passe de lumière ; chaque ligne lue s'allume au passage
     const B = p.bands, mk = sc.querySelector('.rx-pg[data-pg="0"] .rx-marks');
-    mk.innerHTML = B.map((b, k) => b.s.map(s => `<i class="rx-ln" data-k="${k}" style="top:${(b.t + b.h).toFixed(2)}%;left:${s.l.toFixed(2)}%;width:${s.w.toFixed(2)}%"></i>`).join('')).join('');
+    mk.innerHTML = B.map((b, k) => b.s.filter(s => !p.plein || s.w > 9).map(s => `<i class="rx-ln" data-k="${k}" style="top:${(b.t + b.h).toFixed(2)}%;left:${s.l.toFixed(2)}%;width:${s.w.toFixed(2)}%"></i>`).join('')).join('');
     const SWP = red ? 300 : 860; pe.classList.add('swp'); pe.style.setProperty('--swp', SWP + 'ms');
     B.forEach((b, k) => timers.push(setTimeout(() => { if (!alive()) return; mk.querySelectorAll(`.rx-ln[data-k="${k}"]`).forEach(e => e.classList.add('rd')); X.lines++; if (!X.found && !X.liveT) rxSay(st, motJuste(gui('lines')(X.lines))); }, (b.t + b.h / 2) / 100 * SWP)));
     await wait(SWP + 80); if (!alive()) return;
     X.step(1); X.intro = true; stg.classList.add('rd');
     for (let i = 1; i < (S.real.pages || []).length; i++) rxPage(sc, i, alive); // autres pages : préparées en fond
     if (X.go) return X.go();
-    // 4. L'IA n'a pas encore répondu : la caméra parcourt la feuille, lentement, et les phrases avancent sans jamais boucler
-    if (!X.liveT) rxSay(st, gui('lect')[0]);
-    let n = 0; const tour = () => {
-      if (!alive() || X.go) return;
-      const LT = gui('lect'), k = n++; if (k && k < LT.length && !X.liveT) rxSay(st, LT[k]);
-      const npg = S.real.pages.length; if (npg > 1 && k % 2 === 1) rxShow(sc, (X.pg + 1) % npg);
-      const y = [.28, .62, .45, .8][k % 4]; cam.classList.add('drift');
-      cam.style.transform = `translate3d(${(X.SW / 2 - 1.14 * (X.fx + X.pw / 2)).toFixed(1)}px,${(X.SH / 2 - 1.14 * (X.fy + X.ph * y)).toFixed(1)}px,0) scale(1.14)`;
-      timers.push(setTimeout(tour, 3400));
-    };
-    tour();
+    if (X.tot) await rxFind(sc, R, null, X.tot); if (!alive()) return; if (X.go) return X.go();
+    X.veille = true; rxVeille(sc);
   })();
+}
+/* L'IA réfléchit encore : la feuille ne bouge pas, une ligne de scan la parcourt de haut en bas et chaque ligne de texte s'allume à son passage.
+   Les phrases avancent sans jamais boucler. S'arrête dès qu'il y a une trouvaille à montrer. */
+function rxVeille(sc) {
+  const X = sc._rx, R = S.real, st = sc.querySelector('.an-status'), pe = sc.querySelector('.rx-page'), P = 2600, n0 = X.nv = (X.nv || 0) + 1;
+  pe.classList.remove('swp'); pe.style.setProperty('--scan', P + 'ms');
+  sc.querySelectorAll('.rx-ln').forEach(e => { e.classList.remove('off'); e.style.animationDelay = Math.round(P * .84 * (parseFloat(e.style.top) || 0) / 100) + 'ms'; });
+  void pe.offsetWidth; pe.classList.add('scan');
+  const pas = () => {
+    if (!sc.isConnected || S.screen !== 'lecture' || S.real !== R || X.nv !== n0 || !pe.classList.contains('scan')) return;
+    const LT = gui('lect'), k = X.kv = (X.kv ?? -1) + 1; if (k < LT.length && !X.liveT) rxSay(st, LT[k]);
+    const npg = R.pages.length; if (npg > 1 && k && k % 2 === 0) rxShow(sc, (X.pg + 1) % npg);
+    timers.push(setTimeout(pas, P * 1.4));
+  };
+  pas();
+}
+const rxStop = sc => { sc.querySelector('.rx-page').classList.remove('scan'); sc._rx.nv = (sc._rx.nv || 0) + 1; };
+/* La recopie est arrivée avant l'analyse : qui écrit et le montant, lus mot pour mot sur la feuille, se surlignent tout de suite.
+   La date et ce qui cloche attendent l'analyse, qui peut les corriger. */
+function lectureTot(z) {
+  const sc = scr(), X = sc && sc.classList.contains('rx-screen') && sc._rx; if (!X || X.tot || X.go) return;
+  const Z = (z.zones || []).filter(q => q && (q.quoi === 'organisme' || q.quoi === 'montant') && String(q.texte || '').trim()); if (!Z.length) return;
+  const mot = q => { const v = Z.find(o => o.quoi === q); return v ? String(v.texte) : null; };
+  X.tot = { zones: Z, organisme: mot('organisme'), montant: mot('montant') };
+  if (X.veille) { rxStop(sc); rxFind(sc, S.real, null, X.tot).then(() => { if (sc.isConnected && S.screen === 'lecture' && sc._rx === X) X.go ? X.go() : rxVeille(sc); }); }
 }
 /* Affiche la page i (documents de plusieurs pages) */
 function rxShow(sc, i) {
@@ -372,22 +388,22 @@ function lectureDone(R) { // l'IA a répondu : la caméra va d'une trouvaille à
   if (!sc || !sc.classList.contains('rx-screen') || !sc._rx) return go2();
   const X = sc._rx; if (X.go) return; sc.classList.add('got');
   sc.addEventListener('click', e => { if (!e.target.closest('[data-act]')) go2(); });
-  X.go = () => rxFind(sc, R, go2);
-  if (X.intro) X.go();
+  X.go = () => { rxStop(sc); rxFind(sc, R, go2); };
+  if (X.intro && !X.joue) X.go(); // sinon, dès que les premières trouvailles sont montrées
 }
-async function rxFind(sc, R, go2) {
-  const X = sc._rx, d = R.data || R.part || {}, st = sc.querySelector('.an-status'), stg = sc.querySelector('.rx-stage'), cam = sc.querySelector('.rx-cam'), pe = sc.querySelector('.rx-page');
+async function rxFind(sc, R, go2, tot) { // tot : les premières trouvailles, avant l'analyse complète
+  const X = sc._rx, d = tot || R.data || R.part || {}, vus = X.vus = X.vus || {}, st = sc.querySelector('.an-status'), stg = sc.querySelector('.rx-stage'), cam = sc.querySelector('.rx-cam'), pe = sc.querySelector('.rx-page');
   const alive = () => sc.isConnected && S.screen === 'lecture' && S.real === R, wait = ms => new Promise(ok => timers.push(setTimeout(ok, ms)));
   const L = langOf(R.lang), dir = L[3] ? 'rtl' : 'ltr';
-  X.found = true; cam.classList.remove('drift'); stg.classList.add('got');
-  const prog = (to, dur) => { const from = X.pv, t0 = performance.now(); const f = t => { if (!alive()) return; const k = Math.min(1, (t - t0) / dur); X.bar(from + (to - from) * k); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  if (tot) X.joue = true; else { X.found = true; X.joue = false; } stg.classList.add('got');
+  const prog = (to, dur) => { if (tot) return; const from = X.pv, t0 = performance.now(); const f = t => { if (!alive()) return; const k = Math.min(1, (t - t0) / dur); X.bar(from + (to - from) * k); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
   if (d.courrier === false) { X.step(4); prog(100, 400); rxSay(st, gui('readEnd')); await wait(900); return go2(); }
   const A = v => Array.isArray(v) ? v.filter(Boolean) : [], ref = A(d.references)[0], bad = A(d.a_verifier);
   // Ce qu'on montre : jusqu'à 5 trouvailles, montant d'abord, puis du haut vers le bas de la feuille (la caméra descend, sans aller-retour)
   let di = 0;
   const val = z => z.quoi === 'danger' ? [gui('check'), 'triangle-alert', bad[di++], 'r', 2] : ({
     organisme: [gui('sender'), 'building-2', d.organisme, 'v', 4],
-    montant: [d.sens === 'recevoir' ? gui('toGet') : d.sens === 'payer' ? gui('toPay') : gui('amount'), 'euro', d.montant, d.sens === 'recevoir' ? 'g' : 'r', 1],
+    montant: [d.sens === 'recevoir' ? gui('toGet') : d.sens === 'payer' ? gui('toPay') : gui('amount'), 'euro', d.montant, tot ? 'v' : d.sens === 'recevoir' ? 'g' : 'r', 1],
     date: [gui('deadline'), 'calendar-days', d.date_limite, 'y', 3],
     reference: [ref ? String(ref.nom || gui('ref')) : gui('ref'), 'file-text', ref && ref.valeur, 'b', 5]
   })[z.quoi];
@@ -396,7 +412,8 @@ async function rxFind(sc, R, go2) {
   items = items.sort((a, b) => a.pri - b.pri).slice(0, 6).sort((a, b) => (a.q === 'montant' ? -1 : b.q === 'montant' ? 1 : a.pg - b.pg || +a.z.y - +b.z.y));
   if (!items.length) items = [['organisme', 'v', 4], ['montant', d.sens === 'recevoir' ? 'g' : 'r', 1], ['date', 'y', 3]].map(([q]) => { const v = val({ quoi: q }); return v[2] ? { q, lab: v[0], ic: v[1], v: rxNice(v[2]), c: v[3], pg: 0 } : null; }).filter(Boolean);
   const taken = new Set(), P = [];
-  for (const it of items) { const p = P[it.pg] || (P[it.pg] = await rxPage(sc, it.pg, alive)); if (!alive()) return; 
+  for (const it of items) { const v = vus[it.q]; if (v && !tot) { Object.assign(it, { el: v.el, box: v.box, pg: v.pg, vu: 1 }); P[it.pg] = P[it.pg] || v.p; if (it.el) it.el.className = it.el.className.replace(/rx-hl \w/, 'rx-hl ' + it.c); continue; } // déjà surligné : il prend seulement sa vraie couleur
+    const p = P[it.pg] || (P[it.pg] = await rxPage(sc, it.pg, alive)); if (!alive()) return; 
     const T = p && p.lines && await Promise.race([p.lines, new Promise(ok => setTimeout(() => ok(null), 3000))]); if (!alive()) return;
     if (T && it.z) { const z = it.z, or = String(d.organisme || ''), nd = [z.texte, ...(it.q === 'montant' ? [d.montant] : it.q === 'date' ? dateForms(d.date_limite, parseDue(d.date_limite)) : it.q === 'reference' ? [ref && ref.valeur] : it.q === 'organisme' ? [or.replace(/\s*[(,].*$/, ''), or] : [])].filter(Boolean);
       it.box = lnFind(T, nd, rxP(p.toPage, +z.x || 50, +z.y)); }
@@ -438,13 +455,16 @@ async function rxFind(sc, R, go2) {
   };
   const HIT = 860, slots = items.filter((it, i) => it.q !== 'danger' || i === items.findIndex(o => o.q === 'danger')).sort((a, b) => a.pri - b.pri).slice(0, 4), box = sc.querySelector('.an-live'); // en bas : une place vide par trouvaille…
   if (box) { box.innerHTML = items.filter(it => slots.includes(it)).map(it => `<div class="lv-r wait" data-n="${items.indexOf(it)}"></div>`).join(''); box.classList.toggle('odd', slots.length % 2 === 1); sc.classList.add('live'); }
+  const dit = it => `<i>${I(it.ic, 14, 'currentColor', 2.3)}</i><b dir="auto">${esc(it.q === 'danger' ? (it.z && it.z.texte && it.z.texte.length < 21 ? it.z.texte : gui('check')) : it.q === 'date' ? it.v[0].replace(/^[a-zà-ÿ]{3,8}\.?\s+(?=\d)/i, '') : it.q === 'organisme' ? net(orgCourt(it.v[0]), 15) : it.v[0].length > 18 ? net(it.v[0].split(/,\s/)[0], 18) : it.v[0])}</b>`;
   const land = it => { const el = box && box.querySelector(`[data-n="${items.indexOf(it)}"]`); if (!el) return; // …remplie au moment où le surligneur passe
-    el.className = 'lv-r in ' + it.c; el.innerHTML = `<i>${I(it.ic, 14, 'currentColor', 2.3)}</i><b dir="auto">${esc(it.q === 'danger' ? (it.z && it.z.texte && it.z.texte.length < 21 ? it.z.texte : gui('check')) : it.q === 'date' ? it.v[0].replace(/^[a-zà-ÿ]{3,8}\.?\s+(?=\d)/i, '') : it.q === 'organisme' ? net(orgCourt(it.v[0]), 15) : it.v[0].length > 18 ? net(it.v[0].split(/,\s/)[0], 18) : it.v[0])}</b>`;
+    el.className = `lv-r ${it.vu ? '' : 'in '}${it.c}`; el.innerHTML = dit(it);
     const t = el.lastElementChild; if (t.scrollWidth > t.clientWidth) t.classList.add('sm'); }; // un numéro long se lit en entier, en un peu plus petit
-  prog(91, 400); rxSay(st, d.type ? rxNice(d.type)[0].slice(0, 46) : gui('readOk')); st.classList.add('id');
-  await wait(440); if (!alive()) return; st.classList.remove('id');
+  if (!tot) items.filter(it => it.vu).forEach(land); // déjà trouvés : ils gardent leur place
+  prog(91, 400); if (!tot) { rxSay(st, d.type ? rxNice(d.type)[0].slice(0, 46) : gui('readOk')); st.classList.add('id');
+  await wait(440); if (!alive()) return; st.classList.remove('id'); }
   for (const it of items) {
-    rxSay(st, { organisme: gui('qOrg'), montant: d.sens === 'recevoir' ? gui('qGet') : gui('qPay'), date: gui('qDate'), danger: gui('qBad'), reference: gui('qRef') }[it.q]);
+    if (it.vu) continue;
+    rxSay(st, { organisme: gui('qOrg'), montant: tot ? gui('amount') : d.sens === 'recevoir' ? gui('qGet') : gui('qPay'), date: gui('qDate'), danger: gui('qBad'), reference: gui('qRef') }[it.q]);
     prog(Math.min(97, X.pv + 6 / items.length * 1), HIT);
     if (it.pg !== X.pg) rxShow(sc, it.pg);
     bubble(null); const pos = camTo(it);
@@ -452,6 +472,7 @@ async function rxFind(sc, R, go2) {
     await wait(110); if (!alive()) return; bubble(it, pos); land(it); navigator.vibrate && navigator.vibrate(8);
     await wait(HIT - 450); if (!alive()) return;
   }
+  if (tot) { items.forEach(it => { vus[it.q] = { el: it.el, box: it.box, pg: it.pg, p: P[it.pg] }; }); bubble(null); camTo(null); await wait(420); X.joue = false; return; }
   // Vue d'ensemble : la feuille entière, toutes les trouvailles visibles, chacune reçoit son sceau
   bubble(null); camTo(null); X.step(2); prog(99, 700); rxSay(st, bad.length ? gui('suspN')(bad.length) : gui('verify'));
   stg.classList.add('vfy');

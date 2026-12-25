@@ -489,3 +489,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Il a demandé : corriger « Ta réponse est prête » avant le paiement (fait : « Je prépare ta réponse », dans toutes les langues), et remplacer le bouton « Débloquer » par une glissière vers la droite, qui ouvre l'offre même si on ne va pas au bout.
 - L'offre payante quand il n'y a rien à faire : « l'autre on verra après ».
 - « J'aime pas encore le design » : lui demander quel écran le gêne avant de refaire quoi que ce soit.
+
+## 25 déc. 2026 : ligne de scan, attente, glissière n° 2
+
+- Sur un vrai SMS, il a dit : l'image qui monte et descend « sans rien » fait bizarre (il veut une ligne qui scanne), l'analyse est beaucoup trop longue, la glissière est « beaucoup trop simple » et trop grosse.
+- Fait : ligne de scan sur une image fixe, premières trouvailles surlignées pendant que l'IA réfléchit, glissière fine (nuit, rond clair, remplissage violet puis menthe).
+- Mesuré côté moteur : 11 à 22 s par analyse, surtout de la réflexion avant d'écrire. Le site seul ne raccourcit pas le total, il rend l'attente utile. Le nouveau moteur (consigne courte pour les petits messages, recopie au fil de l'eau) attend son accord ; gain à mesurer avec de vrais appels.

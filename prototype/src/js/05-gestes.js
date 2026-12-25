@@ -21,10 +21,10 @@ function plieFX(o = {}, then) {
   cvCelebrate({ sub: o.arn ? o.sent ? 'Ta lettre est partie à ta banque.' : 'Arnaque évitée. Bien joué !' : o.sent ? `Ta ${(o.f || 'courrier') === 'courrier' ? 'lettre' : 'réponse'} est partie chez ${org}.` : (o.f || 'courrier') === 'courrier' ? `Courrier de ${org} réglé.` : `Ton ${FO[o.f][5]} est réglé.`, rowsHTML, cta: 'Terminé', hap: 1,
     share: g ? `J'ai gardé ${fmtE(g)} dans ma poche grâce à C-Plié, l'appli qui règle tes courriers.` : '' }, then);
 }
-document.addEventListener('click', e => { if (e.target.closest('.btn,.tab,.fab,.itr,.ck,.un-c,.op')) hap(6); }, { passive: true });
+document.addEventListener('click', e => { if (e.target.closest('.btn,.gl,.tab,.fab,.itr,.ck,.un-c,.op')) hap(6); }, { passive: true });
 /* La glissière (60-resultat.js) : elle suit le doigt ; dès qu'on la lâche, où qu'on soit, elle finit seule et l'offre s'ouvre. Clavier et lecteur d'écran : un bouton normal. */
-const glPos = (g, x, ms) => { const m = g.clientWidth - 62, v = Math.max(0, Math.min(m, x)), k = g.querySelector('.gl-k'), t = g.querySelector('.gl-t'), w = ms ? `transform ${ms}ms cubic-bezier(.3,.9,.3,1),opacity ${ms}ms` : 'none';
-  k.style.transition = t.style.transition = w; k.style.transform = `translate3d(${v}px,0,0)`; t.style.opacity = Math.max(0, 1 - v / m * 1.5); return v / m; };
+const glPos = (g, x, ms) => { const m = g.clientWidth - 48, v = Math.max(0, Math.min(m, x)), [k, r, t, f] = ['.gl-k', '.gl-r i', '.gl-t', '.gl-f'].map(s => g.querySelector(s)), w = ms ? `transform ${ms}ms cubic-bezier(.3,.9,.3,1),opacity ${ms}ms` : 'none';
+  [k, r, t, f].forEach(e => { e.style.transition = w; }); k.style.transform = `translate3d(${v}px,0,0)`; r.style.transform = v ? `translate3d(${v - m}px,0,0)` : ''; t.style.opacity = f.style.opacity = v ? Math.max(0, 1 - v / m * 1.7) : ''; return v / m; };
 function glVa(g) {
   if (g.dataset.va) return; g.dataset.va = 1; const ms = RM() ? 1 : 260;
   g.classList.add('tenu'); glPos(g, 1e4, ms); setTimeout(() => { g.classList.add('ouvert'); hap([10, 30, 16]); }, ms * .7);

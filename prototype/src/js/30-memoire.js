@@ -131,7 +131,7 @@ async function docSheet(x) {
 }
 function keepCard(R) { // proposé une seule fois, puis la réponse est retenue (modifiable dans Profil)
   if (!R || R.demo || !R.data || !(R.pages || []).length || !dosGet(R.dosId)) return '';
-  const p = docPref(); if (p === '1') return `<p class="note">${I('check', 18, 'currentColor', 2.4)}<span>Courrier gardé sur ton téléphone.</span></p>`; if (p === '0') return '';
+  const p = docPref(); if (p === '1') return `<p class="note">${I('check', 18, 'currentColor', 2.4)}<span>${fo(R, 1)} gardé sur ton téléphone.</span></p>`; if (p === '0') return '';
   return `<div class="cd"><div class="nw">${ob('dossier', 64)}<div><h2>Garder tes courriers ici ?</h2><p>Tu pourras les revoir sans les rescanner. Les photos restent sur ton téléphone.</p></div></div><div class="b2">${btn('data-dosact="keepno"', '', 'Non merci', 'ghost')}${btn('data-dosact="keepyes"', '', 'Oui, les garder', 'noir')}</div></div>`;
 }
 const dosDate = x => { if (!x || !x.due) return null; const [y, m, d] = x.due.split('-').map(Number); return new Date(y, m - 1, d); };

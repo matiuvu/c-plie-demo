@@ -41,7 +41,7 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 .vr:active{transform:scale(.985)}
 .vr-l{position:relative;height:158px;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(23,21,31,.08),0 6px 18px -6px rgba(23,21,31,.3);transform:rotate(-2deg)}
 .vr-p{position:absolute;inset:12px 11px 0;display:block;color:#1d1d1f;font:5.6px/1.5 Helvetica,Arial,sans-serif;text-align:left}
-.vr-p>*{display:block}
+.vr-p>*{display:block;overflow-wrap:anywhere}
 .vr-p small{color:#6b6b72}.vr-p b{font-weight:700}
 .vr-p small+b+small{margin-top:7px}
 .vr-p span{margin:8px 0 6px}
@@ -119,19 +119,26 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 @media (max-height:600px){.rv-n b{font-size:96px;line-height:102px}}
 @media (prefers-reduced-motion:reduce){.rv{display:none}}
 
-/* la glissière : le métal du bouton, une poignée blanche avec un cadenas qui s'ouvre au bout */
-.btn.gl{position:relative;width:100%;min-height:64px;padding:8px 44px 8px 68px;border-radius:20px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.btn.gl:active{transform:none}
-.gl .gl-t{width:100%}
-.gl-k{position:absolute;left:6px;top:6px;bottom:6px;width:50px;border-radius:15px;background:linear-gradient(180deg,#fff,#E9E2FF);color:#5115EC;box-shadow:0 1px 0 #fff inset,0 4px 12px rgba(25,0,95,.4);display:grid;place-items:center;will-change:transform}
-.gl-k>span{grid-area:1/1;display:grid;transition:opacity .16s,transform .22s}
-.gl-1{opacity:0;transform:scale(.6)}
-.gl.ouvert .gl-0{opacity:0}.gl.ouvert .gl-1{opacity:1;transform:none;color:#0B9A63}
-.gl-f{position:absolute;right:14px;top:calc(50% - 12px);width:24px;height:24px;color:rgba(255,255,255,.8)}
-.gl-f svg{transform:rotate(-90deg);display:block}
-.gl:not(.tenu) .gl-k{animation:glK 2.6s ease-in-out 1.4s 4}
-.gl:not(.tenu) .gl-f{animation:glF 2.6s ease-in-out 1.4s 4}
-@keyframes glK{0%,34%,to{transform:none}14%{transform:translate3d(13px,0,0)}24%{transform:translate3d(-1px,0,0)}}
-@keyframes glF{0%,40%,to{transform:none}18%{transform:translate3d(6px,0,0)}}
-.gl-p{margin:9px 0 0;text-align:center;font-size:13px;line-height:17px;color:var(--ink2)}
-@media (prefers-reduced-motion:reduce){.gl .gl-k,.gl .gl-f{animation:none}}
+/* la glissière : une piste de nuit, fine ; le violet métallisé la remplit derrière le doigt et finit en menthe, le cadenas s'ouvre au bout */
+.gl{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:6px 52px 6px 56px;border-radius:26px;overflow:hidden;color:#fff;font:650 16px/20px var(--f);letter-spacing:-.012em;text-align:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  background:linear-gradient(180deg,#120B2C,#231653);box-shadow:inset 0 0 0 1px rgba(170,145,255,.34),inset 0 2px 5px rgba(0,0,0,.5),0 10px 24px -14px rgba(81,21,236,.75)}
+.gl-r{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden}
+.gl-r i{position:absolute;inset:0 0 0 0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 42%,rgba(20,0,80,.22)),linear-gradient(90deg,#5115EC,#7E54FF 58%,#3EE0AE);transform:translate3d(-101%,0,0)}
+.gl::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,rgba(170,140,255,0),rgba(185,160,255,.34) 50%,rgba(170,140,255,0));transform:translate3d(-140%,0,0) skewX(-18deg);animation:glS 3s cubic-bezier(.4,.1,.4,1) .9s 4}
+.gl.tenu::before{animation:none}
+@keyframes glS{55%,to{transform:translate3d(330%,0,0) skewX(-18deg)}}
+.gl-t{min-width:0}
+.gl-k{position:absolute;left:4px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;color:#4A17DE;background:radial-gradient(circle at 32% 22%,#fff 0%,#F2EDFF 45%,#C9B8FF 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px rgba(90,40,230,.28),0 2px 8px rgba(8,0,40,.55)}
+.gl-k>span{grid-area:1/1;display:grid;transition:opacity .16s,transform .24s cubic-bezier(.3,1.5,.5,1)}
+.gl-1{opacity:0;transform:scale(.5)}
+.gl.ouvert .gl-0{opacity:0;transform:scale(.5)}.gl.ouvert .gl-1{opacity:1;transform:none;color:#07804F}
+.gl-f{position:absolute;right:15px;top:50%;display:flex;height:16px;margin-top:-8px;color:#C9BAFF}
+.gl-f svg{display:block;margin-left:-8px;opacity:.4;animation:glF 1.5s ease-in-out 1s 8}
+.gl-f svg:nth-child(2){animation-delay:1.16s}.gl-f svg:nth-child(3){animation-delay:1.32s}
+.gl.tenu .gl-f svg{animation:none}
+@keyframes glF{0%,60%,to{opacity:.4}25%{opacity:1}}
+.gl:focus-visible{outline:2px solid var(--v);outline-offset:3px}
+.gl-p{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;margin:9px 0 0;text-align:center;font-size:12.5px;line-height:17px;color:var(--ink2)}
+.gl-p b{font-weight:650;color:var(--ink)}
+.gl-p b+span::before{content:'· '}
+@media (prefers-reduced-motion:reduce){.gl::before,.gl .gl-f svg{animation:none}}

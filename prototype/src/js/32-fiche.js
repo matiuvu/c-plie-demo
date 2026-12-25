@@ -101,7 +101,7 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
     case 'doc': return x && docSheet(x);
     case 'zoom': return void b.classList.toggle('z');
     case 'docdel': { if (!x) return; docDel([x.id]); PHOTO.delete(x.id); delete x.doc; dosUpd(x); closeSheet(); toast('Photo effacée de ce téléphone'); return rerender(); }
-    case 'dockeep': return docKeep(S.real).then(ok => { if (ok) { toast('Courrier gardé sur ton téléphone'); rerender(); } });
+    case 'dockeep': return docKeep(S.real).then(ok => { if (ok) { toast(`${fo(S.real, 1)} gardé sur ton téléphone`); rerender(); } });
     case 'keepyes': ls.set('cplie-garde', '1'); return docKeep(S.real).then(ok => { if (S.real) S.real.docOk = 1; if (ok) toast('C\'est gardé, sur ton téléphone'); rerender(); });
     case 'keepno': ls.set('cplie-garde', '0'); toast('D\'accord. Tu peux changer dans Profil'); return rerender();
     case 'keepsw': { const on = docPref() === '1'; ls.set('cplie-garde', on ? '0' : '1'); toast(on ? 'Les prochaines photos ne seront pas gardées' : 'Tes prochains courriers seront gardés ici', !on); return rerender(); }

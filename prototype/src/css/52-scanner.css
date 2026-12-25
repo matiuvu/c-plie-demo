@@ -101,7 +101,6 @@ html.dark .rx-screen{background:radial-gradient(120% 55% at 50% -5%,#1D1150 0%,#
 .rx-stage.rd .rx-kpath{opacity:0;transition:opacity .35s}
 .rx-stage.fin .rx-kpath{opacity:1;stroke:#5EE6A8;filter:drop-shadow(0 0 7px rgba(94,230,168,.85))}
 .rx-cam{position:absolute;inset:0;z-index:2;transform-origin:0 0;transition:transform .62s cubic-bezier(.7,0,.2,1)}
-.rx-cam.drift{transition:transform 3.4s cubic-bezier(.45,0,.55,1)}
 .rx-page{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;background:#F7F7F5;border-radius:2px}
 .rx-stage.flat .rx-page{opacity:1;transition:opacity .16s}
 .rx-stage.flat2 .rx-page{box-shadow:0 1px 1px rgba(0,0,0,.3),0 30px 56px -24px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.28),0 0 70px -16px rgba(146,115,255,.6);transition:box-shadow .6s}
@@ -116,6 +115,16 @@ html.dark .rx-screen{background:radial-gradient(120% 55% at 50% -5%,#1D1150 0%,#
 .rx-beam{position:absolute;left:-4%;right:-4%;top:0;z-index:2;height:2px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,#fff 12%,#fff 88%,transparent);box-shadow:0 0 6px 1px #fff,0 0 18px 4px rgba(196,178,255,.9),0 0 44px 10px rgba(124,77,255,.45)}
 .rx-beam::after{content:'';position:absolute;left:4%;right:4%;bottom:2px;height:70px;background:linear-gradient(0deg,rgba(150,120,255,.26),transparent)}
 .rx-page.swp .rx-beam{animation:rxBeam var(--swp,1s) cubic-bezier(.45,0,.55,1) forwards}
+/* pendant que l'IA réfléchit : la ligne repasse, le texte s'allume derrière elle */
+.rx-scan{position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:inherit;opacity:0;pointer-events:none}
+.rx-scan i{position:absolute;inset:0;transform:translate3d(0,-100%,0)}
+.rx-scan i::before{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(0deg,rgba(143,112,255,.5),rgba(143,112,255,.12) 45%,rgba(143,112,255,0))}
+.rx-scan i::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#8F70FF,#fff 22%,#fff 78%,#3EF0B0);box-shadow:0 0 10px 2px rgba(185,160,255,.95),0 0 26px 6px rgba(124,77,255,.7)}
+.rx-page.scan .rx-scan{opacity:1}
+.rx-page.scan .rx-scan i{animation:rxScan var(--scan,2.6s) linear infinite}
+@keyframes rxScan{0%{transform:translate3d(0,-100%,0);opacity:0}4%,80%{opacity:1}84%,100%{transform:none;opacity:0}}
+.rx-page.scan .rx-ln.rd{animation:rxLu var(--scan,2.6s) linear infinite}
+@keyframes rxLu{0%{opacity:.95}30%,100%{opacity:.2}}
 @keyframes rxBeam{0%{top:0;opacity:0}
 7%{opacity:1}
 93%{opacity:1}
@@ -173,8 +182,8 @@ to{transform:scale(2.8);opacity:0}
 .rx-screen .rx-priv{font-size:11.5px}
 }
 @media (prefers-reduced-motion:reduce){.rx-hl{animation:none;clip-path:none}
+.rx-page.scan .rx-scan i{animation-duration:6s}
 .rx-cam{transition-duration:.2s}
-.rx-cam.drift{transition-duration:.2s}
 }
 .rx-screen .an-status.id::before{content:'';display:inline-block;width:20px;height:20px;margin:0 10px 0 0;vertical-align:-2px;border-radius:50%;background:var(--sc-ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306281A' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat;animation:rxPin .45s cubic-bezier(.34,1.56,.64,1) .1s both}
 .rx-screen.v8{--sc-ok:#C9BAFF;background:radial-gradient(120% 60% at 50% 0%,#24124F 0%,#0E0824 55%,#06040F 100%)!important;font-family:var(--f)}
