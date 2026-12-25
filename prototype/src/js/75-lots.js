@@ -4,7 +4,7 @@ const LOT_MAX = 10;
 S.lot = []; S.lotOn = false; S.lotMsg = '';
 const lotPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 const lotImg = f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name);
-const lotName = n => String(n || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').trim() || 'Courrier';
+const lotName = n => /^(screenshot|capture)/i.test(n) ? 'Capture d\'écran' : String(n || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').trim() || 'Courrier';
 let LOT_ID = 0;
 function lotAdd(files) {
   closeSheet();
@@ -28,8 +28,8 @@ function lotRow(it) {
     const u = lotUrg[d.urgence], dl = lotDate(d.date_limite), { g, G } = gainOf(d);
     return `<div class="fr"><button class="fg" data-act="lotopen" data-i="${it.id}">${ico}${d.courrier === false ? T('Pas un courrier administratif', esc(it.name)) : `${T(esc(orgCourt(d.organisme || it.name)), esc(nbsp(net(d.titre || it.name, 60))), `<em class="${u ? u[0] : 'e-g'}">${dl ? `Avant le ${esc(dl)}` : u ? u[1] : ''}</em>`)}<span class="li-g">${gainTxt(g, G.sens)}</span>`}</button></div>`;
   }
-  const sub = it.st === 'wait' ? (it.files.length > 1 ? `${it.files.length} photos, un seul courrier` : it.pdf ? 'PDF' : 'Photo') : it.st === 'prep' ? 'Je prépare les pages…' : it.st === 'run' ? 'Je lis et je vérifie…' : esc(LOT_ERR[it.err] || 'Je n\'ai pas pu le lire');
-  const side = it.st === 'wait' && !S.lotOn ? `${it.files.length > 1 ? `<button class="lk" data-act="lotsplit" data-i="${it.id}">Séparer</button>` : ''}<button class="ib" data-act="lotdel" data-i="${it.id}" aria-label="Retirer ${esc(it.name)}">${I('x', 22, 'currentColor', 1.8)}</button>` : it.st === 'run' || it.st === 'prep' ? '<span class="spin"></span>' : '';
+  const sub = it.st === 'wait' ? (it.files.length > 1 ? `${it.files.length} images` : it.pdf ? 'PDF' : 'Image') : it.st === 'prep' ? 'Je prépare les pages…' : it.st === 'run' ? 'Je lis et je vérifie…' : esc(LOT_ERR[it.err] || 'Je n\'ai pas pu le lire');
+  const side = it.st === 'wait' && !S.lotOn ? `<span class="lot-a">${it.files.length > 1 ? `<button class="lk" data-act="lotsplit" data-i="${it.id}">Séparer</button>` : ''}<button class="ib" data-act="lotdel" data-i="${it.id}" aria-label="Retirer ${esc(it.name)}">${I('x', 22, 'currentColor', 1.8)}</button></span>` : it.st === 'run' || it.st === 'prep' ? '<span class="spin"></span>' : '';
   return `<div class="fr"><div class="fg">${ico}${T(esc(it.name), it.st === 'err' ? `<em class="e-r">${sub}</em>` : sub)}${side}</div></div>`;
 }
 V.lot = () => {
@@ -47,7 +47,7 @@ V.lot = () => {
     ${allDone && gain && !urg ? kvs([['À gagner', fmtE(gain), '', 'ok']]) : allDone && (urg || gain) ? `<div class="fa">${urg ? `<div class="no"><b>${urg}</b><small>urgent${urg > 1 ? 's' : ''}</small></div>` : ''}${gain ? `<div class="ok"><b>${fmtE(gain)}</b><small>à gagner</small></div>` : ''}</div>` : ''}
     ${S.lotMsg ? `<p class="note">${I('info', 20, 'currentColor', 1.8)}<span>${esc(S.lotMsg)}</span></p>` : ''}
     <div class="lis">${order.map(lotRow).join('')}</div>
-    ${imgs > 1 && !S.lotOn && !allDone ? `<p class="note">${I('layers', 20, 'currentColor', 1.8)}<span>Ces ${imgs} photos sont un seul courrier ? <button class="lk" data-act="lotgroup">Les regrouper</button></span></p>` : ''}`
+    ${imgs > 1 && !S.lotOn && !allDone ? `<p class="note">${I('layers', 20, 'currentColor', 1.8)}<span>Ces ${imgs} images sont un seul courrier ? <button class="lk" data-act="lotgroup">Les regrouper</button></span></p>` : ''}`
     : vide('pile', 'Tous tes courriers d\'un coup', `Photos ou PDF, ${LOT_MAX} au plus. Je les lis un par un.`)}</div>
   <div class="dock">${!n ? pick('', 'Choisir mes courriers', 'file-up') : S.lotOn ? `<button class="btn" disabled><span class="spin"></span>Analyse en cours</button>` : todo ? `<button class="btn" data-act="lotrun">Analyser ${todo > 1 ? `les ${todo} courriers` : 'le courrier'}</button>${n < LOT_MAX ? pick('ghost', 'En ajouter', 'plus') : ''}` : n < LOT_MAX ? pick('ghost', 'En ajouter', 'plus') : ''}</div>
 </section>`;
@@ -66,10 +66,10 @@ async function lotRun() {
         const blobs = [];
         for (const f of it.files) {
           if (blobs.length >= PG_MAX()) break;
-          if (lotPdf(f)) blobs.push(...await pdfPages(f, PG_MAX() - blobs.length)); else blobs.push(await shrink(f));
+          if (lotPdf(f)) blobs.push(...await pdfPages(f, PG_MAX() - blobs.length)); else blobs.push(...await feuilles(f, PG_MAX() - blobs.length));
         }
         if (!blobs.length) throw { code: 'image_rejected' };
-        it.pages = blobs.map(blob => ({ blob, url: URL.createObjectURL(blob) }));
+        it.pages = blobs.map(pageDe);
         if (!it.thumb || it.pdf) it.thumb = it.pages[0].url;
       }
       it.st = 'run'; lotUpd();
@@ -94,11 +94,11 @@ async function lotRun() {
 function lotFree(it) { if (it.thumb && !(it.pages || []).some(p => p.url === it.thumb)) URL.revokeObjectURL(it.thumb); if (S.real !== it.R) (it.pages || []).forEach(p => URL.revokeObjectURL(p.url)); }
 function lotGroup() { // les photos seules en attente deviennent les pages d'un même courrier
   const ims = S.lot.filter(x => x.st === 'wait' && !x.pdf && x.files.length === 1); if (ims.length < 2) return;
-  const files = ims.flatMap(x => x.files).slice(0, PG_MAX());
+  const files = enOrdre(ims.flatMap(x => x.files)).slice(0, PG_MAX());
   if (ims.length > PG_MAX()) toast(`${PG_MAX()} pages maximum par courrier`, false);
   const at = S.lot.indexOf(ims[0]); ims.slice(1).forEach(lotFree);
   S.lot = S.lot.filter(x => !ims.includes(x) || x === ims[0]);
-  Object.assign(S.lot[at], { files, name: `${files.length} photos`, fresh: true });
+  Object.assign(S.lot[at], { files, name: 'Un seul courrier', fresh: true });
   rerender();
 }
 function lotSplit(id) {

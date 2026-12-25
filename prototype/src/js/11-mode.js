@@ -2,55 +2,71 @@
    Une feuille qui monte par-dessus la page de bienvenue. Elle reprend la promesse du haut, un chapitre par mot :
    une photo suffit, je vérifie, je t'explique, je prépare ta réponse, et je te suis.
    Tout ce qui est dit ici doit être vrai dans l'appli : si une façon de scanner change, changer aussi mdPas et mdFilm. */
-const MD = { s: 'courrier', v: null, l: 0, t: [], n: 0 }; // courrier | mail | pdf | sms ; v : façon choisie à la main ; l : langue montrée ; n : tours du film
+const MD = { s: 'courrier', v: null, l: 0, t: [], n: 0 }; // courrier | mail | pdf | sms ; v : 'pdf' = l'autre façon pour un mail ; l : langue montrée ; n : tours du film
 const MD_S = [['courrier', 'Courrier'], ['mail', 'E-mail'], ['pdf', 'PDF'], ['sms', 'SMS']];
-/* Envoyer un e-mail ou un SMS à C-Plié par « Partager » : seulement dans Chrome sur Android, une fois l'appli installée. Partout ailleurs : une capture d'écran. */
+/* Un e-mail ou un SMS : une capture d'écran. C'est ce qui garde tout, images comprises (le texte sélectionné dans un mail est souvent coupé : essayé par le fondateur, 25 déc. 2026).
+   Sur Android, la capture défilante prend tout le mail d'un coup, et l'appli la coupe en pages (feuilles, 50-moteur.js). Le bouton change selon la marque : Samsung a une double flèche, les autres écrivent « Capturer plus ».
+   Donner la capture à C-Plié par « Partager » : seulement dans Chrome sur Android, une fois l'appli installée. Partout ailleurs : Importer. */
+const ANDRO = /Android/.test(navigator.userAgent);
+let SAMSUNG = /SamsungBrowser|\bSM-\w/.test(navigator.userAgent);
+try { navigator.userAgentData.getHighEntropyValues(['model']).then(v => { if (/^SM-/.test(v.model)) SAMSUNG = true; }).catch(() => {}); } catch (e) {}
 const CHROME_A = (u => /Android/.test(u) && /Chrome\/\d/.test(u) && !/; wv\)|SamsungBrowser|OPR\/|EdgA|FBAN|FB_IAB|Instagram|Snapchat|musical_ly|Bytedance/i.test(u))(navigator.userAgent);
 const enAppli = () => MD.ok || matchMedia('(display-mode: standalone)').matches; // MD.ok : elle vient d'être installée
-const mdVia = () => /mail|sms/.test(MD.s) ? MD.v || (CHROME_A ? 'partage' : 'capture') : '';
+const parPartage = () => CHROME_A && enAppli();
+const mdVia = () => MD.s === 'mail' && MD.v || (/mail|sms/.test(MD.s) ? 'capture' : ''); // capture | pdf
 
 /* Les trois étapes écrites sous le petit téléphone */
+const touche = i => `<u class="md-t1">${I(i, 17, 'currentColor', 2.4)}</u>`; // le dessin d'un bouton, dans une phrase
 function mdPas() {
-  const s = MD.s, sms = s === 'sms';
+  const s = MD.s;
   if (s === 'courrier') return ['Touche <b>Scanner</b> et cadre la page.', 'Prends <b>une photo par page</b>.', 'Touche <b>Analyser</b>. C\'est lu.'];
   if (s === 'pdf') return ['Touche <b>Scanner</b>, puis <b>Importer</b>.', 'Choisis <b>Un PDF</b>, puis ton fichier.', 'Touche <b>Analyser</b>. C\'est lu.'];
-  if (mdVia() === 'capture') return [`Fais une <b>capture d'écran</b> ${sms ? 'du SMS' : 'de l\'e-mail'}.`, 'Touche <b>Scanner</b>, puis <b>Importer</b>.', 'Choisis ta capture, puis <b>Analyser</b>.'];
-  const prend = sms ? 'Appuie longtemps sur <b>le SMS</b>.' : 'Appuie longtemps sur le texte, puis <b>Tout sélectionner</b>.';
-  return enAppli() ? [prend, 'Touche <b>Partager</b>.', 'Choisis <b>C-Plié</b>, puis <b>Analyser</b>.'] : ['<b>Installe C-Plié</b>,<br>une seule fois.', prend, 'Touche <b>Partager</b>, puis <b>C-Plié</b>.'];
+  if (mdVia() === 'pdf') return [`Dans Gmail, touche ${touche('ellipsis-vertical')} près du nom, puis <b>Imprimer</b>.`, 'Choisis <b>Enregistrer au format PDF</b>, puis touche <b>PDF</b>.', 'Dans C-Plié : <b>Importer</b>, puis <b>Un PDF</b>.'];
+  const prend = `Fais une <b>capture d'écran</b> ${s === 'sms' ? 'du SMS' : 'du mail'}.${IOS || ANDRO ? `<small>${IOS ? 'Bouton de côté et Volume haut' : 'Boutons Marche et Volume bas'}, ensemble</small>` : ''}`;
+  const donne = parPartage() ? 'Touche <b>Partager</b>, puis <b>C-Plié</b>.' : 'Dans C-Plié : <b>Scanner</b>, puis <b>Importer</b>.';
+  if (s === 'sms') return [prend, donne, 'Touche <b>Analyser</b>. C\'est lu.'];
+  return [prend, !ANDRO ? 'Mail long ? Fais <b>plusieurs captures</b>.<small>En descendant, dans l\'ordre</small>'
+    : `Mail long ? ${SAMSUNG ? `Garde le doigt sur ${touche('chevrons-down')}` : `Touche ${touche('chevrons-down')} ou <b>Capturer plus</b>`}<small>Tout le mail est pris, images comprises</small>`, donne];
 }
-const mdListe = () => `<ol class="md-l">${mdPas().map((t, i) => `<li><button data-act="mdpas" data-i="${i}"><i>${i + 1}</i><span>${t}</span></button>${!i && mdVia() === 'partage' && !enAppli() ? `<button class="md-in" data-act="${INSTALL ? 'install' : 'mdinst'}">Installer</button>` : ''}</li>`).join('')}</ol>`;
-const mdNote = () => { const v = mdVia(), s = MD.s, autre = (t, l, x) => `<p class="md-n">${t} <button class="lk" data-act="mdvia" data-v="${x}">${l}</button></p>`;
-  return v === 'partage' && !enAppli() ? autre('Sans l\'installer ?', 'Fais une capture', 'capture') : v === 'capture' && CHROME_A ? autre('Plus rapide ?', 'Passe par « Partager »', 'partage')
-    : v ? '<p class="md-n">Trop long ? Fais plusieurs captures, dans l\'ordre.</p>' : `<p class="md-n">${s === 'pdf' ? 'Tes factures en ligne aussi : télécharge-les, puis importe-les.' : `Jusqu'à ${PG_MAX()} pages, et ${LOT_MAX} courriers d'un coup.`}</p>`; };
+const mdListe = () => `<ol class="md-l">${mdPas().map((t, i) => `<li><button data-act="mdpas" data-i="${i}"><i>${i + 1}</i><span>${t}</span></button></li>`).join('')}</ol>`;
+const mdNote = () => { const v = mdVia(), s = MD.s, n = t => `<p class="md-n">${t}</p>`;
+  if (v === 'pdf') return n('Plus simple ? <button class="lk" data-act="mdvia" data-v="">Fais une capture</button>');
+  const vite = v && CHROME_A && !enAppli() ? n(`Plus rapide ? <button class="lk md-in" data-act="${INSTALL ? 'install' : 'mdinst'}">Installe C-Plié</button>`) : '';
+  if (s === 'mail') return n(ANDRO ? 'Pas de bouton ? Fais plusieurs captures, ou <button class="lk" data-act="mdvia" data-v="pdf">passe par un PDF</button>' : 'Tu peux en importer plusieurs d\'un coup.') + vite;
+  if (s === 'sms') return n('Laisse le numéro visible : il aide à repérer une arnaque.') + vite;
+  return n(s === 'pdf' ? 'Une pièce jointe, une facture en ligne ? Télécharge-la, puis importe-la.' : `Jusqu'à ${PG_MAX()} pages, et ${LOT_MAX} courriers d'un coup.`); };
 
 /* Le petit téléphone : chaque écran est une couche, le film (mdFilm) les montre l'une après l'autre */
 function mdEcran() {
-  const s = MD.s, v = mdVia(), sms = s === 'sms', ligne = n => '<i></i>'.repeat(n);
-  const page = `<div class="md-g ${v === 'capture' ? 'cp' : ''}">${s === 'courrier' ? `<b>Lumio Télécom</b><small>Mme Inès Moreau</small><em>Objet : votre facture</em>` : s === 'pdf' ? '<b>facture.pdf</b><small>Lumio Télécom</small><em>À payer</em>' : sms ? '<b>06 39 98 12 34</b><em>Votre colis est bloqué.</em>' : '<b>Lumio Télécom</b><em>Votre forfait augmente</em>'}<u></u>${ligne(3)}<mark></mark>${ligne(s === 'courrier' ? 3 : 2)}</div>`;
-  const choix = `<div class="md-i"><strong>Ajouter un courrier</strong>${[['images', 'Des photos'], ['file-text', 'Un PDF'], ['layers', 'Plusieurs courriers']].map(([i, t]) => `<b>${I(i, 13, 'currentColor', 2)}${t}</b>`).join('')}</div>`;
+  const s = MD.s, v = mdVia(), sms = s === 'sms', mail = s === 'mail', ligne = n => '<i></i>'.repeat(n), pas = parPartage();
+  const page = `<div class="md-g ${sms ? 'cp' : mail ? 'tas' : ''}">${s === 'courrier' ? `<b>Lumio Télécom</b><small>Mme Inès Moreau</small><em>Objet : votre facture</em>` : s === 'pdf' ? '<b>facture.pdf</b><small>Lumio Télécom</small><em>À payer</em>' : sms ? '<b>06 39 98 12 34</b><em>Votre colis est bloqué.</em>' : '<b>Lumio Télécom</b><em>Votre forfait augmente</em>'}<u></u>${ligne(mail ? 1 : 3)}<mark></mark>${mail ? '<s></s>' : ''}${ligne(s === 'courrier' ? 3 : 2)}</div>`;
+  const choix = `<div class="md-i"><strong>Ajouter un courrier</strong>${[['images', 'Photos ou captures'], ['file-text', 'Un PDF'], ['layers', 'Plusieurs courriers']].map(([i, t]) => `<b>${I(i, 13, 'currentColor', 2)}${t}</b>`).join('')}</div>`;
   const msg = sms ? `<div class="md-a sms"><header>${I('chevron-left', 12, 'currentColor', 2.4)}<i>${I('user-round', 11, '#fff', 2.2)}</i>06 39 98 12 34</header><p class="md-x">Votre colis est bloqué. Réglez 1,95 € avant ce soir : colis-suivi.example</p></div>`
-    : `<div class="md-a"><header>${I('chevron-left', 12, 'currentColor', 2.4)}Boîte de réception</header><h4>Votre forfait augmente</h4><p class="md-w"><i>L</i>Lumio Télécom</p><p class="md-x">Bonjour,<br>votre forfait passe à 24,99 € par mois.${ligne(4)}</p></div>`;
-  const outils = `<div class="md-o ${sms ? 'v' : ''}">${(sms ? ['Copier', 'Partager', 'Supprimer'] : ['Partager', 'Tout sélectionner']).map(t => `<b>${t}</b>`).join('')}</div>`;
+    : `<div class="md-a ml"><header>${I('chevron-left', 12, 'currentColor', 2.4)}Boîte de réception</header><h4>Votre forfait augmente</h4><p class="md-w"><i>L</i>Lumio Télécom<span>${I('ellipsis-vertical', 14, 'currentColor', 2.6)}</span></p>
+      <p class="md-x">Bonjour,<br>votre forfait passe à 24,99 € par mois.</p><div class="md-j"><b>Fibre Zen</b><span>2 fois plus vite</span>${ob('telecom', 64)}</div><p class="md-x">${ligne(4)}</p><span class="md-bt">Voir mon contrat</span></div>`;
+  const barre = `<div class="md-o ${SAMSUNG || !ANDRO ? '' : 'plus'}">${sms ? '' : `<span class="md-dn">${I('chevrons-down', 17, 'currentColor', 2.4)}${SAMSUNG || !ANDRO ? '' : 'Capturer plus'}</span>`}${SAMSUNG || sms || !ANDRO ? `<span>${I('pencil', 14, 'currentColor', 2.2)}</span>` : ''}<span class="md-sh">${I('share-2', 15, 'currentColor', 2.2)}</span></div>`;
   const partage = `<div class="md-p"><strong>Partager avec</strong><div><span class="md-k"><img src="assets/favicon.svg" width="36" height="36" alt=""><b>C-Plié</b></span>${['message-circle', 'mail', 'copy'].map(i => `<span>${I(i, 16, 'currentColor', 1.9)}</span>`).join('')}</div></div>`;
-  const bureau = `<div class="md-m">${'<i></i>'.repeat(5)}<span><img src="assets/favicon.svg" width="38" height="38" alt=""><b>C-Plié</b></span>${'<i></i>'.repeat(6)}</div>`;
-  return `${v ? msg : ''}${v === 'partage' ? outils + partage : ''}${v === 'partage' && !enAppli() ? bureau : ''}
-    <div class="md-c">${page}<span class="md-q"><i></i><i></i><i></i><i></i></span><footer><span class="md-r"><i>${I('images', 14, '#fff', 2)}</i>Importer</span><span class="md-s"></span><span class="md-z"><i>${I('arrow-right', 14, 'currentColor', 2.4)}<b>1</b></i>Analyser</span></footer></div>
-    ${v !== 'partage' && s !== 'courrier' ? choix : ''}<span class="md-f"></span>${sms ? `<span class="md-v non"><i>${I('x', 13, '#fff', 3.4)}</i>Arnaque probable</span>` : `<span class="md-v"><i>${I('check', 13, '#0B0820', 3.4)}</i>C'est lu</span>`}<span class="md-h"><b>10:24</b><i></i></span><span class="md-d"><i></i></span>`;
+  const pdf = `<div class="md-mn">${['Transférer', 'Imprimer', 'Bloquer'].map(t => `<b>${t}</b>`).join('')}</div><div class="md-pr"><b>Enregistrer au format PDF${I('chevron-down', 11, 'currentColor', 2.6)}</b><div><em>Votre forfait augmente</em>${ligne(2)}<s></s>${ligne(3)}</div><strong>PDF</strong></div>`;
+  return `${v ? msg : ''}${v === 'pdf' ? pdf : v && ANDRO ? barre : ''}${v === 'capture' && pas ? partage : ''}
+    <div class="md-c">${page}<span class="md-q"><i></i><i></i><i></i><i></i></span><footer><span class="md-r"><i>${I('images', 14, '#fff', 2)}</i>Importer</span><span class="md-s"></span><span class="md-z"><i>${I('arrow-right', 14, 'currentColor', 2.4)}<b>${mail ? 3 : 1}</b></i>Analyser</span></footer></div>
+    ${s !== 'courrier' && !(v === 'capture' && pas) ? choix : ''}<span class="md-f"></span>${sms ? `<span class="md-v non"><i>${I('x', 13, '#fff', 3.4)}</i>Arnaque probable</span>` : `<span class="md-v"><i>${I('check', 13, '#0B0820', 3.4)}</i>C'est lu</span>`}<span class="md-h"><b>10:24</b><i></i></span><span class="md-d"><i></i></span>`;
 }
-/* Le film : [attente en ms, couches à montrer (« - » : à cacher), étape allumée, où va le doigt, il touche] */
+/* Le film : [attente en ms, couches à montrer (« - » : à cacher), étape allumée, où va le doigt, il touche (2 : il appuie longtemps)] */
 function mdFilm() {
   const s = MD.s, v = mdVia(), envoie = [[1000, '', 2, '.md-z i'], [620, '', 2, '', 1], [120, 'm-bea'], [1150, 'm-fin']];
   if (s === 'courrier') return [[0, 'm-cam', 0], [250, 'm-pg'], [750, 'm-net'], [800, '', 1, '.md-s'], [620, 'm-fla', 1, '', 1], [220, 'm-n1'], ...envoie];
+  const importe = (k, n) => [[250, '', k, '.md-r i'], [620, 'm-imp', k, '', 1], [900, '', k, `.md-i b:nth-of-type(${n})`], [620, n === 1 ? 'm-c1' : 'm-c2', k, '', 1], [420, '-m-imp m-pg m-net m-n1']];
   if (s === 'pdf') return [[0, 'm-cam', 0], [500, '', 0, '.md-r i'], [620, 'm-imp', 0, '', 1], [1000, '', 1, '.md-i b:nth-of-type(2)'], [620, 'm-c2', 1, '', 1], [420, '-m-imp m-pg m-net m-n1'], ...envoie];
-  if (v === 'capture') return [[0, '', 0], [1000, 'm-fla m-cap'], [1350, 'm-cam', 1], [250, '', 1, '.md-r i'], [620, 'm-imp', 1, '', 1], [1000, '', 2, '.md-i b:nth-of-type(1)'], [620, 'm-c1', 2, '', 1], [420, '-m-imp m-pg m-net m-n1'], ...envoie];
-  const d = enAppli() ? 0 : 1, sms = s === 'sms';
-  return [...(d ? [[0, 'm-hom', 0], [600, 'm-ico'], [1700, '-m-hom', 1]] : [[0, '', 0]]), [300, '', d, '.md-x'], [650, 'm-se1', d, '', 2],
-    ...(sms ? [] : [[950, '', d, '.md-o b:nth-of-type(2)'], [620, 'm-se2', d, '', 1]]), [1000, '', d + 1, `.md-o b:nth-of-type(${sms ? 2 : 1})`], [620, 'm-par', d + 1, '', 1], [1000, '', 2, '.md-k img'], [620, 'm-tk', 2, '', 1], [350, 'm-cam m-pg m-net m-n1'], ...envoie];
+  if (v === 'pdf') return [[0, '', 0], [700, '', 0, '.md-w span'], [620, 'm-men', 0, '', 1], [900, '', 0, '.md-mn b:nth-of-type(2)'], [620, 'm-imr -m-men', 1, '', 1], [1500, '', 1, '.md-pr strong'], [620, 'm-ok', 1, '', 1], [500, 'm-cam', 2], ...importe(2, 2), ...envoie];
+  // la capture : les deux boutons du côté s'allument, un éclair, puis (mail long) l'écran descend et tout le mail est là
+  const k = s === 'sms' ? 1 : 2, long = s !== 'mail' ? [] : ANDRO ? [[550, '', 1, '.md-dn'], [620, 'm-def', 1, '', SAMSUNG ? 2 : 1], [1500, 'm-tou']] : [[700, 'm-def', 1], [1300, 'm-fl2'], [450, 'm-tou']];
+  const donne = parPartage() ? [[1100, '', k, '.md-sh'], [620, 'm-par', k, '', 1], [900, '', k, '.md-k img'], [620, 'm-tk', k, '', 1], [350, 'm-cam m-pg m-net m-n1']] : [[1200, 'm-cam', k], ...importe(k, 1)];
+  return [[0, '', 0], [800, 'm-key'], [420, '-m-key m-fla m-cap'], [450, 'm-bar'], ...long, ...donne, ...envoie];
 }
 function mdStop() { MD.t.forEach(clearTimeout); MD.t = []; }
 function mdEtape(k) { document.querySelectorAll('.md-l li').forEach((l, i) => { l.classList.toggle('on', i === k); l.classList.toggle('ok', i < k); }); }
 function mdDoigt(z, sel) { // le doigt glisse jusqu'au milieu de ce qu'il va toucher
-  const e = z.querySelector(sel), E = z.querySelector('.md-e'); if (!e) return; let x = e.offsetWidth / 2, y = e.offsetHeight / 2;
+  const e = z.querySelector(sel), E = z.querySelector('.md-e'); if (!e) return; let x = e.offsetWidth * (e.matches('.md-i b') ? .84 : .5), y = e.offsetHeight / 2; // sur une ligne de menu : à droite, pour laisser lire
   for (let n = e; n && n !== E; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
   const d = z.querySelector('.md-d'); d.classList.add('la'); d.style.transform = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;
 }
@@ -102,7 +118,7 @@ const mdLigne = (o, t, p) => `<li>${ob(o, 56)}<p><b>${t}</b>${p}</p></li>`;
 const MD_CH = [
   () => `${mdTitre(1, 'Une photo', 'suffit.')}<p class="me-p">Courrier, e-mail, PDF ou SMS : je lis tout.</p>
     <div class="sg sg4" role="tablist" style="--i:${MD_S.findIndex(x => x[0] === MD.s)}"><i></i>${MD_S.map(([v, t]) => `<button role="tab" aria-selected="${MD.s === v}" data-act="mdsrc" data-v="${v}">${t}</button>`).join('')}</div>
-    <div class="md ${mdFilm()[0][1]}" aria-hidden="true">${reflet}<div class="md-t"><div class="md-e">${mdEcran()}</div></div></div>
+    <div class="md ${mdFilm()[0][1]}" aria-hidden="true">${reflet}<div class="md-t ${IOS ? 'ios' : ''}"><u></u><u></u><div class="md-e">${mdEcran()}</div></div></div>
     <div class="md-b">${mdListe()}${mdNote()}</div>`,
   () => `${mdTitre(2, 'Je', 'vérifie.')}<p class="me-p">Une arnaque, une erreur ? Je cherche ce qui cloche.</p>
     ${mdPiege()}
@@ -155,4 +171,4 @@ function modeVa() { // la feuille s'ouvre, ou se referme
   if (h.scrollTop < y - 40) { marche(); return vers(y); }
   return S.stack.length ? back() : vers(0);
 }
-const mdInstall = () => sheet(`<h3>Installer C-Plié</h3><p>Tu le retrouves ensuite dans le menu « Partager » de tes autres applis.</p><ol class="nu" style="margin-top:22px">${[['Touche ⋮', 'En haut à droite de Chrome'], ['Ajouter à l\'écran d\'accueil', 'Dans le menu qui s\'ouvre'], ['Installer', 'Puis confirme']].map(([t, p]) => `<li><div><b>${t}</b><small>${p}</small></div></li>`).join('')}</ol><button class="btn" data-act="close" style="margin-top:26px">J'ai compris</button>`);
+const mdInstall = () => sheet(`<h3>Installer C-Plié</h3><p>Ensuite, tu fais ta capture, « Partager », C-Plié. C'est tout.</p><ol class="nu" style="margin-top:22px">${[['Touche ⋮', 'En haut à droite de Chrome'], ['Ajouter à l\'écran d\'accueil', 'Dans le menu qui s\'ouvre'], ['Installer', 'Puis confirme']].map(([t, p]) => `<li><div><b>${t}</b><small>${p}</small></div></li>`).join('')}</ol><button class="btn" data-act="close" style="margin-top:26px">J'ai compris</button>`);

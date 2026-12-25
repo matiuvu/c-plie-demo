@@ -2,17 +2,18 @@
 
 Avance une étape à la fois. Montre chaque résultat à l'utilisateur en capture mobile avant de passer à la suite.
 
-## Où on en est (24 déc. 2026)
+## Où on en est (25 déc. 2026)
 
-FAIT : moteur IA, paiement (mode test), comptes Google, tableau de bord, suivi des affaires, relances, photos gardées, style « Nuit violette » avec les effets, vitesse, essais sans IA (`tests/`).
+FAIT : moteur IA, paiement (mode test), comptes Google, tableau de bord, suivi des affaires, relances, photos gardées, style « Nuit violette » avec les effets, vitesse, essais sans IA (`tests/`), mode d'emploi, e-mail entier par capture d'écran.
 
 À SAVOIR : il a bloqué lui-même la limite d'IA du jour (24 déc. 2026) pour protéger son crédit. Tant qu'elle est bloquée, un vrai courrier n'est pas analysé (« l'analyse gratuite est à sa limite du jour ») ; les exemples marchent. C'est son choix : ne pas insister, le rappeler seulement avant un lancement ou un essai par sa famille.
 
 À FAIRE, dans l'ordre :
-1. Son avis sur le mode d'emploi (en bas de la bienvenue) et sur les effets revenus, écran par écran.
+1. Son essai sur un vrai mail avec la capture défilante de son Samsung (pas confirmé officiellement dans Gmail). Il a annoncé « plusieurs choses à régler » : lui demander la suivante. Son avis sur le mode d'emploi et sur les effets revenus.
 2. Détecteur d'arnaques (pas encore validé par lui).
 3. Avant de vendre : relecture juridique par son père, identité et contact de l'éditeur, nom de domaine, puis passage de Stripe en réel après les premières ventes. Deux points à lui montrer : la phrase « Ta réponse est prête » s'affiche avant que l'IA écrive la lettre (elle l'écrit après le paiement et les questions) ; et un courrier où il n'y a « rien à faire » propose quand même une solution payante.
-4. Inscription par code reçu par e-mail (il faut un service d'envoi).
+4. Dès que le nom de domaine est acheté : une **adresse C-Plié où transférer un mail**. C'est la meilleure méthode : le mail entier, ses images et ses pièces jointes, sans capture. Il faut Cloudflare Email Routing (gratuit, mais il exige un domaine), une route dans le moteur, une adresse personnelle par compte, et mettre à jour `confidentialite.html` (le mail passerait par notre serveur). Se connecter à Gmail a été écarté : contrôle de Google long et payant.
+   Et l'inscription par code reçu par e-mail (il faut un service d'envoi).
 5. Lancement TikTok (`?pub=1`).
 
 Petits plus à faire au prochain déploiement du moteur :

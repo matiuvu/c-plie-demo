@@ -229,7 +229,7 @@ app.addEventListener('click', e => {
     case 'importpick': {
       const o = (tag, at, ic, a, s, inp = '') => `<${tag} class="so" ${at}><span class="so-i">${I(ic, 22, 'currentColor', 1.8)}</span><span><b>${a}</b><small>${s}</small></span>${inp}</${tag}>`;
       return sheet(`<h3>Ajouter un courrier</h3><div class="sh-l">
-        ${o('label', '', 'images', 'Des photos', 'Une par page, toutes d\'un coup', '<input type="file" accept="image/*" multiple data-file hidden>')}
+        ${o('label', '', 'images', 'Photos ou captures', 'Toutes d\'un coup, même très longues', '<input type="file" accept="image/*" multiple data-file hidden>')}
         ${o('label', '', 'file-text', 'Un PDF', 'Dans tes fichiers ou téléchargements', '<input type="file" accept="application/pdf,.pdf" multiple data-file hidden>')}
         ${o('button', 'data-go="lot"', 'layers', 'Plusieurs courriers', `Jusqu'à ${LOT_MAX} : un fichier = un courrier`)}
         ${o('button', 'data-act="mode" data-v="mail"', 'mail', 'Un e-mail ou un SMS', 'Voir comment faire')}</div>`);

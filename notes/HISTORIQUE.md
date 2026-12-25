@@ -447,3 +447,13 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Vérifié avant d'écrire : la consigne du moteur dit bien « arnaque probable » quand plusieurs signes se croisent.
 - Vitesse : construit d'un coup, il ralentissait l'ouverture (1,2 s au lieu de 0,7 s sur un téléphone bridé). Les chapitres se posent maintenant un par un après l'ouverture : retour à 0,7 s.
 - Corrigé au passage : la lecture à voix haute coupait un montant en deux à la virgule ou au point (« 487.32 »).
+
+## 25 déc. 2026 — Un e-mail entier, images comprises
+- Son retour : il a essayé avec un vrai mail en sélectionnant le texte. « Des fois sa sélection, pas tout le texte, et il n'y a pas les images. » Il demande une autre méthode, sinon la capture d'écran dans le mode d'emploi.
+- **La sélection de texte n'est plus conseillée nulle part.** Si quelqu'un partage quand même du texte, l'appli le lit et propose la capture.
+- **La capture défilante** prend tout le mail en une image très haute. L'appli la réduisait en une seule page : jusqu'à 3 mots sur 10 devenaient illisibles quand le texte est petit (mesuré avec un lecteur automatique, sans IA). Elle la coupe maintenant en pages lisibles, dans un vide, sans couper une ligne ni une image : 9 mots relus sur 10 ou plus.
+- Le surligneur du scanner tombe juste aussi sur un mail en mode sombre (texte clair sur fond noir). Corrigé en même temps : un numéro court pouvait surligner un mauvais endroit. L'animation validée n'a pas bougé.
+- Plusieurs captures choisies d'un coup sont remises dans l'ordre où elles ont été prises.
+- Mode d'emploi, onglet E-mail : le film montre les boutons du téléphone, la double flèche, puis C-Plié. Il s'adapte au Samsung, aux autres Android et à l'iPhone. Secours : le PDF (Gmail, Imprimer).
+- Pas vérifié : la double flèche dans Gmail sur son Samsung. Seul son essai peut le dire.
+- Coût : une longue capture fait plusieurs pages, donc une analyse un peu plus chère (environ 3 centimes de plus pour 4 pages, calculé, pas mesuré).

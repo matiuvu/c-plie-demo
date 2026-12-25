@@ -78,7 +78,7 @@ const PG_MAX = () => 20;
 function addPages(blobs) {
   const room = PG_MAX() - S.pages.length;
   if (blobs.length > room) toast(`${PG_MAX()} pages maximum par courrier`, false);
-  blobs.slice(0, Math.max(0, room)).forEach(blob => S.pages.push({ blob, url: URL.createObjectURL(blob) }));
+  S.pages.push(...blobs.slice(0, Math.max(0, room)).map(pageDe));
   S.pgSel = null; updStrip();
 }
 function pgView(i) { // i : page à voir en grand ; null : retour à l'appareil photo
@@ -226,6 +226,7 @@ function busy(msg) { // petite bulle qui reste affichée pendant un travail long
   t.innerHTML = `<span class="spin"></span><span>${msg}</span>`; document.getElementById('toasts').appendChild(t);
   return { set: m => t.lastChild.textContent = m, done: () => { t.classList.add('bye'); setTimeout(() => t.remove(), 400); } };
 }
+const patience = msg => { let bz; const t = setTimeout(() => { bz = busy(msg); }, 400); return () => { clearTimeout(t); bz && bz.done(); }; }; // la même bulle, seulement si ça dure
 /* PDF : chaque page devient une image (pdf.js, chargé seulement quand on en a besoin) */
 let PDFJS = null;
 const pdfLib = () => PDFJS || (PDFJS = new Promise((ok, ko) => {
@@ -240,11 +241,14 @@ async function pdfPages(f, room = PG_MAX() - S.pages.length) {
     const n = Math.min(doc.numPages, Math.max(0, room));
     for (let i = 1; i <= n; i++) {
       bz.set(`Je prépare la page ${i} sur ${n}…`);
-      const pg = await doc.getPage(i), w = pg.getViewport({ scale: 1 }).width, vp = pg.getViewport({ scale: Math.min(3, 1400 / w) });
+      if (out.length >= room) break;
+      const pg = await doc.getPage(i), { width: w, height: h } = pg.getViewport({ scale: 1 }), haute = h / w > 2.5; // une page très haute : la capture « Page entière » d'un iPhone
+      const vp = pg.getViewport({ scale: haute ? Math.min(900 / w, Math.sqrt(15e6 / w / h)) : Math.min(3, 1400 / w) });
       const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
       await pg.render({ canvasContext: x, viewport: vp }).promise;
-      out.push(await new Promise(r => c.toBlob(r, 'image/jpeg', .88)));
+      if (haute) { out.push(...await tranches(c, c.width, c.height, room - out.length)); continue; }
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); if (b) b.plein = 1; out.push(b);
     }
     if (doc.numPages > n) toast(`Ton PDF a ${doc.numPages} pages : je garde les ${n} premières`, false);
     doc.destroy();
@@ -252,15 +256,16 @@ async function pdfPages(f, room = PG_MAX() - S.pages.length) {
   bz.done(); return out.filter(Boolean);
 }
 async function addFiles(files) {
-  closeSheet(); const out = [];
-  for (const f of files) {
-    if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) out.push(...await pdfPages(f));
-    else if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name)) out.push(await shrink(f));
+  closeSheet(); const out = [], room = PG_MAX() - S.pages.length, pret = files.some(lotPdf) ? () => {} : patience('Je prépare les pages…'); let longue = 0;
+  for (const f of enOrdre(files)) {
+    if (out.length >= room) { toast(`${PG_MAX()} pages maximum par courrier`, false); break; }
+    if (lotPdf(f)) out.push(...await pdfPages(f, room - out.length));
+    else if (lotImg(f)) { const p = await feuilles(f, room - out.length); if (p.length > 1) longue = p.length; out.push(...p); }
     else toast(`${esc(f.name)} : je ne lis que les photos et les PDF`, false);
   }
-  if (!out.length) return;
+  pret(); if (!out.length) return;
   if (S.screen !== 'scan') { S.stack = S.stack.filter(x => x !== 'scan'); go('scan', 1); }
   addPages(out);
-  if (out.length > 1) toast(`${out.length} pages ajoutées`);
+  if (out.length > 1) toast(longue === out.length ? `Capture longue : je l'ai coupée en ${longue} pages` : `${out.length} pages ajoutées`);
 }
 const AN_STEPS = ['Lecture', 'Extraction', 'Vérification', 'Conseils'];

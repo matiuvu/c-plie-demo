@@ -54,13 +54,57 @@ let LANG_P = null;
 const langLoad = l => l === 'fr' ? Promise.resolve() : LANG_P || (LANG_P = new Promise(ok => { const s = document.createElement('script'); s.src = '__LANGUES__'; s.onload = ok; s.onerror = () => { LANG_P = null; ok(); }; document.head.appendChild(s); }));
 langLoad(phoneLang());
 /*COMMUN*/
-async function shrink(file) { // photo réduite (1600 px) : plus rapide à envoyer
+/* Une image choisie ou partagée devient une page… ou plusieurs.
+   Photo : réduite à 1600 px, plus rapide à envoyer. Capture d'écran : 900 px de large, la taille où même les petites lignes d'un e-mail se lisent (mesuré).
+   Capture défilante (tout un e-mail dans une seule image, très haute) : coupée en pages, toujours entre deux lignes. */
+const PLEIN = [[0, 0], [100, 0], [100, 100], [0, 100]]; // la page remplit l'image : pas de feuille à chercher dedans
+const pageDe = blob => ({ blob, url: URL.createObjectURL(blob), ...(blob.plein ? { quad: PLEIN } : {}) });
+const estCapture = (f, w, h) => h / w > 2.5 || (h / w > 1.5 && (/screen|capture|[ée]cran/i.test(f.name || '') || f.type === 'image/png' || w === Math.round(screen.width * (window.devicePixelRatio || 1))));
+async function feuilles(file, room = PG_MAX()) {
   try {
-    const bm = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
-    const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
-    c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
-    return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', .86));
-  } catch (e) { return file; }
+    const bm = await createImageBitmap(file), w = bm.width, h = bm.height;
+    if (estCapture(file, w, h)) return await tranches(bm, w, h, room);
+    const k = Math.min(1, 1600 / Math.max(w, h));
+    return [await enBlob(bm, 0, h, w, k, file)];
+  } catch (e) { return [file]; }
+}
+const enBlob = (src, y, h, w, k, secours) => { // un morceau de l'image, de y à y + h
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, y, w, h, 0, 0, c.width, c.height); // sans la puce graphique : une très longue capture ne tient pas dans ses limites
+  return new Promise(r => c.toBlob(b => r(b || secours), 'image/jpeg', .88));
+};
+async function tranches(src, w, h, room) {
+  const r = h / w, n = Math.max(1, Math.min(room, r <= 2.5 ? 1 : Math.round(r / 1.55))), hp = Math.min(h / n, w * 2.5), out = []; // hp : hauteur visée pour une page
+  for (let i = 1, de = 0; i <= n; i++) {
+    const c = i < n ? coupeOu(src, w, hp * i, hp) : [Math.min(h, Math.round(hp * n))], b = await enBlob(src, de, c[0] - de, w, Math.min(1, 900 / w));
+    if (b) { b.plein = 1; out.push(b); } de = c[0] - (c[1] || 0);
+  }
+  if (hp * n < h - 9) toast(`${PG_MAX()} pages maximum par courrier`, false);
+  return out;
+}
+/* Le plus grand vide près de y : des lignes de pixels toutes pareilles. Jamais au milieu d'un mot, et de préférence sur le fond de la page (un dégradé ou une image unie ne compte que s'il n'y a rien d'autre) : on cherche près, puis un peu plus loin.
+   Renvoie [où couper, combien répéter sur la page suivante] : on répète un peu s'il n'y a aucun vide (une très grande image). */
+function coupeOu(src, w, y, hp) {
+  let best, y0;
+  for (const d of [hp * .2, hp * .32]) {
+    y0 = Math.round(y - d); const H = Math.round(d * 2 / 3), W = 200, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'medium'; g.drawImage(src, 0, y0, w, d * 2, 0, 0, W, H);
+    const p = g.getImageData(0, 0, W, H).data, L = i => p[i * 4] * .3 + p[i * 4 + 1] * .59 + p[i * 4 + 2] * .11;
+    const moy = (j, a) => { let t = 0; for (let x = a; x < a + 40; x++) t += L(j * W + x); return t / 40; }, uni = j => { const m = [30, 80, 130].map(a => moy(j, a)); return Math.max(...m) - Math.min(...m) < 6; }; // même couleur à gauche, au milieu et à droite
+    best = [-1e9, H / 2];
+    for (let j = 1, s = -1; j <= H; j++) {
+      let n = 0; if (j < H) for (let x = 0; x < W; x++) if (Math.abs(L(j * W + x) - L((j - 1) * W + x)) > 9) n++;
+      if (j < H && n < 2) { if (s < 0) s = j - 1; continue; }
+      if (s >= 0) { const l = j - s, m = (s + j) / 2, note = Math.min(l, 24) - Math.abs(m - H / 2) / H * 22 - (uni(Math.floor(m)) ? 0 : 99); if (l > 2 && note > best[0]) best = [note, m]; s = -1; }
+    }
+    if (best[0] > -50) break;
+  }
+  return [Math.round(y0 + best[1] * 3), best[0] < -1e8 ? Math.round(w * .06) : 0];
+}
+/* Plusieurs captures ou photos prises à la suite : on les remet dans l'ordre où elles ont été prises (la date ou le numéro est dans leur nom) */
+function enOrdre(files) {
+  const moule = f => (f.name || '').replace(/\d+/g, '#').replace(/#.*#/, '#'), num = f => (f.name.match(/\d+/g) || []).map(x => x.padStart(20, '0')).join('');
+  return files.length > 1 && files.every(f => /^image\//.test(f.type) && /\d{4}/.test(f.name || '') && !/[\da-f]{8}-[\da-f]{4}-/i.test(f.name)) && new Set(files.map(moule)).size === 1 ? files.slice().sort((a, b) => num(a) < num(b) ? -1 : num(a) > num(b) ? 1 : 0) : files;
 }
 function startReal() {
   const lang = (S.real && S.real.lang) || phoneLang(); realFree();

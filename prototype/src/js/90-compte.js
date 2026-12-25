@@ -31,8 +31,8 @@ async function shareIn() {
     if (txt.length > 15) files.push(...await textPages(txt, inf.title));
     if (!files.length) return toast('Rien à lire dans ce partage', false);
     if (S.screen === 'bienvenue') { S.stack = []; S.screen = 'accueil'; render(null); }
-    toast('Reçu ! Je prépare la lecture…');
-    addFiles(files);
+    await addFiles(files);
+    if (txt.length > 15) toast('Il manque la fin ou une image ? Fais plutôt une capture d\'écran.'); // un texte sélectionné dans un mail est souvent coupé
   } catch (e) { console.warn('partage', e && e.message); }
 }
 /* ---------- Compte : Google en 1 toucher, sans mot de passe ----------

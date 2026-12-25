@@ -99,8 +99,16 @@ async function rxWarp(img, Q, cv, alive) {
   g.putImageData(out, 0, 0);
   return a;
 }
+/* Une capture d'écran ou un PDF : déjà droit, on le copie sans le déformer. Toutes les pages ont la forme de la première (a1) : une page plus courte ou plus longue est posée dedans, sur sa propre couleur.
+   Renvoie [forme, coins de l'image dans la page, en %] */
+function rxPlein(img, cv, a1) {
+  const iw = img.naturalWidth, ih = img.naturalHeight, r = ih / iw, a = a1 || Math.max(.6, Math.min(2.5, r)), W = Math.round(Math.min(1400, Math.max(500, iw * Math.max(1, r / a)))), H = Math.round(W * a), k = Math.min(W / iw, H / ih), w = iw * k, h = ih * k, x = (W - w) / 2;
+  cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, x, 0, w, h);
+  try { const [R, V, B] = g.getImageData(Math.round(x + 3), Math.max(0, Math.round(h - 4)), 1, 1).data; g.globalCompositeOperation = 'destination-over'; g.fillStyle = `rgb(${R},${V},${B})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; } catch (e) {}
+  const l = x / W * 100, d = 100 - l, b = h / H * 100; return [a, [[l, 0], [d, 0], [d, b], [l, b]]];
+}
 /* Repère les lignes de texte de la page redressée (bandes d'encre) et, dans chaque ligne, les blocs séparés par un grand blanc (colonnes) */
-function textBands(cv) {
+function textBands(cv, plein) { // plein = capture d'écran : le texte peut aussi être clair sur fond sombre
   try {
     const W = 420, H = Math.max(8, Math.round(W * cv.height / cv.width)), c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(cv, 0, 0, W, H);
@@ -112,7 +120,7 @@ function textBands(cv) {
       const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
       for (let x = mx; x < W - mx; x++) {
         const a = Math.max(0, x - r), b = Math.min(W, x + r + 1), M = (I2[y1 * (W + 1) + b] - I2[y0 * (W + 1) + b] - I2[y1 * (W + 1) + a] + I2[y0 * (W + 1) + a]) / ((b - a) * (y1 - y0));
-        if (M > 105 && L[y * W + x] < M - 24) { ink[y * W + x] = 1; rows[y]++; }
+        if (M > 105 ? L[y * W + x] < M - 24 : plein && L[y * W + x] > M + 24) { ink[y * W + x] = 1; rows[y]++; }
       }
     }
     const on = y => rows[y] >= Math.max(2, W * .006), out = [];
@@ -136,7 +144,7 @@ function textBands(cv) {
 }
 /* Lecture exacte (vrais courriers) : la page redressée est découpée en morceaux de lignes, numérotés sur une planche ;
    le serveur fait recopier chaque morceau, et le surligneur se pose sur les mots exacts au lieu d'une position estimée. */
-function textBlocks(cv) {
+function textBlocks(cv, plein) {
   const W = 1000, H = Math.round(W * cv.height / cv.width), c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, W, H);
   const px = g.getImageData(0, 0, W, H).data, L = new Float32Array(W * H), S1 = new Float64Array((W + 1) * (H + 1));
@@ -144,7 +152,7 @@ function textBlocks(cv) {
   for (let y = 0; y < H; y++) { let s = 0; for (let x = 0; x < W; x++) { s += L[y * W + x]; S1[(y + 1) * (W + 1) + x + 1] = S1[y * (W + 1) + x + 1] + s; } }
   const r = 20, ink = new Uint8Array(W * H), m = 10;
   for (let y = m; y < H - m; y++) { const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
-    for (let x = m; x < W - m; x++) { const a = Math.max(0, x - r), b = Math.min(W, x + r + 1), M = (S1[y1 * (W + 1) + b] - S1[y0 * (W + 1) + b] - S1[y1 * (W + 1) + a] + S1[y0 * (W + 1) + a]) / ((b - a) * (y1 - y0)); if (L[y * W + x] < M * .86 - 4) ink[y * W + x] = 1; } }
+    for (let x = m; x < W - m; x++) { const a = Math.max(0, x - r), b = Math.min(W, x + r + 1), M = (S1[y1 * (W + 1) + b] - S1[y0 * (W + 1) + b] - S1[y1 * (W + 1) + a] + S1[y0 * (W + 1) + a]) / ((b - a) * (y1 - y0)); if (plein && M < 105 ? 255 - L[y * W + x] < (255 - M) * .86 - 4 : L[y * W + x] < M * .86 - 4) ink[y * W + x] = 1; } }
   // les traits (cadres, tableaux) ne sont pas du texte
   for (let x = 0; x < W; x++) for (let y = 0, s = 0; y <= H; y++) { if (y < H && ink[y * W + x]) { s++; continue; } if (s > 60) for (let k = y - s; k < y; k++) ink[k * W + x] = 0; s = 0; }
   for (let y = 0; y < H; y++) for (let x = 0, s = 0; x <= W; x++) { if (x < W && ink[y * W + x]) { s++; continue; } if (s > 60) for (let k = x - s; k < x; k++) ink[y * W + k] = 0; s = 0; }
@@ -173,8 +181,8 @@ function blockSheets(cv, T) { // la planche : morceaux rangés les uns après le
     g.drawImage(cv, (b.l - p) * k, (b.t - p) * k, sw * k, sh * k, x + 44, y, w, h); x += 44 + w + 26; rh = Math.max(rh, h); });
   end(); return out.slice(0, 4);
 }
-async function rxLines(cv, signal) { // → morceaux avec leur texte ; [] si la lecture échoue (on garde alors la position estimée)
-  try { const T = textBlocks(cv); if (!T.K.length) return null;
+async function rxLines(cv, signal, plein) { // → morceaux avec leur texte ; [] si la lecture échoue (on garde alors la position estimée)
+  try { const T = textBlocks(cv, plein); if (!T.K.length) return null;
     const r = await fetch(ENGINE_URL + '/lignes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ images: blockSheets(cv, T) }), signal }); if (!r.ok) return null;
     String((await r.json()).t || '').split('\n').forEach(l => { const m = l.match(/^\s*(\d+)\s*\|\s*(.+?)\s*$/), b = m && T.K[m[1] - 1]; if (b) b.txt = m[2]; });
     return T; } catch (e) { return null; }
@@ -199,8 +207,8 @@ function lnFind(T, needles, near) { // cherche les mots exacts ; plusieurs fois 
     B.forEach(({ b, k }) => { for (let i = k.s.indexOf(n); i >= 0; i = k.s.indexOf(n, i + 1)) { if (/\d/.test(n[0]) && /\d/.test(k.s[i - 1] || '') && k.at[i] - k.at[i - 1] === 1) continue; if (/\d/.test(n[n.length - 1]) && /\d/.test(k.s[i + n.length] || '') && k.at[i + n.length] - k.at[i + n.length - 1] === 1) continue; hit.push([far(b), b, k.at[i], k.at[i + n.length - 1]]); } });
     if (hit.length) { const h = hit.sort((p, q) => p[0] - q[0])[0]; return lnBox(T, h[1], h[2], h[3]); }
     if (n.length < 8) continue; // coupé sur deux lignes ou une lettre mal lue : le plus long passage commun
-    let best = null; B.forEach(({ b, k }) => { for (let i = 0; i < n.length; i++) for (let j = k.s.indexOf(n.slice(i, i + 5)); j >= 0; j = k.s.indexOf(n.slice(i, i + 5), j + 1)) { let e = 5; while (i + e < n.length && j + e < k.s.length && n[i + e] === k.s[j + e]) e++; const sc = e - far(b) * .02; if (!best || sc > best[0]) best = [sc, b, k.at[j], k.at[j + e - 1], e]; } });
-    if (best && best[4] >= Math.min(12, n.length * .5)) return lnBox(T, best[1], best[2], best[3]); }
+    let best = null; B.forEach(({ b, k }) => { for (let i = 0; i + 5 <= n.length; i++) for (let j = k.s.indexOf(n.slice(i, i + 5)); j >= 0; j = k.s.indexOf(n.slice(i, i + 5), j + 1)) { let e = 5; while (i + e < n.length && j + e < k.s.length && n[i + e] === k.s[j + e]) e++; const sc = e - far(b) * .02; if (!best || sc > best[0]) best = [sc, b, k.at[j], k.at[j + e - 1], e]; } });
+    if (best && best[4] >= (/^\d+$/.test(n) ? n.length * .8 : Math.min(12, n.length * .5))) return lnBox(T, best[1], best[2], best[3]); }
   return null;
 }
 /* Prépare une page : coins de la feuille (donnés pour l'exemple, sinon détectés), page redressée, lignes de texte */
@@ -213,10 +221,11 @@ function rxPage(sc, i, alive) {
     const iw = img.naturalWidth, ih = img.naturalHeight;
     let Q = Array.isArray(pg.quad) && pg.quad.length === 4 ? pg.quad.map(([x, y]) => [x / 100 * iw, y / 100 * ih]) : rxQuad(img, iw, ih);
     if (!Q) Q = [[0, 0], [iw, 0], [iw, ih], [0, ih]];
-    const a = await rxWarp(img, Q, cv, alive); if (a == null) return null;
-    const toPage = rxH(Q.map(([x, y]) => [x / iw * 100, y / ih * 100]), [[0, 0], [100, 0], [100, 100], [0, 100]]);
-    const R = S.real, lines = R && !R.demo ? rxLines(cv, R.ctl && R.ctl.signal) : null; // lecture exacte, en fond
-    return { Q, iw, ih, a, cv, bands: textBands(cv), toPage, lines };
+    const plein = !!pg.quad && Q[0][0] === 0 && Q[0][1] === 0 && Q[2][0] === iw && Q[2][1] === ih, un = plein && i ? await rxPage(sc, 0, alive) : null;
+    const [a, coins] = plein ? rxPlein(img, cv, un && un.a) : [await rxWarp(img, Q, cv, alive), PLEIN]; if (a == null) return null;
+    const toPage = rxH(Q.map(([x, y]) => [x / iw * 100, y / ih * 100]), coins);
+    const R = S.real, lines = R && !R.demo ? rxLines(cv, R.ctl && R.ctl.signal, plein) : null; // lecture exacte, en fond
+    return { Q, iw, ih, a, cv, plein, bands: textBands(cv, plein), toPage, lines };
   })();
 }
 /* Place la feuille (et la photo d'origine) dans la scène ; renvoie les coins de la feuille à l'écran */
@@ -332,6 +341,7 @@ function rxCourt([a, b]) {
   if (b.length > 80) { const m = b.slice(0, 81).match(/^(.{6,}\S)\s*[,;:،؛]\s/); b = m ? m[1] : ''; }
   return [a, b.replace(/[\s.,;:]+$/, ''), false];
 }
+const fondNoir = (cv, b) => { try { const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d'), k = (v, n) => Math.max(0, v / 100 * n); g.drawImage(cv, k(b.l, cv.width), k(b.t, cv.height), Math.max(4, k(b.w, cv.width)), Math.max(4, k(b.h, cv.height)), 0, 0, 8, 8); const p = g.getImageData(0, 0, 8, 8).data; let s = 0; for (let i = 0; i < 256; i += 4) s += p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11; return s / 64 < 115; } catch (e) { return false; } };
 /* La ligne exacte à surligner (en % de la page redressée).
    Zone avec cadre (exemple, mesurée) : on la resserre sur l'encre réellement présente.
    Zone approximative (vraie IA, un point x,y) : on s'accroche à la ligne de texte détectée la plus proche, puis au bloc de cette ligne le plus proche de x. */
@@ -411,7 +421,7 @@ async function rxFind(sc, R, go2) {
   };
   const hl = it => { // le surligneur, posé pile sur la ligne
     if (!it.box) return; const b = it.box, el = document.createElement('i'), py = it.z && it.z.pb && b.h > 2.4 ? 0 : b.h * .28, px2 = .6;
-    el.className = 'rx-hl ' + it.c; el.style.cssText = `left:${(b.l - px2).toFixed(2)}%;top:${(b.t - py).toFixed(2)}%;width:${(b.w + px2 * 2).toFixed(2)}%;height:${(b.h + py * 2).toFixed(2)}%`;
+    el.className = `rx-hl ${it.c}${P[it.pg] && P[it.pg].plein && fondNoir(P[it.pg].cv, b) ? ' nuit' : ''}`; el.style.cssText = `left:${(b.l - px2).toFixed(2)}%;top:${(b.t - py).toFixed(2)}%;width:${(b.w + px2 * 2).toFixed(2)}%;height:${(b.h + py * 2).toFixed(2)}%`;
     sc.querySelector(`.rx-pg[data-pg="${it.pg}"] .rx-marks`).appendChild(el); it.el = el;
   };
   const bubble = (it, pos) => { // l'étiquette : sous la ligne (ou au-dessus s'il n'y a pas la place), jamais dessus

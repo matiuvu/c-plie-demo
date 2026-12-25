@@ -129,6 +129,8 @@ html.dark .rx-screen{background:radial-gradient(120% 55% at 50% -5%,#1D1150 0%,#
 .rx-hl.y{background:rgba(255,210,36,.66);box-shadow:0 0 0 1.5px #F5B400,0 0 16px 2px rgba(255,200,40,.7)}
 .rx-hl.b{background:rgba(70,150,255,.36);box-shadow:0 0 0 1.5px #2F80ED,0 0 16px 2px rgba(47,128,237,.6)}
 .rx-hl.g{background:rgba(30,200,140,.38);box-shadow:0 0 0 1.5px #10B981,0 0 16px 2px rgba(16,185,129,.6)}
+/* capture en mode sombre : le surligneur éclaire */
+.rx-hl.nuit{mix-blend-mode:screen}
 .rx-bub{position:absolute;z-index:6;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(300px,calc(100% - 20px));padding:9px 15px 10px 9px;border-radius:15px;background:#150F33;color:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.11),0 18px 36px -14px rgba(0,0,0,.9);opacity:0;transform:translateY(8px) scale(.96);transform-origin:var(--ax) 0;transition:opacity .22s cubic-bezier(.23,1,.32,1),transform .45s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
 .rx-bub.up{transform:translateY(-8px) scale(.96);transform-origin:var(--ax) 100%}
 .rx-bub.in{opacity:1;transform:none}
