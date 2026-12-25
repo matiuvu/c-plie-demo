@@ -109,9 +109,11 @@ const latePara = d => { // une date du courrier est passée : l'IA le dit, sinon
   return p.map(x => `${String(x.quoi || 'La date').replace(/^./, c => c.toUpperCase())} : ${fd(x.date)}`).join(' · ') + '. Ce qui est proposé doit partir d\'aujourd\'hui : la solution en tient compte.';
 };
 /* La glissière « déverrouille ta solution » (demande du fondateur, 25 déc. 2026) : le geste d'un téléphone qu'on déverrouille.
-   Un simple toucher suffit, même sans aller au bout : elle finit seule, puis l'offre s'ouvre (05-gestes.js). C'est l'offre, pas le paiement : rien n'est débité sans un autre bouton. */
-const deverrou = R => { const dm = freeDemo(R), [, b, s] = (dm ? gui('ctaDemo') : gui('cta')).match(/^(.*?)( clé en main)?$/), p = dm ? gui('demoFree') : (s || '').trim();
-  return `<button class="ds-go gl" data-act="regler" dir="ltr"><span class="gl-r" aria-hidden="true"><i></i></span><span class="gl-t" dir="auto">${b}</span><i class="gl-f" aria-hidden="true">${[0, 1, 2].map(() => I('chevron-right', 16, 'currentColor', 2.6)).join('')}</i><i class="gl-k" aria-hidden="true"><span class="gl-0">${I('arrow-right', 21, 'currentColor', 2.5)}</span><span class="gl-1">${I('lock-open', 20, 'currentColor', 2.4)}</span></i></button><p class="gl-p">${p ? `<b>${p.replace(/^./, c => c.toUpperCase())}</b>` : ''}${dm ? '' : `<span>${gui('priceU')}</span>`}</p>`; };
+   Un simple toucher suffit, même sans aller au bout : elle finit seule, puis l'offre s'ouvre (05-gestes.js). C'est l'offre, pas le paiement : rien n'est débité sans un autre bouton.
+   Une pièce de métal : une rainure anodisée, un bouton d'aluminium tourné (brand/objets/disque.py), un logement gravé au bout. */
+const deverrou = R => { const dm = freeDemo(R), [, b, s] = (dm ? gui('ctaDemo') : gui('cta')).match(/^(.*?)( clé en main)?$/), prix = (gui('priceU').match(/€\s?[\d.,]+|[\d.,]+\s?€/) || [''])[0].trim();
+  const p = dm ? gui('demoFree') : [(s || '').trim().replace(/^./, c => c.toUpperCase()), prix].filter(Boolean).join(' · ');
+  return `<button class="ds-go gl" data-act="regler" dir="ltr"><span class="gl-s" aria-hidden="true">${reflet}<i class="gl-q">${I('chevron-right', 19, 'currentColor', 2.05)}</i><i class="gl-e"></i><i class="gl-l"></i></span><span class="gl-t" dir="auto"><b>${b}</b><small>${p}</small></span><i class="gl-o" aria-hidden="true"></i><i class="gl-k" aria-hidden="true"><img src="assets/o/disque.webp?v=__OBJV__" alt="" width="44" height="44" draggable="false"><span class="gl-0">${I('chevrons-right', 26, 'currentColor', 2.05)}</span><span class="gl-1">${I('lock-open', 21, 'currentColor', 2.05)}</span></i></button>`; };
 V.reel = () => {
   const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [], dir = L[3] ? 'rtl' : 'ltr';
   const org = String(d.organisme || '?'), urg = { haute: 'e-r', moyenne: 'e-a', basse: 'e-m' }[d.urgence], arn = estArn(R), X = arn && rui('arn'), late = arn ? '' : latePara(d);

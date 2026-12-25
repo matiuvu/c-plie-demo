@@ -24,6 +24,8 @@ Deux ateliers, aucun logo officiel, que des courriers **fictifs** :
 5. Le regarder **à côté des autres**, en clair et en sombre, agrandi trois fois.
 6. Dans l'appli : `ob('voiture', 64)`. Au-delà de 104 px, l'appli prend la grande image (`assets/o/g/`).
 
+**Le bouton de la glissière** (`assets/o/disque.webp`) ne vient pas de Canva : c'est un disque d'aluminium tourné calculé par `disque.py`.
+
 **Retouches faites à la main** : le logo C-Plié posé sur la carte de membre (`premium`), une tache orange enlevée du passeport (`identite`).
 **Droits** : d'après ses conditions, Canva laisse à la personne ce qu'elle crée avec son IA ([conditions](https://www.canva.com/policies/ai-product-terms/)). À relire avant de vendre.
 

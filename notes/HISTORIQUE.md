@@ -495,3 +495,10 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Sur un vrai SMS, il a dit : l'image qui monte et descend « sans rien » fait bizarre (il veut une ligne qui scanne), l'analyse est beaucoup trop longue, la glissière est « beaucoup trop simple » et trop grosse.
 - Fait : ligne de scan sur une image fixe, premières trouvailles surlignées pendant que l'IA réfléchit, glissière fine (nuit, rond clair, remplissage violet puis menthe).
 - Mesuré côté moteur : 11 à 22 s par analyse, surtout de la réflexion avant d'écrire. Le site seul ne raccourcit pas le total, il rend l'attente utile. Le nouveau moteur (consigne courte pour les petits messages, recopie au fil de l'eau) attend son accord ; gain à mesurer avec de vrais appels.
+
+## 25 déc. 2026 : la glissière, version métal
+
+- En sombre, le violet nuit « ressemble trop à la page, pas attirant » : il veut une autre couleur. En clair, il garde le violet nuit.
+- Refusé (jamais mis en ligne) : le bouton en forme de clé avec un cadenas 3D jaune et des dégradés brillants (« dégueulasse », « un truc qui fait enfant et fait par l'IA »), puis trois versions plates et sobres (« les finitions sont trop simples, pas de travail approfondi, les couleurs pareil, regarde les vrais développeurs »).
+- Proposé ensuite : une vraie pièce de métal. Rainure anodisée, liseré clair, bouton en aluminium tourné qui tourne quand on glisse, logement gravé au bout, reflet qui traverse, prix dans le bouton. Sombre : bleu et violet (mon conseil), émeraude ou platine. Page d'essai privée : https://claude.ai/artifact/FSdJt5xzb2pfVeR4V1nzbG
+- Leçon : ne pas lui montrer d'essais bruts, il les juge comme finis. Travailler la matière et la lumière de près avant.
