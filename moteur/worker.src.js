@@ -292,7 +292,7 @@ async function lignes(req, env, out, ctx) {
   let b; try { b = await req.json(); } catch (e) { return out({ code: 'bad_request' }, 400); }
   const P = b && Array.isArray(b.images) ? b.images.slice(0, 4) : [];
   if (!P.length || P.some(p => typeof p !== 'string' || p.length > 3e6)) return out({ code: 'image_rejected' }, 400);
-  if (!(await membre(env, b.t))) return out({ code: 'compte' }, 401);
+  try { if (!(await membre(env, b.t))) return out({ code: 'compte' }, 401); } catch (e) { return out({ code: 'api', detail: 'gate' }, 503); }
   const gt = await gate(env, { a: 'gate', l: 1, ip: ipKey(req.headers.get('CF-Connecting-IP') || '?'), max: 400 }); if (gt.code) return out({ code: gt.code }, 429);
   const T = await Promise.all(P.map(async data => {
     try {
@@ -345,7 +345,7 @@ export default {
       if (!pages.length || pages.some(p => !/^image\/(jpeg|png|webp|gif)$/.test(p.type) || typeof p.data !== 'string')) return out({ code: 'image_rejected' }, 400);
       const imgs = pages.map(p => ({ type: 'image', source: { type: 'base64', media_type: p.type, data: p.data } })), fast = body.stream && body.v === 2;
       const aff = Array.isArray(body.aff) ? body.aff.slice(0, 12).filter(x => x && typeof x === 'object') : [];
-      content = [...imgs, { type: 'text', text: fast ? fastPrompt(lang, pages.length, aff) : realPrompt(lang, pages.length) }];
+      content = [...imgs, { type: 'text', text: fast ? fastPrompt(lang, pages.length, aff, body.src) : realPrompt(lang, pages.length, body.src) }]; // src : photo, capture, pdf ou texte (liste fermée, voir SRC)
       if (fast) readC = [...imgs, { type: 'text', text: readPrompt(lang, pages.length) }];
     }
 

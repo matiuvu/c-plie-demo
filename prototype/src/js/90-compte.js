@@ -60,15 +60,15 @@ const sansCompte = () => !!GID && !ME;
 function avecCompte(f, v) { if (!sansCompte()) return f(); AU = { f, v }; cnt('porte'); scanGarde(); return void authOpen(); }
 /* Pendant la connexion, le téléphone peut fermer l'onglet pour gagner de la mémoire : les photos sont rangées à côté, et reviennent si la page se recharge */
 const scanVide = () => { if (!ls.get('cplie-att')) return; ls.set('cplie-att', null); return payDB('readwrite', st => st.delete('scan')); };
-function scanGarde() { if (S.screen !== 'scan' || !S.pages.length) return; ls.set('cplie-att', '1'); payDB('readwrite', st => st.put({ t: Date.now(), p: S.pages.map(p => ({ b: p.blob, plein: !!p.quad })) }, 'scan')); }
+function scanGarde() { if (S.screen !== 'scan' || !S.pages.length) return; ls.set('cplie-att', '1'); payDB('readwrite', st => st.put({ t: Date.now(), p: S.pages.map(p => ({ b: p.blob, plein: !!p.quad, src: p.blob.src })) }, 'scan')); }
 async function scanRend() {
   if (!ls.get('cplie-att')) return; const v = await payDB('readonly', st => st.get('scan')), n = (performance.getEntriesByType('navigation')[0] || {}).type; scanVide();
   if (!v || Date.now() - v.t > 3600e3 || (n === 'navigate' && !document.wasDiscarded) || S.screen !== 'accueil' || S.stack.length) return;
-  S.pages = v.p.map(({ b, plein }) => { if (plein) b.plein = 1; return pageDe(b); }); S.stack = ['accueil']; S.screen = 'scan'; render(null); toast(S.pages.length > 1 ? 'Tes photos sont là' : 'Ta photo est là');
+  S.pages = v.p.map(({ b, plein, src }) => { if (plein) b.plein = 1; b.src = src; return pageDe(b); }); S.stack = ['accueil']; S.screen = 'scan'; render(null); toast(S.pages.length > 1 ? 'Tes photos sont là' : 'Ta photo est là');
 }
 const auVue = v => `<div class="au-ph" aria-hidden="true">${v.slice(0, 3).reverse().map(u => `<span class="au-f">${u ? `<img src="${u}" alt="">` : '<u></u><u></u><u></u><u></u><u></u>'}<i></i></span>`).join('')}${ob('loupe', 104)}</div>`;
 const authSheet = () => { const n = AU && S.screen === 'lot' ? AU.v.length : 1; return `<div class="au">${AU ? auVue(AU.v) : brandIcon(76)}
-    <h3>${!AU ? 'Retrouve C-Plié partout' : n > 1 ? `Tes ${n} courriers sont prêts` : 'Ton courrier est prêt'}</h3><p>${!AU ? 'Ton Premium te suit sur tous tes téléphones.' : `Crée ton compte gratuit, je ${n > 1 ? 'les' : 'le'} lis juste après.`}</p>
+    <h3>${!AU ? 'Retrouve C-Plié partout' : n > 1 ? `Tes ${n} courriers sont prêts` : estCap({ pages: S.pages }) ? 'Ton message est prêt' : 'Ton courrier est prêt'}</h3><p>${!AU ? 'Ton Premium te suit sur tous tes téléphones.' : `Crée ton compte gratuit, je ${n > 1 ? 'les' : 'le'} lis juste après.`}</p>
     <div class="au-g" aria-live="polite"><span class="au-ld"><span class="spin"></span></span></div>
     <p class="small">Sans mot de passe. Je garde ton prénom et ton e-mail, jamais tes courriers. En continuant, tu acceptes les <a href="conditions" target="_blank" rel="noopener">conditions</a>. <a href="confidentialite" target="_blank" rel="noopener">Tes données, en clair</a></p></div>`; };
 async function authOpen() {

@@ -41,13 +41,17 @@ function listen(lang, onText, btn) {
 }
 /* Après le scanner : ce que la personne peut gagner (argent, sinon temps), pour donner envie de débloquer la solution */
 const RUI = { // petits textes de l'écran résultat (zone « resultat »)
-  fr: { title: 'Ton courrier', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'À traiter bientôt', basse: 'Pas urgent' }, lockT: 'Ta réponse est prête', lk: ['Lettre à ton nom', 'E-mail prêt à envoyer', 'Les étapes, dans l\'ordre'], rvK: 'Bonne nouvelle', rvT: 'J\'ai trouvé un raccourci', tap: 'Touche pour voir', langT: 'Dans quelle langue ?', langP: 'Je t\'explique ton courrier dans ta langue. La lettre à l\'administration reste en français.', find: 'Chercher une langue', none: 'Aucune langue trouvée', phone: 'Ton téléphone' },
-  en: { title: 'Your letter', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'Deal with it soon', basse: 'Not urgent' }, lockT: 'Your reply is ready', lk: ['Letter in your name', 'E-mail ready to send', 'The steps, in order'], rvK: 'Good news', rvT: 'I found a shortcut', tap: 'Tap to see' },
-  ar: { title: 'رسالتك', pages: 'صفحات', urg: { haute: 'عاجل', moyenne: 'يُعالج قريبًا', basse: 'غير عاجل' }, lockT: 'ردّك جاهز', lk: ['رسالة مملوءة باسمك', 'بريد إلكتروني جاهز للإرسال', 'الخطوات بالترتيب'], rvK: 'خبر سار', rvT: 'وجدت طريقًا أقصر', tap: 'المس للعرض' },
-  es: { title: 'Tu carta', pages: 'páginas', urg: { haute: 'Urgente', moyenne: 'A tratar pronto', basse: 'No urgente' }, lockT: 'Tu respuesta está lista', lk: ['Carta a tu nombre', 'E-mail listo para enviar', 'Los pasos, en orden'], rvK: 'Buenas noticias', rvT: 'Encontré un atajo', tap: 'Toca para ver' }
+  fr: { title: 'Ton courrier', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'À traiter bientôt', basse: 'Pas urgent' }, lockT: 'Ta réponse est prête', lk: ['Lettre à ton nom', 'E-mail prêt à envoyer', 'Les étapes, dans l\'ordre'], arn: ['Arnaque probable', 'Ne paie pas', 'À ne pas payer', 'Les pièges repérés', 'Les bons réflexes', 'Déjà payé, ou carte donnée ?', 'C\'est noté, c\'est plié', 'J\'ai déjà payé ou donné ma carte', 'Le danger', 'Appelle d\'abord ta banque', 'Maintenant, pour bloquer ta carte (« faire opposition »). Le numéro est dans ton appli bancaire.', 'C\'est fait, et après ?'], rvK: 'Bonne nouvelle', rvT: 'J\'ai trouvé un raccourci', tap: 'Touche pour voir', langT: 'Dans quelle langue ?', langP: 'Je t\'explique ton courrier dans ta langue. La lettre à l\'administration reste en français.', find: 'Chercher une langue', none: 'Aucune langue trouvée', phone: 'Ton téléphone' },
+  en: { title: 'Your letter', pages: 'pages', urg: { haute: 'Urgent', moyenne: 'Deal with it soon', basse: 'Not urgent' }, lockT: 'Your reply is ready', lk: ['Letter in your name', 'E-mail ready to send', 'The steps, in order'], arn: ['Probably a scam', 'Don\'t pay', 'Not to be paid', 'Traps found', 'What to do', 'Already paid or gave your card?', 'Got it', 'I already paid or gave my card', 'The danger', 'Call your bank first', 'Right now, to block your card (« faire opposition »). The number is in your bank app.', 'Done, what next?'], rvK: 'Good news', rvT: 'I found a shortcut', tap: 'Tap to see' },
+  ar: { title: 'رسالتك', pages: 'صفحات', urg: { haute: 'عاجل', moyenne: 'يُعالج قريبًا', basse: 'غير عاجل' }, lockT: 'ردّك جاهز', lk: ['رسالة مملوءة باسمك', 'بريد إلكتروني جاهز للإرسال', 'الخطوات بالترتيب'], arn: ['احتيال محتمل', 'لا تدفع', 'لا تدفعه', 'الفخاخ المكتشفة', 'ما يجب فعله', 'هل دفعت أو أعطيت بطاقتك؟', 'فهمت', 'دفعتُ أو أعطيتُ بطاقتي', 'الخطر', 'اتصل ببنكك أولًا', 'الآن، لإيقاف بطاقتك (« faire opposition »). الرقم موجود في تطبيق بنكك.', 'تمّ، وماذا بعد؟'], rvK: 'خبر سار', rvT: 'وجدت طريقًا أقصر', tap: 'المس للعرض' },
+  es: { title: 'Tu carta', pages: 'páginas', urg: { haute: 'Urgente', moyenne: 'A tratar pronto', basse: 'No urgente' }, lockT: 'Tu respuesta está lista', lk: ['Carta a tu nombre', 'E-mail listo para enviar', 'Los pasos, en orden'], arn: ['Probable estafa', 'No pagues', 'No lo pagues', 'Trampas detectadas', 'Qué hacer', '¿Ya has pagado o dado tu tarjeta?', 'Entendido', 'Ya he pagado o dado mi tarjeta', 'El peligro', 'Llama primero a tu banco', 'Ahora mismo, para bloquear tu tarjeta (« faire opposition »). El número está en la app de tu banco.', 'Hecho, ¿y ahora?'], rvK: 'Buenas noticias', rvT: 'Encontré un atajo', tap: 'Toca para ver' }
 };
-const rui = k => (RUI[S.real && S.real.lang] || RUI.fr)[k] ?? RUI.fr[k];
-const gainOf = d => { const G = d.gain && typeof d.gain === 'object' ? d.gain : {}; return { G, g: +G.euros > 0 ? Math.round(+G.euros * 100) / 100 : 0, t: +G.temps > 0 ? Math.min(+G.temps, 600) : 0 }; };
+const RUI_F = { __proto__: null, // les mêmes, quand c'est un e-mail ou un SMS (en français ; ailleurs, le texte général convient)
+  email: { title: 'Ton e-mail', lk: ['Ton e-mail de réponse', 'À qui l\'envoyer', 'Les étapes, dans l\'ordre'] },
+  sms: { title: 'Ton SMS', lockT: 'Ta solution est prête', lk: ['Quoi faire, dans l\'ordre', 'Où vérifier, où signaler', 'Ta réponse, s\'il faut écrire'] }
+};
+const rui = k => { const R = S.real, l = (R && R.lang) || 'fr'; return (l === 'fr' && RUI_F[formeOf(R)] || {})[k] ?? (RUI[l] || RUI.fr)[k] ?? RUI.fr[k]; };
+const gainOf = d => { const G = d.gain && typeof d.gain === 'object' ? d.gain : {}; return { G, g: +G.euros > 0 && !d.arnaque ? Math.round(+G.euros * 100) / 100 : 0, t: +G.temps > 0 && !d.arnaque ? Math.min(+G.temps, 600) : 0 }; }; // une arnaque n'est jamais comptée comme un gain
 const rlEur = (g, dec) => g.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 const gainTop = G => G.sur ? rui('rvK') : maj(gui('upTo')); // montant certain : pas de « jusqu'à »
 const gainMot = G => gui(G.sens === 'recupere' ? 'recupere' : G.sens === 'economise' ? 'economise' : 'evite');
@@ -64,6 +68,9 @@ function gainCard(d, R) {
 }
 /* Le « moment de révélation » : juste après le scanner, le gain plein écran, puis le rideau se lève (CSS seul ; toucher = passer) */
 function revealHTML(d, L) {
+  if (d.arnaque === true) { const X = rui('arn'); return `<label class="rv arn" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${L[0]}"><input type="checkbox" class="rv-x" aria-label="${rui('tap')}">
+    <span class="rv-in"><span class="rv-o">${ob('alerte', 176)}</span><span class="rv-k">${X[0]}</span><span class="rv-n"><b class="rv-t">${X[1]}</b></span>${d.gain && d.gain.phrase ? `<span class="rv-w" dir="auto">${esc(String(d.gain.phrase))}</span>` : ''}</span>
+    <span class="rv-burst" aria-hidden="true"><u></u><u></u><u></u></span><span class="rv-tap">${rui('tap')}</span></label>`; }
   const { G, g, t } = gainOf(d); if (!g && !t) return '';
   const dec = g % 1 ? 2 : 0, n = Math.floor(g), cents = dec ? ',' + rlEur(g, 2).split(',')[1] : '';
   const big = g ? (g < 10000 ? `<b class="rv-c ${n > 999 ? 'rv-m' : ''}" style="--to:${n}" aria-hidden="true"></b>${cents ? `<b>${cents}</b>` : ''}<span>€</span>` : `<b>${rlEur(g, dec)}</b><span>€</span>`) : `<b class="rv-t">${dur(t)}</b>`;
@@ -90,10 +97,10 @@ function radarReal(d) { // vraie amende radar : compteur + lieu sur Maps
 function lkObj(d) { // objet de la lettre (aperçu verrouillé) : uniquement ce que l'analyse a lu, rien d'inventé
   const r = (Array.isArray(d.references) ? d.references : []).find(x => x && x.valeur && /r[ée]f|dossier|n°|num[ée]ro|contrat|avis/i.test(String(x.nom || '')));
   if (r) return 'Dossier ' + String(r.valeur).slice(0, 28);
-  const t = String(d.type || '').trim(); return t ? 'Votre ' + t.charAt(0).toLowerCase() + t.slice(1, 40) : 'Votre courrier';
+  const t = String(d.type || '').trim(); return t ? 'Votre ' + t.charAt(0).toLowerCase() + t.slice(1, 40) : 'Votre ' + (FO[d.forme] || FO.courrier)[5];
 }
-/* La lettre, encore fermée : ce que l'analyse a lu, puis un cadenas */
-const lettreV = d => `<span class="vr-l" aria-hidden="true"><span class="vr-p" dir="ltr" lang="fr"><small>À l'attention de</small><b>${esc(orgCourt(d.organisme || ''))}</b><small>Objet :</small><b>${esc(lkObj(d))}</b><span>Madame, Monsieur,</span><i></i><i></i><i></i><i></i></span><span class="vr-c">${I('lock', 22, '#fff', 2.2)}</span></span>`;
+/* La réponse, encore fermée : ce que l'analyse a lu, puis un cadenas. Une lettre, un e-mail, ou les étapes pour un SMS */
+const lettreV = d => { const k = d.arnaque ? 'arn' : formeOf({ data: d }), [a, b, c] = { arn: ['À l\'attention de', 'Objet :', 'Madame, Monsieur,'], courrier: ['À l\'attention de', 'Objet :', 'Madame, Monsieur,'], email: ['À :', 'Objet :', 'Bonjour,'], sms: ['Ta solution pour', 'Reçu par SMS :', 'À faire, dans l\'ordre :'] }[k]; return `<span class="vr-l" aria-hidden="true"><span class="vr-p" dir="ltr" lang="fr"><small>${a}</small><b>${k === 'arn' ? 'Ta banque' : esc(orgCourt(d.organisme || ''))}</b><small>${b}</small><b>${esc(k === 'arn' ? 'Paiement frauduleux' : k === 'sms' ? net(d.titre || d.type, 34) : lkObj(d))}</b><span>${c}</span><i></i><i></i><i></i><i></i></span><span class="vr-c">${I('lock', 22, '#fff', 2.2)}</span></span>`; };
 const sansSi = t => String(t || '').replace(/^\s*si (?:tu|vous) ne fai(?:s|tes) rien\s*[,:]?\s*/i, '').replace(/^./, c => c.toUpperCase()); // le titre le dit déjà
 const latePara = d => { // une date du courrier est passée : l'IA le dit, sinon le code le calcule
   if (d.date_passee) return String(d.date_passee);
@@ -103,39 +110,40 @@ const latePara = d => { // une date du courrier est passée : l'IA le dit, sinon
 };
 V.reel = () => {
   const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [], dir = L[3] ? 'rtl' : 'ltr';
-  const org = String(d.organisme || '?'), urg = { haute: 'e-r', moyenne: 'e-a', basse: 'e-m' }[d.urgence], late = latePara(d);
+  const org = String(d.organisme || '?'), urg = { haute: 'e-r', moyenne: 'e-a', basse: 'e-m' }[d.urgence], arn = estArn(R), X = arn && rui('arn'), late = arn ? '' : latePara(d);
   const sens = d.sens === 'payer' ? ui(['fr', 'en', 'ar', 'es'].includes(L[0]) || !gainOf(d).g ? 5 : 7) : d.sens === 'recevoir' ? ui(6) : ui(7); // « tu dois payer » serait faux quand une partie n'est pas due
   const first = R.data && !R.seen; if (R.data) R.seen = true;
   const locked = !(R.dossier && R.dossier.sol), pg = (R.pages || []).length > 1 ? R.pages.length : 0, opts = A(d.options);
   const rv = first && d.courrier !== false ? revealHTML(d, L) : '';
   const langs = R.data && !(R.pages || []).length ? '' : `<button class="lang" data-act="langpick" aria-label="Changer de langue : ${esc(L[1])}"><span class="fl">${FLAG[L[0]]}</span>${I('chevron-down', 16, 'currentColor', 2.4)}</button>`;
-  const [dt, ...dn] = String(d.date_limite || '').split(/,\s+/), F = [d.montant && [sens, esc(sous(d.montant)), '', d.sens === 'recevoir' ? 'ok' : ''], d.date_limite && [ui(8), esc(jourC(dt).replace(/\s/g, '\u00a0')), maj(dn.join(', ')), urg === 'e-r' ? 'no' : '']].filter(Boolean);
+  const [dt, ...dn] = String(d.date_limite || '').split(/,\s+/), F = [d.montant && [arn ? X[2] : sens, esc(sous(d.montant)), '', d.sens === 'recevoir' && !arn ? 'ok' : ''], d.date_limite && !arn && [ui(8), esc(jourC(dt).replace(/\s/g, '\u00a0')), maj(dn.join(', ')), urg === 'e-r' ? 'no' : '']].filter(Boolean);
   const body = d.courrier === false ? `<p class="tx">${esc(String(d.en_clair || ''))}</p>` : `
     <div class="re-h"><div><small dir="auto">${esc(orgCourt(org))}</small><h1 dir="auto">${esc(nbsp(d.titre || ''))}</h1></div>${ob(catOf([org, d.type, d.titre].join(' '))[0], 92)}</div>
-    <p class="re-s">${urg ? `<em class="${urg}">${esc(rui('urg')[d.urgence])}</em>` : ''}${R.demo || pg ? `<span>${R.demo ? 'Exemple fictif' : `${pg} ${rui('pages')}`}</span>` : ''}${R.data ? sayBtnHTML('reel') : ''}</p>
+    <p class="re-s">${R.demo || !R.data ? '' : L[0] === 'fr' || !estLettre(R) ? formeTag(R) : pg ? `<span>${pg} ${rui('pages')}</span>` : ''}${urg && !arn ? `<em class="${urg}">${esc(rui('urg')[d.urgence])}</em>` : ''}${R.demo ? '<span>Exemple fictif</span>' : ''}${R.data ? sayBtnHTML('reel') : ''}</p>
     ${suiteCard(R)}
     ${late ? `<div class="al"><i>${I('triangle-alert', 22, 'currentColor', 2)}</i><div><b>Date déjà passée</b><p dir="auto">${esc(late)}</p></div></div>` : ''}
-    ${gainCard(d, R)}
+    ${arn ? arnCarte(d, X, R) : gainCard(d, R)}
     ${kvs(F)}
+    ${arn ? arnListe(d, X) : ''}
     <div class="bl"><div class="bl-h"><h2>${ui(0)}</h2></div><p class="tx" dir="auto">${esc(String(d.en_clair || ''))}</p></div>
-    ${d.risque ? `<div class="al r"><i>${I('triangle-alert', 22, 'currentColor', 2)}</i><div><b>${ui(1)}</b><p dir="auto">${esc(sansSi(d.risque))}</p></div></div>` : ''}
+    ${d.risque ? `<div class="al r"><i>${I('triangle-alert', 22, 'currentColor', 2)}</i><div><b>${arn ? X[8] : ui(1)}</b><p dir="auto">${esc(sansSi(d.risque))}</p></div></div>` : ''}
     ${radarReal(d)}
-    ${opts.length ? `<div class="bl"><div class="bl-h"><h2>${ui(2)}</h2></div><ol class="nu">${opts.map(o => `<li><div><b dir="auto">${esc(String(o.titre || ''))}</b>${o.quand ? `<small dir="auto">${esc(String(o.quand))}</small>` : ''}</div></li>`).join('')}</ol></div>` : ''}
-    ${R.data && locked ? `<button class="vr" data-act="regler" data-vu>
+    ${opts.length ? `<div class="bl"><div class="bl-h"><h2>${arn ? X[4] : ui(2)}</h2></div><ol class="nu">${opts.map(o => `<li><div><b dir="auto">${esc(String(o.titre || ''))}</b>${o.quand ? `<small dir="auto">${esc(String(o.quand))}</small>` : ''}</div></li>`).join('')}</ol></div>` : ''}
+    ${R.data && locked ? `<button class="vr" data-act="${arn ? 'arnpaye' : 'regler'}" data-vu>
       ${lettreV(d)}
-      <span class="vr-t"><b>${rui('lockT')}</b>${rui('lk').map(x => `<span>${I('check', 18, 'currentColor', 2.6)}${x}</span>`).join('')}</span></button>` : ''}
-    ${keepCard(R)}
-    ${A(d.a_verifier).length || A(d.references).length ? `<div class="bl dts">${A(d.a_verifier).length ? pli(ui(3), A(d.a_verifier).length, `<ul class="pu">${A(d.a_verifier).map(x => `<li dir="auto">${esc(String(x))}</li>`).join('')}</ul>`) : ''}
+      <span class="vr-t"><b>${arn ? X[5] : rui('lockT')}</b>${(arn && L[0] === 'fr' ? ARN_LK : rui('lk')).map(x => `<span>${I('check', 18, 'currentColor', 2.6)}${x}</span>`).join('')}</span></button>` : ''}
+    ${arn ? '' : keepCard(R)}
+    ${(A(d.a_verifier).length && !arn) || A(d.references).length ? `<div class="bl dts">${A(d.a_verifier).length && !arn ? pli(ui(3), A(d.a_verifier).length, `<ul class="pu">${A(d.a_verifier).map(x => `<li dir="auto">${esc(String(x))}</li>`).join('')}</ul>`) : ''}
       ${A(d.references).length ? pli(ui(4), A(d.references).length, `<div class="rf">${A(d.references).map(r => `<div><small dir="auto">${esc(String(r.nom || ''))}</small><b dir="ltr">${esc(String(r.valeur || ''))}</b></div>`).join('')}</div>`) : ''}</div>` : ''}
     ${d.confiance_note ? `<p class="note">${I('info', 20, 'currentColor', 1.8)}<span dir="auto">${esc(String(d.confiance_note))}</span></p>` : ''}
-    ${shareGainBtn(d)}`;
+    ${arn ? `<div class="lks mid"><button class="lk" data-act="arnshare">${I('share', 17, 'currentColor', 2.2)}Prévenir mes proches</button></div>` : shareGainBtn(d)}`;
   return `
 <section class="screen re rl-screen ${rv ? 'rl-rv' : ''}">
   ${hdr(esc(rui('title')), langs)}
   <div class="scroll pad"><div class="rl-body" dir="${dir}" lang="${L[0]}">${body}</div>
-    <p class="leg">Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ton courrier. C-Plié ne garde pas ta photo sur ses serveurs.</p>
+    <p class="leg">${arn ? 'Avis d\'une IA, pas une certitude. Un doute ? Vérifie sur le site officiel, ouvert à la main.' : `Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ${fo(R, 3)}.`} C-Plié ne garde pas ta photo sur ses serveurs.</p>
   </div>
-  <div class="dock" dir="${dir}">${d.courrier === false || !R.data ? btn('data-go="scan"', 'camera', ui(9)) : !locked ? btn('data-act="regler"', '', dui(8), 'ds-go') : `<button class="btn mt ds-go rl-cta" data-act="regler"><span><b>${freeDemo(R) ? gui('ctaDemo') : gui('cta')}</b><small>${freeDemo(R) ? gui('demoFree') : gui('priceU')}</small></span></button>`}</div>
+  <div class="dock" dir="${dir}">${d.courrier === false || !R.data ? btn('data-go="scan"', 'camera', ui(9)) : !locked ? btn('data-act="regler"', '', dui(8), 'ds-go') : arn ? `${(dosGet(R.dosId) || {}).st === 'done' ? btn('data-go="scan"', 'camera', ui(9)) : btn('data-act="dplie"', '', X[6], 'mt ds-go')}<button class="lk" data-act="arnpaye">${X[7]}</button>` : `<button class="btn mt ds-go rl-cta" data-act="regler"><span><b>${freeDemo(R) ? gui('ctaDemo') : gui('cta')}</b><small>${freeDemo(R) ? gui('demoFree') : gui('priceU')}</small></span></button>`}</div>
   ${rv}
 </section>`;
 };

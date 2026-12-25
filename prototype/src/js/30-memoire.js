@@ -27,10 +27,10 @@ function openAnswer(x) { // depuis la fiche : la réponse toute prête, en un to
   const r = repGet(x.id), live = S.real && S.real.dosId === x.id && S.real.data && !(S.real.dossier && S.real.dossier.rel);
   if (!live && r) { realFree(); S.real = { data: r.data, lang: r.lang || 'fr', demo: r.demo || undefined, dosId: x.id, dosH: x.h || '', pages: [], seen: true, paid: !!r.paid, pid: r.pid, solSaved: r.dossier && r.dossier.sol, dossier: r.dossier && (r.dossier.sol || r.dossier.cur) ? { ...r.dossier, err: null, busy: false } : null }; }
   else if (live && r && r.dossier && r.dossier.sol && !S.real.dossier) S.real.dossier = { ...r.dossier, err: null, busy: false };
-  else if (!live) return sheet(`${shOb('autre')}<h3>Tu as encore ce courrier ?</h3><p>Sa photo n'a pas été gardée. Avec elle, ta réponse sera plus précise.</p>${btn('data-act="close" data-go="scan"', 'camera', 'Oui, je le rescanne')}${btn('data-dosact="nodoc"', '', 'Non, je continue sans', 'ghost')}<p class="small">Sans le courrier, je te pose juste plus de questions.</p>`);
+  else if (!live) return sheet(`${shOb('autre')}<h3>Tu as encore ${fo(x, 2)} ?</h3><p>${estLettre(x) ? 'Sa photo' : 'Son image'} n'a pas été gardée. Avec elle, ta réponse sera plus précise.</p>${btn('data-act="close" data-go="scan"', 'camera', 'Oui, je le rescanne')}${btn('data-dosact="nodoc"', '', 'Non, je continue sans', 'ghost')}<p class="small">Sans ${fo(x, 4)}, je te pose juste plus de questions.</p>`);
   const R0 = S.real; if (!R0.pages.length && (x.doc || x.demo)) docPages(x).then(P => { if (S.real !== R0 || !P.length) return; R0.pages = P.map(p => ({ blob: p.blob, quad: p.quad || undefined, url: URL.createObjectURL(p.blob) })); if (S.screen === 'reel') rerender(); });
   const R = S.real; if (R.dossier && (R.dossier.sol || R.dossier.cur || R.dossier.busy)) return go('dossier', 1);
-  return S.premium || R.paid ? openDossier() : go('reel', 1);
+  return (S.premium || R.paid) && !estArn(R) ? openDossier() : go('reel', 1);
 }
 /* ---------- Relance : la réponse est partie, rien ne revient ----------
    x.wait = conseil de l'IA { j: jours d'attente, a: relancer | recours | rien, c: phrase } ; x.rel = { n: relances envoyées, at } ; x.relAt = date repoussée à la main.
@@ -51,11 +51,11 @@ function relSol(x, r) {
   const m0 = normMsg({ ...r.dossier.sol.message }), F = t => applyFill(m0, fillDate(t)), L = F(m0.corps).split('\n').map(l => l.trim()), day = dLong(x.sentAt);
   const i = L.map(l => /salutations|agréer|sentiments/i.test(l)).lastIndexOf(true), appel = (L.find(Boolean) || '').length < 80 && /,$/.test(L.find(Boolean) || '') ? L.find(Boolean) : 'Madame, Monsieur,';
   const sig = (i >= 0 && L.slice(i + 1).find(Boolean)) || F(blk(m0.expediteur)).split('\n')[0] || '[Ton prénom et nom]', refs = (x.refs || []).filter(Boolean).slice(0, 3).join(', ');
-  const copie = (r.envoi && r.envoi.t) || [m0.objet ? 'Objet : ' + m0.objet : '', F(m0.corps)].filter(Boolean).join('\n\n'), obj = String(m0.objet || x.titre || 'mon dossier').trim(), fort = !!m0.postale && m0.mode !== 'paper';
+  const copie = (r.envoi && r.envoi.t) || [m0.objet ? 'Objet : ' + m0.objet : '', F(m0.corps)].filter(Boolean).join('\n\n'), obj = String(m0.objet || x.titre || 'mon dossier').trim(), fort = !!m0.postale && m0.mode !== 'paper' && estLettre(x), mot = estLettre(x) ? 'courrier' : 'message';
   const corps = [appel, `Je vous ai écrit le ${day} au sujet suivant : « ${obj} ».${refs && !obj.includes(refs.split(', ')[0]) ? ` Références : ${refs}.` : ''}`, 'Sauf erreur de ma part, je n\'ai reçu aucune réponse à ce jour.',
-    'Je vous remercie de bien vouloir traiter ma demande et de me répondre par écrit dans un délai de 15 jours à compter de la réception de ce courrier. Si votre réponse est déjà partie, merci de m\'en envoyer une copie.', 'Vous trouverez ci-après la copie de mon premier courrier.',
-    `Je vous prie d'agréer, ${appel.replace(/,\s*$/, '')}, l'expression de mes salutations distinguées.`, sig, '_______________________________', `COPIE DE MON COURRIER DU ${day.toUpperCase()}`, copie].join('\n\n');
-  return { etape: 'solution', verdict: 'Ta relance est prête', pourquoi: `Ta lettre du ${day} est restée sans réponse. Celle-ci la rappelle, leur donne 15 jours, et contient déjà la copie de la première.`,
+    `Je vous remercie de bien vouloir traiter ma demande et de me répondre par écrit dans un délai de 15 jours à compter de la réception de ce ${mot}. Si votre réponse est déjà partie, merci de m'en envoyer une copie.`, `Vous trouverez ci-après la copie de mon premier ${mot}.`,
+    `Je vous prie d'agréer, ${appel.replace(/,\s*$/, '')}, l'expression de mes salutations distinguées.`, sig, '_______________________________', `COPIE DE MON ${mot.toUpperCase()} DU ${day.toUpperCase()}`, copie].join('\n\n');
+  return { etape: 'solution', verdict: 'Ta relance est prête', pourquoi: `${estLettre(x) ? 'Ta lettre' : 'Ton message'} du ${day} est resté${estLettre(x) ? 'e' : ''} sans réponse. Celle-ci la rappelle, leur donne 15 jours, et contient déjà la copie de la première.`,
     documents: (r.dossier.sol.documents || []).filter(Boolean).length ? [{ nom: 'Les mêmes pièces que la première fois', detail: 'Joins-les à nouveau : ils n\'auront plus d\'excuse', obligatoire: false }] : [],
     message: { destinataire: m0.destinataire, email: m0.email, adresse_postale: m0.postale, expediteur: m0.expediteur, ville: m0.ville, champs: m0.champs, fill: { ...(m0.fill || {}) }, objet: /^relance/i.test(obj) ? obj : 'Relance : ' + obj, corps, canal_conseille: fort ? 'recommande' : m0.conseil, canal_pourquoi: fort ? 'Ton message est resté sans réponse. Le recommandé te donne une preuve de sa réception. Il est payant à La Poste.' : m0.canal_pourquoi || null },
     apres: 'Toujours rien 15 jours après ? Reviens ici : l\'étape suivante t\'attendra.',
@@ -91,8 +91,8 @@ function relAgenda(x) {
 }
 function openNoDoc(x) { // le papier est perdu : on repart de ce que dit la fiche, l'IA demande le reste
   realFree(); S.real = { lang: x.lang || 'fr', dosId: x.id, dosH: x.h || '', pages: [], seen: true, dossier: null, data: {
-    organisme: x.org || '', type: x.type || '', titre: x.titre || '', montant: x.montant || null, date_limite: x.dl || (x.due ? dayFR(x.due) : null), urgence: x.urg || null, references: (x.refs || []).map(v => ({ nom: 'Référence', valeur: v })), a_verifier: x.pts || [], options: [],
-    en_clair: 'Le courrier d\'origine n\'est plus disponible. Seules les informations de cette fiche sont connues : il faut demander à la personne ce qui manque, sans rien supposer.' } };
+    organisme: x.org || '', type: x.type || '', titre: x.titre || '', montant: x.montant || null, date_limite: x.dl || (x.due ? dayFR(x.due) : null), urgence: x.urg || null, forme: x.forme, arnaque: !!x.arn, references: (x.refs || []).map(v => ({ nom: 'Référence', valeur: v })), a_verifier: x.pts || [], options: [],
+    en_clair: 'Le message d\'origine n\'est plus disponible. Seules les informations de cette fiche sont connues : il faut demander à la personne ce qui manque, sans rien supposer.' } };
   closeSheet(); return S.premium ? openDossier() : go('reel', 1);
 }
 let repT = 0; const repSoon = () => { if (S.screen !== 'dossier') return; clearTimeout(repT); const R = S.real; repT = setTimeout(() => repSave(R), 700); }; // lettre modifiée : gardée aussi
@@ -127,7 +127,7 @@ async function photoIn(root) { // remplit les <img data-ph="…"> de l'écran af
 async function docSheet(x) {
   const P = await docPages(x); if (!P.length) return toast('Photo introuvable sur ce téléphone', false);
   const U = P.map(p => URL.createObjectURL(p.blob));
-  sheet(`<h3>${x.demo ? 'Le courrier d\'exemple' : 'Ton courrier'}</h3><p>Touche la page pour zoomer.</p><div class="dv">${U.map((u, i) => `<button class="dv-p" data-dosact="zoom" aria-label="Zoomer sur la page ${i + 1}"><img src="${u}" alt="Page ${i + 1}"></button>`).join('')}</div>${x.demo ? '' : btn('data-dosact="docdel"', '', 'Effacer cette photo', 'ghost')}`);
+  sheet(`<h3>${x.demo ? 'Le courrier d\'exemple' : maj(fo(x, 3))}</h3><p>Touche la page pour zoomer.</p><div class="dv">${U.map((u, i) => `<button class="dv-p" data-dosact="zoom" aria-label="Zoomer sur la page ${i + 1}"><img src="${u}" alt="Page ${i + 1}"></button>`).join('')}</div>${x.demo ? '' : btn('data-dosact="docdel"', '', 'Effacer cette photo', 'ghost')}`);
 }
 function keepCard(R) { // proposé une seule fois, puis la réponse est retenue (modifiable dans Profil)
   if (!R || R.demo || !R.data || !(R.pages || []).length || !dosGet(R.dosId)) return '';
@@ -159,14 +159,14 @@ async function dosSave(R) { // crochet appelé par runReal (analyse prête) et n
     if (R.dossier && R.dossier.rel) return repSave(R); // relance : la fiche garde la réponse d'origine
     const d = R.data, s = R.dossier && R.dossier.sol, str = (v, n) => String(v == null ? '' : v).slice(0, n);
     if (R.demo) { R.demo = demoKind(R); R.dosId = 'ex-' + R.demo; R.dosH = ''; } else if (R.dosH === undefined) R.dosH = (await pagesKey(R.pages) || '').slice(0, 16); // empreinte : reconnaître le même courrier rescanné
-    const all = R.demo ? exAll() : dosAll(), u = !R.demo && d.suite && typeof d.suite === 'object' ? d.suite : null, tgt = u && all.find(x => x.id === String(u.id)), grp = tgt ? affOf(tgt) : [];
+    const all = R.demo ? exAll() : dosAll(), arn = d.arnaque === true, u = !R.demo && !arn && d.suite && typeof d.suite === 'object' ? d.suite : null, tgt = u && all.find(x => x.id === String(u.id)), grp = tgt ? affOf(tgt) : [];
     const again = u && u.etat === 'meme_courrier' && (grp.find(x => x.dc && x.dc === d.date_courrier) || (grp.length === 1 && grp[0])); // même courrier, repris en photo : on retrouve sa fiche
     const old = all.find(x => x.id === R.dosId) || (R.dosH && all.find(x => x.h === R.dosH)) || again;
     const { g } = gainOf(d), gs = s && +s.gain_euros > 0 ? Math.round(+s.gain_euros * 100) / 100 : 0;
     const x = Object.assign(old || { ...(R.demo ? { demo: R.demo } : {}), id: R.demo ? R.dosId : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: new Date().toISOString(), st: 'todo' }, {
       h: R.dosH, org: str(d.organisme, 80), type: str(d.type, 60), titre: str(d.titre, 140), montant: str(d.montant, 40), dl: str(d.date_limite, 90),
-      due: parseDue(d.date_limite) || parseDue(s && s.date_limite) || (old && old.due) || null,
-      gain: gs || g, sens: str((s && s.gain_sens) || (d.gain && d.gain.sens) || '', 12), urg: str(d.urgence, 10), lang: R.lang || 'fr'
+      due: arn ? null : parseDue(d.date_limite) || parseDue(s && s.date_limite) || (old && old.due) || null, arn: arn ? 1 : 0,
+      gain: gs || g, sens: str((s && s.gain_sens) || (d.gain && d.gain.sens) || '', 12), urg: str(d.urgence, 10), lang: R.lang || 'fr', ...(FO[d.forme] ? { forme: d.forme } : {})
     });
     if (R.demo) x.d0 = R.d0;
     const L = v => (Array.isArray(v) ? v : []).filter(Boolean);
@@ -175,7 +175,7 @@ async function dosSave(R) { // crochet appelé par runReal (analyse prête) et n
     if (L(d.a_verifier).length) x.pts = L(d.a_verifier).slice(0, 6).map(y => str(y, 260)); // ce que la suite de l'affaire doit savoir : points repérés et réponses déjà données
     if (R.dossier && L(R.dossier.qa).length) x.qa = R.dossier.qa.slice(0, 8).map(y => str(y.q, 160) + ' → ' + str(y.a, 160));
     if (!old && tgt && u.etat !== 'meme_courrier') { x.aff = tgt.aff || tgt.id; x.suite = { p: str(u.pourquoi, 200), n: str(u.nouveau, 300), e: str(u.etat, 14) }; } // suite d'une affaire : reconnue toute seule
-    if (s) { x.verdict = str(s.verdict, 160); if (x.st === 'todo') x.st = 'ready'; if (!x.plan || !old || s !== R.solSaved) { x.plan = L(s.etapes).slice(0, 5).map(y => ({ t: str(y.titre, 90), q: str(y.quand, 60), k: str(y.type, 12) })); R.solSaved = s; } }
+    if (s) { x.sl = s.message && s.message.corps ? 0 : 1; x.verdict = str(s.verdict, 160); if (x.st === 'todo') x.st = 'ready'; if (!x.plan || !old || s !== R.solSaved) { x.plan = L(s.etapes).slice(0, 5).map(y => ({ t: str(y.titre, 90), q: str(y.quand, 60), k: str(y.type, 12) })); R.solSaved = s; } }
     R.dosId = x.id;
     (R.demo ? exPut : dosPut)([x].concat(all.filter(y => y.id !== x.id)));
     if (old && (repGet(old.id) || {}).paid) { R.paid = true; R.pid = R.pid || repGet(old.id).pid; } // déjà payé : on ne repaie pas en rescannant
@@ -196,7 +196,7 @@ const dayFR = s => { const [y, m, d] = String(s || '').slice(0, 10).split('-').m
 const affList = () => dosHeads().sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 12).map(h => { const L = affOf(h); // résumé envoyé à l'IA pour qu'elle reconnaisse une suite
   return { id: affKey(h), org: h.org, type: h.type, titre: h.titre, montant: h.montant, refs: [...new Set(L.flatMap(x => x.refs || []))].join(', '), recu: affDay(h), etat: h.sentAt ? 'réponse envoyée le ' + h.sentAt.slice(0, 10) : { todo: 'pas encore traité', ready: 'réponse prête, pas envoyée', done: 'réglé' }[h.st] }; });
 const affHist = R => { const x = R && R.dosId && dosGet(R.dosId); if (!x) return []; // ce qui s'est déjà passé, pour que la solution en tienne compte
-  return affOf(x).filter(y => y.id !== x.id && affDay(y) <= affDay(x)).flatMap(y => [`${affDay(y)} : courrier de ${y.org}, ${y.type}. ${y.titre}.${y.montant ? ' Montant : ' + y.montant + '.' : ''}`, y.pts && y.pts.length ? `Points repérés alors : ${y.pts.join(' / ').slice(0, 800)}` : '', y.qa && y.qa.length ? `Réponses déjà données par la personne : ${y.qa.join(' / ').slice(0, 800)}` : '', y.verdict ? `Conseil donné alors : ${y.verdict}. ${y.sentAt ? 'La personne a envoyé sa réponse le ' + y.sentAt.slice(0, 10) + '.' : 'On ne sait pas si la réponse a été envoyée.'}` : '']).filter(Boolean).slice(-16); };
+  return affOf(x).filter(y => y.id !== x.id && affDay(y) <= affDay(x)).flatMap(y => [`${affDay(y)} : ${fo(y, 5)} de ${y.org}, ${y.type}. ${y.titre}.${y.montant ? ' Montant : ' + y.montant + '.' : ''}`, y.pts && y.pts.length ? `Points repérés alors : ${y.pts.join(' / ').slice(0, 800)}` : '', y.qa && y.qa.length ? `Réponses déjà données par la personne : ${y.qa.join(' / ').slice(0, 800)}` : '', y.verdict ? `Conseil donné alors : ${y.verdict}. ${y.sentAt ? 'La personne a envoyé sa réponse le ' + y.sentAt.slice(0, 10) + '.' : 'On ne sait pas si la réponse a été envoyée.'}` : '']).filter(Boolean).slice(-16); };
 const dosOpen = () => dosHeads().filter(x => x.st !== 'done');
 const dosRang = x => { if (affWait(x)) { const i = relInfo(x); return i.a !== 'rien' && i.left <= 0 ? 1 : 4; } if (x.st === 'done') return 5; const n = dosLeft(x); return n == null || n < -30 ? 3 : n <= 7 ? 0 : 2; }; // ce qui presse, relance prête, autres dates, sans date, on attend, plié
 const dosSort = a => a.map(x => [dosRang(x), x]).sort(([a, p], [b, q]) => a - b || (a === 0 || a === 2 ? p.due.localeCompare(q.due) : 0) || (q.at || '').localeCompare(p.at || '')).map(p => p[1]);
@@ -212,10 +212,11 @@ const ORG_N = [[/allocations? familiales|\bcaf\b/i, 'CAF'], [/traitement automat
 const orgCourt = (o, max = 30) => { const k = ORG_N.find(n => n[0].test(o)), sg = String(o || '').length > 30 && /\(([A-Z][A-Z.&-]{1,8})\)/.exec(o); if (k || sg) return k ? k[1] : sg[1]; let t = String(o || '').replace(/\s*\([^)]*\)?\s*/g, ' ').split(/\s*[,·–—]\s*/)[0].trim(); if (t.length > 26) t = t.replace(/^(?:le|la|les|l')\s*/i, ''); if (t.length > 26) { const i = t.slice(10).search(/\s(?:d[eu]s?|du|d')[\s']?/i); if (i >= 0) t = t.slice(0, i + 10); } t = net(t, max); return t[0].toUpperCase() + t.slice(1); };
 function etatOf(x) { // [couleur, phrase courte]
   if (affWait(x)) { const i = relInfo(x); return i.a === 'rien' ? ['g', 'Rien à faire'] : i.left <= 0 ? ['a', i.a === 'recours' ? 'La suite est à préparer' : 'Relance prête'] : ['g', `${i.n ? 'Relance partie' : 'Envoyée'} le ${fmtS(i.from)}`]; }
-  if (x.st === 'done') return ['m', 'C\'est plié'];
+  if (x.st === 'done') return ['m', x.arn ? 'Arnaque évitée' : 'C\'est plié'];
+  if (x.arn && x.st === 'todo') return ['r', 'Arnaque : ne paie pas'];
   const n = dosLeft(x), d = dosDate(x), c = n == null ? 'g' : n <= 7 ? 'r' : n <= 30 ? 'a' : 'g';
   const q = n == null ? '' : n < 0 ? 'Date dépassée' : n === 0 ? 'À faire aujourd\'hui' : n === 1 ? 'À faire demain' : n <= 7 ? `Plus que ${n} jours` : `Avant le ${fmtS(d)}`;
-  return x.st === 'ready' ? (c === 'r' ? [c, q] : ['v', 'Prêt à envoyer']) : [c, q || 'À regarder'];
+  return x.st === 'ready' ? (c === 'r' ? [c, q] : ['v', x.sl ? 'Solution prête' : 'Prêt à envoyer']) : [c, q || 'À regarder'];
 }
 const E_C = { v: 'e-v', a: 'e-a', r: 'e-r', m: 'e-m', g: 'e-g' }; // violet prêt, orange bientôt, rouge urgent, vert plié, gris rien ne presse
 const catX = x => catOf([x.org, x.type, x.titre].join(' '))[0];

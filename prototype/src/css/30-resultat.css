@@ -7,6 +7,12 @@
 .re-s>em,.re-s>span{white-space:nowrap}
 @media (max-width:374px){.re-s .say{width:44px;height:44px;margin-block:-3px;padding:0;justify-content:center;border-radius:50%}.re-s .say>span{display:none}}
 .re-s em+span::before{content:'·';margin-right:10px}
+/* courrier, e-mail ou SMS : ce que l'appli a compris (52-forme.js). Un toucher pour corriger */
+.fo{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 11px;border-radius:16px;background:var(--card);color:var(--ink);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+.fo svg{color:var(--vt)}.fo svg+svg{margin:1px -3px 0 -2px;color:var(--ink3)}
+button.fo{transition:background-color .15s,transform .2s var(--eo)}
+button.fo::before{content:'';position:absolute;inset:-7px 0}
+button.fo:active{background:var(--fill2);transform:scale(.96)}
 .say{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:19px;background:var(--card);font-size:14.5px;font-weight:600;transition:background-color .15s,transform .2s var(--eo)}
 .say:active{background:var(--fill2);transform:scale(.96)}
 .re-s .say{margin-inline-start:auto;color:var(--ink)}
@@ -101,5 +107,14 @@
 .rv-burst i{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#FFF3C4,#FFC93E 52%,#D98A12);opacity:0;animation:rvBurst 1.35s cubic-bezier(.16,.9,.35,1) calc(1.85s + var(--t)) both}
 .rv-burst i:nth-of-type(3n){width:7px;height:7px;margin:-3.5px;background:#fff}.rv-burst i:nth-of-type(4n){width:9px;height:9px;margin:-4.5px;background:#5BFFC2}
 @keyframes rvBurst{0%{opacity:0;transform:rotate(var(--a)) translate3d(0,0,0) scale(.4)}2%{opacity:1}62%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translate3d(0,calc(-1*var(--d) - 90px),0) scale(.8) rotateY(540deg)}}
+/* arnaque probable : le même moment fort, en rouge. Les ondes, sans les pièces */
+.gn.arn{background:radial-gradient(90% 130% at 100% 0,rgba(255,140,164,.5),rgba(255,140,164,0) 62%),linear-gradient(172deg,#DE3A61 0%,#B31D45 52%,#8C1236 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.26)}
+.gn.arn .gn-n{font-size:34px;line-height:40px;letter-spacing:-.045em}.gn.arn .gn-n b{font-size:inherit;line-height:inherit}
+.gn.arn .gn-w{font-size:16px;color:rgba(255,255,255,.92)}
+.pu.pg{padding-bottom:0}.pu.pg li{padding-left:24px;color:var(--ink)}.pu.pg li::before{left:2px;top:7px;width:10px;height:10px;border-radius:3px;background:var(--bad);transform:rotate(45deg) scale(.8)}
+[dir=rtl] .pu.pg li{padding:0 24px 0 0}
+.rv.arn{background:radial-gradient(120% 52% at 50% 112%,#C2264F 0%,rgba(140,24,60,.55) 42%,rgba(70,12,40,0) 100%),radial-gradient(80% 40% at 50% -6%,rgba(180,36,80,.45),rgba(180,36,80,0)),#0D0612}
+.rv.arn::before{background:radial-gradient(closest-side,rgba(255,92,128,.42),rgba(255,92,128,.13) 46%,rgba(255,92,128,0))}
+.rv.arn .rv-k{color:#FFE1E8}.rv.arn .rv-n .rv-t{font-size:54px;line-height:66px;text-wrap:balance}.rv.arn .rv-n b{background-image:linear-gradient(180deg,#fff 22%,#FFD0DA 62%,#FF8FA8 98%)}.rv.arn .rv-burst u{border-color:#FF9DB3}
 @media (max-height:600px){.rv-n b{font-size:96px;line-height:102px}}
 @media (prefers-reduced-motion:reduce){.rv{display:none}}

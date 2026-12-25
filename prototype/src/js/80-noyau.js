@@ -173,8 +173,9 @@ app.addEventListener('click', e => {
     case 'regler': { // l'offre, sauf exemple, courrier déjà payé ou Premium
       const R = S.real;
       if (freeDemo(R)) { R.paid = true; return openDossier(); }
+      if (SH.classList.contains('open') && (S.premium || (R && (R.paid || R.dossier)))) closeSheet();
       if (R && R.data && R.data.courrier !== false && !R.dossier && !R.paid && !S.premium) {
-        if (R.pid = useCredit()) { R.paid = true; toast('Courrier payé : solution débloquée'); return openDossier(); }
+        if (R.pid = useCredit()) { R.paid = true; closeSheet(); toast(`${fo(R, 1)} payé : solution débloquée`); return openDossier(); }
         S.after = 'dossier'; return (sheet(paywall(), 'pw'), pwQuick());
       }
       return openDossier();
@@ -235,6 +236,10 @@ app.addEventListener('click', e => {
         ${o('button', 'data-go="lot"', 'layers', 'Plusieurs courriers', `Jusqu'à ${LOT_MAX} : un fichier = un courrier`)}
         ${o('button', 'data-act="mode" data-v="mail"', 'mail', 'Un e-mail ou un SMS', 'Voir comment faire')}</div>`);
     }
+    case 'arnpaye': { const X = rui('arn'), R = S.real; if (R && R.dossier) return openDossier(); return sheet(`${shOb('banque')}<h3 dir="auto">${X[9]}</h3><p dir="auto">${X[10]}</p>${btn('data-act="regler"', '', X[11])}`); } // le geste qui presse est dit avant l'offre, gratuitement
+    case 'arnshare': return S.real && S.real.data && shareText(arnTexte(S.real.data));
+    case 'forme': return formeSheet();
+    case 'formeok': return formeOk(ds.v);
     case 'share-gain': return shareGain(ds.v);
     case 'importdemo': closeSheet(); return startDemoReal();
     case 'paywall': S.after = 'stay'; return (sheet(paywall(), 'pw'), pwQuick());

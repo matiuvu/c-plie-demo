@@ -9,7 +9,7 @@ V.lecture = () => {
   </div>
   <div class="an-head" ${lg}>
     <div class="an-steps rx-eye">${[...gui('steps'), ''].map((t, i) => `<span class="as ${i ? '' : 'on'}" data-s="${i}"><em>${i < AN_STEPS.length ? `${i + 1}/${AN_STEPS.length}` : I('check', 11, 'currentColor', 3.2)}</em><span>${t}</span></span>`).join('')}</div>
-    <h1 class="an-status" aria-live="polite">${gui('frame')}</h1>
+    <h1 class="an-status" aria-live="polite">${motJuste(gui('frame'))}</h1>
   </div>
   <div class="rx-stage" dir="ltr">
     <div class="rx-amb"></div>
@@ -273,7 +273,7 @@ function lectureAnim() {
   // Progression : 0 → 30 % pendant la mise en place, puis s'approche doucement de 90 % en attendant l'IA (jamais figée, jamais pleine)
   const tick = () => { if (!alive() || X.found) return; const s = (performance.now() - X.t0) / 1000; X.bar(Math.min(30, s * 11.5) + 60 * (1 - Math.exp(-Math.max(0, s - 2.6) / 14))); timers.push(setTimeout(tick, 120)); };
   tick();
-  st.textContent = gui('frame'); fitSay(st);
+  st.textContent = motJuste(gui('frame')); fitSay(st);
   const red = matchMedia('(prefers-reduced-motion: reduce)').matches;
   (async () => {
     const p = await rxPage(sc, 0, alive); if (!alive()) return;
@@ -294,7 +294,7 @@ function lectureAnim() {
     const B = p.bands, mk = sc.querySelector('.rx-pg[data-pg="0"] .rx-marks');
     mk.innerHTML = B.map((b, k) => b.s.map(s => `<i class="rx-ln" data-k="${k}" style="top:${(b.t + b.h).toFixed(2)}%;left:${s.l.toFixed(2)}%;width:${s.w.toFixed(2)}%"></i>`).join('')).join('');
     const SWP = red ? 300 : 860; pe.classList.add('swp'); pe.style.setProperty('--swp', SWP + 'ms');
-    B.forEach((b, k) => timers.push(setTimeout(() => { if (!alive()) return; mk.querySelectorAll(`.rx-ln[data-k="${k}"]`).forEach(e => e.classList.add('rd')); X.lines++; if (!X.found && !X.liveT) rxSay(st, gui('lines')(X.lines)); }, (b.t + b.h / 2) / 100 * SWP)));
+    B.forEach((b, k) => timers.push(setTimeout(() => { if (!alive()) return; mk.querySelectorAll(`.rx-ln[data-k="${k}"]`).forEach(e => e.classList.add('rd')); X.lines++; if (!X.found && !X.liveT) rxSay(st, motJuste(gui('lines')(X.lines))); }, (b.t + b.h / 2) / 100 * SWP)));
     await wait(SWP + 80); if (!alive()) return;
     X.step(1); X.intro = true; stg.classList.add('rd');
     for (let i = 1; i < (S.real.pages || []).length; i++) rxPage(sc, i, alive); // autres pages : préparées en fond

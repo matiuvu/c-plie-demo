@@ -5,7 +5,7 @@ async function engineJSON(lang, pages, signal, onPart, aff) { // avec onPart, le
   const images = await Promise.all(pages.map(async p => ({ type: p.blob.type || 'image/jpeg', data: await b64(p.blob) })));
   const call = async live => {
     let r;
-    try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, images, t: ls.get('cplie-ses'), ...(live ? { stream: 1, v: 2, aff: aff || [] } : {}) }), signal }); }
+    try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, images, t: ls.get('cplie-ses'), src: srcDe(pages), ...(live ? { stream: 1, v: 2, aff: aff || [] } : {}) }), signal }); }
     catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; }
     if (live && r.ok && r.body && /text\/plain/.test(r.headers.get('Content-Type') || '')) {
       const rd = r.body.getReader(), dec = new TextDecoder(); let t = '', last = 0;
@@ -63,9 +63,10 @@ const estCapture = (f, w, h) => h / w > 2.5 || (h / w > 1.5 && (/screen|capture|
 async function feuilles(file, room = PG_MAX()) {
   try {
     const bm = await createImageBitmap(file), w = bm.width, h = bm.height;
-    if (estCapture(file, w, h)) return await tranches(bm, w, h, room);
+    const vient = (B, s) => { B.forEach(b => { b.src = s; }); return B; }; // par où c'est arrivé : un indice pour savoir si c'est un courrier, un e-mail ou un SMS (52-forme.js)
+    if (estCapture(file, w, h)) return vient(await tranches(bm, w, h, room), 'capture');
     const k = Math.min(1, 1600 / Math.max(w, h));
-    return [await enBlob(bm, 0, h, w, k, file)];
+    return vient([await enBlob(bm, 0, h, w, k, file)], /^texte-partage/.test(file.name || '') ? 'texte' : 'photo');
   } catch (e) { return [file]; }
 }
 const enBlob = (src, y, h, w, k, secours) => { // un morceau de l'image, de y à y + h

@@ -8,7 +8,12 @@ const PW = {
 };
 const pwCtx = () => S.after === 'dossier' && S.real && S.real.data ? 'real' : 'profil';
 const pwLang = () => { const c = pwCtx() === 'real' ? S.real.lang : 'fr'; return PW[c] ? c : 'fr'; };
-const pwT = k => PW[pwLang()][k] ?? PW.fr[k];
+const ARN_LK = ['Quoi dire à ta banque', 'Ta lettre, prête à envoyer', 'Où le signaler']; // ce que contient la solution quand la carte a déjà été donnée à un escroc
+const PW_F = { __proto__: null, // la même offre, quand c'est un e-mail ou un SMS (en français)
+  email: { u: 'Cet e-mail', payU: 'Débloquer cet e-mail · 1,99 €', incU: ['Ta réponse, prête à envoyer', 'Les étapes, dans l\'ordre', 'La relance, s\'ils ne répondent pas'] },
+  arn: { incU: ARN_LK }, // déjà payé ou carte donnée : c'est la banque qu'il faut prévenir
+  sms: { u: 'Ce SMS', payU: 'Débloquer ce SMS · 1,99 €', incU: ['Quoi faire, dans l\'ordre', 'Où vérifier, où signaler', 'Ta réponse, s\'il faut écrire'] } };
+const pwT = k => (pwCtx() === 'real' && pwLang() === 'fr' && { ...PW_F[formeOf(S.real)], ...(estArn(S.real) ? PW_F.arn : {}) } || {})[k] ?? PW[pwLang()][k] ?? PW.fr[k];
 /* ---------- Paiement Stripe (liens de paiement, MODE TEST : aucune vraie carte débitée) ----------
    Le paiement s'ouvre dans un nouvel onglet : l'onglet C-Plié garde le courrier analysé.
    Le serveur revérifie chaque paiement chez Stripe avant de préparer une solution (voir entitled dans moteur/worker.src.js) : modifier le téléphone ne sert à rien. */
@@ -88,7 +93,7 @@ async function walPrep() {
   } catch (e) { pqLog('wallet:' + (e && (e.message || e.code))); }
 }
 function walMake(how) {
-  const pr = Stripe(WAL.pk).paymentRequest({ country: 'FR', currency: 'eur', total: { label: how === 'm' ? 'C-Plié Premium · par mois' : 'C-Plié · solution de ce courrier', amount: how === 'm' ? 499 : 199 }, requestPayerEmail: true, disableWallets: ['link', 'browserCard'] });
+  const pr = Stripe(WAL.pk).paymentRequest({ country: 'FR', currency: 'eur', total: { label: how === 'm' ? 'C-Plié Premium · par mois' : `C-Plié · solution de ${fo(S.real, 2)}`, amount: how === 'm' ? 499 : 199 }, requestPayerEmail: true, disableWallets: ['link', 'browserCard'] });
   const w = WAL.pr[how] = { pr, ok: null };
   pr.on('paymentmethod', ev => walPaid(how, ev));
   pr.on('cancel', () => { if (WAL.pr[how] === w) { delete WAL.pr[how]; walMake(how); } });
@@ -142,7 +147,7 @@ async function payStart(how) {
     if (!card) return;
     const price = how === 'm' ? '4,99 €' : '1,99 €';
     card.classList.add('pay-sheet');
-    card.innerHTML = `<div class="pay-hd">${brandIcon(44)}<div><b>${how === 'm' ? 'C-Plié Premium' : 'Solution de ce courrier'}</b><small>${how === 'm' ? '4,99 € par mois, sans engagement' : '1,99 €, paiement unique'}</small></div><button class="ib plein" data-act="paycancel" aria-label="Fermer">${I('x', 20, 'currentColor', 2.2)}</button></div>
+    card.innerHTML = `<div class="pay-hd">${brandIcon(44)}<div><b>${how === 'm' ? 'C-Plié Premium' : `Solution de ${fo(S.real, 2)}`}</b><small>${how === 'm' ? '4,99 € par mois, sans engagement' : '1,99 €, paiement unique'}</small></div><button class="ib plein" data-act="paycancel" aria-label="Fermer">${I('x', 20, 'currentColor', 2.2)}</button></div>
       <div class="pay-co"><span class="spin" aria-hidden="true"></span><div class="pay-in">
         <div id="pay-ex" class="pay-ex"></div><p class="pay-or ou" hidden><span>ou par carte</span></p>
         <div id="pay-ce"></div><div id="pay-pe"></div>
@@ -254,7 +259,7 @@ function cvCelebrate(o, then) {
   el.className = 'cv-cel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', C.t); el.dir = langOf(lg)[3] ? 'rtl' : 'ltr';
   const face = `<i class="cl-l w1"></i><i class="cl-l"></i><i class="cl-l w2"></i>`;
   const rows = o.rowsHTML || [
-    o.g ? `<div class="cl-row"><span>${C.on}</span><b class="cl-g" dir="ltr">${pwEur(o.g)}<small>${o.gl || ''}</small></b></div>` : '',
+    o.g ? `<div class="cl-row"><span>${lg === 'fr' && S.real ? `Sur ${fo(S.real, 2)}` : C.on}</span><b class="cl-g" dir="ltr">${pwEur(o.g)}<small>${o.gl || ''}</small></b></div>` : '',
     o.prem ? `<div class="cl-row"><span>${C.offer}</span><b class="cl-p">${I('crown', 14, 'currentColor', 2.2)}${C.premOn}</b></div>` : '',
     o.pay ? `<div class="cl-row"><span>${C.pay}</span><b>${I('check', 14, 'currentColor', 2.8)}${o.pay}</b></div>` : ''
   ].join('');

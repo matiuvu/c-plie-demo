@@ -5,7 +5,7 @@ const DUI = { // petits textes fixes de cet écran, traduits ; le reste vient de
   ar: ['حلّ هذه الرسالة', 'لا أعرف', 'إجابة أخرى', 'نصيحتي لك', 'للدفع الآن', 'آخر أجل', 'خطتك', 'الوثائق المرفقة', 'رسالتك جاهزة', 'بعد ذلك', 'انتبه', 'نسخ', 'بريد', 'مشاركة', 'عرض الترجمة', 'عرض الرسالة بالفرنسية', 'سؤال', 'تغيير إجابتي', 'أفكر في وضعك…', 'إجاباتك', 'الملف جاهز', 'إلى', 'الموضوع', 'مُستحسن', 'أو'],
   es: ['Resolver esta carta', 'No lo sé', 'Otra respuesta', 'Lo que te aconsejo', 'A pagar ahora', 'Fecha límite', 'Tu plan', 'Documentos a adjuntar', 'Tu carta está lista', 'Después', 'Cuidado', 'Copiar', 'E-mail', 'Compartir', 'Ver la traducción', 'Ver la carta en francés', 'Pregunta', 'Cambiar mi respuesta', 'Pienso en tu situación…', 'Tus respuestas', 'Expediente listo', 'Para', 'Asunto', 'Aconsejado', 'o']
 };
-const dui = i => (DUI[S.real && S.real.lang] || DUI.fr)[i];
+const dui = i => { const R = S.real, l = (R && R.lang) || 'fr'; return l === 'fr' && autre(R) && (i === 0 ? `Régler ${fo(R, 2)}` : i === 8 && (estArn(R) ? R.dossier && R.dossier.sol && !R.dossier.sol.message ? 'Ta solution est prête' : 'Ta lettre à la banque' : 'Ta réponse est prête')) || (DUI[l] || DUI.fr)[i]; };
 const THINK = ['Je relis ton courrier avec tes réponses…', 'Je vérifie les délais et les montants…', 'Je cherche l\'option qui te protège le mieux…', 'Je rédige ta lettre…', 'Je relis tout une dernière fois…'];
 const DUK = { // autres textes fixes de cet écran (mensualités, réflexion, lettre, panneaux), traduits
   fr: { perMonth: 'par mois', months: 'mois', last: 'dernière :', total: 'total :', pick: 'Je choisis ce rythme', nb: 'Nombre de mensualités', oops: 'Oups', retry: 'Réessayer', online: 'Message en ligne', byMail: 'Par e-mail', reco: 'Par la Poste', noPost: 'Adresse postale non indiquée : regarde sur le courrier ou leur site', inbox: 'Dans la messagerie de ton espace en ligne : copie ce message', noMail: 'Pas d\'adresse e-mail sur le courrier : ton e-mail s\'ouvre déjà rempli, il te reste à ajouter l\'adresse (prends-la sur leur site officiel)', copyObj: 'Copier l\'objet', tapEdit: 'Touche le texte pour le modifier si besoin.', legal: 'Information générale et aide à la rédaction produites par une IA, pas un conseil juridique. Relis la lettre avant de l\'envoyer : c\'est toi qui décides.', ifHave: 'si tu l\'as', print: 'Imprimer', dlPdf: 'Télécharger ma lettre en PDF', copyMsg: 'Copier mon message', sendMail: 'Envoyer mon e-mail', holesT: n => `Il reste ${n} case${n > 1 ? 's' : ''} à remplir`, holesP: 'Sans elles, ta lettre partirait avec des [crochets].', holesGo: 'Je complète', holesAny: 'Continuer quand même', freeP: 'Écris ta réponse avec tes mots.', freePh: 'Ex. : j\'ai déjà payé le 3 mars, par virement', freeSend: 'Envoyer ma réponse', freeEmpty: 'Écris d\'abord ta réponse', think: THINK, asks: 'C-Plié te demande' },
@@ -13,7 +13,14 @@ const DUK = { // autres textes fixes de cet écran (mensualités, réflexion, le
   ar: { perMonth: 'في الشهر', months: 'أشهر', last: 'الأخيرة:', total: 'المجموع:', pick: 'أختار هذا الإيقاع', nb: 'عدد الأقساط الشهرية', oops: 'عذرًا', retry: 'أعد المحاولة', online: 'رسالة عبر الإنترنت', byMail: 'بريد إلكتروني', reco: 'بالبريد', noPost: 'العنوان البريدي غير مذكور: انظر في الرسالة أو على موقعهم', inbox: 'في صندوق رسائل حسابك على الإنترنت: انسخ هذه الرسالة', noMail: 'لا يوجد بريد إلكتروني في الرسالة: يُفتح بريدك جاهزًا، ويبقى أن تضيف العنوان (خذه من موقعهم الرسمي)', copyObj: 'نسخ الموضوع', tapEdit: 'المس النص لتعديله إذا لزم الأمر.', legal: 'معلومات عامة ومساعدة في الكتابة من إنتاج ذكاء اصطناعي، وليست استشارة قانونية. أعد قراءة الرسالة قبل إرسالها: القرار لك.', ifHave: 'إن كانت لديك', print: 'طباعة', dlPdf: 'تحميل رسالتي (PDF)', copyMsg: 'نسخ رسالتي', sendMail: 'إرسال بريدي', holesT: n => `خانات باقية للملء: ${n}`, holesP: 'بدونها ستُرسَل رسالتك وفيها [أقواس].', holesGo: 'أُكمل الخانات', holesAny: 'المتابعة على أي حال', freeP: 'اكتب إجابتك بكلماتك.', freePh: 'مثال: دفعت يوم 3 مارس بتحويل بنكي', freeSend: 'إرسال إجابتي', freeEmpty: 'اكتب إجابتك أولًا', think: ['أعيد قراءة رسالتك مع إجاباتك…', 'أتحقق من المواعيد والمبالغ…', 'أبحث عن الخيار الذي يحميك أكثر…', 'أكتب رسالتك…', 'أراجع كل شيء مرة أخيرة…'], asks: 'C-Plié يسألك' },
   es: { perMonth: 'al mes', months: 'meses', last: 'la última:', total: 'total:', pick: 'Elijo este ritmo', nb: 'Número de mensualidades', oops: 'Uy', retry: 'Reintentar', online: 'Mensaje en línea', byMail: 'Por e-mail', reco: 'Por correo', noPost: 'Dirección postal no indicada: mira en la carta o en su web', inbox: 'En la mensajería de tu espacio en línea: copia este mensaje', noMail: 'No hay e-mail en la carta: tu correo se abre ya escrito, solo falta añadir la dirección (búscala en su web oficial)', copyObj: 'Copiar el asunto', tapEdit: 'Toca el texto para cambiarlo si hace falta.', legal: 'Información general y ayuda para redactar generadas por una IA, no es asesoramiento jurídico. Relee la carta antes de enviarla: decides tú.', ifHave: 'si la tienes', print: 'Imprimir', dlPdf: 'Descargar mi carta (PDF)', copyMsg: 'Copiar mi mensaje', sendMail: 'Enviar mi e-mail', holesT: n => `Queda${n > 1 ? 'n' : ''} ${n} casilla${n > 1 ? 's' : ''} por rellenar`, holesP: 'Sin ellas, tu carta saldría con [corchetes].', holesGo: 'Las completo', holesAny: 'Seguir de todos modos', freeP: 'Escribe tu respuesta con tus palabras.', freePh: 'Ej.: ya pagué el 3 de marzo, por transferencia', freeSend: 'Enviar mi respuesta', freeEmpty: 'Escribe primero tu respuesta', think: ['Releo tu carta con tus respuestas…', 'Compruebo los plazos y los importes…', 'Busco la opción que mejor te protege…', 'Redacto tu carta…', 'Lo reviso todo una última vez…'], asks: 'C-Plié te pregunta' }
 };
-const duk = k => { const t = DUK[S.real && S.real.lang] || DUK.fr; return t[k] ?? DUK.fr[k]; };
+/* Les mêmes phrases quand ce n'est pas une lettre (en français) */
+const DUK_F = { __proto__: null,
+  think: R => THINK.map((x, i) => i === 0 ? `Je relis ${fo(R, 3)} avec tes réponses…` : i === 3 ? formeOf(R) === 'sms' || estArn(R) ? 'Je prépare tes étapes…' : 'Je rédige ta réponse…' : x),
+  noPost: () => 'Adresse postale non indiquée : regarde sur leur site officiel',
+  noMail: () => 'Je n\'ai pas leur adresse e-mail : prends-la sur leur site officiel. Ton e-mail s\'ouvre déjà rempli.',
+  legal: () => 'Information générale et aide à la rédaction produites par une IA, pas un conseil juridique. Relis ta réponse avant de l\'envoyer : c\'est toi qui décides.',
+  holesP: () => 'Sans elles, ta réponse partirait avec des [crochets].' };
+const duk = k => { const R = S.real, t = DUK[R && R.lang] || DUK.fr, f = t === DUK.fr && autre(R) && DUK_F[k]; return f ? f(R) : t[k] ?? DUK.fr[k]; };
 const okM = m => { if (!m || typeof m !== 'object') return null; const montant = parseFloat(String(m.montant).replace(/\s/g, '').replace(',', '.')), min = Math.max(2, Math.round(+m.min || 2)), max = Math.min(84, Math.round(+m.max || 0)); return montant > 0 && max >= min ? { montant, min, max, v: Math.min(max, Math.max(min, Math.round(+m.conseil || Math.min(6, max)))) } : null; };
 const okQ = q => { if (!q || typeof q !== 'object' || !q.question) return null; const m = okM(q.mensualites), choix = Array.isArray(q.choix) ? q.choix.slice(0, 5).map(String) : []; return choix.length || m ? { question: String(q.question), pourquoi: String(q.pourquoi || ''), choix, mens: m } : null; };
 const eur = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
@@ -59,7 +66,7 @@ async function nextStep() {
       R.dossier = null; R.paid = false; if (S.premium) { S.premium = false; ls.set('cplie-premium', null); }
       const o = repAll(); if (o[R.dosId]) { o[R.dosId].paid = 0; delete o[R.dosId].pid; repPut(o); }
       if (S.screen === 'dossier') { S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'reel'; render(-1); S.after = 'dossier'; setTimeout(() => { if (S.screen === 'reel' && S.real === R) { sheet(paywall(), 'pw'); pwQuick(); } }, 500); }
-      return toast('Débloque ce courrier pour avoir ta solution', false);
+      return toast(`Débloque ${fo(R, 2)} pour avoir ta solution`, false);
     }
     D.err = { rate_limited: duk('errRate'), network: duk('errNet'), not_granted: duk('errDenied') }[e && e.code] || duk('errGen');
   }
@@ -242,14 +249,15 @@ async function stLetterGo(a, i) {
 function dTried() { const D = S.real && S.real.dossier; if (!D || D.tried) return; D.tried = Date.now(); setTimeout(() => { if (S.screen === 'dossier' && !document.hidden) rerender(); }, 1200); }
 function dPlie() {
   closeSheet(); const R = S.real, d = (R && R.data) || {}, s = R && R.dossier && R.dossier.sol, x = R && R.dosId && dosGet(R.dosId);
-  if (x) { repSave(R); affParti(x, s, R.dossier && R.dossier.rel); }
+  const ecrit = !!(s && s.message && s.message.corps); // rien à envoyer (un faux SMS, par exemple) : tout est fait, c'est plié
+  if (x) { repSave(R); if (ecrit) affParti(x, s, R.dossier && R.dossier.rel); else { x.st = 'done'; x.fin = 1; (x.plan || []).forEach(q => { q.ok = 1; }); dosUpd(x); } }
   const g = s && +s.gain_euros > 0 ? +s.gain_euros : gainOf(d).g, sens = (s && s.gain_sens) || (d.gain && d.gain.sens);
   if (R && R.dossier) R.dossier.plie = 1;
-  plieFX({ gain: g, org: String(d.organisme || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(), lbl: sens === 'recupere' ? 'À récupérer' : sens === 'economise' ? 'Économisé' : 'Évité', sent: 1 }, () => go('accueil', -1));
+  plieFX({ gain: g, org: String(d.organisme || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(), lbl: sens === 'recupere' ? 'À récupérer' : sens === 'economise' ? 'Économisé' : 'Évité', sent: ecrit ? 1 : 0, f: formeOf(R), arn: estArn(R) }, () => go('accueil', -1));
 }
 document.addEventListener('visibilitychange', () => {
   const D = S.real && S.real.dossier; if (document.hidden || S.screen !== 'dossier' || !D || !D.tried || D.asked || D.plie || Date.now() - D.tried > 3600e3) return;
-  D.asked = 1; setTimeout(() => sheet(`${shOb('envoi')}<h3>Ta lettre est partie ?</h3><p>Si tu l'as envoyée, on range ce courrier : c'est plié.</p>${btn('data-act="dplie"', '', 'Oui, c\'est plié')}${btn('data-act="dnot"', '', 'Pas encore', 'ghost')}`), 450);
+  D.asked = 1; setTimeout(() => sheet(`${shOb('envoi')}<h3>${autre(S.real) && !estArn(S.real) ? 'Ta réponse' : 'Ta lettre'} est partie ?</h3><p>Si tu l'as envoyée, on range ${fo(S.real, 2)} : c'est plié.</p>${btn('data-act="dplie"', '', 'Oui, c\'est plié')}${btn('data-act="dnot"', '', 'Pas encore', 'ghost')}`), 450);
 });
 function checkHoles(go) { // avant d'envoyer : il reste des [cases] à remplir ?
   const m = S.real.dossier.sol.message, h = holes(curText(m)), u = [...new Set(h)];
@@ -317,7 +325,7 @@ V.dossier = () => {
   ${hdr(esc(orgCourt(d.organisme || '', 24)) || dui(0), D.cur || s ? sayBtnHTML(s ? 'sol' : 'q', 'ib') : '')}
   ${!s && !D.err ? `<div class="ds-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${steps}" aria-valuenow="${n}"><i style="--p:${((n + (D.busy ? 1 : .5)) / steps).toFixed(3)}"></i></div>` : ''}
   <div class="scroll pad"><div class="rl-body" dir="${dir}" lang="${L[0]}">${main}</div>${s ? `<p class="leg" dir="${dir}">${duk('legal')}</p>` : ''}</div>
-  ${s ? `<div class="dock">${!mn ? btn('data-go="scan"', 'camera', ui(9)) : D.tried ? `${btn('data-act="dplie"', '', 'C\'est envoyé, c\'est plié', 'ds-plie')}<button class="lk" data-act="${mn[0]}">${mn[2]}</button>` : btn(`data-act="${mn[0]}"`, mn[1], mn[2], 'ds-send')}</div>` : ''}
+  ${s ? `<div class="dock">${!mn ? `${btn('data-act="dplie"', '', 'C\'est fait, c\'est plié', 'ds-plie')}<button class="lk" data-go="scan">${ui(9)}</button>` : D.tried ? `${btn('data-act="dplie"', '', 'C\'est envoyé, c\'est plié', 'ds-plie')}<button class="lk" data-act="${mn[0]}">${mn[2]}</button>` : btn(`data-act="${mn[0]}"`, mn[1], mn[2], 'ds-send')}</div>` : ''}
 </section>`;
 };
 /* Le gain du courrier : l'argent économisé (compteur animé), sinon le temps et la complexité évités */

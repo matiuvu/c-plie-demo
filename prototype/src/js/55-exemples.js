@@ -161,6 +161,7 @@ async function runReal() {
     }
     if (S.real !== R) return;
     R.data = d && typeof d === 'object' ? d : { courrier: false, en_clair: String(d) };
+    if (!R.demo) formePose(R.data, R.pages);
     if (R.data.titre) R.data.titre = String(R.data.titre).replace(/ ([:;?!»])/g, '\u00a0$1'); // jamais un « : » seul en début de ligne
     if (!R.demo && !hit) cnt(R.data.courrier === false ? 'fail' : 'ok');
     dosSave(R); // zone accueil : garde un résumé (pas pour les démos)
@@ -179,4 +180,4 @@ const GUI = { // textes fixes : gain, voix, cases à remplir
   ar: { say: 'استمع', ctaDemo: 'شاهد الحل', demoFree: 'عرض تجريبي مجاني', priceU: '1,99 € لهذه الرسالة · أو 4,99 € شهريًا', cta: 'افتح الحل الجاهز', evite: 'يمكنك تجنّب دفعها', recupere: 'يمكنك استرجاعها', economise: 'يمكنك توفيرها', upTo: 'حتى', time: 'من الأوراق أقل', tg: 'الوقت الموفَّر', fill: 'للإكمال', fillHint: 'اكتب أو قل إجابتك: ستوضع في الرسالة تلقائيًا.', name: 'اسمك ولقبك', addr: 'عنوانك', city: 'مدينتك', orgaddr: 'عنوان الجهة (موجود في الرسالة)', speak: 'تكلّم', listen: 'أنا أستمع… تكلّم الآن', noMic: 'الميكروفون محظور. اسمح به في متصفحك، أو اكتب إجابتك.', heard: 'لم أسمع شيئًا. حاول مرة أخرى.', noVoice: 'القراءة بصوت عالٍ لا تعمل في هذا المتصفح.' },
   es: { say: 'Escuchar', ctaDemo: 'Ver la solución', demoFree: 'Demo gratis', priceU: '1,99 € esta carta · o 4,99 €/mes', cta: 'Desbloquear mi solución lista', evite: 'que puedes evitar pagar', recupere: 'que puedes recuperar', economise: 'que puedes ahorrar', upTo: 'hasta', time: 'de papeleo menos', tg: 'Tiempo ahorrado', fill: 'Por completar', fillHint: 'Escribe o di tu respuesta: se pone sola en la carta.', name: 'Tu nombre y apellido', addr: 'Tu dirección', city: 'Tu ciudad', orgaddr: 'La dirección del organismo (está en la carta)', speak: 'Hablar', listen: 'Te escucho… habla ahora', noMic: 'El micrófono está bloqueado. Permítelo en tu navegador o escribe tu respuesta.', heard: 'No oí nada. Inténtalo de nuevo.', noVoice: 'La lectura en voz alta no funciona en este navegador.' }
 };
-const gui = k => (GUI[S.real && S.real.lang] || GUI.fr)[k] ?? GUI.fr[k];
+const gui = k => { const R = S.real, l = (R && R.lang) || 'fr'; return k === 'priceU' && l === 'fr' ? `1,99 € ${fo(R, 2)} · ou 4,99 €/mois` : (GUI[l] || GUI.fr)[k] ?? GUI.fr[k]; };

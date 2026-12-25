@@ -1,0 +1,37 @@
+{
+ "etape": "solution",
+ "verdict": "Paie depuis ton espace client, avant le 5 janvier",
+ "pourquoi": "La facture est bien dans ton espace client : elle est vraie. En la payant à temps, tu évites les 10 € de frais.",
+ "gain": "10 € de frais évités",
+ "gain_euros": 10,
+ "gain_sens": "evite",
+ "complexite": 1,
+ "temps_gagne": 15,
+ "a_payer": "34,90 €",
+ "a_payer_quand": "avant le 5 janvier",
+ "date_limite": "mar. 5 janv. 2027",
+ "date_conseil": null,
+ "etapes": [
+  {
+   "titre": "Payer dans ton espace client",
+   "detail": "Ouvre l'appli Lumio Télécom toi-même, puis touche « Mes factures ».",
+   "quand": "avant le 5 janvier",
+   "type": "payer",
+   "lien": null,
+   "lettre": null
+  },
+  {
+   "titre": "Garder la preuve",
+   "detail": "Fais une capture de la confirmation du paiement.",
+   "quand": "juste après",
+   "type": "verifier",
+   "lien": null,
+   "lettre": null
+  }
+ ],
+ "documents": [],
+ "message": null,
+ "apres": "Rien d'autre à faire. La facture doit passer en « payée » sous quelques jours.",
+ "silence": null,
+ "prudence": null
+}

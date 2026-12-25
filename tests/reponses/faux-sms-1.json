@@ -1,0 +1,83 @@
+{
+ "etape": "solution",
+ "verdict": "Fais opposition tout de suite, puis écris à ta banque",
+ "pourquoi": "Tu as donné ta carte à un faux site : des paiements peuvent partir. En bloquant ta carte maintenant, tu arrêtes la suite. La lettre sert à contester ce qui serait déjà parti.",
+ "gain": null,
+ "gain_euros": null,
+ "gain_sens": null,
+ "complexite": 2,
+ "temps_gagne": 45,
+ "a_payer": null,
+ "a_payer_quand": null,
+ "date_limite": null,
+ "date_conseil": "Appelle ta banque maintenant",
+ "etapes": [
+  {
+   "titre": "Appeler ta banque pour faire opposition",
+   "detail": "Le numéro est dans ton appli bancaire ou sur ton relevé. N'attends pas la lettre.",
+   "quand": "maintenant",
+   "type": "appeler",
+   "lien": null,
+   "lettre": null
+  },
+  {
+   "titre": "Regarder tes derniers paiements",
+   "detail": "Note chaque paiement que tu n'as pas fait : la date, le nom et le montant.",
+   "quand": "aujourd'hui",
+   "type": "verifier",
+   "lien": null,
+   "lettre": null
+  },
+  {
+   "titre": "Envoyer ta lettre à la banque",
+   "detail": "Par la messagerie de ton espace bancaire : tu gardes une trace écrite.",
+   "quand": "aujourd'hui",
+   "type": "envoyer",
+   "lien": null,
+   "lettre": null
+  },
+  {
+   "titre": "Transférer le SMS au 33700",
+   "detail": "Garde le doigt appuyé sur le message, touche « Transférer » et écris 33700.",
+   "quand": "aujourd'hui",
+   "type": "en_ligne",
+   "lien": null,
+   "lettre": null
+  }
+ ],
+ "documents": [
+  "La capture du SMS",
+  "Le relevé qui montre le paiement"
+ ],
+ "message": {
+  "canal_conseille": "en_ligne",
+  "canal_pourquoi": "La messagerie de ta banque garde la date et l'heure de ton message.",
+  "destinataire": "[Nom de ta banque]",
+  "email": null,
+  "adresse_postale": null,
+  "expediteur": "[Ton prénom et nom]",
+  "ville": null,
+  "objet": "Paiement frauduleux : opposition et contestation",
+  "corps": "Madame, Monsieur,\n\nLe [date], j'ai reçu un SMS frauduleux qui imitait un service de livraison. J'y ai saisi le numéro de ma carte bancaire sur un faux site.\n\nJ'ai fait opposition par téléphone. Je conteste les paiements que je n'ai pas autorisés : [paiements contestés].\n\nJe vous demande de les rembourser, comme le prévoit l'article L. 133-18 du code monétaire et financier, et de me confirmer par écrit la mise en opposition de ma carte.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Ton prénom et nom]",
+  "champs": [
+   {
+    "cle": "[paiements contestés]",
+    "aide": "Les paiements que tu n'as pas faits",
+    "exemple": "25/12, 49,90 €"
+   },
+   {
+    "cle": "[Nom de ta banque]",
+    "aide": "Le nom de ta banque",
+    "exemple": "Ma banque"
+   }
+  ],
+  "traduction": null
+ },
+ "apres": "Ta banque peut te poser des questions : réponds simplement, avec tes captures.",
+ "silence": {
+  "jours": 15,
+  "action": "relancer",
+  "conseil": "Relance ta banque par écrit."
+ },
+ "prudence": "Ta banque peut refuser si elle estime que tu as été très imprudent. Dis exactement ce qui s'est passé."
+}

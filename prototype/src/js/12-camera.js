@@ -184,7 +184,7 @@ function snap() {
   c.getContext('2d').drawImage(v, x, y, w, h, 0, 0, c.width, c.height);
   sc.classList.remove('shot'); void sc.offsetWidth; sc.classList.add('shot');
   try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
-  c.toBlob(b => { if (!b) return; addPages([b]); snapFly(sc); }, 'image/jpeg', .9);
+  c.toBlob(b => { if (!b) return; b.src = 'photo'; addPages([b]); snapFly(sc); }, 'image/jpeg', .9);
 }
 /* La photo prise quitte le cadre et file se ranger dans sa vignette */
 function snapFly(sc) {
@@ -253,7 +253,7 @@ async function pdfPages(f, room = PG_MAX() - S.pages.length) {
     if (doc.numPages > n) toast(`Ton PDF a ${doc.numPages} pages : je garde les ${n} premières`, false);
     doc.destroy();
   } catch (e) { toast(e && e.name === 'PasswordException' ? 'Ce PDF est protégé par un mot de passe' : 'Je n\'ai pas pu ouvrir ce PDF', false); }
-  bz.done(); return out.filter(Boolean);
+  bz.done(); return out.filter(Boolean).map(b => { b.src = 'pdf'; return b; });
 }
 async function addFiles(files) {
   closeSheet(); const out = [], room = PG_MAX() - S.pages.length, pret = files.some(lotPdf) ? () => {} : patience('Je prépare les pages…'); let longue = 0;

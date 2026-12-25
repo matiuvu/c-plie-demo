@@ -1,0 +1,53 @@
+{
+ "etape": "solution",
+ "verdict": "Refuse l'augmentation, par e-mail",
+ "pourquoi": "Un simple e-mail suffit : tu demandes à garder ton prix. S'ils refusent, tu pourras résilier sans frais, c'est écrit dans leur e-mail.",
+ "gain": "60 € en moins par an",
+ "gain_euros": 60,
+ "gain_sens": "economise",
+ "complexite": 2,
+ "temps_gagne": 30,
+ "a_payer": null,
+ "a_payer_quand": null,
+ "date_limite": "lun. 1er févr. 2027",
+ "date_conseil": "Envoie-le avant le nouveau prix",
+ "etapes": [
+  {
+   "titre": "Envoyer l'e-mail",
+   "detail": "Relis-le, puis touche « Envoyer mon e-mail ».",
+   "quand": "aujourd'hui",
+   "type": "envoyer",
+   "lien": null,
+   "lettre": null
+  },
+  {
+   "titre": "Vérifier ta prochaine facture",
+   "detail": "Le prix doit rester à 19,99 €.",
+   "quand": "en février",
+   "type": "verifier",
+   "lien": null,
+   "lettre": null
+  }
+ ],
+ "documents": [],
+ "message": {
+  "canal_conseille": "email",
+  "canal_pourquoi": "Ils t'ont écrit par e-mail : réponds au même endroit, c'est le plus rapide.",
+  "destinataire": "Lumio Télécom, service clients",
+  "email": "clients@lumio.example",
+  "adresse_postale": null,
+  "expediteur": "Inès Moreau",
+  "ville": null,
+  "objet": "Votre forfait évolue – référence LT-4471-208-93",
+  "corps": "Bonjour,\n\nPar votre e-mail du 22 décembre 2026, vous m'annoncez que mon forfait Fibre Zen passera de 19,99 € à 24,99 € par mois le 1er février 2027 (référence LT-4471-208-93).\n\nJe n'accepte pas cette augmentation. Je vous demande de garder mon prix actuel et de me le confirmer par écrit avant le 1er février 2027.\n\nSans accord de votre part, je résilierai mon contrat sans frais, comme votre e-mail le prévoit.\n\nBien cordialement,\n\nInès Moreau",
+  "champs": [],
+  "traduction": null
+ },
+ "apres": "Ils doivent te répondre par écrit. Sans réponse dans 15 jours, je prépare ta relance.",
+ "silence": {
+  "jours": 15,
+  "action": "relancer",
+  "conseil": "Relance avant le 1er février."
+ },
+ "prudence": null
+}

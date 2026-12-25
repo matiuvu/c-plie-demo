@@ -1,0 +1,71 @@
+{
+ "courrier": true,
+ "forme": "sms",
+ "arnaque": false,
+ "organisme": "Lumio Télécom",
+ "type": "SMS de relance",
+ "titre": "Une facture de 34,90 € n'est pas payée",
+ "en_clair": "Lumio Télécom t'écrit que ta facture du 5 décembre 2026 (34,90 €) n'est pas payée. Avant de payer, vérifie-la dans ton espace client, sans passer par le SMS.",
+ "sens": "payer",
+ "montant": "34,90 €",
+ "date_limite": "mar. 5 janv. 2027",
+ "date_note": null,
+ "urgence": "moyenne",
+ "dates_cles": [
+  {
+   "quoi": "Date pour payer",
+   "date": "2027-01-05"
+  }
+ ],
+ "date_passee": null,
+ "risque": "Le SMS annonce 10 € de frais après le 5 janvier 2027.",
+ "options": [
+  {
+   "titre": "Vérifie la facture dans ton espace client",
+   "quand": "Ouvre l'appli ou le site toi-même, sans toucher le SMS."
+  },
+  {
+   "titre": "Règle-la depuis ton espace client",
+   "quand": "Si la facture est bien là."
+  },
+  {
+   "titre": "Demande un délai",
+   "quand": "Si tu ne peux pas payer en une fois."
+  }
+ ],
+ "a_verifier": [
+  "Le SMS ne donne pas de numéro de facture : compare la date et le montant."
+ ],
+ "references": [],
+ "extraits": [
+  "Lumio",
+  "Votre facture du 05/12 (34,90 €) est impayée. Réglez-la dans votre espace client avant le 05/01 pour éviter 10 € de frais."
+ ],
+ "premiere_question": {
+  "question": "La facture est-elle dans ton espace client ?",
+  "pourquoi": "Un faux SMS peut imiter ton opérateur.",
+  "choix": [
+   "Oui, elle est impayée",
+   "Oui, mais je l'ai déjà payée",
+   "Non, je ne la vois pas"
+  ]
+ },
+ "gain": {
+  "euros": 10,
+  "sens": "evite",
+  "temps": 15,
+  "complexite": 1,
+  "phrase": "Tu évites 10 € de frais."
+ },
+ "radar": null,
+ "zones": [
+  {
+   "quoi": "montant",
+   "page": 1,
+   "x": 40,
+   "y": 36
+  }
+ ],
+ "confiance": "haute",
+ "confiance_note": null
+}

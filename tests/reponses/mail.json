@@ -1,0 +1,66 @@
+{
+ "courrier": true,
+ "forme": "email",
+ "organisme": "Lumio Télécom",
+ "type": "e-mail de changement de prix",
+ "titre": "Ton forfait augmente de 5 € par mois",
+ "en_clair": "Lumio Télécom t'annonce que ton forfait Fibre Zen passe de 19,99 € à 24,99 € par mois le 1er février 2027. Tu peux refuser : l'e-mail dit que tu peux résilier sans frais dans les quatre mois.",
+ "sens": "info",
+ "montant": "24,99 €",
+ "date_limite": "lun. 1er févr. 2027",
+ "date_note": "C'est le jour où le nouveau prix commence.",
+ "urgence": "moyenne",
+ "dates_cles": [
+  {
+   "quoi": "Début du nouveau prix",
+   "date": "2027-02-01"
+  }
+ ],
+ "date_passee": null,
+ "risque": "Le nouveau prix s'applique tout seul le 1er février 2027.",
+ "options": [
+  {
+   "titre": "Refuser l'augmentation par e-mail",
+   "quand": "Tu demandes à garder ton prix, avant le 1er février."
+  },
+  {
+   "titre": "Résilier sans frais",
+   "quand": "Si tu préfères changer d'opérateur, dans les quatre mois."
+  }
+ ],
+ "a_verifier": [],
+ "references": [
+  {
+   "nom": "Référence client",
+   "valeur": "LT-4471-208-93"
+  }
+ ],
+ "extraits": [
+  "De : Lumio Télécom <clients@lumio.example>",
+  "Objet : Votre forfait évolue",
+  "Le 22 décembre 2026",
+  "Bonjour Inès Moreau",
+  "le prix de votre forfait Fibre Zen passe de 19,99 € à 24,99 € par mois",
+  "Vous pouvez résilier sans frais dans les quatre mois",
+  "Référence LT-4471-208-93"
+ ],
+ "premiere_question": null,
+ "gain": {
+  "euros": 60,
+  "sens": "economise",
+  "temps": 30,
+  "complexite": 2,
+  "phrase": "Tu peux éviter 60 € de plus par an."
+ },
+ "radar": null,
+ "zones": [
+  {
+   "quoi": "montant",
+   "page": 1,
+   "x": 40,
+   "y": 30
+  }
+ ],
+ "confiance": "moyenne",
+ "confiance_note": "L'adresse complète de l'expéditeur n'est pas visible. Dans ta boîte mail, touche le nom de l'expéditeur pour l'afficher."
+}

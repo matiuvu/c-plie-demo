@@ -16,7 +16,7 @@ const scanBloc = () => `<button class="scn" data-go="scan">${reflet}<b>Scanner u
 const THEMES = [['impots', 'Impôts'], ['huissier', 'Huissier'], ['voiture', 'Amende'], ['logement', 'Loyer'], ['urssaf', 'Urssaf'], ['dette', 'Dettes'], ['aides', 'Aides'], ['sante', 'Santé'], ['banque', 'Banque'], ['recouv', 'Recouvrement'], ['energie', 'Énergie'], ['credit', 'Crédit'], ['assurance', 'Assurance'], ['saisie', 'Saisie'], ['travail', 'Travail'], ['telecom', 'Téléphone'], ['facture', 'Factures'], ['ecole', 'École'], ['identite', 'Identité'], ['justice', 'Justice']];
 V.accueil = () => {
   const mine = dosSort(dosHeads()), un = premier(), n = dosOpen().length + relDue().length, done = mine.filter(x => x.st === 'done' && !affWait(x)).length, soon = dosSoon().length + (S.reminders ? relDue().length : 0), rest = mine.filter(x => !un || x.id !== un.id);
-  const sub = !mine.length ? 'Prends ton premier courrier en photo.' : !n ? mine.some(affWait) ? 'Rien à faire : on attend leur réponse.' : 'Tout est plié. Bravo !' : n === 1 ? 'Un courrier t\'attend.' : `${n} courriers t\'attendent.`;
+  const sub = !mine.length ? 'Prends ton premier courrier en photo.' : !n ? mine.some(affWait) ? 'Rien à faire : on attend leur réponse.' : 'Tout est plié. Bravo !' : n === 1 ? `Un ${fo(dosOpen()[0], 5)} t'attend.` : `${n} courriers t\'attendent.`;
   const st = (tab, v, k, c = '') => `<button class="${c}" data-tab="${tab}"><b>${v}</b><small>${k}</small></button>`;
   return `
 <section class="screen acc-home">

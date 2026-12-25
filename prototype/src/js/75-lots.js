@@ -26,7 +26,7 @@ function lotRow(it) {
   const T = (a, b, c = '') => `<span class="li-t"><b dir="auto">${a}</b><small dir="auto">${b}</small>${c}</span>`;
   if (it.st === 'ok' && d) {
     const u = lotUrg[d.urgence], dl = lotDate(d.date_limite), { g, G } = gainOf(d);
-    return `<div class="fr"><button class="fg" data-act="lotopen" data-i="${it.id}">${ico}${d.courrier === false ? T('Pas un courrier administratif', esc(it.name)) : `${T(esc(orgCourt(d.organisme || it.name)), esc(nbsp(net(d.titre || it.name, 60))), `<em class="${u ? u[0] : 'e-g'}">${dl ? `Avant le ${esc(dl)}` : u ? u[1] : ''}</em>`)}<span class="li-g">${gainTxt(g, G.sens)}</span>`}</button></div>`;
+    return `<div class="fr"><button class="fg" data-act="lotopen" data-i="${it.id}">${ico}${d.courrier === false ? T('Pas un courrier administratif', esc(it.name)) : `${T(esc(orgCourt(d.organisme || it.name)), esc(nbsp(net(d.titre || it.name, 60))), `<em class="${d.arnaque ? 'e-r' : u ? u[0] : 'e-g'}">${d.arnaque ? 'Arnaque : ne paie pas' : dl ? `Avant le ${esc(dl)}` : u ? u[1] : ''}</em>`)}<span class="li-g">${gainTxt(g, G.sens)}</span>`}</button></div>`;
   }
   const sub = it.st === 'wait' ? (it.files.length > 1 ? `${it.files.length} images` : it.pdf ? 'PDF' : 'Image') : it.st === 'prep' ? 'Je prépare les pages…' : it.st === 'run' ? 'Je lis et je vérifie…' : esc(LOT_ERR[it.err] || 'Je n\'ai pas pu le lire');
   const side = it.st === 'wait' && !S.lotOn ? `<span class="lot-a">${it.files.length > 1 ? `<button class="lk" data-act="lotsplit" data-i="${it.id}">Séparer</button>` : ''}<button class="ib" data-act="lotdel" data-i="${it.id}" aria-label="Retirer ${esc(it.name)}">${I('x', 22, 'currentColor', 1.8)}</button></span>` : it.st === 'run' || it.st === 'prep' ? '<span class="spin"></span>' : '';
@@ -34,7 +34,7 @@ function lotRow(it) {
 }
 V.lot = () => {
   const L = S.lot, n = L.length, ok = L.filter(x => x.st === 'ok'), todo = L.filter(x => x.st === 'wait' || x.st === 'err').length, allDone = n && !todo && !S.lotOn;
-  const real = ok.filter(x => x.R.data && x.R.data.courrier !== false), gain = real.reduce((a, x) => a + gainOf(x.R.data).g, 0), urg = real.filter(x => x.R.data.urgence === 'haute').length, imgs = L.filter(x => x.st === 'wait' && !x.pdf && x.files.length === 1).length;
+  const real = ok.filter(x => x.R.data && x.R.data.courrier !== false), gain = real.reduce((a, x) => a + gainOf(x.R.data).g, 0), urg = real.filter(x => x.R.data.urgence === 'haute' && !x.R.data.arnaque).length, imgs = L.filter(x => x.st === 'wait' && !x.pdf && x.files.length === 1).length;
   const pick = (cls, label, icon) => `<label class="btn ${cls}">${I(icon, 20, 'currentColor', 2)}${label}<input type="file" accept="image/*,application/pdf,.pdf" multiple data-lot hidden></label>`;
   const order = allDone ? L.slice().sort((a, b) => { const r = x => (x.R && x.R.data && { haute: 0, moyenne: 1, basse: 2 }[x.R.data.urgence]) ?? 3; return r(a) - r(b); }) : L;
   const [t, p] = !n ? ['', ''] : S.lotOn ? [`Courrier ${Math.min(n, ok.length + L.filter(x => x.st === 'err').length + 1)} sur ${n}`, 'Tu peux quitter cet écran : je continue.'] : allDone ? [`${ok.length} courrier${ok.length > 1 ? 's' : ''} analysé${ok.length > 1 ? 's' : ''}`, 'Le plus urgent en premier.'] : [`${n} courrier${n > 1 ? 's' : ''} à analyser`, 'Chaque fichier est un courrier.'];
@@ -79,7 +79,7 @@ async function lotRun() {
         d = await engineJSON(lang, it.pages);
         if (key && d && typeof d === 'object') ACACHE.set(key, { lang, data: JSON.parse(JSON.stringify(d)) });
       }
-      it.R = { pages: it.pages, lang, data: d && typeof d === 'object' ? d : { courrier: false, en_clair: String(d) }, lot: true };
+      it.R = { pages: it.pages, lang, data: d && typeof d === 'object' ? formePose(d, it.pages) : { courrier: false, en_clair: String(d) }, lot: true };
       it.st = 'ok'; dosSave(it.R); // mémoire locale des dossiers, comme une analyse seule
     } catch (e) {
       it.st = 'err'; it.err = (e && e.code) || 'def';

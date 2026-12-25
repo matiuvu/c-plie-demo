@@ -1,0 +1,76 @@
+{
+ "courrier": true,
+ "forme": "sms",
+ "arnaque": true,
+ "organisme": "Numéro inconnu",
+ "type": "SMS de livraison",
+ "titre": "Faux SMS de colis : ne paie pas",
+ "en_clair": "Ce SMS dit que ton colis est bloqué et te demande 1,99 €. C'est très probablement une arnaque : elle sert à récupérer le numéro de ta carte. Ne touche pas le lien et ne réponds pas.",
+ "sens": "payer",
+ "montant": "1,99 €",
+ "date_limite": null,
+ "date_note": null,
+ "urgence": "haute",
+ "dates_cles": [],
+ "date_passee": null,
+ "risque": "Si tu donnes ta carte sur ce site, des paiements peuvent partir de ton compte.",
+ "options": [
+  {
+   "titre": "Ne touche pas le lien, ne réponds pas",
+   "quand": "Même pour écrire STOP."
+  },
+  {
+   "titre": "Transfère le SMS au 33700",
+   "quand": "C'est le numéro officiel pour signaler un SMS indésirable."
+  },
+  {
+   "titre": "Bloque le numéro, puis supprime le SMS",
+   "quand": null
+  },
+  {
+   "titre": "Tu attends un colis ? Vérifie-le toi-même",
+   "quand": "Sur l'appli ou le site du transporteur, ouvert à la main."
+  },
+  {
+   "titre": "Tu as donné ta carte ou un code ? Appelle ta banque",
+   "quand": "Tout de suite, pour faire opposition."
+  }
+ ],
+ "a_verifier": [
+  "Un numéro de portable inconnu, et aucun transporteur n'est nommé.",
+  "Le lien colis-suivi.example n'est pas le site d'un transporteur.",
+  "On te presse de payer avant ce soir."
+ ],
+ "references": [],
+ "extraits": [
+  "06 39 98 12 34",
+  "Votre colis est bloqué. Réglez 1,99 € avant ce soir : colis-suivi.example/payer"
+ ],
+ "premiere_question": {
+  "question": "Qu'as-tu déjà fait ?",
+  "pourquoi": "Ça change ce qu'il faut dire à ta banque.",
+  "choix": [
+   "J'ai donné le numéro de ma carte",
+   "J'ai payé les 1,99 €",
+   "J'ai donné un code ou un mot de passe"
+  ]
+ },
+ "gain": {
+  "euros": null,
+  "sens": null,
+  "temps": null,
+  "complexite": 1,
+  "phrase": "Tu évites de donner ta carte à un faux site."
+ },
+ "radar": null,
+ "zones": [
+  {
+   "quoi": "montant",
+   "page": 1,
+   "x": 40,
+   "y": 40
+  }
+ ],
+ "confiance": "haute",
+ "confiance_note": null
+}
