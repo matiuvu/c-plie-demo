@@ -483,3 +483,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Trouvé en relisant : sur petit écran ou en « Grand texte », la lettre de l'accueil cachait la fin de « Scanner un », un montant passait sur deux lignes, et les trois chiffres n'étaient pas à la même hauteur. Corrigé.
 - Vitesse inchangée (mesurée à côté de l'ancienne version).
 - Leçon : pour un logo, lui montrer plusieurs pistes d'un coup, à côté des autres objets. Il choisit vite (« le numéro 3 »).
+
+## 25 déc. 2026 : la glissière
+
+- Il a demandé : corriger « Ta réponse est prête » avant le paiement (fait : « Je prépare ta réponse », dans toutes les langues), et remplacer le bouton « Débloquer » par une glissière vers la droite, qui ouvre l'offre même si on ne va pas au bout.
+- L'offre payante quand il n'y a rien à faire : « l'autre on verra après ».
+- « J'aime pas encore le design » : lui demander quel écran le gêne avant de refaire quoi que ce soit.

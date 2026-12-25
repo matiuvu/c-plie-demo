@@ -118,3 +118,20 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 .rv.arn .rv-k{color:#FFE1E8}.rv.arn{container-type:inline-size}.rv.arn .rv-n .rv-t{font-size:46px;font-size:min(54px,calc((100cqi - 48px)/5.55));line-height:1.22;text-wrap:balance}.rv.arn .rv-n b{background-image:linear-gradient(180deg,#fff 22%,#FFD0DA 62%,#FF8FA8 98%)}.rv.arn .rv-burst u{border-color:#FF9DB3}
 @media (max-height:600px){.rv-n b{font-size:96px;line-height:102px}}
 @media (prefers-reduced-motion:reduce){.rv{display:none}}
+
+/* la glissière : le métal du bouton, une poignée blanche avec un cadenas qui s'ouvre au bout */
+.btn.gl{position:relative;width:100%;min-height:64px;padding:8px 44px 8px 68px;border-radius:20px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.btn.gl:active{transform:none}
+.gl .gl-t{width:100%}
+.gl-k{position:absolute;left:6px;top:6px;bottom:6px;width:50px;border-radius:15px;background:linear-gradient(180deg,#fff,#E9E2FF);color:#5115EC;box-shadow:0 1px 0 #fff inset,0 4px 12px rgba(25,0,95,.4);display:grid;place-items:center;will-change:transform}
+.gl-k>span{grid-area:1/1;display:grid;transition:opacity .16s,transform .22s}
+.gl-1{opacity:0;transform:scale(.6)}
+.gl.ouvert .gl-0{opacity:0}.gl.ouvert .gl-1{opacity:1;transform:none;color:#0B9A63}
+.gl-f{position:absolute;right:14px;top:calc(50% - 12px);width:24px;height:24px;color:rgba(255,255,255,.8)}
+.gl-f svg{transform:rotate(-90deg);display:block}
+.gl:not(.tenu) .gl-k{animation:glK 2.6s ease-in-out 1.4s 4}
+.gl:not(.tenu) .gl-f{animation:glF 2.6s ease-in-out 1.4s 4}
+@keyframes glK{0%,34%,to{transform:none}14%{transform:translate3d(13px,0,0)}24%{transform:translate3d(-1px,0,0)}}
+@keyframes glF{0%,40%,to{transform:none}18%{transform:translate3d(6px,0,0)}}
+.gl-p{margin:9px 0 0;text-align:center;font-size:13px;line-height:17px;color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){.gl .gl-k,.gl .gl-f{animation:none}}

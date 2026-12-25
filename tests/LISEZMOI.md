@@ -8,6 +8,7 @@
   `python3 -m http.server 8765`, puis `node tests/rejoue.js <dossier des captures>`
 - `capture.js` : une longue capture d'e-mail inventé doit être coupée en pages lisibles, sans couper une ligne ni une image. Une photo ordinaire reste une seule page.
   `node tests/capture.js <dossier des captures>`
+- `glissiere.js` : la glissière « Débloquer ma solution » (toucher, demi-geste, geste complet, clavier, langues). `node tests/glissiere.js <dossier>`
 - `compte.js` : l'inscription au moment d'analyser, avec un faux Google et un faux moteur (`faux-google.js`) : photo gardée pendant la connexion, plusieurs courriers, refus, panne, navigateur de TikTok, exemples sans compte.
   `node tests/compte.js [dossier] [adresse] [cas,cas]`
 - `formes.js` : un SMS, un e-mail, une arnaque, une carte déjà donnée, une ancienne analyse, une correction à la main. Vérifie les mots à l'écran et qu'une arnaque ne vend rien.

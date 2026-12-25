@@ -22,6 +22,21 @@ function plieFX(o = {}, then) {
     share: g ? `J'ai gardé ${fmtE(g)} dans ma poche grâce à C-Plié, l'appli qui règle tes courriers.` : '' }, then);
 }
 document.addEventListener('click', e => { if (e.target.closest('.btn,.tab,.fab,.itr,.ck,.un-c,.op')) hap(6); }, { passive: true });
+/* La glissière (60-resultat.js) : elle suit le doigt ; dès qu'on la lâche, où qu'on soit, elle finit seule et l'offre s'ouvre. Clavier et lecteur d'écran : un bouton normal. */
+const glPos = (g, x, ms) => { const m = g.clientWidth - 62, v = Math.max(0, Math.min(m, x)), k = g.querySelector('.gl-k'), t = g.querySelector('.gl-t'), w = ms ? `transform ${ms}ms cubic-bezier(.3,.9,.3,1),opacity ${ms}ms` : 'none';
+  k.style.transition = t.style.transition = w; k.style.transform = `translate3d(${v}px,0,0)`; t.style.opacity = Math.max(0, 1 - v / m * 1.5); return v / m; };
+function glVa(g) {
+  if (g.dataset.va) return; g.dataset.va = 1; const ms = RM() ? 1 : 260;
+  g.classList.add('tenu'); glPos(g, 1e4, ms); setTimeout(() => { g.classList.add('ouvert'); hap([10, 30, 16]); }, ms * .7);
+  setTimeout(() => { if (!g.isConnected) return; g.dataset.va = 2; g.click(); setTimeout(() => { delete g.dataset.va; g.classList.remove('ouvert', 'tenu'); glPos(g, 0, 300); }, 700); }, ms + 130);
+}
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.gl'); if (!g || g.dataset.va || e.button) return;
+  const x0 = e.clientX, id = e.pointerId, bouge = v => { if (v.pointerId === id) glPos(g, (v.clientX - x0) * g.offsetWidth / g.getBoundingClientRect().width); };
+  const fin = v => { if (v.pointerId !== id) return; removeEventListener('pointermove', bouge); ['pointerup', 'pointercancel'].forEach(k => removeEventListener(k, fin)); v.type === 'pointerup' ? glVa(g) : (g.classList.remove('tenu'), glPos(g, 0, 240)); };
+  g.classList.add('tenu'); addEventListener('pointermove', bouge, { passive: true }); ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, fin));
+}, { passive: true });
+document.addEventListener('click', e => { const g = e.target.closest('.gl'); if (!g || g.dataset.va === '2') return; e.stopPropagation(); e.preventDefault(); glVa(g); }, true);
 /* Ce qu'on touche (la carte Scanner, le bouton du bas, « Scanner mon premier courrier ») s'agrandit jusqu'à remplir l'écran : violet, puis nuit, puis l'appareil photo apparaît dedans.
    L'écran photo se prépare dessous pendant ce temps : l'appareil est déjà en train de s'ouvrir. */
 document.addEventListener('click', e => {

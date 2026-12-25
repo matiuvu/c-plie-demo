@@ -90,6 +90,8 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
   - Refusés : les icônes au trait, les objets faits à la main dans Blender (« finitions mal faites »), le diamant pour l'abonnement (« exagéré »), la boîte aux lettres, la voiture rouge, la voiture réaliste (« trop réaliste, ça colle pas avec le reste »).
   - Choisis : l'abonnement = une carte de membre à son logo dans une enveloppe (`premium`), l'envoi = l'avion en métal dégradé violet et bleu (`envoi`), la voiture en émail bleu ciel.
   - Un nouvel objet se compare aux autres côte à côte, en clair et en sombre, avant de le lui montrer.
+- **La glissière « Débloquer ma solution »** (demande du fondateur, 25 déc. 2026 ; `deverrou` dans `60-resultat.js`, gestes dans `05-gestes.js`) : on glisse vers la droite comme pour déverrouiller un téléphone. Un simple toucher ou un geste arrêté en route suffit : elle finit seule et ouvre l'offre. Elle n'ouvre que l'offre, jamais un paiement direct.
+- **Avant le paiement, on écrit « Je prépare ta réponse »**, jamais « Ta réponse est prête » : l'IA l'écrit après.
 - Une phrase, une action. Noms d'organismes courts (`orgCourt`), titres jamais coupés par « … » (`net`). Rien en double sur un même écran.
 - Un nouvel écran réutilise `css/10-elements.css`, il n'invente pas d'élément.
 - **Outils d'effets** : classe `fx` (posée par `after()` à l'arrivée seulement), `data-penche` (l'objet suit l'inclinaison), `${reflet}`, `data-vu` (s'anime quand on le voit), `data-monte` (le montant monte), `mots(t)` (titre mot après mot). Tous s'éteignent si la personne demande moins d'animations (`RM()`).
