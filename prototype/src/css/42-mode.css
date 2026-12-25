@@ -84,8 +84,8 @@
 .m-def .md-dn svg{animation:mdDesc .5s ease-in-out 3}
 @keyframes mdDesc{50%{transform:translate3d(0,3px,0)}}
 /* d'où vient cette barre : du téléphone, juste après la capture */
-.md-bu{position:absolute;z-index:3;left:50%;bottom:66px;width:154px;margin-left:-77px;padding:7px 0 8px;border-radius:13px;background:#fff;color:#1B1140;font-size:12.5px;line-height:15.5px;font-weight:700;letter-spacing:-.015em;text-align:center;box-shadow:0 12px 24px -8px rgba(10,4,40,.75);opacity:0;transform:translate3d(0,10px,0) scale(.8);transform-origin:50% 120%;transition:opacity .16s,transform .4s cubic-bezier(.3,1.6,.5,1) .12s}
-.md-bu::after{content:'';position:absolute;left:50%;bottom:-6px;width:14px;height:14px;margin-left:-7px;border-radius:3px;background:inherit;transform:rotate(45deg)}
+.md-bu{position:absolute;z-index:3;left:50%;bottom:68px;width:174px;margin-left:-87px;padding:9px 0 10px;border-radius:14px;background:linear-gradient(172deg,#8257FF,#4B1FD8);color:#fff;font-size:12.5px;line-height:15.5px;font-weight:700;letter-spacing:-.015em;text-align:center;box-shadow:0 12px 24px -8px rgba(10,4,40,.75);opacity:0;transform:translate3d(0,10px,0) scale(.8);transform-origin:50% 120%;transition:opacity .16s,transform .4s cubic-bezier(.3,1.6,.5,1) .12s}
+.md-bu::after{content:'';position:absolute;left:50%;bottom:-6px;width:14px;height:14px;margin-left:-7px;border-radius:3px;background:#4D21DA;transform:rotate(45deg);clip-path:polygon(100% 0,100% 100%,0 100%)}
 .m-bar .md-bu{opacity:1;transform:none}.m-def .md-bu{opacity:0;transform:scale(.9);transition-delay:0s}
 /* imprimer un mail en PDF */
 .md-mn{position:absolute;z-index:2;right:9px;top:88px;width:112px;padding:5px 0;border-radius:11px;background:#fff;color:#1D1636;font-size:11px;line-height:27px;box-shadow:0 0 0 1px rgba(40,20,110,.08),0 12px 26px -6px rgba(24,8,80,.45);opacity:0;transform:scale(.6);transform-origin:92% 0;transition:opacity .14s,transform .26s cubic-bezier(.3,1.35,.5,1)}
