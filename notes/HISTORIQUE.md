@@ -501,4 +501,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - En sombre, le violet nuit « ressemble trop à la page, pas attirant » : il veut une autre couleur. En clair, il garde le violet nuit.
 - Refusé (jamais mis en ligne) : le bouton en forme de clé avec un cadenas 3D jaune et des dégradés brillants (« dégueulasse », « un truc qui fait enfant et fait par l'IA »), puis trois versions plates et sobres (« les finitions sont trop simples, pas de travail approfondi, les couleurs pareil, regarde les vrais développeurs »).
 - Proposé ensuite : une vraie pièce de métal. Rainure anodisée, liseré clair, bouton en aluminium tourné qui tourne quand on glisse, logement gravé au bout, reflet qui traverse, prix dans le bouton. Sombre : bleu et violet (mon conseil), émeraude ou platine. Page d'essai privée : https://claude.ai/artifact/FSdJt5xzb2pfVeR4V1nzbG
+- **Son choix : le n° 3, platine** en sombre (« Mets le 3 »), mis en ligne le 25 déc. 2026. Il veut aussi voir le logo de l'appli dans le petit rond, avec une flèche.
 - Leçon : ne pas lui montrer d'essais bruts, il les juge comme finis. Travailler la matière et la lumière de près avant.
