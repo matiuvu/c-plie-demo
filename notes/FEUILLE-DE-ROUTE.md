@@ -23,7 +23,7 @@ FAIT : moteur IA, paiement (mode test), comptes Google, tableau de bord, suivi d
 
 Petits plus à faire au prochain déploiement du moteur :
 - `prompts.js`, champ `gain.phrase` : demander POURQUOI l'argent n'est pas dû, sans répéter le montant (il est déjà écrit en grand juste au-dessus).
-- `moteur/site.js` (worker `app`) : la version du dépôt garde les images et les polices en mémoire et accepte la lecture d'un film par morceaux (utile sur iPhone). À envoyer sur Cloudflare.
+- `moteur/site.js` (worker `app`) : la version du dépôt garde les images et les polices en mémoire et accepte la lecture d'un film par morceaux (utile sur iPhone). À envoyer sur Cloudflare. Elle garde aussi les fichiers chez Cloudflare, près de la personne, au lieu de les redemander à GitHub à chaque fois (25 déc. 2026). Retour en arrière du moteur : la version en ligne avant cet envoi est exactement `git show 30e4cf4:moteur/worker.js`.
 
 ## AVANT LA COMMERCIALISATION DE LA V1 (liste du 12 déc. 2026, par ordre)
 
