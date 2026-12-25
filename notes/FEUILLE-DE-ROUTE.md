@@ -4,14 +4,14 @@ Avance une étape à la fois. Montre chaque résultat à l'utilisateur en captur
 
 ## Où on en est (25 déc. 2026)
 
-FAIT : moteur IA, paiement (mode test), comptes Google, tableau de bord, suivi des affaires, relances, photos gardées, style « Nuit violette » avec les effets, vitesse, essais sans IA (`tests/`), mode d'emploi, e-mail entier par capture d'écran.
+FAIT : moteur IA, paiement (mode test), comptes Google, tableau de bord, suivi des affaires, relances, photos gardées, style « Nuit violette » avec les effets, vitesse, essais sans IA (`tests/`), mode d'emploi, e-mail entier par capture d'écran, objets Canva, compte demandé au moment d'analyser, courrier / e-mail / SMS / arnaque (côté appli).
 
 À SAVOIR : il a bloqué lui-même la limite d'IA du jour (24 déc. 2026) pour protéger son crédit. Tant qu'elle est bloquée, un vrai courrier n'est pas analysé (« l'analyse gratuite est à sa limite du jour ») ; les exemples marchent. C'est son choix : ne pas insister, le rappeler seulement avant un lancement ou un essai par sa famille.
 
 À FAIRE, dans l'ordre :
-1. Son avis sur les finitions du mode d'emploi (25 déc. 2026). Son essai sur un vrai mail avec la capture défilante de son Samsung (pas confirmé officiellement dans Gmail).
-2. Détecteur d'arnaques (pas encore validé par lui).
-3. Avant de vendre : relecture juridique par son père, identité et contact de l'éditeur, nom de domaine, puis passage de Stripe en réel après les premières ventes. Deux points à lui montrer : la phrase « Ta réponse est prête » s'affiche avant que l'IA écrive la lettre (elle l'écrit après le paiement et les questions) ; et un courrier où il n'y a « rien à faire » propose quand même une solution payante.
+1. **Envoyer le nouveau moteur sur Cloudflare** (`moteur/worker.js`, worker `c-plie`), avec son accord. Il est essayé (`node tests/moteur.mjs`) mais pas envoyé. Il apporte : le compte vérifié par le serveur, `forme` et `arnaque` donnés par l'IA, la réponse adaptée (e-mail court, SMS à vérifier, lettre à la banque), les compteurs « inscription ». Garder les liaisons `secret_text`, `plain_text` et `durable_object_namespace`.
+2. Son avis sur les objets et sur les étapes 4 et 5. Ses essais sur son téléphone : ouvrir le lien depuis TikTok (« Ouvrir dans Chrome » n'est pas prouvé dans TikTok, « Copier le lien » marche partout), et la capture défilante dans sa boîte mail.
+3. Avant de vendre : relecture juridique par son père, identité et contact de l'éditeur, nom de domaine, puis passage de Stripe en réel après les premières ventes. Trois points à lui montrer : le **compte obligatoire** (les autorités européennes de protection des données ont publié des recommandations sur les sites de vente qui forcent à créer un compte : voir `FAITS-JURIDIQUES.md`) ; la phrase « Ta réponse est prête » s'affiche avant que l'IA écrive la lettre (elle l'écrit après le paiement et les questions) ; et un courrier où il n'y a « rien à faire » propose quand même une solution payante.
 4. **Transférer un mail à C-Plié** (il trouve l'idée « très intéressante », 25 déc. 2026). La meilleure méthode : le mail entier, ses images et ses pièces jointes, sans capture.
    - Pour la personne : dans sa boîte mail, « Transférer » vers son adresse C-Plié (une adresse secrète, à elle, donnée par l'appli). Quelques secondes après, le mail l'attend dans C-Plié, elle touche « Analyser ».
    - Ce qu'il faut : un **nom de domaine** (environ 8 à 10 € par an pour un .fr, à acheter chez un vendeur français puis à relier à Cloudflare). La réception (Cloudflare Email Routing) est comprise dans l'offre gratuite, 25 Mo par message, mais elle exige un domaine géré par Cloudflare.

@@ -288,7 +288,7 @@
 .rq-c{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:11px}
 .rq-c b{position:relative;height:40px;border-radius:20px;background:rgba(255,255,255,.1);font-size:15px;line-height:40px;font-weight:650;text-align:center;color:var(--ink2)}
 .rq-c .on{z-index:3;background:#fff;color:#4A1FD6}
-.rq-c .on::before{content:attr(data-t);position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0}
+.rq-c .on::before{content:attr(data-t);position:absolute;inset:0;border-radius:inherit;color:#fff;background:linear-gradient(172deg,#8A63FF 0%,#5D28EC 56%,#4314CB 100%);box-shadow:0 8px 16px -6px rgba(50,14,160,.62);opacity:0} /* ta réponse s'envole vers la lettre */
 .rq-c .on::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:2px solid #C3B0FF;opacity:0}
 .rq .aq-m{margin-top:16px;padding:9px 0 13px 16px;border-radius:5px 5px 14px 14px;background:linear-gradient(180deg,transparent 32.500%,rgba(60,30,140,.1) 32.700%,transparent 34%),linear-gradient(180deg,transparent 65.500%,rgba(60,30,140,.1) 65.700%,transparent 67%),#FFFEFB;font-size:15px;line-height:20px;box-shadow:0 18px 30px -16px rgba(4,1,20,.8)}
 .rq .aq-m p{display:flex;align-items:center;min-height:52px}
@@ -307,7 +307,7 @@
 .rq.vu:not(.calme) .rq-c .on{animation:rqOn .22s ease-out .62s both}
 @keyframes rqOn{from{background-color:rgba(255,255,255,.1);color:#CFC6EC}}
 .rq.vu:not(.calme) .rq-c .on::after{animation:mdRond .6s ease-out .5s}
-.rq.vu:not(.calme) .rq-c .on::before{animation:rqTo .56s cubic-bezier(.5,0,.75,.5) 1.200s}
+.rq.vu:not(.calme) .rq-c .on::before{animation:rqTo .56s cubic-bezier(.5,0,.75,.5) .9s}
 @keyframes rqTo{0%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate3d(12px,186px,0) scale(.82)}}
 .rq.vu:not(.calme) .aq-m{animation:soIn .6s cubic-bezier(.2,1.1,.4,1) .72s both}
 .rq.vu:not(.calme) mark::before{animation-delay:calc(var(--t) + var(--k)*var(--e))}.rq.vu:not(.calme) .aq-m u{animation-delay:calc(var(--t) + .2s + var(--k)*var(--e))}.rq.vu:not(.calme) .aq-m span{animation-delay:calc(var(--t) + .32s + var(--k)*var(--e))}

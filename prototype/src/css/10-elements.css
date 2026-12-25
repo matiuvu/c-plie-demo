@@ -186,12 +186,12 @@ textarea.ch{height:auto;min-height:120px;padding:14px 16px;resize:none;line-heig
 html.dark .wm,.on-dark .wm{background-image:linear-gradient(100deg,#D9CCFF,#9C85FF 45%,#3EF0B0)}
 
 /* faits en bref : trois chiffres séparés par des filets */
-.fa{display:flex;margin:12px 0 0;border-radius:var(--r);background:var(--card);overflow:hidden;box-shadow:var(--hl)}
-.fa>*{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:16px 8px;text-align:center}
+.fa{display:flex;container-type:inline-size;margin:12px 0 0;border-radius:var(--r);background:var(--card);overflow:hidden;box-shadow:var(--hl)}
+.fa>*{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 8px;text-align:center} /* les chiffres restent sur la même ligne, même si une légende en prend deux */
 .fa>*+*::before{content:'';position:absolute;left:0;top:18px;bottom:18px;width:1px;background:var(--line)}
-.fa b{font-family:var(--ft);font-size:21px;line-height:26px;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fa b{font-family:var(--ft);font-size:min(21px,7.1cqi);line-height:26px;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .fa b.lg{font-size:16px;line-height:21px;letter-spacing:-.012em;text-wrap:balance}
-.fa small{font-size:13px;line-height:17px;color:var(--ink2)}
+.fa small{font-size:13px;line-height:17px;color:var(--ink2);text-wrap:balance}
 .fa .ok b{color:var(--ok)}.fa .no b{color:var(--bad)}
 .fa.tap>*{transition:background-color .15s}.fa.tap>:active{background:var(--fill)}
 .fa.col{flex-direction:column;gap:0;padding:4px 0}

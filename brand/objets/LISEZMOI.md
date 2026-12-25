@@ -1,24 +1,42 @@
-# Atelier 3D C-Plié
+# Les objets de C-Plié
 
-Tout est fait maison avec Blender (gratuit) : aucun logo officiel, aucune image achetée, que des courriers **fictifs**.
+Deux ateliers, aucun logo officiel, que des courriers **fictifs** :
+- **les objets de l'appli** (`assets/o/`) viennent de planches dessinées par l'IA de Canva, avec le compte du fondateur, puis découpées par `canva.py` ;
+- **les photos d'exemple et la lettre pliée** sont faites avec Blender (gratuit).
+
+## Les objets (Canva)
+
+| Fichier | Rôle |
+| --- | --- |
+| `planches/planche-N.webp` | une planche de 9 objets (2048 px), fond uni |
+| `planches/forme-N.png` | la silhouette de chaque objet (blanc = objet) |
+| `canva.py` | la liste `PLANCHES` (quel objet dans quelle case, `-` = non gardé), le détourage au pixel près, les deux tailles (208 et 512 px) |
+
+`python canva.py` refait tout, `python canva.py voiture envoi` seulement ceux-là. Il faut `pip install numpy scipy pillow opencv-python-headless`. Ensuite, à la racine : `python3 prototype/build.py`.
+
+**Le style de la famille** : émail satiné, grosses formes simples, peu de détails, une couleur par objet, lumière douce, vue de trois quarts. Pas de photo-réalisme, pas de tout violet, pas de liseré.
+
+**Ajouter un objet**
+1. Dans Canva, demander une planche de 9 objets sur un fond uni gris moyen (le blanc et l'argent s'y découpent mieux), en décrivant le style ci-dessus. Aucune donnée personnelle dans la demande.
+2. Poser l'image sur une page de 2048×2048 px, l'exporter en PNG, l'enregistrer en `planches/planche-N.webp`.
+3. Faire la silhouette `forme-N.png`. La première version vient du modèle ISNet (paquet npm `@imgly/background-removal-node` 1.4.5, il tourne sur la machine), corrigée ensuite sur l'écart avec le fond.
+4. Ajouter la ligne dans `PLANCHES` (et le numéro dans `GRIS` si le fond est gris), lancer `canva.py`.
+5. Le regarder **à côté des autres**, en clair et en sombre, agrandi trois fois.
+6. Dans l'appli : `ob('voiture', 64)`. Au-delà de 104 px, l'appli prend la grande image (`assets/o/g/`).
+
+**Retouches faites à la main** : le logo C-Plié posé sur la carte de membre (`premium`), une tache orange enlevée du passeport (`identite`).
+**Droits** : d'après ses conditions, Canva laisse à la personne ce qu'elle crée avec son IA ([conditions](https://www.canva.com/policies/ai-product-terms/)). À relire avant de vendre.
+
+## Les photos d'exemple et la lettre (Blender)
 Il faut Python 3.13 avec `pip install bpy pillow numpy shapely`, Node + Playwright (pour les lettres).
 
 | Fichier | Rôle |
 | --- | --- |
-| `lib.py`, `lib2.py` | formes, matières naturelles, lumière de studio, ombre au sol. `trait` : un signe d'un seul morceau (coche, « ! ») ; `euro` ; `recul` : un contour rentré sans casse dans les angles ; `bloc` : un volume qui suit une surface bombée ; `degrade` : une matière en dégradé |
-| `objets2.py` | un objet = une fonction (voiture, maison, pièces…) |
-| `rendu2.py` | rend les objets : `OUT=o3 RES=512 SPP=160 TH=4 python rendu2.py [<nom>…]` |
+| `lib.py`, `lib2.py` | formes, matières, lumière de studio, ombre au sol |
 | `scenes.py` | pose une lettre fictive à plat (photo à scanner) ou avec un objet (vignette « Exemple ») |
 | `pli.py` | la lettre pliée en trois (bloc violet de l'accueil : `assets/lettre.webp`) |
 | `web.py` | des rendus PNG aux images légères de l'appli (WebP) |
-
-## Ajouter un objet
-1. Écrire sa fonction dans `objets2.py` et l'ajouter à `OBJETS`.
-2. `OUT=o3 RES=512 SPP=160 TH=4 python rendu2.py <nom>`
-3. `python web.py objets o3 <nom>` puis, à la racine, `python3 prototype/build.py`.
-4. Dans l'appli : `ob('voiture', 64)`. Au-delà de 104 px, il faut aussi la grande image (`assets/o/g/<nom>.webp`).
-
-**Jamais deux barres posées l'une sur l'autre pour une coche** : la jointure se voit. Une bordure se fait avec `recul`, pas en décalant les points à la main.
+| `objets2.py`, `rendu2.py` | les anciens objets, refusés pour l'appli (« finitions mal faites »). Ils servent encore dans les photos d'exemple |
 
 ## Changer un courrier d'exemple
 1. Modifier `demo/src/<nom>.html` (données fictives, adresses en `.example`, aucun logo officiel). `data-z` = une trouvaille à surligner, `data-d` = une date.

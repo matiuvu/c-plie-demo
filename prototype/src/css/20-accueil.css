@@ -14,8 +14,10 @@
 .scn-o{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:46px;margin-top:auto;padding:0 18px 0 15px;border-radius:23px;background:#fff;color:#4A1AD6;font-size:16px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
 .scn-l{position:absolute;right:-9px;top:-24px;width:212px;pointer-events:none}
 .scn-l img{width:100%;height:auto}
-@media (max-width:374px){.scn-l{width:188px;top:-22px}.scn b{font-size:23px;line-height:25px}}
+@media (max-width:389px){.scn-l{width:min(194px,100vw - 172px);top:-22px}} /* la lettre suit la largeur : elle ne touche jamais les mots */
+@media (max-width:374px){.scn b{font-size:23px;line-height:25px}}
 .big .scn-l{width:156px;top:-20px}.big .scn b{font-size:21px;line-height:24px}.big .scn small{white-space:normal;text-wrap:balance}
+@media (max-width:349px){.scn-l{top:-18px}.scn small{white-space:normal;text-wrap:balance}.big .scn-l{width:130px;top:-16px}}
 
 /* à faire en premier */
 .un{border-radius:var(--r);background:var(--card);padding:20px;box-shadow:var(--hl)}
@@ -27,7 +29,7 @@
 .un-t .tg{margin-top:12px}
 .tg.g{background:var(--oks);color:var(--ok)}
 .nx-o{display:block;margin:-6px -8px -6px 0}
-.un .btn{margin-top:16px}
+.un .btn{margin-top:16px;padding:0 14px}
 
 /* carrousels */
 .car{display:flex;gap:12px;margin:0 calc(-1*var(--g));padding:0 var(--g);overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 var(--g);scrollbar-width:none}

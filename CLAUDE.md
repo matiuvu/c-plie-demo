@@ -46,14 +46,14 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 
 - **Fichiers générés, à ne jamais éditer à la main** : `index.html`, `sw.js`, `assets/app.<empreinte>.css|js`, `assets/langues.<empreinte>.js`, `moteur/worker.js`, `tableau.html`, `confidentialite.html`, `conditions.html`. Ils sortent de `python3 prototype/build.py` (à lancer après chaque modification).
 - `prototype/src/` : les sources.
-  - `js/*.js` : l'appli, un fichier par sujet, assemblés dans l'ordre des noms en **un seul script** (vanilla JS, sans framework). Repères : `05-gestes`, `06-effets` (reflets, inclinaison, lettre qui se lit, jauge), `10-bienvenue`, `11-mode` (le mode d'emploi, en bas de la bienvenue), `12-camera`, `20-offre` (offre, paiement, « C'est plié »), `30-memoire` (courriers gardés, relances), `32-fiche`, `34-accueil`, `36-onglets` (À faire, Mes papiers), `38-profil`, `50-moteur` (appel de l'IA), `55-exemples`, `60-resultat`, `62-scanner`, `70-dossier` (questions, solution, lettre), `80-noyau` (écrans, fenêtres, gestes), `90-compte`, `95-depart`.
+  - `js/*.js` : l'appli, un fichier par sujet, assemblés dans l'ordre des noms en **un seul script** (vanilla JS, sans framework). Repères : `05-gestes`, `06-effets` (reflets, inclinaison, lettre qui se lit, jauge), `10-bienvenue`, `11-mode` (le mode d'emploi, en bas de la bienvenue), `12-camera`, `20-offre` (offre, paiement, « C'est plié »), `30-memoire` (courriers gardés, relances), `32-fiche`, `34-accueil`, `36-onglets` (À faire, Mes papiers), `38-profil`, `50-moteur` (appel de l'IA), `52-forme` (courrier, e-mail, SMS ou arnaque), `55-exemples`, `60-resultat`, `62-scanner`, `70-dossier` (questions, solution, lettre), `80-noyau` (écrans, fenêtres, gestes), `90-compte`, `95-depart`.
   - `css/*.css` : les styles, un fichier par écran. `00-base.css` = couleurs, tailles, espaces ; `10-elements.css` = éléments communs ; `12-effets.css` = les mouvements.
   - `commun.js` : fonctions partagées avec le moteur. `prompts.js` : les consignes de l'IA (moteur seulement ; éditer `moteur/worker.src.js`, jamais `worker.js`).
   - `i18n.js` : 40 langues, dans un fichier à part, chargé seulement si besoin. `icons.json` : icônes Lucide. `exemples.json` : généré par `demo/src/geometrie.py`.
   - `shell.html` : la page. `sw.js` : ouverture instantanée et hors ligne. `legal.html` : le cadre des pages Confidentialité et Conditions.
 - `demo/` : les 5 courriers **fictifs** (`saisie`, `recouv`, `caf`, `amende`, `impots`). Sources dans `demo/src/`.
-- `tests/` : les essais sans IA (verrou, réponses gardées de courriers inventés, parcours rejoué). Mode d'emploi dans son `LISEZMOI.md`.
-- `brand/objets/` : l'atelier 3D (objets, photos d'exemple, lettre pliée de l'accueil). Mode d'emploi dans son `LISEZMOI.md`.
+- `tests/` : les essais sans IA (verrou, réponses gardées de courriers inventés, parcours rejoué, inscription, SMS et arnaques, moteur). Mode d'emploi dans son `LISEZMOI.md`.
+- `brand/objets/` : les objets de l'appli (planches Canva découpées par `canva.py`) et l'atelier Blender (photos d'exemple, lettre pliée de l'accueil). Mode d'emploi dans son `LISEZMOI.md`.
 - `brand/` : la recherche de logo (`svg/`, `planches/`, `scripts/`, `fonts/`).
 - `design/maquettes-canvas/` et `maquettes/` : anciennes maquettes, référence seulement.
 - `notes/` : l'historique, les faits juridiques vérifiés et la feuille de route.
@@ -62,12 +62,13 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 
 - État global `S` (écran, pile, thème, premium, courrier réel `S.real`, courrier ouvert `S.dosId`…).
 - Écrans dans `V.*` : `bienvenue`, `accueil`, `scan`, `lecture`, `reel` (résultat), `dossier` (questions puis solution), `fiche`, `calendrier` (À faire), `historique` (Mes papiers), `profil`, `lot`.
-- **Le lien ouvre toujours la page de bienvenue** (demande du fondateur, 24 déc. 2026), même pour quelqu'un déjà venu : son bouton du haut devient alors « Mes courriers ». `directe()` (`90-compte.js`) donne les cas où l'appli s'ouvre tout droit sur l'accueil : appli installée, page rechargée, retour de paiement, ou `?app` dans l'adresse (rappels d'agenda, essais).
+- **Le lien ouvre toujours la page de bienvenue** (demande du fondateur, 24 déc. 2026), même pour quelqu'un déjà venu : son bouton du haut devient alors « Mes courriers ». `directe()` (`90-compte.js`) donne les cas où l'appli s'ouvre tout droit sur l'accueil : appli installée, page rechargée, retour de paiement, `?app` dans l'adresse (rappels d'agenda, essais) ou `?suite` (la personne arrive du navigateur de TikTok ou d'Instagram, voir Comptes).
 - **Mode d'emploi** (demande du fondateur, 24 déc. 2026 ; `js/11-mode.js`, `css/42-mode.css`) : une feuille en bas de la bienvenue, qui dépasse toujours de 48 px (`--pk`). On l'ouvre en touchant sa barre ou en faisant défiler, depuis Profil (« Mode d'emploi ») et depuis Importer (« Un e-mail ou un SMS »).
   - **Tout ce qu'il dit doit rester vrai.** Si une façon de scanner change, changer aussi `mdPas` (les étapes écrites) et `mdFilm` (le petit film du téléphone). « Partager vers C-Plié » n'existe que sur Chrome Android avec l'appli installée ; ailleurs il montre Scanner puis Importer.
   - **Un e-mail = une capture d'écran défilante** (25 déc. 2026), jamais du texte sélectionné : le fondateur a essayé, il manquait du texte et toutes les images. Secours : imprimer le mail en PDF. Les boutons changent selon le téléphone (`SAMSUNG`, `ANDRO`, iPhone).
   - **La double flèche vient du téléphone, juste après la capture, pas de la boîte mail** : il la cherchait dans son mail. Le texte (`mdPas`) et la bulle du film (`.md-bu`) le disent tous les deux.
   - **« Je vérifie »** : un faux SMS démonté sous ses yeux (`mdPiege`), puis cinq cases « Je traque aussi » (`mdTraque`, un papier et ce que C-Plié y trouve). Refusé : une croix rouge et une phrase plate.
+  - **« Je prépare ta réponse »** (`mdReponse`) reprend le principe de « Je vérifie » : la réponse touchée s'envole dans la lettre, trois phrases sont nommées, puis « Réponse prête ». **« Et je te suis »** : le chemin d'un courrier (`mdChemin`) et « Je ne lâche rien » (`mdVeille`). Refusé avant : de petits logos dans des cadres, sans scène.
   - **Les questions** (`mdFaq`) : un objet 3D, la question, une réponse courte toujours visible, le détail à l'ouverture. Elles reprennent `confidentialite.html` et `conditions.html` : si l'un change, changer l'autre.
   - Écran étroit ou « Grand texte » : `@container me` à la fin de `42-mode.css`, pas `@media` (qui ignore « Grand texte »).
   - Les chapitres (`MD_CH`) se posent un par un après l'ouverture (`modePose`), sinon la page s'ouvre en 1,2 s au lieu de 0,7 s.
@@ -85,7 +86,10 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
 - **Une matière forte : le violet métallisé** (`--mt`), un bloc par écran, plus le bouton principal (`.btn.mt`). Un reflet passe à l'arrivée, puis suit l'inclinaison du téléphone (`${reflet}`).
 - **Un moment fort par écran** : la lettre de l'accueil se fait lire, la jauge d'À faire se remplit, les pochettes de Papiers, la révélation du gain (nuit, lueur menthe, ondes, pièces), les questions qui se disent mot après mot, la lettre verrouillée qui s'écrit.
 - La couleur sert à dire un état : menthe = gagné ou plié, orange = bientôt, rouge = urgent, violet = lien ou action. Pas de fond de couleur par thème.
-- Les objets 3D (`ob('voiture', 64)`) sont posés directement sur la carte, jamais dans un carré de couleur. Un courrier = l'objet de son thème, jamais une initiale. Un signe sur un objet (coche, « ! », €) est modelé **d'un seul morceau** (`trait` dans `lib2.py`) : deux barres posées l'une sur l'autre se voient, il l'a remarqué.
+- **Les objets 3D** (`ob('voiture', 64)`, dans `assets/o/`) forment une seule famille : émail satiné, peu de détails, grosses formes, **une couleur par objet** (tout violet « fait mal à la tête »). Ils viennent de planches Canva (`brand/objets/canva.py`). Posés directement sur la carte, jamais dans un carré de couleur. Un courrier = l'objet de son thème (`CATS` dans `36-onglets.js`), jamais une initiale.
+  - Refusés : les icônes au trait, les objets faits à la main dans Blender (« finitions mal faites »), le diamant pour l'abonnement (« exagéré »), la boîte aux lettres, la voiture rouge, la voiture réaliste (« trop réaliste, ça colle pas avec le reste »).
+  - Choisis : l'abonnement = une carte de membre à son logo dans une enveloppe (`premium`), l'envoi = l'avion en métal dégradé violet et bleu (`envoi`), la voiture en émail bleu ciel.
+  - Un nouvel objet se compare aux autres côte à côte, en clair et en sombre, avant de le lui montrer.
 - Une phrase, une action. Noms d'organismes courts (`orgCourt`), titres jamais coupés par « … » (`net`). Rien en double sur un même écran.
 - Un nouvel écran réutilise `css/10-elements.css`, il n'invente pas d'élément.
 - **Outils d'effets** : classe `fx` (posée par `after()` à l'arrivée seulement), `data-penche` (l'objet suit l'inclinaison), `${reflet}`, `data-vu` (s'anime quand on le voit), `data-monte` (le montant monte), `mots(t)` (titre mot après mot). Tous s'éteignent si la personne demande moins d'animations (`RM()`).
@@ -107,9 +111,9 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
 ## Comment tester
 
 - `python3 prototype/build.py`, puis `python3 -m http.server 8765` à la racine et `http://localhost:8765/` (page de bienvenue) ou `http://localhost:8765/?app` (accueil, si on est déjà entré une fois).
-- **D'abord le verrou** (voir `tests/LISEZMOI.md`) : `export NODE_PATH=$(npm root -g) NODE_OPTIONS="-r $PWD/tests/sans-ia.js"`. Puis `node tests/rejoue.js <dossier>` rejoue tout le parcours avec de vraies réponses gardées, sans rien dépenser.
+- **D'abord le verrou** (voir `tests/LISEZMOI.md`) : `export NODE_PATH=$(npm root -g) NODE_OPTIONS="-r $PWD/tests/sans-ia.js"`. Puis `node tests/rejoue.js <dossier>` rejoue tout le parcours avec de vraies réponses gardées, sans rien dépenser. `node tests/compte.js` (inscription), `node tests/formes.js` (SMS, e-mail, arnaque), `node tests/capture.js` (longues captures), `node tests/moteur.mjs` (le moteur, tout est imité).
 - Avec Playwright, fais des captures en 360×648, 390×633 et 360×592, en clair et en sombre.
-- Vérifie qu'aucun texte ne déborde, ne se chevauche ou n'est coupé, et qu'il n'y a aucune erreur dans la console.
+- Vérifie qu'aucun texte ne déborde, ne se chevauche ou n'est coupé, et qu'il n'y a aucune erreur dans la console. Refais-le en 320×568 et en « Grand texte » (`cplie-big` = 1) : un contrôle automatique ne voit pas un objet posé sur un mot, il faut regarder.
 - Taille minimum d'un texte : 12 px (sauf la pastille de la cloche et les mini-étiquettes du scanner, 11 px).
 
 ## Mise en ligne (GitHub Pages)
@@ -129,16 +133,21 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
 - **Animation du scanner** : les cases du bas restent vides et se remplissent une par une avec le surligneur (`land` dans `rxFind`). Ne pas les remplir à l'avance (demande de l'utilisateur).
 - **Surligneur exact** (vrais courriers) : `textBlocks` découpe la page redressée en morceaux de lignes, `blockSheets` les numérote sur une planche, la route `/lignes` du worker les fait recopier (petit modèle rapide, ~2 s, en fond), `lnFind/lnBox` posent le surligneur sur les mots de `zones[].texte`. En cas d'échec : `rxSnap` (position estimée). Mesuré sur 4 photos fictives de travers, 2 passages : 30 bien placés sur 32, contre 23 à 26 avant.
 - **Photos gardées** : seulement si la personne dit oui (`cplie-garde`, carte sur le résultat ou Profil), dans IndexedDB `cplie-docs` (`docKeep/docPages/docSheet`). Papier perdu : `openNoDoc` repart de la fiche.
+- **Courrier, e-mail, SMS ou arnaque** (25 déc. 2026, `52-forme.js`) : l'appli dit au moteur comment l'image est arrivée (`src` : photo, capture, PDF, texte), l'IA répond `forme` et `arnaque`, et la personne peut corriger (« Tu l'as reçu comment ? »). Les mots suivent partout (`fo(x, i)` : « ce SMS », « ton e-mail »…) et la solution aussi (`PAR_FORME` et `ARNAQUE` dans `prompts.js`) : on ne répond pas à un SMS par une lettre. Si `forme` manque (ancienne analyse), `formePose` la déduit une seule fois.
+  - **Une arnaque ne se vend pas** : l'écran rouge « Ne paie pas » donne tout gratuitement (pièges, bons réflexes), sans gain ni date limite. Seule la personne qui a déjà payé ou donné sa carte peut demander la lettre, **à sa banque**, après « Appelle d'abord ta banque ».
+  - Ne jamais promettre le remboursement, ne jamais conseiller de répondre à l'expéditeur. Sources dans `notes/FAITS-JURIDIQUES.md`.
 - **Exemples essayés** : une fiche chacun dans `EX_K` (`cplie-ex`, id `ex-<nom>`), jamais comptés dans les gains ni envoyés à l'IA.
 - **Verrou du paiement** : `entitled()` dans le worker. La route `step` (questions, solution) exige une preuve envoyée dans `pay` : `pid` (courrier payé, `pi_`/`cs_`, 30 appels au plus), `cus` (abonnement actif) ou `t` (compte abonné ou administrateur). Sinon `402 unpaid` et l'appli rouvre l'offre. Les courriers payés non utilisés sont dans `cplie-pids`.
 - **Relance** (23 déc. 2026) : `relInfo/relSol/openRelance/relDue` dans `30-memoire.js`. Après l'envoi : `x.sentAt`, `x.wait` (champ `silence` de la solution : jours, action `relancer`/`recours`/`rien`, conseil), `x.rel` (relances parties). 1re relance écrite sur le téléphone (gratuite, sans ajout juridique) avec la copie exacte de la lettre (`rep.envoi`). Ensuite : l'IA prépare l'étape d'après. Le dossier de relance est rangé dans `rep.rel`, la réponse d'origine n'est jamais remplacée. Pas de notification : seulement l'appli et l'agenda (`relAgenda`).
 - **Budget IA** : chaque appel est chiffré (table `cost`), plafond par jour réglable dans `/tableau` (5 $ par défaut). Au-delà, l'analyse gratuite répond `busy` ; ce qui est payé continue. 60 analyses par jour et par connexion (empreinte brouillée, effacée). Changer `PRICE` si le modèle change.
+- **Un compte pour analyser** (demande du fondateur, 25 déc. 2026) : la photo se prend sans compte, l'inscription s'ouvre au moment d'analyser (`avecCompte`, `authSheet`), et l'analyse part toute seule après. Les photos survivent à la connexion (`scanGarde`, `scanRend`). Les exemples restent ouverts. Google refuse la connexion dans le navigateur de TikTok, d'Instagram, de Facebook et de Snapchat : `ailleurs()` propose Chrome **avant** la photo. Côté moteur, `/` et `/lignes` répondent `401 compte` sans compte (`COMPTE=non` dans Cloudflare rouvre à tous).
 - **Comptes** : connexion Google (route `/auth` du worker, tables `user`/`ses` dans la classe `Stats`, instance `comptes`). Identifiant public Google dans `prototype/src/google-id.txt` (vide = comptes masqués) ET dans la variable Cloudflare `GOOGLE_ID`. L'e-mail administrateur est le secret Cloudflare `ADMIN_EMAIL` : **ne jamais l'écrire dans le dépôt** (public). Dès la première connexion de l'administrateur, l'ancien lien privé `STATS_KEY` est refusé.
 
 ## Priorité immédiate
 
-Le site est en ligne, avec le style « Nuit violette » (24 déc. 2026) et l'import d'un e-mail entier par capture d'écran (25 déc. 2026). La suite est dans `notes/FEUILLE-DE-ROUTE.md`, « Où on en est ». En bref :
+Le site est en ligne : style « Nuit violette », objets Canva, mode d'emploi refait (étapes 4 et 5), compte demandé au moment d'analyser, courrier / e-mail / SMS / arnaque. La suite est dans `notes/FEUILLE-DE-ROUTE.md`, « Où on en est ». En bref :
 
-1. Recueillir son avis sur le mode d'emploi et sur les effets revenus, écran par écran.
-2. Avant de vendre : relecture juridique par son père, contact de l'éditeur, nom de domaine.
-3. Lancement TikTok.
+1. **Envoyer le nouveau moteur sur Cloudflare** (worker `c-plie`), seulement avec son accord : sans lui, le serveur ne vérifie pas le compte et l'IA ne dit pas encore courrier, e-mail, SMS ou arnaque (l'appli devine).
+2. Recueillir son avis sur les objets, les étapes 4 et 5, et l'inscription depuis TikTok.
+3. Avant de vendre : relecture juridique par son père, contact de l'éditeur, nom de domaine.
+4. Lancement TikTok.

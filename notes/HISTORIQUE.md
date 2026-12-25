@@ -467,3 +467,19 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - **Le mail** : il croyait que la double flèche était dans sa boîte mail. Le texte et le film disent maintenant que la barre vient du téléphone, juste après la capture.
 - **Transférer un mail à C-Plié** : il trouve l'idée « très intéressante ». Le plan est dans la feuille de route. Il manque une seule chose : le nom de domaine.
 - Leçon : il regarde les détails de très près. Avant de montrer un écran, le relire agrandi trois fois.
+
+## 25 déc. 2026 — Les objets, les étapes 4 et 5, le compte, les SMS
+- Il a entouré l'étape 4 (« fais un truc percutant comme tu as fait avec l'étape 2 »), la calculatrice, les trois logos de l'étape 5 et ceux de la FAQ : « ils sont mal faits, en tout cas les finitions ».
+- **Les objets** : 43 objets refaits à partir de planches Canva (il a connecté son compte exprès), à la place de ceux faits à la main dans Blender. Ses corrections, dans l'ordre :
+  - « Tout violet, ça ferait trop mal à la tête » : une couleur par objet.
+  - Le diamant de l'abonnement est « exagéré » : c'est une carte de membre à son logo.
+  - « Voiture, mais pas en rouge », puis « trop réaliste, ça colle pas avec le reste » : émail bleu ciel, dans le style de la famille.
+  - La boîte aux lettres : refusée. L'avion « numéro 3, en couleur métallisée, dégradé » : gardé.
+  - Ajoutés à sa demande : dettes, recouvrement, huissier, Urssaf, saisie, crédit, assurance, identité, factures.
+- **Étape 4** : ta réponse s'envole dans la lettre, trois phrases sont nommées (à ton nom, ton histoire, la loi), puis « Réponse prête » avec l'avion.
+- **Étape 5** : le chemin du courrier s'allume (Lu, Réponse, Envoi, Plié), puis « Je ne lâche rien » : une date, un silence, une suite.
+- **Le compte** : je m'étais trompé, la FAQ disait « pas besoin de compte ». Il en faut un pour l'analyse gratuite. L'inscription s'ouvre quand la photo est prête, jamais avant. Depuis TikTok, l'appli propose de passer dans Chrome (Google y bloque la connexion).
+- **Courrier, e-mail ou SMS** : l'appli le sait, le dit, laisse corriger, et ses mots suivent partout. Une arnaque a son écran rouge « Ne paie pas », gratuit et complet. Si la carte a déjà été donnée : la banque d'abord.
+- Trouvé en relisant : sur petit écran ou en « Grand texte », la lettre de l'accueil cachait la fin de « Scanner un », un montant passait sur deux lignes, et les trois chiffres n'étaient pas à la même hauteur. Corrigé.
+- Vitesse inchangée (mesurée à côté de l'ancienne version).
+- Leçon : pour un logo, lui montrer plusieurs pistes d'un coup, à côté des autres objets. Il choisit vite (« le numéro 3 »).

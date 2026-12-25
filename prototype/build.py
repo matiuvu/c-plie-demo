@@ -197,12 +197,18 @@ css = serre(_min(_strip(css0)) if os.environ.get('NOPURGE') else _min(_kf(_purge
 app = serre(js, 'js')
 CSS, JS = f'assets/app.{h8(css)}.css', f'assets/app.{h8(app)}.js'
 
-# Les fichiers de la version en ligne (HEAD) restent servis : quelqu'un peut encore avoir l'ancienne page ouverte
+# Les fichiers de la version en ligne (origin/main) restent servis : quelqu'un peut encore avoir l'ancienne page ouverte
+git = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True).stdout
+EMPREINTE = r'assets/(?:app|langues)\.[0-9a-f]{8}\.(?:css|js)'
+garde = {CSS, JS, LANGUES}
 try:
-    avant = subprocess.run(['git', 'show', 'HEAD:index.html'], cwd=ROOT, capture_output=True, text=True).stdout + subprocess.run(['git', 'show', 'HEAD:sw.js'], cwd=ROOT, capture_output=True, text=True).stdout
+    reste = set(re.findall(EMPREINTE, (git('show', 'origin/main:index.html') + git('show', 'origin/main:sw.js')).decode())) - garde
+    while reste:  # l'ancien code cite lui-même son fichier de langues
+        f = reste.pop(); contenu = git('show', 'origin/main:' + f)
+        if contenu:
+            garde.add(f); (ROOT / f).write_bytes(contenu); reste |= set(re.findall(EMPREINTE, contenu.decode())) - garde
 except OSError:
-    avant = ''
-garde = set(re.findall(r'assets/(?:app|langues)\.[0-9a-f]{8}\.(?:css|js)', avant)) | {CSS, JS, LANGUES}
+    pass
 for f in list(ASSETS.glob('app.*.css')) + list(ASSETS.glob('app.*.js')) + list(ASSETS.glob('langues.*.js')):
     if f'assets/{f.name}' not in garde:
         f.unlink()
