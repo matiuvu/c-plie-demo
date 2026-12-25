@@ -9,10 +9,15 @@ FAIT : moteur IA, paiement (mode test), comptes Google, tableau de bord, suivi d
 À SAVOIR : il a bloqué lui-même la limite d'IA du jour (24 déc. 2026) pour protéger son crédit. Tant qu'elle est bloquée, un vrai courrier n'est pas analysé (« l'analyse gratuite est à sa limite du jour ») ; les exemples marchent. C'est son choix : ne pas insister, le rappeler seulement avant un lancement ou un essai par sa famille.
 
 À FAIRE, dans l'ordre :
-1. Son essai sur un vrai mail avec la capture défilante de son Samsung (pas confirmé officiellement dans Gmail). Il a annoncé « plusieurs choses à régler » : lui demander la suivante. Son avis sur le mode d'emploi et sur les effets revenus.
+1. Son avis sur les finitions du mode d'emploi (25 déc. 2026). Son essai sur un vrai mail avec la capture défilante de son Samsung (pas confirmé officiellement dans Gmail).
 2. Détecteur d'arnaques (pas encore validé par lui).
 3. Avant de vendre : relecture juridique par son père, identité et contact de l'éditeur, nom de domaine, puis passage de Stripe en réel après les premières ventes. Deux points à lui montrer : la phrase « Ta réponse est prête » s'affiche avant que l'IA écrive la lettre (elle l'écrit après le paiement et les questions) ; et un courrier où il n'y a « rien à faire » propose quand même une solution payante.
-4. Dès que le nom de domaine est acheté : une **adresse C-Plié où transférer un mail**. C'est la meilleure méthode : le mail entier, ses images et ses pièces jointes, sans capture. Il faut Cloudflare Email Routing (gratuit, mais il exige un domaine), une route dans le moteur, une adresse personnelle par compte, et mettre à jour `confidentialite.html` (le mail passerait par notre serveur). Se connecter à Gmail a été écarté : contrôle de Google long et payant.
+4. **Transférer un mail à C-Plié** (il trouve l'idée « très intéressante », 25 déc. 2026). La meilleure méthode : le mail entier, ses images et ses pièces jointes, sans capture.
+   - Pour la personne : dans sa boîte mail, « Transférer » vers son adresse C-Plié (une adresse secrète, à elle, donnée par l'appli). Quelques secondes après, le mail l'attend dans C-Plié, elle touche « Analyser ».
+   - Ce qu'il faut : un **nom de domaine** (environ 8 à 10 € par an pour un .fr, à acheter chez un vendeur français puis à relier à Cloudflare). La réception (Cloudflare Email Routing) est comprise dans l'offre gratuite, 25 Mo par message, mais elle exige un domaine géré par Cloudflare.
+   - Comment : le moteur reçoit le mail et le garde sans l'ouvrir ; le téléphone vient le chercher, le découpe et l'affiche ; puis le mail est effacé du serveur (24 h au plus). Ouvrir le mail sur le téléphone évite aussi la limite de calcul de l'offre gratuite.
+   - Avant de l'allumer : son accord pour envoyer le moteur, `confidentialite.html` à jour (le mail passe par notre serveur), une limite de mails par jour et par adresse.
+   - Écarté : se connecter à Gmail (contrôle de Google long et payant), un service tout fait sans domaine (512 Ko par message sur l'offre gratuite de CloudMailin : trop petit pour une pièce jointe), la copie du texte (il manque des images).
    Et l'inscription par code reçu par e-mail (il faut un service d'envoi).
 5. Lancement TikTok (`?pub=1`).
 

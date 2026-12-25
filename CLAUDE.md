@@ -66,6 +66,10 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 - **Mode d'emploi** (demande du fondateur, 24 déc. 2026 ; `js/11-mode.js`, `css/42-mode.css`) : une feuille en bas de la bienvenue, qui dépasse toujours de 48 px (`--pk`). On l'ouvre en touchant sa barre ou en faisant défiler, depuis Profil (« Mode d'emploi ») et depuis Importer (« Un e-mail ou un SMS »).
   - **Tout ce qu'il dit doit rester vrai.** Si une façon de scanner change, changer aussi `mdPas` (les étapes écrites) et `mdFilm` (le petit film du téléphone). « Partager vers C-Plié » n'existe que sur Chrome Android avec l'appli installée ; ailleurs il montre Scanner puis Importer.
   - **Un e-mail = une capture d'écran défilante** (25 déc. 2026), jamais du texte sélectionné : le fondateur a essayé, il manquait du texte et toutes les images. Secours : imprimer le mail en PDF. Les boutons changent selon le téléphone (`SAMSUNG`, `ANDRO`, iPhone).
+  - **La double flèche vient du téléphone, juste après la capture, pas de la boîte mail** : il la cherchait dans son mail. Le texte (`mdPas`) et la bulle du film (`.md-bu`) le disent tous les deux.
+  - **« Je vérifie »** : un faux SMS démonté sous ses yeux (`mdPiege`), puis cinq cases « Je traque aussi » (`mdTraque`, un papier et ce que C-Plié y trouve). Refusé : une croix rouge et une phrase plate.
+  - **Les questions** (`mdFaq`) : un objet 3D, la question, une réponse courte toujours visible, le détail à l'ouverture. Elles reprennent `confidentialite.html` et `conditions.html` : si l'un change, changer l'autre.
+  - Écran étroit ou « Grand texte » : `@container me` à la fin de `42-mode.css`, pas `@media` (qui ignore « Grand texte »).
   - Les chapitres (`MD_CH`) se posent un par un après l'ouverture (`modePose`), sinon la page s'ouvre en 1,2 s au lieu de 0,7 s.
 - `render(dir)`, `go(screen)`, `back()`, `rerender()`. `after()` lance ce qui dépend de l'écran affiché.
 - Un seul écouteur de clics : `data-go`, `data-act`, `data-dosact`, `data-dos`, `data-tab`…
@@ -77,11 +81,11 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effet waouh. S'inspirer du niveau de finition des grandes applis, **ne copier aucune** (Airbnb a été refusé). Deux excès déjà refusés : trop d'effets partout (« trop IA »), et tout plat (« plus de waouh »).
 
 - **Le décor** : un ciel violet et menthe en haut de chaque écran (`--ciel`), sur un fond nuit violette (sombre) ou lavande très claire (clair). Des cartes sans contour, un rayon (`--r` 24), une marge (`--g` 16). Aucun gris neutre en mode sombre.
-- **Deux polices** : **Bricolage Grotesque** (`--ft`) pour les titres et les montants, **Figtree** (`--f`) pour le texte.
+- **Deux polices** : **Bricolage Grotesque** (`--ft`) pour les titres et les montants, **Figtree** (`--f`) pour le texte. Le « f » de Bricolage lui déplaisait : `assets/fonts/titre.woff2` est notre version, avec un « f » redessiné (`brand/scripts/police-titre.py`). Ne pas la remplacer par l'originale.
 - **Une matière forte : le violet métallisé** (`--mt`), un bloc par écran, plus le bouton principal (`.btn.mt`). Un reflet passe à l'arrivée, puis suit l'inclinaison du téléphone (`${reflet}`).
 - **Un moment fort par écran** : la lettre de l'accueil se fait lire, la jauge d'À faire se remplit, les pochettes de Papiers, la révélation du gain (nuit, lueur menthe, ondes, pièces), les questions qui se disent mot après mot, la lettre verrouillée qui s'écrit.
 - La couleur sert à dire un état : menthe = gagné ou plié, orange = bientôt, rouge = urgent, violet = lien ou action. Pas de fond de couleur par thème.
-- Les objets 3D (`ob('voiture', 64)`) sont posés directement sur la carte, jamais dans un carré de couleur. Un courrier = l'objet de son thème, jamais une initiale.
+- Les objets 3D (`ob('voiture', 64)`) sont posés directement sur la carte, jamais dans un carré de couleur. Un courrier = l'objet de son thème, jamais une initiale. Un signe sur un objet (coche, « ! », €) est modelé **d'un seul morceau** (`trait` dans `lib2.py`) : deux barres posées l'une sur l'autre se voient, il l'a remarqué.
 - Une phrase, une action. Noms d'organismes courts (`orgCourt`), titres jamais coupés par « … » (`net`). Rien en double sur un même écran.
 - Un nouvel écran réutilise `css/10-elements.css`, il n'invente pas d'élément.
 - **Outils d'effets** : classe `fx` (posée par `after()` à l'arrivée seulement), `data-penche` (l'objet suit l'inclinaison), `${reflet}`, `data-vu` (s'anime quand on le voit), `data-monte` (le montant monte), `mots(t)` (titre mot après mot). Tous s'éteignent si la personne demande moins d'animations (`RM()`).

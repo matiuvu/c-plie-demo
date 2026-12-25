@@ -457,3 +457,13 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Mode d'emploi, onglet E-mail : le film montre les boutons du téléphone, la double flèche, puis C-Plié. Il s'adapte au Samsung, aux autres Android et à l'iPhone. Secours : le PDF (Gmail, Imprimer).
 - Pas vérifié : la double flèche dans Gmail sur son Samsung. Seul son essai peut le dire.
 - Coût : une longue capture fait plusieurs pages, donc une analyse un peu plus chère (environ 3 centimes de plus pour 4 pages, calculé, pas mesuré).
+
+## 25 déc. 2026 — Mode d'emploi : les finitions
+- Il a entouré sur ses captures tout ce qui ne va pas : le bouclier (« mal fait, on voit la séparation entre les 2 barres »), les trois signaux d'arnaque avec une croix rouge et la liste « Je regarde aussi » (« trop simple, pas percutant »), le « f » des titres, la FAQ (« trop IA, pas approfondie »). Il veut des finitions « de plusieurs développeurs pro UI/UX ».
+- **Le « f »** : redessiné, dans toute l'appli. Seule cette lettre change.
+- **Le bouclier** : remodelé (émail violet, cadre d'argent, coche d'un seul morceau). La même coche soignée va aussi sur les autres objets, et le « € » des pièces est net.
+- **Je vérifie** : un faux SMS se fait démonter mot par mot (L'appât, La pression, Le piège), puis le verdict tombe : « Arnaque probable. Ne paie pas, ne touche pas au lien. » En dessous, « Je traque aussi » : cinq petits papiers où l'on voit ce que C-Plié trouve (le total faux, les frais en trop, les menaces en l'air, les délais cachés, les dettes trop vieilles).
+- **Les questions** : six, avec un objet 3D, une réponse en quelques mots toujours visible et un vrai détail à l'ouverture (les thèmes en images, les prix en tableau, le trajet du courrier, un numéro gratuit à appeler).
+- **Le mail** : il croyait que la double flèche était dans sa boîte mail. Le texte et le film disent maintenant que la barre vient du téléphone, juste après la capture.
+- **Transférer un mail à C-Plié** : il trouve l'idée « très intéressante ». Le plan est dans la feuille de route. Il manque une seule chose : le nom de domaine.
+- Leçon : il regarde les détails de très près. Avant de montrer un écran, le relire agrandi trois fois.

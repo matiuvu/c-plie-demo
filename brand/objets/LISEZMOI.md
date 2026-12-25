@@ -1,11 +1,11 @@
 # Atelier 3D C-Plié
 
 Tout est fait maison avec Blender (gratuit) : aucun logo officiel, aucune image achetée, que des courriers **fictifs**.
-Il faut Python 3.13 avec `pip install bpy pillow numpy`, Node + Playwright (pour les lettres).
+Il faut Python 3.13 avec `pip install bpy pillow numpy shapely`, Node + Playwright (pour les lettres).
 
 | Fichier | Rôle |
 | --- | --- |
-| `lib.py`, `lib2.py` | formes, matières naturelles, lumière de studio, ombre au sol |
+| `lib.py`, `lib2.py` | formes, matières naturelles, lumière de studio, ombre au sol. `trait` : un signe d'un seul morceau (coche, « ! ») ; `euro` ; `recul` : un contour rentré sans casse dans les angles ; `bloc` : un volume qui suit une surface bombée ; `degrade` : une matière en dégradé |
 | `objets2.py` | un objet = une fonction (voiture, maison, pièces…) |
 | `rendu2.py` | rend les objets : `OUT=o3 RES=512 SPP=160 TH=4 python rendu2.py [<nom>…]` |
 | `scenes.py` | pose une lettre fictive à plat (photo à scanner) ou avec un objet (vignette « Exemple ») |
@@ -17,6 +17,8 @@ Il faut Python 3.13 avec `pip install bpy pillow numpy`, Node + Playwright (pour
 2. `OUT=o3 RES=512 SPP=160 TH=4 python rendu2.py <nom>`
 3. `python web.py objets o3 <nom>` puis, à la racine, `python3 prototype/build.py`.
 4. Dans l'appli : `ob('voiture', 64)`. Au-delà de 104 px, il faut aussi la grande image (`assets/o/g/<nom>.webp`).
+
+**Jamais deux barres posées l'une sur l'autre pour une coche** : la jointure se voit. Une bordure se fait avec `recul`, pas en décalant les points à la main.
 
 ## Changer un courrier d'exemple
 1. Modifier `demo/src/<nom>.html` (données fictives, adresses en `.example`, aucun logo officiel). `data-z` = une trouvaille à surligner, `data-d` = une date.

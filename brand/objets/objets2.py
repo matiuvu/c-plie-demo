@@ -2,8 +2,9 @@ from lib2 import *
 import bmesh
 def badge(signe, m='badgev', r=.48, par=None, loc=(0, 0, 0), rot=(0, 0, 0)):
     g = empty(loc, rot, 1, par); cyl(r, .22, m, .07, rot=(90, 0, 0), par=g)
-    if signe == 'ok': tube([(-.21, 0, .01), (-.06, 0, -.15), (.22, 0, .16)], .055, 'blancb', (0, -.13, 0), par=g, smooth=False); ball(.055, 'blancb', (-.06, -.13, -.15), par=g)
-    if signe == '!': box(.11, .1, .3, 'blancb', .05, (0, -.13, .08), par=g); ball(.07, 'blancb', (0, -.13, -.2), par=g)
+    k = dict(vox=.009, par=g)  # coche et « ! » : un seul morceau chacun, jamais deux barres collées
+    if signe == 'ok': bloc(trait([(-.2, -.005), (-.045, -.16), (.215, .15)], .064), .11, 'blancb', -.12, **k)
+    if signe == '!': bloc(arrondi([(-.072, .27), (.072, .27), (.05, -.06), (-.05, -.06)], .04), .11, 'blancb', -.12, **k); bloc(rond(.068, 0, -.2), .11, 'blancb', -.12, **k)
     return g
 def feuille(w=1.7, h=2.2, par=None, loc=(0, 0, 0), rot=(0, 0, 0), m='papier', pli=.4, lignes=(.55, .82, .82, .7, .82, .4), ep=.05, tete='encre'):
     g = empty(loc, rot, 1, par); x, y = w / 2, h / 2
@@ -14,8 +15,9 @@ def feuille(w=1.7, h=2.2, par=None, loc=(0, 0, 0), rot=(0, 0, 0), m='papier', pl
     return g
 def piece(r=.62, par=None, loc=(0, 0, 0), rot=(0, 0, 0), ep=.13, bi=True, signe='€', a='or', b='argent'):
     g = empty(loc, rot, 1, par); cyl(r, ep, a, .025, rot=(90, 0, 0), par=g); tore(r * .93, .022, a, (0, -ep / 2, 0), (90, 0, 0), g); tore(r * .93, .022, a, (0, ep / 2, 0), (90, 0, 0), g)
-    if bi: cyl(r * .68, ep + .012, b, .01, rot=(90, 0, 0), par=g)
-    if signe: texte(signe, r * 1.12, .06, 'laitonf' if bi else a, .012, (0, -ep / 2 - .012, 0), par=g, font=POLICE)
+    if bi: cyl(r * .74, ep + .012, b, .01, rot=(90, 0, 0), par=g)
+    if signe == '€' and bi: bloc(euro(r * .74), .06, 'laitonf', -ep / 2 - .02, g, vox=.008, it=3)
+    elif signe: texte(signe, r * 1.12, .06, 'laitonf' if bi else a, .012, (0, -ep / 2 - .012, 0), par=g, font=POLICE)
     return g
 def tranche(r, h, m, par, loc, n=80):  # pile : bord strié
     cyl(r, h, m, .02, loc, par=par)
@@ -27,12 +29,17 @@ def enveloppe(g, m='kraft', r='kraft2', w=2.55, h=1.7, fen=False):
 def aides():
     g = empty(rot=(0, 0, 0))
     for i, (dx, dy) in enumerate([(0, 0), (.05, -.03), (-.04, .02), (.03, .03), (-.02, -.02)]): tranche(.82, .17, 'or', g, (-.34 + dx, dy, -.86 + i * .19)); tore(.75, .018, 'or', (-.34 + dx, dy, -.86 + i * .19 + .085), par=g)
-    piece(.74, g, (.52, -.62, -.2), (-12, 10, 16))
+    piece(.78, g, (.5, -.62, -.18), (-12, 10, 16))
 def impots():
     g = empty(rot=(0, -4, -10)); feuille(1.75, 2.3, g, (-.18, .22, .06), (0, -5, 0), lignes=(.5, .8, .8, .62, .8, .35), tete='bleu')
     c = empty((.62, -.32, -.38), (-6, 6, -4), 1, g); box(1.02, .2, 1.45, 'noir', .1, par=c); box(.82, .04, .3, 'vert', .04, (0, -.1, .46), par=c)
     for i in range(4):
         for j in range(4): box(.155, .08, .15, 'touche2' if j == 3 else 'touche', .035, (-.315 + j * .21, -.11, .15 - i * .22), par=c)
+def calcul():  # la calculette : elle a refait l'addition
+    g = empty(rot=(0, -9, -14)); box(1.6, .3, 2.24, 'violet', .16, par=g); box(1.62, .2, 2.26, 'violetf', .1, (0, .06, 0), par=g); box(1.3, .05, .56, 'ecranv', .07, (0, -.15, .68), par=g)
+    texte('600', .46, .02, 'encre', .003, (.24, -.185, .66), par=g, font=POLICE)
+    for i in range(4):
+        for j in range(4): box(.25, .15, .24, 'touche3' if (i, j) == (3, 3) else 'touche4' if j == 3 else 'touche', .06, (-.495 + j * .33, -.17, .16 - i * .33), par=g)
 def voiture():
     g = empty(rot=(0, 0, -30)); body = 'rouge'
     box(2.75, 1.26, .56, body, .22, (0, 0, -.14), par=g); box(2.62, 1.3, .1, 'rougef', .05, (0, 0, -.3), par=g)
@@ -129,9 +136,12 @@ def jourr(): _cal('rouge', False)
 def dossier():
     g = empty(rot=(0, -4, -14)); forme(arrondi([(-1.25, -.9), (1.25, -.9), (1.25, .7), (-.1, .7), (-.3, .94), (-1.25, .94)], .08), .05, 'manille2', .015, (0, .16, 0), par=g)
     feuille(1.95, 1.75, g, (.08, .09, .22), (0, 4, 0), pli=0, lignes=(.4, .8, .7)); feuille(1.95, 1.75, g, (-.05, .02, .14), (0, -3, 0), pli=0, lignes=(.5, .8)); forme(arrondi([(-1.25, -.9), (1.25, -.9), (1.3, .46), (-1.3, .46)], .09), .05, 'manille', .015, (0, -.1, 0), (-8, 0, 0), g); box(.86, .02, .3, 'papier', .02, (-.56, -.2, -.42), (-8, 0, 0), g); box(.5, .02, .05, 'encre', .01, (-.62, -.215, -.42), (-8, 0, 0), g)
-def bouclier():
-    g = empty(rot=(0, -4, -16)); P = arrondi([(0, 1.28), (.5, 1.06), (1.04, .98), (1.04, .1), (.7, -.7), (0, -1.28), (-.7, -.7), (-1.04, .1), (-1.04, .98), (-.5, 1.06)], .24); forme(P, .34, 'laiton', .1, par=g); forme([(x * .84, y * .84) for x, y in P], .1, 'marine', .04, (0, -.16, 0), par=g)
-    tube([(-.36, 0, .02), (-.08, 0, -.28), (.42, 0, .34)], .085, 'laiton', (0, -.23, 0), par=g, smooth=False); ball(.085, 'laiton', (-.08, -.23, -.28), par=g)
+def bouclier(signe='ok'):  # émail violet bombé, cadre d'argent ; la coche et le « ! » suivent le galbe
+    g = empty(rot=(0, -5, -6)); k = dict(galbe=.16, par=g); D = courbe((0, 1.2), (.2, 1.09), (.5, 1.0), (.8, .985), 20) + courbe((.8, .985), (.96, .975), (1.06, .88), (1.06, .72), 14) + courbe((1.06, .72), (1.06, .5), (1.06, .34), (1.06, .16), 10) + courbe((1.06, .16), (1.06, -.56), (.52, -1.0), (0, -1.27), 34)
+    E = recul(D + [(0, -1.27)] + [(-x, y) for x, y in D[::-1]][:-1], 0, .1); bloc(E, .27, 'chrome', .02, trou=recul(E, .145, .1), it=9, **k); bloc(recul(E, .125, .1), .16, 'email', .02, it=2, **k)
+    if signe == 'ok': bloc(trait([(-.46, .03), (-.1, -.33), (.5, .39)], .145), .2, 'blancn', -.13, it=7, **k)
+    else: bloc(arrondi([(-.185, .64), (.185, .64), (.118, -.13), (-.118, -.13)], .1), .2, 'blancn', -.13, it=7, **k); bloc(rond(.16, 0, -.47), .2, 'blancn', -.13, it=7, **k)
+def alerte(): bouclier('!')
 def diamant():  # taille brillant : table, étoiles, bezels, couronne et culasse ; la lumière traverse vraiment la pierre
     g = empty(rot=(10, 0, 12)); me = bpy.data.meshes.new('d'); o = bpy.data.objects.new('d', me); bpy.context.scene.collection.objects.link(o); bm = bmesh.new(); n = 8; p = 2 * math.pi / n
     V = lambda r, z, a: bm.verts.new((r * math.cos(a), r * math.sin(a), z)); F = bm.faces.new
@@ -180,4 +190,4 @@ def camera():
 def lettres():
     g = empty(rot=(0, -6, -14)); box(2.5, .1, 1.62, 'kraft2', .05, (0, .12, -.34), par=g); feuille(2.12, 2.1, g, (0, .02, .36), (0, 2, 0), lignes=(.5, .85, .85, .7, .4)); forme(arrondi([(-1.25, -1.15), (1.25, -1.15), (1.25, .46), (0, -.42), (-1.25, .46)], .08), .06, 'kraft', .016, (0, -.1, 0), par=g)
     forme(arrondi([(-1.2, -1.13), (1.2, -1.13), (0, -.2)], .14), .03, 'kraft2', .01, (0, -.145, 0), par=g)
-OBJETS = {f.__name__: f for f in (camera, lettres, aides, impots, voiture, dette, energie, logement, banque, sante, telecom, justice, travail, ecole, autre, plie, pile, cloche, calendrier, jour, jourr, dossier, bouclier, diamant, couronne, avion, sablier, cadenas, perso, installer, corbeille, loupe)}
+OBJETS = {f.__name__: f for f in (camera, lettres, aides, impots, calcul, voiture, dette, energie, logement, banque, sante, telecom, justice, travail, ecole, autre, plie, pile, cloche, calendrier, jour, jourr, dossier, bouclier, alerte, diamant, couronne, avion, sablier, cadenas, perso, installer, corbeille, loupe)}

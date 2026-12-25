@@ -22,17 +22,19 @@ function mdPas() {
   if (s === 'courrier') return ['Touche <b>Scanner</b> et cadre la page.', 'Prends <b>une photo par page</b>.', 'Touche <b>Analyser</b>. C\'est lu.'];
   if (s === 'pdf') return ['Touche <b>Scanner</b>, puis <b>Importer</b>.', 'Choisis <b>Un PDF</b>, puis ton fichier.', 'Touche <b>Analyser</b>. C\'est lu.'];
   if (mdVia() === 'pdf') return [`Dans Gmail, touche ${touche('ellipsis-vertical')} près du nom, puis <b>Imprimer</b>.`, 'Choisis <b>Enregistrer au format PDF</b>, puis touche <b>PDF</b>.', 'Dans C-Plié : <b>Importer</b>, puis <b>Un PDF</b>.'];
-  const prend = `Fais une <b>capture d'écran</b> ${s === 'sms' ? 'du SMS' : 'du mail'}.${IOS || ANDRO ? `<small>${IOS ? 'Bouton de côté et Volume haut' : 'Boutons Marche et Volume bas'}, ensemble</small>` : ''}`;
-  const donne = parPartage() ? 'Touche <b>Partager</b>, puis <b>C-Plié</b>.' : 'Dans C-Plié : <b>Scanner</b>, puis <b>Importer</b>.';
+  const prend = `Ouvre le ${s === 'sms' ? 'SMS' : 'mail'}, fais une <b>capture d'écran</b>.${IOS || ANDRO ? `<small>${IOS ? 'Bouton de côté et Volume haut' : 'Boutons Marche et Volume bas'}, ensemble</small>` : ''}`;
+  // la barre vient du téléphone, juste après la capture : le fondateur cherchait la double flèche dans sa boîte mail (25 déc. 2026)
+  const barre = SAMSUNG ? `Garde le doigt sur&nbsp;${touche('chevrons-down')}` : `Touche ${touche('chevrons-down')} ou <b>Capturer plus</b>`;
+  const donne = !parPartage() ? 'Dans C-Plié : <b>Scanner</b>, puis <b>Importer</b>.' : s === 'sms' ? 'Dans la barre qui apparaît&nbsp;: <b>Partager</b>, puis <b>C-Plié</b>.' : 'Dans la même barre&nbsp;: <b>Partager</b>, puis <b>C-Plié</b>.';
   if (s === 'sms') return [prend, donne, 'Touche <b>Analyser</b>. C\'est lu.'];
   return [prend, !ANDRO ? 'Mail long ? Fais <b>plusieurs captures</b>.<small>En descendant, dans l\'ordre</small>'
-    : `Mail long ? ${SAMSUNG ? `Garde le doigt sur ${touche('chevrons-down')}` : `Touche ${touche('chevrons-down')} ou <b>Capturer plus</b>`}<small>Tout le mail est pris, images comprises</small>`, donne];
+    : `<b>Juste après la capture</b>, une barre apparaît en bas de l'écran. ${barre}<small>C'est ton téléphone qui l'affiche, pas&nbsp;ta&nbsp;boîte&nbsp;mail.</small>`, donne];
 }
 const mdListe = () => `<ol class="md-l">${mdPas().map((t, i) => `<li><button data-act="mdpas" data-i="${i}"><i>${i + 1}</i><span>${t}</span></button></li>`).join('')}</ol>`;
 const mdNote = () => { const v = mdVia(), s = MD.s, n = t => `<p class="md-n">${t}</p>`;
   if (v === 'pdf') return n('Plus simple ? <button class="lk" data-act="mdvia" data-v="">Fais une capture</button>');
   const vite = v && CHROME_A && !enAppli() ? n(`Plus rapide ? <button class="lk md-in" data-act="${INSTALL ? 'install' : 'mdinst'}">Installe C-Plié</button>`) : '';
-  if (s === 'mail') return n(ANDRO ? 'Pas de bouton ? Fais plusieurs captures, ou <button class="lk" data-act="mdvia" data-v="pdf">passe par un PDF</button>' : 'Tu peux en importer plusieurs d\'un coup.') + vite;
+  if (s === 'mail') return n(ANDRO ? 'Pas de barre ? Fais plusieurs captures, ou <button class="lk" data-act="mdvia" data-v="pdf">passe par un PDF</button>' : 'Tu peux en importer plusieurs d\'un coup.') + vite;
   if (s === 'sms') return n('Laisse le numéro visible : il aide à repérer une arnaque.') + vite;
   return n(s === 'pdf' ? 'Une pièce jointe, une facture en ligne ? Télécharge-la, puis importe-la.' : `Jusqu'à ${PG_MAX()} pages, et ${LOT_MAX} courriers d'un coup.`); };
 
@@ -47,7 +49,7 @@ function mdEcran() {
   const barre = `<div class="md-o ${SAMSUNG || !ANDRO ? '' : 'plus'}">${sms ? '' : `<span class="md-dn">${I('chevrons-down', 17, 'currentColor', 2.4)}${SAMSUNG || !ANDRO ? '' : 'Capturer plus'}</span>`}${SAMSUNG || sms || !ANDRO ? `<span>${I('pencil', 14, 'currentColor', 2.2)}</span>` : ''}<span class="md-sh">${I('share-2', 15, 'currentColor', 2.2)}</span></div>`;
   const partage = `<div class="md-p"><strong>Partager avec</strong><div><span class="md-k"><img src="assets/favicon.svg" width="36" height="36" alt=""><b>C-Plié</b></span>${['message-circle', 'mail', 'copy'].map(i => `<span>${I(i, 16, 'currentColor', 1.9)}</span>`).join('')}</div></div>`;
   const pdf = `<div class="md-mn">${['Transférer', 'Imprimer', 'Bloquer'].map(t => `<b>${t}</b>`).join('')}</div><div class="md-pr"><b>Enregistrer au format PDF${I('chevron-down', 11, 'currentColor', 2.6)}</b><div><em>Votre forfait augmente</em>${ligne(2)}<s></s>${ligne(3)}</div><strong>PDF</strong></div>`;
-  return `${v ? msg : ''}${v === 'pdf' ? pdf : v && ANDRO ? barre : ''}${v === 'capture' && pas ? partage : ''}
+  return `${v ? msg : ''}${v === 'pdf' ? pdf : v && ANDRO ? barre + (mail ? '<span class="md-bu">Cette barre apparaît<br>juste après la capture</span>' : '') : ''}${v === 'capture' && pas ? partage : ''}
     <div class="md-c">${page}<span class="md-q"><i></i><i></i><i></i><i></i></span><footer><span class="md-r"><i>${I('images', 14, '#fff', 2)}</i>Importer</span><span class="md-s"></span><span class="md-z"><i>${I('arrow-right', 14, 'currentColor', 2.4)}<b>${mail ? 3 : 1}</b></i>Analyser</span></footer></div>
     ${s !== 'courrier' && !(v === 'capture' && pas) ? choix : ''}<span class="md-f"></span>${sms ? `<span class="md-v non"><i>${I('x', 13, '#fff', 3.4)}</i>Arnaque probable</span>` : `<span class="md-v"><i>${I('check', 13, '#0B0820', 3.4)}</i>C'est lu</span>`}<span class="md-h"><b>10:24</b><i></i></span><span class="md-d"><i></i></span>`;
 }
@@ -59,9 +61,9 @@ function mdFilm() {
   if (s === 'pdf') return [[0, 'm-cam', 0], [500, '', 0, '.md-r i'], [620, 'm-imp', 0, '', 1], [1000, '', 1, '.md-i b:nth-of-type(2)'], [620, 'm-c2', 1, '', 1], [420, '-m-imp m-pg m-net m-n1'], ...envoie];
   if (v === 'pdf') return [[0, '', 0], [700, '', 0, '.md-w span'], [620, 'm-men', 0, '', 1], [900, '', 0, '.md-mn b:nth-of-type(2)'], [620, 'm-imr -m-men', 1, '', 1], [1500, '', 1, '.md-pr strong'], [620, 'm-ok', 1, '', 1], [500, 'm-cam', 2], ...importe(2, 2), ...envoie];
   // la capture : les deux boutons du côté s'allument, un éclair, puis (mail long) l'écran descend et tout le mail est là
-  const k = s === 'sms' ? 1 : 2, long = s !== 'mail' ? [] : ANDRO ? [[550, '', 1, '.md-dn'], [620, 'm-def', 1, '', SAMSUNG ? 2 : 1], [1500, 'm-tou']] : [[700, 'm-def', 1], [1300, 'm-fl2'], [450, 'm-tou']];
+  const k = s === 'sms' ? 1 : 2, long = s !== 'mail' ? [] : ANDRO ? [[2100, '', 1, '.md-dn'], [620, 'm-def', 1, '', SAMSUNG ? 2 : 1], [1500, 'm-tou']] : [[700, 'm-def', 1], [1300, 'm-fl2'], [450, 'm-tou']];
   const donne = parPartage() ? [[1100, '', k, '.md-sh'], [620, 'm-par', k, '', 1], [900, '', k, '.md-k img'], [620, 'm-tk', k, '', 1], [350, 'm-cam m-pg m-net m-n1']] : [[1200, 'm-cam', k], ...importe(k, 1)];
-  return [[0, '', 0], [800, 'm-key'], [420, '-m-key m-fla m-cap'], [450, 'm-bar'], ...long, ...donne, ...envoie];
+  return [[0, '', 0], [800, 'm-key'], [420, '-m-key m-fla m-cap'], [450, 'm-bar', s === 'mail' ? 1 : 0], ...long, ...donne, ...envoie];
 }
 function mdStop() { MD.t.forEach(clearTimeout); MD.t = []; }
 function mdEtape(k) { document.querySelectorAll('.md-l li').forEach((l, i) => { l.classList.toggle('on', i === k); l.classList.toggle('ok', i < k); }); }
@@ -93,12 +95,22 @@ const mdMaj = () => { // Chrome propose l'installation, ou elle vient d'être fa
   const joue = MD.t.length; mdSrc(MD.s, MD.v); if (!joue) mdStop();
 };
 
-/* Les pièges d'un faux message : ce que l'appli cherche dans un courrier, un e-mail ou un SMS */
-const mdPiege = () => `<div class="aq" data-vu><small>Exemple fictif</small>
-  <p class="aq-m">Votre colis est bloqué. <mark>Réglez 1,95 €</mark> <mark>avant ce soir</mark>&nbsp;: <mark>colis-suivi.example</mark><i></i></p>
-  <ul>${['On te demande de payer', 'On te presse', 'Le lien est bizarre'].map(t => `<li><i>${I('x', 12, 'currentColor', 3.4)}</i>${t}</li>`).join('')}</ul>
-  <div class="aq-v">${ob('bouclier', 72)}<p><b>Arnaque probable</b>Ne paie pas, ne&nbsp;touche&nbsp;pas au lien.</p></div></div>`;
-const MD_C = ['Les calculs', 'Les délais', 'Les frais en trop', 'Les menaces', 'Les dates', 'Les vieilles dettes'];
+/* Un faux message, démonté sous tes yeux : le mot surligné, puis le nom du piège (ce que l'appli cherche dans un courrier, un e-mail ou un SMS) */
+const MD_PG = [['Réglez 1,95 €', 'L\'appât', 'une petite somme'], ['avant ce soir', 'La pression', 'sans réfléchir'], ['colis-suivi.example', 'Le piège', 'un faux site']];
+const mdPiege = () => `<div class="aq" data-vu>
+  <p class="aq-h"><i>${I('user-round', 16, '#fff', 2.2)}</i><b>06 39 98 12 34</b><small>Exemple fictif</small></p>
+  <div class="aq-m"><p>Votre colis est bloqué.</p>${MD_PG.map(([t, n, p], i) => `<p style="--k:${i}"><mark>${t}</mark><u></u><span><b>${n}</b>${p}</span></p>`).join('')}<i></i></div>
+  <div class="aq-f"><i aria-hidden="true">Je cherche les pièges…</i><div class="aq-v">${reflet}${ob('alerte', 106)}<p><b>Arnaque probable</b>3 pièges en un seul SMS.<strong>Ne&nbsp;paie pas, ne&nbsp;touche pas au&nbsp;lien.</strong></p></div></div></div>`;
+/* Ce qui est contrôlé à chaque courrier : un papier, et ce que C-Plié y trouve (les contrôles 1 à 4 de prompts.js) */
+const mdCase = (n, a, b, papier, trouve, objet = '') => `<li class="tq-c ${n}" data-vu><div class="tq-s" aria-hidden="true"><div class="tq-p">${papier}</div>${trouve}</div>${objet}<p>${a} <em>${b}</em></p></li>`;
+const mdTrouve = t => `<span class="tq-o">${t}</span>`, mdLg = n => '<i></i>'.repeat(n);
+const mdTraque = () => `<h3 class="me-s">Je traque aussi</h3><ul class="tq">
+  ${mdCase('tq-1', 'Le total', 'faux', `<p>Loyer<b>540 €</b></p><p>Charges<b>60 €</b></p><p class="t">Total<b>650 €<s></s></b></p>`, '<strong>600 €</strong>', ob('calcul', 76))}
+  ${mdCase('tq-2', 'Les frais', 'en trop', `<small>Frais ajoutés</small><b>+ 69 €<s></s></b>`, mdTrouve('Pas dus'))}
+  ${mdCase('tq-3', 'Les menaces', 'en l\'air', `${mdLg(1)}<b>Saisie sous 8 jours</b>`, mdTrouve('Ont-ils le droit ?'))}
+  ${mdCase('tq-4', 'Les délais', 'cachés', `${mdLg(1)}<p><mark>sous 30 jours</mark></p>${mdLg(3)}`, mdTrouve('Il reste 12 jours'))}
+  ${mdCase('tq-5', 'Les dettes', 'trop vieilles', `<small>Facture</small><b>2021</b>${mdLg(2)}<svg viewBox="0 0 40 40" width="44" height="44" fill="none" stroke="currentColor" stroke-width=".8"><path d="M40 0 4 4M40 0 14 22M40 0 26 34M40 0 37 38M11 1Q12 4 11 3.6Q18 10 19 17.5Q27 22 29.500 27Q35 27 37.600 30M20 .5Q20 3 20 2.500Q24 8 25 12.500Q31 15 32.500 19Q36 19 38.500 21M29 .3Q29 2 29 1.500Q31 5 31.500 7.500Q35 8 36 11Q38 11 39.300 12"/></svg>`, mdTrouve('Trop tard ?'))}
+</ul>`;
 
 /* La même phrase, dans la langue de la personne */
 const MD_L = [['fr', 'La Caf te réclame 487,32 €. Tu peux contester.'], ['ar', 'تطالبك Caf بمبلغ 487,32 €. يمكنك الاعتراض.'], ['en', 'The Caf is asking you for €487.32. You can contest it.'], ['pt', 'A Caf pede-te 487,32 €. Podes contestar.'], ['tr', 'Caf senden 487,32 € istiyor. İtiraz edebilirsin.']];
@@ -110,7 +122,24 @@ const mdClair = () => `<div class="cr"><p class="cr-a">« Vous avez perçu à to
 
 /* La réponse qui s'écrit */
 const mdLettre = () => `<div class="rp" data-vu><span class="rp-l" aria-hidden="true"><small>Inès Moreau<br>12 rue des Tanneurs<br>69001 Lyon</small><small class="d">Caf</small><b>Objet : contestation de la dette</b><span>Madame, Monsieur,</span>${'<i></i>'.repeat(6)}<em>Inès Moreau</em></span>
-  <ul>${['Écrite à ton nom', 'Lettre, e-mail ou PDF', 'Tu relis, tu envoies'].map(t => `<li>${I('check', 18, 'currentColor', 2.8)}${t}</li>`).join('')}</ul></div>`;
+  <ul>${['Écrite <br>à ton nom', 'Lettre, e-mail <br>ou PDF', 'Tu relis, <br>tu envoies'].map(t => `<li><i>${I('check', 15, '#0B0820', 3.4)}</i>${t}</li>`).join('')}</ul></div>`;
+
+/* Les questions : la réponse courte se lit sans rien ouvrir, le détail est dedans. Tout est vrai et vérifiable (confidentialite.html, conditions.html). */
+const mdQ = (o, q, r, h, on) => `<details class="fq" ${on ? 'open' : ''}><summary>${ob(o, 48)}<span><b>${q}</b>${r}</span><i></i></summary><div class="fq-d">${h}</div></details>`;
+const mdPrix = (i, t, p, m = '') => `<li>${I(i, 20, 'currentColor', 2)}${t}<b>${p}${m ? `<small>${m}</small>` : ''}</b></li>`;
+const mdRoute = E => `<ol class="fq-r">${E.map(([i, t]) => `<li><i>${I(i, 21, 'currentColor', 2)}</i>${t}</li>`).join('')}</ol>`; // trois étapes reliées
+const mdFaq = () => `<h2 class="me-t fq-t"><b>Tes questions, <em>mes réponses.</em></b></h2><div class="fqs">
+  ${mdQ('lettres', 'Quels courriers ?', 'Tous ceux qui fâchent.', `<ul class="fq-g">${THEMES.map(([k, t]) => `<li>${ob(k, 46)}${k === 'telecom' ? 'Mobile' : t}</li>`).join('')}</ul>`, 1)}
+  ${mdQ('aides', 'C\'est gratuit ?', 'L\'analyse, oui.', `<ul class="fq-p">${mdPrix('scan-text', 'L\'analyse', 'Gratuit')}${mdPrix('pen-line', 'La solution et ta lettre', '1,99&nbsp;€')}${mdPrix('layers', 'Tous tes courriers', '4,99&nbsp;€', '&nbsp;/mois')}</ul>
+    <p>Tu paies seulement si tu veux la solution. Le Premium est sans engagement&nbsp;: tu l'arrêtes dans Profil.</p>`)}
+  ${mdQ('bouclier', 'Qui lit mon courrier ?', 'Une IA, pas nous.', `${mdRoute([['smartphone', 'Ton téléphone'], ['lock', 'Envoi chiffré'], ['sparkles', 'L\'IA le lit']])}
+    <p>C-Plié ne garde ni la photo, ni l'analyse. L'IA peut garder ton courrier jusqu'à 30&nbsp;jours. Rien n'est vendu. Pas de pub.</p><p><a href="confidentialite">Tes données, en clair</a></p>`)}
+  ${mdQ('loupe', 'Et si tu te trompes ?', 'Tu gardes le dernier mot.', `${mdRoute([['eye', 'Tu relis'], ['pen-line', 'Tu corriges'], ['send', 'Tu envoies']])}
+    <p>Oui, une IA peut se tromper. Alors rien ne part sans toi.</p>
+    <a class="fq-c" href="tel:3039"><i>${I('phone', 20, 'currentColor', 2.1)}</i><span><b>Situation grave ?</b>Appelle le 3039, c'est gratuit. On t'oriente vers un point-justice, près de chez toi.</span></a>`)}
+  ${mdQ('banque', 'Tu viens de l\'État ?', 'Non. Je suis de ton côté.', `<p>C-Plié est indépendant&nbsp;: ni la Caf, ni les impôts, ni aucun autre organisme n'est derrière. Et quand un courrier exagère, je te le dis.</p>`)}
+  ${mdQ('camera', 'Il faut un compte ?', 'Non. Tu scannes, c\'est tout.', `<p>Tes courriers restent sur ton téléphone. Le compte sert seulement à retrouver ton Premium si tu en changes.</p>`)}
+</div>`;
 
 const mdTitre = (n, a, b) => `<h2 class="me-t"><span>${n}</span><b>${a} <em>${b}</em></b></h2>`;
 const mdLigne = (o, t, p) => `<li>${ob(o, 56)}<p><b>${t}</b>${p}</p></li>`;
@@ -122,7 +151,7 @@ const MD_CH = [
     <div class="md-b">${mdListe()}${mdNote()}</div>`,
   () => `${mdTitre(2, 'Je', 'vérifie.')}<p class="me-p">Une arnaque, une erreur ? Je cherche ce qui cloche.</p>
     ${mdPiege()}
-    <p class="me-s">Je regarde aussi</p><ul class="me-k" data-vu>${MD_C.map((t, i) => `<li style="--k:${i}">${I('check', 15, 'currentColor', 3)}${t}</li>`).join('')}</ul>`,
+    ${mdTraque()}`,
   () => `${mdTitre(3, 'Je', 't\'explique.')}<p class="me-p">En mots simples, dans ta langue.</p>
     ${mdClair()}`,
   () => `${mdTitre(4, 'Je prépare', 'ta réponse.')}<p class="me-p">Quelques questions, et elle est écrite.</p>
@@ -130,13 +159,7 @@ const MD_CH = [
   () => `${mdTitre(5, 'Et je', 'te suis.')}<p class="me-p">Jusqu'à ce que ce soit plié.</p>
     <div class="me-v" data-vu><ol class="sv fin" aria-label="Le suivi d'un courrier">${['Lu', 'Réponse', 'Envoi', 'Plié'].map((t, k) => `<li class="ok ${k === 3 ? 'la' : ''}" style="--k:${k}"><i></i>${t}</li>`).join('')}</ol>
     <ul class="me-u">${mdLigne('calendrier', 'Une date approche ?', 'Je te préviens dans l\'appli.')}${mdLigne('sablier', 'Pas de réponse ?', 'J\'écris la relance.')}${mdLigne('dossier', 'Une suite arrive ?', 'Je la range dans la bonne affaire.')}</ul></div>`,
-  () => `<p class="me-s">Bon à savoir</p>
-    <div class="bl dts me-q">
-      ${pli('C\'est gratuit ?', '', '<p class="tx">L\'analyse, oui. La solution et la lettre coûtent 1,99 € par courrier, ou 4,99 € par mois pour tous tes courriers.</p>')}
-      ${pli('Qui lit mon courrier ?', '', '<p class="tx">Une intelligence artificielle, qui peut le garder 30 jours au plus. C-Plié ne l\'enregistre pas sur ses serveurs. <a href="confidentialite">Tes données, en clair</a></p>')}
-      ${pli('Et si C-Plié se trompe ?', '', '<p class="tx">Ça peut arriver : relis toujours avant d\'envoyer. Pour une situation grave, appelle aussi le 3039. C\'est gratuit : on t\'oriente vers un point-justice, près de chez toi.</p>')}
-      ${pli('C\'est une appli de l\'État ?', '', '<p class="tx">Non. C-Plié est indépendant et n\'est affilié à aucun organisme.</p>')}
-    </div>
+  () => `${mdFaq()}
     <h2 class="me-t fi-n">Un courrier <em>traîne ?</em></h2>
     <button class="btn aw-cta" data-go="scan"><i>${I('camera', 20, '#fff', 2.1)}</i>Le scanner maintenant</button>
     <button class="wl-x" data-act="importdemo"><i>${I('play', 11, 'currentColor', 2.6)}</i>Voir un exemple</button>
