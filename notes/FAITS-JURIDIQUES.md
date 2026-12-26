@@ -108,3 +108,13 @@ Dans le code, les résumés sont dans `LAWS` (`prototype/src/app.js`).
 - **Proposition** : l'année se paie une fois et ne se renouvelle pas toute seule. L'écran le dit : « Payé une fois. Rien ne se renouvelle tout seul. »
 - **Famille** : écrire une lettre au nom d'un proche. À faire valider avant de vendre (qui signe, faut-il un accord écrit du proche, les données d'un proche sur le téléphone).
 - **Assistant** : répondre contre paiement à des questions personnelles de droit touche à la loi du 31 décembre 1971 (voir « Risque à faire vérifier » plus haut). Ne pas le vendre, ni l'annoncer, avant l'avis de l'avocat. Ne jamais écrire « s'occupe de tout » : C-Plié ne peut ni téléphoner, ni envoyer un recommandé, ni entrer dans un compte Caf ou impôts.
+
+## Vendre sans tromper (ajouté le 26 déc. 2026, à montrer à l'avocat)
+
+- **Faux « plus que quelques heures »** : dire à tort qu'une offre ne dure qu'un temps très limité est une pratique commerciale trompeuse, dans tous les cas (art. L121-4, 7° du code de la consommation). [Légifrance](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000044563107)
+- **Ce que ça coûte** : 2 ans de prison et 300 000 € d'amende, portés à 5 ans et 750 000 € quand c'est fait en ligne (art. L132-2). [Légifrance](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000049532070)
+- **Compte à rebours trompeur** : cité par la répression des fraudes parmi les pièges interdits. [DGCCRF](https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/pieges-sur-les-sites-de-commerce-en-ligne-attention-aux-dark-patterns)
+- **Annoncer une baisse de prix** : le prix barré doit être le plus bas pratiqué dans les 30 jours d'avant (art. L112-1-1). [Légifrance](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000044549592)
+- **Ce qu'on fait** : le compte à rebours est la vraie date limite du courrier. Le prix barré de l'année est douze fois le prix au mois, vendu au même moment : c'est une comparaison entre deux formules. La deuxième offre dure vraiment 24 heures et n'existe qu'une fois.
+- **À demander à l'avocat** : la deuxième offre (39,99 € barré, 29,99 €) respecte-t-elle la règle des 30 jours ? Le bouton « Activer ma carte · 39,99 € » dit-il assez clairement qu'on paie ?
+- **Pas une loi, mais une sanction** : Google peut déclasser un site qui détourne le bouton « retour » du téléphone, par exemple pour montrer une offre, même pour les visites venues des réseaux sociaux (depuis le 15 juin 2026). [Annonce](https://developers.google.com/search/blog/2026/04/back-button-hijacking), [questions](https://developers.google.com/search/docs/essentials/spam-policies#back-button-hijacking-faq)
