@@ -77,7 +77,7 @@ function marche() { const a = navigator.userActivation; if (a && !a.isActive) re
 addEventListener('popstate', e => {
   HN = (e.state && e.state.n) || 0;
   const cel = document.querySelector('.cv-cel .cl-go'); if (cel) return cel.click();
-  if (SH.classList.contains('open')) { payDrop(); return closeSheet(); }
+  if (SH.classList.contains('open')) { payDrop(); return closeSheet(); } // jamais d'offre ici : Google sanctionne les sites qui retiennent au bouton « retour »
   if (S.screen === 'lecture' && S.real && S.real.ctl) S.real.ctl.abort();
   if (S.stack.length) return back();
   if (S.screen === 'bienvenue' && scr().querySelector('.scroll').scrollTop > 40) return scr().querySelector('.scroll').scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' }); // « retour » referme le mode d'emploi
@@ -104,7 +104,7 @@ function tire(c) { // tirer la fenêtre vers le bas la ferme
   let y0 = null, dy = 0, t0 = 0, on = false; const S0 = SH.firstElementChild;
   c.addEventListener('pointerdown', e => { if (e.target.closest('input,textarea,select,iframe') || c.classList.contains('pay-sheet') || c.scrollTop > 0) return; y0 = e.clientY; t0 = e.timeStamp; dy = 0; on = !!e.target.closest('.sh-p') || c.scrollHeight <= c.clientHeight + 1; });
   c.addEventListener('pointermove', e => { if (y0 == null || !on) return; dy = Math.max(0, e.clientY - y0); if (dy < 8 && !c.classList.contains('dr')) return; if (!c.classList.contains('dr')) { c.classList.add('dr'); c.setPointerCapture(e.pointerId); } c.style.transform = `translate3d(0,${dy}px,0)`; S0.style.opacity = Math.max(0, 1 - dy / c.offsetHeight); });
-  const end = e => { if (y0 == null) return; y0 = null; if (!c.classList.contains('dr')) return; c.classList.remove('dr'); const f = dy > c.offsetHeight * .3 || (dy > 40 && dy / Math.max(1, e.timeStamp - t0) > .6); c.style.transform = ''; S0.style.opacity = ''; if (f) { payDrop(); closeSheet(); } };
+  const end = e => { if (y0 == null) return; y0 = null; if (!c.classList.contains('dr')) return; c.classList.remove('dr'); const f = dy > c.offsetHeight * .3 || (dy > 40 && dy / Math.max(1, e.timeStamp - t0) > .6); c.style.transform = ''; S0.style.opacity = ''; if (f && !ofRetient()) { payDrop(); closeSheet(); } };
   c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
   c.addEventListener('click', e => { if (dy > 8) { e.stopPropagation(); e.preventDefault(); dy = 0; } }, true);
   c.classList.toggle('fit', c.scrollHeight <= c.clientHeight + 1);
@@ -246,7 +246,8 @@ app.addEventListener('click', e => {
     case 'importdemo': closeSheet(); return startDemoReal();
     case 'paywall': S.after = 'stay'; return (sheet(paywall(), 'pw'), pwQuick());
     case 'plan': return ofBouge(ofListe().indexOf(ds.p), 1);
-    case 'annee': S.an = !S.an; hap(8); return ofMaj(SH.querySelector('.cv-pw.of'));
+    case 'annee': return ofPrend(ds.p, ds.an !== '0');
+    case 'bvu': S.plan = 'u'; return void (S.essai ? toast('C\'est un essai : rien n\'est payé.') : payStart('u'));
     case 'paycancel': payDrop(); return closeSheet();
     case 'payconfirm': return payConfirm(b);
     case 'subscribe': { if (S.essai) return toast('C\'est un essai : rien n\'est payé.'); const how = pwHow(); if (!realPay()) return cvUnlocked(how);
@@ -266,7 +267,7 @@ app.addEventListener('click', e => {
       return void authApi({ a: 'del' }).then(() => { meSet(null); closeSheet(); toast('Compte supprimé'); rerender(); }).catch(() => toast('Ça n\'a pas marché. Réessaie.', false));
     case 'install': if (INSTALL) { const e = INSTALL; INSTALL = null; e.prompt(); e.userChoice.finally(() => { rerender(); instChip(); }); } return;
     case 'unsub': if (ls.get('cplie-cus')) { toast('Ouverture de ton abonnement…'); return void payApi('/pay/portal', { customer: ls.get('cplie-cus') }).then(r => { onglet('2'); location.href = r.url; }).catch(() => toast('Impossible pour le moment. Réessaie.', false)); } S.premium = false; ls.set('cplie-premium', null); toast('Premium arrêté sur ce téléphone (mode test)'); return rerender();
-    case 'close': payDrop(); return closeSheet();
+    case 'close': if (ofRetient()) return; payDrop(); return closeSheet();
     case 'remind': S.reminders = !S.reminders; ls.set('cplie-rappels', S.reminders ? null : '0'); swSet(b, S.reminders); return;
     case 'big': S.big = !S.big; ls.set('cplie-big', S.big ? '1' : null); swSet(b, S.big); scr().classList.toggle('big', S.big); return;
     case 'mode': if (S.screen === 'bienvenue') return modeVa(); closeSheet(); MD.s = ds.v || 'courrier'; MD.v = null; S.mode = 1; return go('bienvenue', 1);

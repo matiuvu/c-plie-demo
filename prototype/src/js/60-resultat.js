@@ -114,6 +114,7 @@ const latePara = d => { // une date du courrier est passée : l'IA le dit, sinon
 const deverrou = R => { const dm = freeDemo(R), [, b, s] = (dm ? gui('ctaDemo') : gui('cta')).match(/^(.*?)( clé en main)?$/), prix = (gui('priceU').match(/€\s?[\d.,]+|[\d.,]+\s?€/) || [''])[0].trim();
   const p = dm ? gui('demoFree') : [(s || '').trim().replace(/^./, c => c.toUpperCase()), prix].filter(Boolean).join(' · ');
   return `<button class="ds-go gl" data-act="regler" dir="ltr"><span class="gl-s" aria-hidden="true">${reflet}<i class="gl-q">${I('chevron-right', 19, 'currentColor', 2.05)}</i><i class="gl-e"></i><i class="gl-l"></i></span><span class="gl-t" dir="auto"><b>${b}</b><small>${p}</small></span><i class="gl-o" aria-hidden="true"></i><i class="gl-k" aria-hidden="true"><i class="gl-g"><i></i></i><span class="gl-0">${medaillon()}</span><span class="gl-1">${I('lock-open', 23, 'currentColor', 2.15)}</span></i></button>`; };
+const ARN_LK = ['Quoi dire à ta banque', 'Ta lettre, prête à envoyer', 'Où le signaler']; // ce que contient la solution quand la carte a déjà été donnée à un escroc
 V.reel = () => {
   const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [], dir = L[3] ? 'rtl' : 'ltr';
   const org = String(d.organisme || '?'), urg = { haute: 'e-r', moyenne: 'e-a', basse: 'e-m' }[d.urgence], arn = estArn(R), X = arn && rui('arn'), late = arn ? '' : latePara(d);

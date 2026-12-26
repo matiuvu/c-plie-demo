@@ -1,18 +1,41 @@
 /* ---------- L'offre, le paiement, « C'est plié » ----------
    Contexte : S.after === 'dossier' → un courrier à débloquer (V.reel) ; sinon Premium, depuis le profil. */
-const PW = {
-  fr: { demo: 'Démo : aucun paiement réel', ready: 'Je prépare ta solution', time: 'de paperasse en moins', m: 'Premium', u: 'Ce courrier', month: '/mois', incM: ['Toutes tes solutions et tes lettres', 'La suite, s\'ils refusent', 'Les relances, s\'ils ne répondent pas'], incMq: ['<b>10 courriers</b> par mois', 'La suite, s\'ils refusent', 'Les relances, s\'ils ne répondent pas'], f: 'Famille', incF: ['<b>20 courriers</b> par mois', 'Jusqu\'à 6 proches, chacun son dossier', 'Des lettres écrites à leur nom'], a: 'Assistant', incA: ['<b>20 courriers</b> par mois', 'Tes questions, quand tu veux', 'Un plan pas à pas, suivi avec toi'], une: 'une fois', parM: 'par mois', parA: 'par an', anT: 'À l\'année', anS: '12 mois au prix de 10', tip: '<b>Dès 3 courriers</b>, prends Premium', incU: ['Ta lettre et ton e-mail, prêts à envoyer', 'Les étapes, dans l\'ordre', 'La relance, s\'ils ne répondent pas'], payM: 'Passer à Premium', payF: 'Choisir Famille', payA: 'Choisir Assistant', payU: 'Débloquer ce courrier · 1,99 €', foot: 'Sans engagement, tu arrêtes quand tu veux.', footA: 'Payé une fois. Rien ne se renouvelle tout seul.', footU: 'Paiement unique, aucun abonnement.', premT: 'Fini la paperasse', premS: 'Tous tes courriers réglés, sans stress.', premF: 'Pour toi, ou pour toute ta famille.' },
-  en: { demo: 'Demo: no real payment', ready: 'I\'ll write your solution', time: 'of paperwork saved', m: 'Premium', u: 'This letter', month: '/month', incM: ['Solutions and letters for all your mail', 'The next step, if they refuse', 'Follow-ups, if they don\'t reply'], incU: ['Your letter and e-mail, ready to send', 'The steps, in order', 'The follow-up, if they don\'t reply'], incMq: ['<b>10 letters</b> a month', 'The next step, if they refuse', 'Follow-ups, if they don\'t reply'], f: 'Family', incF: ['<b>20 letters</b> a month', 'Up to 6 relatives, each with their own file', 'Letters written in their name'], a: 'Assistant', incA: ['<b>20 letters</b> a month', 'Your questions, anytime', 'A step-by-step plan, with you'], une: 'one-off', parM: 'per month', parA: 'per year', anT: 'Yearly', anS: '12 months, pay for 10', tip: '<b>From 3 letters</b>, go Premium', payF: 'Choose Family', payA: 'Choose Assistant', footA: 'Paid once. Nothing renews by itself.', premF: 'For you, or for your whole family.', payM: 'Go Premium', payU: 'Unlock this letter · €1.99', foot: 'No commitment, stop anytime.', footU: 'One-off payment, no subscription.', premT: 'No more paperwork', premS: 'All your mail sorted, stress-free.' },
-  ar: { demo: 'نسخة تجريبية: لا دفع حقيقي', ready: 'سأجهّز حلّك', time: 'من الأوراق أقل', m: 'Premium', u: 'هذه الرسالة', month: ' شهريًا', incM: ['حلول ورسائل لكل بريدك', 'الخطوة التالية إذا رفضوا', 'رسائل تذكير إذا لم يردوا'], incU: ['رسالتك وبريدك جاهزان للإرسال', 'الخطوات بالترتيب', 'رسالة تذكير إذا لم يردوا'], incMq: ['<b>10 رسائل</b> في الشهر', 'الخطوة التالية إذا رفضوا', 'رسائل تذكير إذا لم يردوا'], f: 'العائلة', incF: ['<b>20 رسالة</b> في الشهر', 'حتى 6 أقارب، لكل واحد ملفه', 'رسائل مكتوبة باسمهم'], a: 'المساعد', incA: ['<b>20 رسالة</b> في الشهر', 'أسئلتك في أي وقت', 'خطة خطوة بخطوة معك'], une: 'مرة واحدة', parM: 'شهريًا', parA: 'سنويًا', anT: 'لسنة كاملة', anS: '12 شهرًا بسعر 10', tip: '<b>من 3 رسائل</b>، اختر Premium', payF: 'اختر العائلة', payA: 'اختر المساعد', footA: 'تُدفع مرة واحدة. لا شيء يتجدد تلقائيًا.', premF: 'لك، أو لكل عائلتك.', payM: 'اشترك في Premium', payU: 'افتح هذه الرسالة · ‎1,99 €', foot: 'بلا التزام. توقّف متى شئت من ملفك.', footU: 'دفعة واحدة، بلا اشتراك.', premT: 'وداعًا للأوراق', premS: 'كل بريدك مُنجَز، بلا توتر.' },
-  es: { demo: 'Demo: ningún pago real', ready: 'Preparo tu solución', time: 'de papeleo menos', m: 'Premium', u: 'Esta carta', month: '/mes', incM: ['Soluciones y cartas para todo tu correo', 'El siguiente paso, si se niegan', 'Los recordatorios, si no responden'], incU: ['Tu carta y tu e-mail, listos para enviar', 'Los pasos, en orden', 'El recordatorio, si no responden'], incMq: ['<b>10 cartas</b> al mes', 'El siguiente paso, si se niegan', 'Los recordatorios, si no responden'], f: 'Familia', incF: ['<b>20 cartas</b> al mes', 'Hasta 6 familiares, cada uno aparte', 'Cartas escritas a su nombre'], a: 'Asistente', incA: ['<b>20 cartas</b> al mes', 'Tus preguntas, cuando quieras', 'Un plan paso a paso, contigo'], une: 'una vez', parM: 'al mes', parA: 'al año', anT: 'Al año', anS: '12 meses al precio de 10', tip: '<b>Desde 3 cartas</b>, elige Premium', payF: 'Elegir Familia', payA: 'Elegir Asistente', footA: 'Pago único. Nada se renueva solo.', premF: 'Para ti, o para toda tu familia.', payM: 'Pasar a Premium', payU: 'Desbloquear esta carta · 1,99 €', foot: 'Sin compromiso, paras cuando quieras.', footU: 'Pago único, sin suscripción.', premT: 'Se acabó el papeleo', premS: 'Todo tu correo resuelto, sin estrés.' }
+const PW = { // j… : ce qui est en jeu ; d… : une question, une réponse ; an… : l'année ; bv… : le prix de bienvenue
+  fr: { demo: 'Démo : aucun paiement réel', sec: 'Paiement sécurisé par Stripe, en mode test', m: 'Premium', u: 'Ce courrier', f: 'Famille', a: 'Assistant', month: '/mois', moT: 'Au mois', libre: 'sans engagement', une: 'une seule fois',
+    jE: 'Ne leur laisse pas', jS: 'Ne laisse pas filer', jR: 'Va chercher tes', jRu: 'Va chercher', jP: 'Ne laisse pas {x} devenir', jJ: 'En jeu sur ce courrier', jN: 'Ne laisse pas ce courrier sans réponse', jB: 'Je t\'aide à écrire à ta banque', tP: ['Un courrier ? Une photo.', 'C\'est plié.'], rest: 'encore', dans: 'dans', tps: ['j', 'h', 'min', 's', 'jours'],
+    dU: [['Quoi répondre ?', 'Ta lettre, écrite'], ['Dans quel ordre ?', 'Étape par étape'], ['Ils se taisent ?', 'Je relance']], dM: [['Un autre courrier ?', 'Compris'], ['Ils refusent ?', 'Je riposte'], ['Ils se taisent ?', 'Je relance']], dMq: ['Ce courrier ?', 'Oui, et 9 autres par mois'], dMp: ['Combien de courriers ?', '10 par mois'], dMg: ['Refus ou silence ?', 'Je riposte'], dF: [['Les papiers de tes parents ?', 'C\'est plié'], ['Toi et 6 proches ?', '{x} par mois chacun'], ['Combien de courriers ?', '20 par mois']], dA: [['Une question à 3 h du matin ?', 'Il répond'], ['Un dossier compliqué ?', 'Il te guide'], ['Et tes courriers ?', '20 par mois']],
+    rb: 'Si ça marche ?', rbA: 'Année payée {n} fois', rb1: 'Année remboursée', rbM: '{n} mois payés', rbM1: 'Mois remboursé',
+    anT: 'À l\'année', anD: 'À l\'année, plié en deux', anU: 'Premium à l\'année',
+    payM: 'Activer ma carte', payF: 'Activer Famille', payA: 'Activer Assistant', payU: 'Débloquer ce courrier', foot: 'Sans engagement, tu arrêtes quand tu veux.', footA: 'Payé une fois, sans renouvellement.', footU: 'Payé une fois, aucun abonnement.',
+    bvT: 'Allez, je plie le prix.', bvS: 'Pour toi, une seule fois, pendant 24 heures.', bvN: 'Premium, 1 an', bvA: 'Soit {x} par mois, sans renouvellement.', bvR: 'Il disparaît dans', bvB: 'Prendre à', bvU: 'Juste ce courrier', bvZ: 'Non merci', bvL: 'Ton prix jusqu\'à {h}' },
+  en: { demo: 'Demo: no real payment', sec: 'Secure payment by Stripe, test mode', m: 'Premium', u: 'This letter', f: 'Family', a: 'Assistant', month: '/month', moT: 'Monthly', libre: 'no commitment', une: 'just once',
+    jE: 'Don\'t let them keep', jS: 'Don\'t lose', jR: 'Go and get your', jRu: 'Go and get', jP: 'Don\'t let {x} become', jJ: 'At stake in this letter', jN: 'Don\'t leave this letter unanswered', jB: 'I\'ll help you write to your bank', tP: ['A letter? One photo.', 'Sorted.'], rest: 'time left', dans: 'in', tps: ['d', 'h', 'min', 's', 'days'],
+    dU: [['What do I reply?', 'Your letter, written'], ['In what order?', 'Step by step'], ['No answer?', 'I follow up']], dM: [['Another letter?', 'Included'], ['They refuse?', 'I fight back'], ['No answer?', 'I follow up']], dMq: ['This letter?', 'Yes, plus 9 more a month'], dMp: ['How many letters?', '10 a month'], dMg: ['Refusal or silence?', 'I fight back'], dF: [['Your parents\' paperwork?', 'Sorted'], ['You and 6 relatives?', '{x} a month each'], ['How many letters?', '20 a month']], dA: [['A question at 3 a.m.?', 'It answers'], ['A tricky case?', 'It guides you'], ['And your letters?', '20 a month']],
+    rb: 'If it works?', rbA: 'Year paid {n} times over', rb1: 'Year paid back', rbM: '{n} months paid', rbM1: 'Month paid back',
+    anT: 'Yearly', anD: 'Yearly, half price', anU: 'Premium, yearly',
+    payM: 'Activate my card', payF: 'Activate Family', payA: 'Activate Assistant', payU: 'Unlock this letter', foot: 'No commitment, stop anytime.', footA: 'Paid once, never renews.', footU: 'Paid once, no subscription.',
+    bvT: 'Let me fold the price.', bvS: 'For you, only once, for 24 hours.', bvN: 'Premium, 1 year', bvA: 'That\'s {x} a month, never renews.', bvR: 'Gone in', bvB: 'Get it for', bvU: 'Just this letter', bvZ: 'No thanks', bvL: 'Your price until {h}' },
+  ar: { demo: 'نسخة تجريبية: لا دفع حقيقي', sec: 'دفع آمن عبر Stripe، وضع تجريبي', m: 'Premium', u: 'هذه الرسالة', f: 'العائلة', a: 'المساعد', month: ' شهريًا', moT: 'لكل شهر', libre: 'بلا التزام', une: 'مرة واحدة فقط',
+    jE: 'لا تترك لهم', jS: 'لا تخسر', jR: 'استرجع', jRu: 'استرجع', jP: 'لا تدع {x} تصبح', jJ: 'المبلغ المعني في هذه الرسالة', jN: 'لا تترك هذه الرسالة بلا رد', jB: 'أساعدك في الكتابة إلى بنكك', tP: ['رسالة؟ صورة واحدة.', 'وانتهى الأمر.'], rest: 'يتبقى', dans: 'خلال', tps: ['ي\u200e', 'س', 'د', 'ث', 'يومًا'],
+    dU: [['بماذا أرد؟', 'رسالتك مكتوبة'], ['بأي ترتيب؟', 'خطوة بخطوة'], ['لم يردوا؟', 'أذكّرهم']], dM: [['رسالة أخرى؟', 'مشمولة'], ['رفضوا؟', 'أرد عليهم'], ['لم يردوا؟', 'أذكّرهم']], dMq: ['هذه الرسالة؟', 'نعم، و9 أخرى في الشهر'], dMp: ['كم رسالة؟', '10 في الشهر'], dMg: ['رفض أو صمت؟', 'أرد عليهم'], dF: [['أوراق والديك؟', 'أهتم بها'], ['أنت و6 أقارب؟', '{x} شهريًا لكل فرد'], ['كم رسالة؟', '20 في الشهر']], dA: [['سؤال في الثالثة صباحًا؟', 'يجيبك'], ['ملف معقّد؟', 'يرشدك'], ['ورسائلك؟', '20 في الشهر']],
+    rb: 'وإذا نجح الأمر؟', rbA: 'سنتك مدفوعة {n} مرات', rb1: 'سنتك مستردة', rbM: '{n} شهرًا مدفوعة', rbM1: 'شهرك مسترد',
+    anT: 'لسنة كاملة', anD: 'لسنة، بنصف السعر', anU: 'Premium لسنة',
+    payM: 'فعّل بطاقتي', payF: 'فعّل العائلة', payA: 'فعّل المساعد', payU: 'افتح هذه الرسالة', foot: 'بلا التزام. توقّف متى شئت من ملفك.', footA: 'تُدفع مرة واحدة، بلا تجديد.', footU: 'تُدفع مرة واحدة، بلا اشتراك.',
+    bvT: 'لك سعر خاص.', bvS: 'لك وحدك، مرة واحدة، لمدة 24 ساعة.', bvN: 'Premium لسنة', bvA: 'أي {x} شهريًا، بلا تجديد.', bvR: 'يختفي بعد', bvB: 'خذها بسعر', bvU: 'هذه الرسالة فقط', bvZ: 'لا شكرًا', bvL: 'سعرك حتى {h}' },
+  es: { demo: 'Demo: ningún pago real', sec: 'Pago seguro con Stripe, modo prueba', m: 'Premium', u: 'Esta carta', f: 'Familia', a: 'Asistente', month: '/mes', moT: 'Al mes', libre: 'sin compromiso', une: 'una sola vez',
+    jE: 'No les dejes', jS: 'No pierdas', jR: 'Recupera tus', jRu: 'Recupera', jP: 'No dejes que {x} sean', jJ: 'En juego en esta carta', jN: 'No dejes esta carta sin respuesta', jB: 'Te ayudo a escribir a tu banco', tP: ['¿Una carta? Una foto.', 'Resuelto.'], rest: 'quedan', dans: 'en', tps: ['d', 'h', 'min', 's', 'días'],
+    dU: [['¿Qué respondo?', 'Tu carta, escrita'], ['¿En qué orden?', 'Paso a paso'], ['¿No responden?', 'Yo insisto']], dM: [['¿Otra carta?', 'Incluida'], ['¿Se niegan?', 'Contraataco'], ['¿No responden?', 'Yo insisto']], dMq: ['¿Esta carta?', 'Sí, y 9 más al mes'], dMp: ['¿Cuántas cartas?', '10 al mes'], dMg: ['¿Negativa o silencio?', 'Contraataco'], dF: [['¿Los papeles de tus padres?', 'Resueltos'], ['¿Tú y 6 familiares?', '{x} al mes cada uno'], ['¿Cuántas cartas?', '20 al mes']], dA: [['¿Una duda a las 3 de la mañana?', 'Responde'], ['¿Un caso difícil?', 'Te guía'], ['¿Y tus cartas?', '20 al mes']],
+    rb: '¿Y si funciona?', rbA: 'Año pagado {n} veces', rb1: 'Año recuperado', rbM: '{n} meses pagados', rbM1: 'Mes recuperado',
+    anT: 'Al año', anD: 'Al año, a mitad de precio', anU: 'Premium al año',
+    payM: 'Activar mi tarjeta', payF: 'Activar Familia', payA: 'Activar Asistente', payU: 'Desbloquear esta carta', foot: 'Sin compromiso, paras cuando quieras.', footA: 'Un solo pago, sin renovación.', footU: 'Un solo pago, sin suscripción.',
+    bvT: 'Te hago un precio.', bvS: 'Para ti, una sola vez, durante 24 horas.', bvN: 'Premium, 1 año', bvA: 'O sea {x} al mes, sin renovación.', bvR: 'Desaparece en', bvB: 'Llevármelo por', bvU: 'Solo esta carta', bvZ: 'No, gracias', bvL: 'Tu precio hasta las {h}' }
 };
 const pwCtx = () => S.after === 'dossier' && S.real && S.real.data ? 'real' : 'profil';
 const pwLang = () => { const c = pwCtx() === 'real' ? S.real.lang : 'fr'; return PW[c] ? c : 'fr'; };
-const ARN_LK = ['Quoi dire à ta banque', 'Ta lettre, prête à envoyer', 'Où le signaler']; // ce que contient la solution quand la carte a déjà été donnée à un escroc
 const PW_F = { __proto__: null, // la même offre, quand c'est un e-mail ou un SMS (en français)
-  email: { u: 'Cet e-mail', payU: 'Débloquer cet e-mail · 1,99 €', incU: ['Ta réponse, prête à envoyer', 'Les étapes, dans l\'ordre', 'La relance, s\'ils ne répondent pas'] },
-  arn: { incU: ARN_LK }, // déjà payé ou carte donnée : c'est la banque qu'il faut prévenir
-  sms: { u: 'Ce SMS', payU: 'Débloquer ce SMS · 1,99 €', incU: ['Quoi faire, dans l\'ordre', 'Où vérifier, où signaler', 'Ta réponse, s\'il faut écrire'] } };
+  email: { dMq: ['Cet e-mail ?', 'Oui, et 9 courriers par mois'], u: 'Cet e-mail', payU: 'Débloquer cet e-mail', jN: 'Ne laisse pas cet e-mail sans réponse', jJ: 'En jeu sur cet e-mail', bvU: 'Juste cet e-mail', dU: [['Quoi répondre ?', 'Ta réponse, écrite'], ['Dans quel ordre ?', 'Étape par étape'], ['Ils se taisent ?', 'Je relance']] },
+  arn: { dU: [['Quoi dire à ta banque ?', 'Tout est écrit'], ['Et ensuite ?', 'Étape par étape'], ['Où le signaler ?', 'Les bons contacts']] }, // déjà payé ou carte donnée : c'est la banque qu'il faut prévenir
+  sms: { dMq: ['Ce SMS ?', 'Oui, et 9 courriers par mois'], u: 'Ce SMS', payU: 'Débloquer ce SMS', jN: 'Ne réponds pas trop vite à ce SMS', jJ: 'En jeu sur ce SMS', bvU: 'Juste ce SMS', dU: [['Quoi faire ?', 'Étape par étape'], ['Où vérifier ?', 'Les bons contacts'], ['Il faut écrire ?', 'Ta réponse, écrite']] } };
 const pwT = k => (pwCtx() === 'real' && pwLang() === 'fr' && { ...PW_F[formeOf(S.real)], ...(estArn(S.real) ? PW_F.arn : {}) } || {})[k] ?? PW[pwLang()][k] ?? PW.fr[k];
 /* ---------- Paiement Stripe (liens de paiement, MODE TEST : aucune vraie carte débitée) ----------
    Le paiement s'ouvre dans un nouvel onglet : l'onglet C-Plié garde le courrier analysé.
@@ -229,23 +252,60 @@ function pwGain() {
   return { g: 0, t: 0 };
 }
 const pwEur = g => g.toLocaleString('fr-FR', { minimumFractionDigits: g % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+/* Ce qui est en jeu, lu par l'analyse dans CE courrier : le gain, sinon la somme qui grossit (« 45 € devient 180 € » si le risque le dit), sinon le montant.
+   Et le temps qui reste vraiment. Rien n'est inventé : sans montant ni date, on ne montre ni l'un ni l'autre */
+const eurDe = t => { const m = /(\d[\d\s.]*(?:,\d{1,2})?)\s*€/.exec(String(t || '')); return m ? +m[1].replace(/[\s.]/g, '').replace(',', '.') : 0; };
+function pwEnjeu() {
+  const T = pwT; if (pwCtx() !== 'real') return { h: T('tP') }; if (estArn(S.real)) return { h: [T('jB')] };
+  const d = S.real.data, { G, g } = gainOf(d), m = eurDe(d.montant), due = parseDue(d.date_limite), fin = due ? new Date(...due.split('-').map((v, i) => i === 1 ? v - 1 : +v), 23, 59, 59, 999).getTime() : 0;
+  const o = { fin: fin > Date.now() ? fin : 0 }, eur = n => ofEur(Math.round(n * 100));
+  if (g) { const j = G.sens === 'recupere' ? 'jR' : G.sens === 'economise' ? 'jS' : 'jE'; return { ...o, k: G.sur ? T(j) : `${T(j === 'jR' ? 'jRu' : 'jS')} ${gui('upTo')}`, n: eur(g) }; }
+  const ph = String(d.risque || '').split(/(?<=[.!?])\s/).find(x => /major|devien|passe(?:ra)? à|augment|doubl/i.test(x)), M = ph && eurDe(ph);
+  if (m && M > m && d.sens !== 'recevoir') return { ...o, k: T('jP').replace('{x}', `<b dir="ltr">${eur(m)}</b>`), n: eur(M), mal: 1 };
+  return m ? { ...o, k: T('jJ'), n: eur(m), pl: 1 } : { ...o, h: [T('jN')] };
+}
+function ofTete() {
+  const E = pwEnjeu(), r = E.fin - Date.now();
+  return `<div class="of-h"><div class="of-j">${E.h ? `<h3 class="${E.h.length > 1 ? 'of-2' : ''}">${E.h.map(x => `<span>${x}</span>`).join(' ')}</h3>` : `<p>${E.k}</p><p class="pw-g ${E.mal ? 'mal' : E.pl ? 'pl' : ''} ${E.n.length > 9 ? 'lg' : ''}" dir="ltr">${E.n}</p>`}</div>${E.fin ? `<p class="of-d ${r < 3 * 864e5 ? 'r' : r < 15 * 864e5 ? 'o' : ''}" role="timer">${pwT(E.mal ? 'dans' : 'rest')} <b dir="ltr" data-fin="${E.fin}">${ofReste(r)}</b></p>` : ''}</div>`;
+}
 function paywall() {
-  const c = pwCtx(), lg = pwLang(), L = langOf(lg), T = pwT, P = ofListe(); if (!P.includes(S.plan)) S.plan = 'm';
-  const k = S.plan, at = P.indexOf(k), { g, t, sens } = pwGain(), w = realPay() && walLikely(pwHow()); OFX = at;
-  const mot = (GUI[lg] || GUI.fr)[sens === 'recupere' || sens === 'economise' ? sens : 'evite']; // les mêmes mots que sur le résultat
-  const tete = c === 'profil' ? `<h3>${T('premT')}</h3><p>${T(P.includes('f') ? 'premF' : 'premS')}</p>` : g ? `<p class="pw-g" dir="ltr">${pwEur(g).replace(/\s/g, '\u00a0')}</p><p>${mot}</p>` : `<h3>${T('ready')}</h3><p>${t ? `≈ ${dur(t)} ${T('time')}` : T('incU')[0]}</p>`;
-  const val = (a, b) => `<span class="of-v"><i>${a}</i>${b ? `<i>${b}</i>` : ''}</span>`;
-  const col = p => `<button role="radio" aria-checked="${p === k}" data-act="plan" data-p="${p}"><span>${T(p)}</span><b dir="ltr">${val(ofEur(OF[p].prix), OF[p].an && ofEur(OF[p].an))}</b><small>${val(T(p === 'u' ? 'une' : 'parM'), OF[p].an && T('parA'))}</small></button>`;
-  const liste = p => `<ul class="pw-l ${p === k ? 'on' : ''}" data-of="${p}">${T({ u: 'incU', m: S.essai ? 'incMq' : 'incM', f: 'incF', a: 'incA' }[p]).map((x, i) => `<li style="--i:${i}">${I('check', 20, 'currentColor', 2.4)}<span>${x}</span></li>`).join('')}</ul>`;
-  return `<div class="cv-pw of ${S.an ? 'an' : ''}" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${lg}">
-    <div class="of-h">${tete}</div>
+  const lg = pwLang(), L = langOf(lg), T = pwT, P = ofListe(); if (S.an === undefined || (ofBv() && !SH.classList.contains('open'))) { S.an = true; S.plan = 'm'; } // l'année d'abord ; et tant que son prix de bienvenue court, c'est lui qu'on lui remet sous les yeux
+  if (!P.includes(S.plan)) S.plan = 'm'; if (P.includes('u') && estArn(S.real)) S.plan = 'u'; // elle vient de se faire avoir : on ne lui pousse pas un abonnement
+  const k = S.plan, at = P.indexOf(k), w = realPay() && walLikely(pwHow()), D = ofDeux(k), jeu = !!D[1]?.r && !RM() && !SH.classList.contains('open'); OFX = at; setTimeout(ofHeure);
+  if (jeu) setTimeout(ofJoue, 900);
+  return `<div class="cv-pw of ${ofAn(k) ? 'an' : ''} ${jeu ? '' : 'dit'}" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${lg}">
+    ${ofTete()}
     ${ofScene(P, at)}
-    ${P.length < 2 ? '' : `<div class="of-c"><div class="of-g" style="--n:${P.length}${P.length > 3 ? ';--pf:clamp(14px,4.4vw,16px)' : ''}" role="radiogroup" aria-label="Formule"><i class="of-t" style="transform:translate3d(${at * 100}%,0,0)"></i>${P.map(col).join('')}</div>
-      ${ofAnOk() ? `<div class="of-r"><button class="of-an ${k === 'u' ? '' : 'on'}" data-of="m f a" role="switch" aria-checked="${!!S.an}" data-act="annee"><span><b>${T('anT')}</b> ${T('anS')}</span><i class="itr ${S.an ? 'on' : ''}"><i>${I('check', 14, 'currentColor', 3)}</i></i></button>${P.includes('u') ? `<button class="of-tip ${k === 'u' ? 'on' : ''}" data-of="u" data-act="plan" data-p="m"><span>${T('tip')}</span>${I('chevron-right', 18, 'currentColor', 2.2)}</button>` : ''}</div>` : ''}</div>`}
-    <div class="of-l">${P.map(liste).join('')}</div>
+    ${P.length < 2 ? '' : `<div class="of-o" role="radiogroup" aria-label="Formule"><i class="of-i" style="transform:${ofPoint(at)}"></i>${P.map(p => `<button role="radio" aria-checked="${p === k}" aria-label="${T(p)}" data-act="plan" data-p="${p}"></button>`).join('')}</div>`}
+    ${D.length ? `<div class="of-c" role="radiogroup" aria-label="${T('anT')}">${D.map((t, i) => ofTuile(t, i, jeu && i ? t.b : t.n)).join('')}</div>` : ''}
+    <ul class="of-q neuf">${ofDit(k).map(ofLi).join('')}</ul>
     <div class="pw-f"><button class="btn mt cv-pay" data-act="subscribe"><span><b>${ofBouton(k)}</b>${w ? walSub() : ''}</span></button>${w ? walHint() : ''}
       <p class="cv-after small" ${w ? 'hidden' : ''}>${ofPied(k)}</p>
-      <p class="small pw-s">${realPay() ? `${I('lock', 14, 'currentColor', 2.2)}Paiement sécurisé par Stripe, en mode test` : T('demo')}</p></div>
+      <p class="small pw-s">${realPay() ? `${I('lock', 14, 'currentColor', 2.2)}${T('sec')}` : T('demo')}</p></div>
+  </div>`;
+}
+/* À l'ouverture, la remise se fait sous ses yeux : le prix de base se barre, le nouveau prix roule, le pourcentage se pose */
+function ofJoue() {
+  const w = SH.querySelector('.cv-pw.of:not(.dit)'); if (!w) return; w.classList.add('dit'); const t = ofDeux(S.plan)[1], b = w.querySelector('.of-pa .of-px'); if (t && b) roule(b, ofEur(t.n), 900); setTimeout(() => SH.contains(w) && hap(14), 520);
+}
+
+/* La deuxième offre : elle ferme sans payer, une seule fois. Le prix de l'année se plie (39,99 € devient 29,99 €) pendant 24 heures, pour de vrai :
+   passé l'heure, il ne revient jamais (à vérifier aussi dans le moteur, par compte, avant de le vendre). Rend vrai si la fenêtre reste ouverte */
+function ofRetient() {
+  const w = SH.querySelector('.cv-pw.of:not(.bv)'); if (!w || !ofAnOk() || S.bv || !ofListe().includes('m') || (pwCtx() === 'real' && estArn(S.real))) return false;
+  S.bv = Date.now(); S.plan = 'm'; S.an = true; const c = w.closest('.sheet-card'), h0 = c.offsetHeight; c.scrollTop = 0; c.classList.remove('fx'); c.insertAdjacentHTML('beforeend', ofBvH()); const n = c.lastElementChild; w.remove(); finTxt(n); ofHeure(); hap(12);
+  const dh = c.offsetHeight - h0; if (dh && !RM()) { const f = document.createElement('i'); f.style.cssText = `position:absolute;left:0;right:0;bottom:0;height:${c.offsetHeight - 40}px;background:var(--card)`; c.before(f); c.animate([{ transform: `translate3d(0,${dh}px,0)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => f.remove(); } // la fenêtre raccourcit en glissant, sans saut
+  if (RM()) n.classList.add('plie'); else setTimeout(() => { if (n.isConnected) { n.classList.add('plie'); setTimeout(() => hap([10, 40, 18]), 300); } }, 760); return true;
+}
+function ofBvH() {
+  const lg = pwLang(), T = pwT, a = ofEur(OF.m.an), n = ofEur(OF.m.bv), f = (c, x) => `<span class="${c}"><span class="bv-m"><small>${T('bvN')}</small><b dir="ltr">${x}</b></span></span>`;
+  return `<div class="cv-pw of bv dit an" dir="${langOf(lg)[3] ? 'rtl' : 'ltr'}" lang="${lg}">
+    <div class="bv-h"><h3>${T('bvT')}</h3><p>${T('bvS')}</p></div>
+    <div class="bv-p" role="img" aria-label="${n}, ${a}"><i class="bv-o"></i><span class="bv-x">${f('bv-1', n)}${f('bv-2', a)}${f('bv-3', a)}${f('bv-4', n)}</span><s dir="ltr">${a}</s></div>
+    <p class="bv-a">${T('bvA').replace('{x}', ofEur(Math.round(OF.m.bv / 12)))}</p>
+    <p class="bv-t" role="timer"><span>${T('bvR')}</span> <b dir="ltr" data-fin="${S.bv + BV}">${ofReste(BV - 1)}</b></p>
+    <div class="pw-f"><button class="btn mt cv-pay" data-act="subscribe"><span><b>${T('bvB')} ${n}</b></span></button>
+      <div class="b2">${pwCtx() === 'real' ? `<button class="btn ghost" data-act="bvu">${T('bvU')} · ${ofEur(OF.u.prix)}</button>` : ''}<button class="btn ghost" data-act="close">${T('bvZ')}</button></div></div>
   </div>`;
 }
 /* Moment de célébration : le courrier se plie en trois et reçoit le sceau C-Plié (« c'est plié »).

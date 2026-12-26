@@ -518,3 +518,11 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Dit franchement : l'année et la limite, oui tout de suite. Famille : la meilleure idée, mais il faut d'abord la fabriquer. Assistant : après les premières ventes et l'avis de son père. Le vrai risque d'argent, c'est l'analyse gratuite : la limiter (3 par mois et par compte).
 - La nouvelle page : une carte en métal par formule (la matière et le médaillon de la glissière), on les fait glisser du doigt, les prix restent côte à côte, un seul bouton. Page d'essai privée : https://claude.ai/artifact/BPcvXHSNJn56ypxyTckcMC
 - Rien n'est en ligne avant son choix.
+
+## 26 déc. 2026 : la vente de la page de paiement, refaite
+
+- Son avis sur la première version : il aime les cartes en métal et le fait de les glisser. Mais « c'est mal fait niveau marketing », « y a que le design qui est un peu bien ». Il veut l'urgence, le besoin et l'envie, un prix à l'année vraiment intéressant (« pas 10 fois le prix mensuel »), le prix de base barré avec le nouveau prix, des avantages percutants, un niveau technique irréprochable. Des méthodes agressives sont permises « tant que c'est subtil ».
+- Refait : ce que ce courrier peut coûter et le temps qui reste, tout en haut ; la carte à son nom ; l'année choisie d'avance, prix de base barré, remise de 52 % (« À l'année, plié en deux ») ; trois questions et trois réponses courtes à la place de la liste ; une deuxième offre si on ferme (« Allez, je plie le prix »), une seule fois, 24 heures.
+- Prix proposés, à confirmer : Premium 6,99 €/mois ou 39,99 €/an ; Famille 11,99 €/mois ou 69,99 €/an ; deuxième offre 29,99 € l'année.
+- Écarté, avec la raison : faux compte à rebours et fausse promo (punis par la loi), renouvellement caché, faux avis, et l'offre qui s'affiche au bouton « retour » du téléphone (essayée puis retirée : Google sanctionne depuis juin 2026).
+- Leçon : une belle page ne suffit pas. Commencer par ce que la personne risque, avec ses vrais chiffres, puis le prix.
