@@ -510,3 +510,11 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Il voyait encore l'ancienne glissière, alors que la nouvelle était en ligne depuis sept heures. Reproduit : l'appli s'ouvre depuis le téléphone, la nouvelle version arrive une à trois secondes après, et elle était ignorée s'il avait déjà touché un exemple.
 - Fait : l'appli demande s'il y a du nouveau dès l'ouverture et à chaque retour, affiche « Je me mets à jour » deux ou trois secondes, puis rouvre le même écran. Lien de secours `/maj`, et date de la version dans Profil.
 - Leçon : quand il dit qu'il ne voit pas un changement, chercher le défaut avant de lui demander de fermer et rouvrir.
+
+## 26 déc. 2026 : les formules et la nouvelle page de paiement
+
+- Il a demandé : s'occuper de la page de paiement, qui devra porter plus d'offres. Un paiement à l'année avec une petite remise, une offre Famille (pour celui qui gère les dossiers de tout le monde), une limite de courriers sur l'abonnement le moins cher pour rester rentable, et une offre avec une IA assistante ou secrétaire. « Tu penses quoi ? »
+- Proposé (prix et limites à confirmer) : Ce courrier 1,99 € ; Premium 4,99 €/mois ou 49,90 €/an, 10 courriers par mois ; Famille 9,99 €/mois ou 99,90 €/an, 20 courriers par mois, jusqu'à 6 proches ; Assistant 14,99 €/mois, plus tard. L'année = « 12 mois au prix de 10 », jamais « 2 mois offerts » (rien d'offert).
+- Dit franchement : l'année et la limite, oui tout de suite. Famille : la meilleure idée, mais il faut d'abord la fabriquer. Assistant : après les premières ventes et l'avis de son père. Le vrai risque d'argent, c'est l'analyse gratuite : la limiter (3 par mois et par compte).
+- La nouvelle page : une carte en métal par formule (la matière et le médaillon de la glissière), on les fait glisser du doigt, les prix restent côte à côte, un seul bouton. Page d'essai privée : https://claude.ai/artifact/BPcvXHSNJn56ypxyTckcMC
+- Rien n'est en ligne avant son choix.

@@ -101,3 +101,10 @@ Dans le code, les résumés sont dans `LAWS` (`prototype/src/app.js`).
 ## Compte obligatoire (ajouté le 25 déc. 2026, à montrer à l'avocat)
 - Le Comité européen de la protection des données a publié des recommandations (2/2025) sur les sites de vente qui obligent à créer un compte ; consultation ouverte jusqu'au 12 février 2026, version finale à vérifier. [CNIL](https://cnil.fr/fr/actualites-du-cepd-reforme-du-rgpd-lignes-directrices-sur-la-creation-de-comptes-en-ligne), [CEPD](https://www.edpb.europa.eu/news/edpb-gives-recommendations-to-make-online-shopping-more-respectful-of-users-privacy-discusses_fr)
 - Notre raison d'être du compte : limiter les abus de l'analyse gratuite et retrouver l'abonnement. À faire valider.
+
+## Abonnement à l'année, Famille, Assistant (ajouté le 26 déc. 2026, à montrer à l'avocat)
+
+- **Renouvellement automatique** : si un abonnement à durée fixe se renouvelle tout seul, il faut prévenir chaque client par écrit, entre 3 mois et 1 mois avant la date limite pour refuser, dans un encadré bien visible. Sinon, il peut arrêter quand il veut et se faire rembourser la période restante sous 30 jours. Source : https://www.service-public.gouv.fr/particuliers/vosdroits/F33991 (page vérifiée par eux le 20 mars 2026 ; l'article L. 215-1 du code de la consommation n'a pas été ouvert sur Légifrance). La même page parle de la résiliation en ligne.
+- **Proposition** : l'année se paie une fois et ne se renouvelle pas toute seule. L'écran le dit : « Payé une fois. Rien ne se renouvelle tout seul. »
+- **Famille** : écrire une lettre au nom d'un proche. À faire valider avant de vendre (qui signe, faut-il un accord écrit du proche, les données d'un proche sur le téléphone).
+- **Assistant** : répondre contre paiement à des questions personnelles de droit touche à la loi du 31 décembre 1971 (voir « Risque à faire vérifier » plus haut). Ne pas le vendre, ni l'annoncer, avant l'avis de l'avocat. Ne jamais écrire « s'occupe de tout » : C-Plié ne peut ni téléphoner, ni envoyer un recommandé, ni entrer dans un compte Caf ou impôts.
