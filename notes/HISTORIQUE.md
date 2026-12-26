@@ -526,3 +526,12 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Prix proposés, à confirmer : Premium 6,99 €/mois ou 39,99 €/an ; Famille 11,99 €/mois ou 69,99 €/an ; deuxième offre 29,99 € l'année.
 - Écarté, avec la raison : faux compte à rebours et fausse promo (punis par la loi), renouvellement caché, faux avis, et l'offre qui s'affiche au bouton « retour » du téléphone (essayée puis retirée : Google sanctionne depuis juin 2026).
 - Leçon : une belle page ne suffit pas. Commencer par ce que la personne risque, avec ses vrais chiffres, puis le prix.
+
+## 26 déc. 2026 : la page de l'offre, troisième version
+
+- Son avis sur la deuxième : « déjà mieux qu'avant, mais tu peux faire beaucoup mieux ». Il veut plus pro, des phrases plus percutantes, des caractères moins simples, des animations, et l'offre avec l'assistant, oubliée. Il a branché des outils pour regarder ce qui marche vraiment (TikTok, pages de paiement des applis).
+- Puis : « Ne joue pas trop sur les courriers, car 10 courriers ça paraît pas beaucoup, 20 non plus. Joue sur nos avantages, nos qualités, nos anti-fraude. »
+- Ce que les vidéos TikTok les plus vues disent (lues le 26 déc. 2026) : « vérifie avant de payer », les arnaques, l'huissier, l'amende. Quelqu'un de ton côté qui connaît les règles. Le mot qui revient : la peur d'ouvrir la boîte aux lettres.
+- La concurrence : une vingtaine d'applis « photo, puis explication » sont sorties depuis l'été 2026, presque toutes sans avis. Expliquer un courrier ne suffit plus. Notre différence : vérifier les erreurs, repérer les arnaques, montrer l'argent en jeu, préparer la réponse, les e-mails et les SMS, et marcher sur Android sans rien installer.
+- Refait : une affiche plein écran qui change de couleur avec la carte, une grande phrase à trois voix (« Ils écrivent. Je réponds. »), une conversation sur la carte, le dos de la carte, l'enjeu en grand à l'ouverture, les quatre formules avec l'Assistant.
+- « Tu peux aussi refaire les logos » : il parle des objets de l'appli (voiture, calculatrice, cloche). « Ils font trop dessin animé, pas pro. » À refaire après l'offre, l'ancien et le nouveau côte à côte.

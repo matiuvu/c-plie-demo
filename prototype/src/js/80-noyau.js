@@ -99,7 +99,7 @@ function sheet(html, cls = '') {
   SH.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet-card ${cls} ${was || RM() ? '' : 'fx'}" role="dialog" aria-modal="true">${shTop()}${html}</div>`; finTxt(SH);
   SH.classList.add('open'); if (!was) marche(); photoIn(SH); pencheOn(SH); tire(SH.lastElementChild);
 }
-function closeSheet() { if (!SH.classList.contains('open')) return; SH.classList.remove('open'); clearTimeout(sheetT); sheetT = setTimeout(() => { SH.innerHTML = ''; }, 300); if (scr()) pencheOn(scr()); }
+function closeSheet() { if (!SH.classList.contains('open')) return; SH.classList.remove('open'); clearTimeout(OFB); OFE.forEach(clearTimeout); applyTheme(); clearTimeout(sheetT); sheetT = setTimeout(() => { SH.innerHTML = ''; }, 300); if (scr()) pencheOn(scr()); }
 function tire(c) { // tirer la fenêtre vers le bas la ferme
   let y0 = null, dy = 0, t0 = 0, on = false; const S0 = SH.firstElementChild;
   c.addEventListener('pointerdown', e => { if (e.target.closest('input,textarea,select,iframe') || c.classList.contains('pay-sheet') || c.scrollTop > 0) return; y0 = e.clientY; t0 = e.timeStamp; dy = 0; on = !!e.target.closest('.sh-p') || c.scrollHeight <= c.clientHeight + 1; });
@@ -245,7 +245,9 @@ app.addEventListener('click', e => {
     case 'share-gain': return shareGain(ds.v);
     case 'importdemo': closeSheet(); return startDemoReal();
     case 'paywall': S.after = 'stay'; return (sheet(paywall(), 'pw'), pwQuick());
-    case 'plan': return ofBouge(ofListe().indexOf(ds.p), 1);
+    case 'plan': { const n = ofListe().indexOf(ds.p); return n === Math.round(OFX) && b.classList.contains('of-k') ? ofDosOn() : ofBouge(n, 1); } // la carte du milieu se retourne, les autres viennent
+    case 'dos': return ofDosOn();
+    case 'jeu': return ofJeuFin(b.closest('.po'), 1);
     case 'annee': return ofPrend(ds.p, ds.an !== '0');
     case 'bvu': S.plan = 'u'; return void (S.essai ? toast('C\'est un essai : rien n\'est payé.') : payStart('u'));
     case 'paycancel': payDrop(); return closeSheet();
