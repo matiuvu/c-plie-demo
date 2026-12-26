@@ -97,9 +97,9 @@ const shTop = () => `<div class="sh-p"><button class="ib plein sh-x" data-act="c
 function sheet(html, cls = '') {
   clearTimeout(sheetT); const was = SH.classList.contains('open');
   SH.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet-card ${cls} ${was || RM() ? '' : 'fx'}" role="dialog" aria-modal="true">${shTop()}${html}</div>`; finTxt(SH);
-  SH.classList.add('open'); if (!was) marche(); photoIn(SH); tire(SH.lastElementChild);
+  SH.classList.add('open'); if (!was) marche(); photoIn(SH); pencheOn(SH); tire(SH.lastElementChild);
 }
-function closeSheet() { if (!SH.classList.contains('open')) return; SH.classList.remove('open'); clearTimeout(sheetT); sheetT = setTimeout(() => { SH.innerHTML = ''; }, 300); }
+function closeSheet() { if (!SH.classList.contains('open')) return; SH.classList.remove('open'); clearTimeout(sheetT); sheetT = setTimeout(() => { SH.innerHTML = ''; }, 300); if (scr()) pencheOn(scr()); }
 function tire(c) { // tirer la fenêtre vers le bas la ferme
   let y0 = null, dy = 0, t0 = 0, on = false; const S0 = SH.firstElementChild;
   c.addEventListener('pointerdown', e => { if (e.target.closest('input,textarea,select,iframe') || c.classList.contains('pay-sheet') || c.scrollTop > 0) return; y0 = e.clientY; t0 = e.timeStamp; dy = 0; on = !!e.target.closest('.sh-p') || c.scrollHeight <= c.clientHeight + 1; });
@@ -245,10 +245,11 @@ app.addEventListener('click', e => {
     case 'share-gain': return shareGain(ds.v);
     case 'importdemo': closeSheet(); return startDemoReal();
     case 'paywall': S.after = 'stay'; return (sheet(paywall(), 'pw'), pwQuick());
-    case 'plan': { S.plan = ds.p; const c = SH.querySelector('.sheet-card'); if (c) { c.classList.remove('fx'); c.innerHTML = shTop() + paywall(); } return pwQuick(); }
+    case 'plan': return ofBouge(ofListe().indexOf(ds.p), 1);
+    case 'annee': S.an = !S.an; hap(8); return ofMaj(SH.querySelector('.cv-pw.of'));
     case 'paycancel': payDrop(); return closeSheet();
     case 'payconfirm': return payConfirm(b);
-    case 'subscribe': { const how = pwHow(); if (!realPay()) return cvUnlocked(how);
+    case 'subscribe': { if (S.essai) return toast('C\'est un essai : rien n\'est payé.'); const how = pwHow(); if (!realPay()) return cvUnlocked(how);
       if (walOk(how)) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show:' + e.message); } } // 1 toucher : Google Pay / Apple Pay s'ouvre tout de suite
       if (window.isSecureContext && window.PaymentRequest && !(WAL.pr[how] && WAL.pr[how].ok === false)) { // réponse du téléphone pas encore arrivée : on l'attend (max ~4 s, le toucher reste valable 5 s) au lieu d'ouvrir le panneau carte
         const b = document.querySelector('#sheet .cv-pay'); if (b) b.classList.add('busy'); pqLog(how + ':attente');

@@ -71,9 +71,12 @@
 .sheet-card.fx .cv-pw>:nth-child(2){animation-delay:.1s}.sheet-card.fx .cv-pw>:nth-child(3){animation-delay:.18s}.sheet-card.fx .cv-pw>.pw-f{animation:none}
 .sheet-card.fx .pw-l li{animation:efMo .42s var(--eo) both}
 .sheet-card.fx .pw-l li:nth-child(1){animation-delay:.26s}.sheet-card.fx .pw-l li:nth-child(2){animation-delay:.34s}.sheet-card.fx .pw-l li:nth-child(3){animation-delay:.42s}.sheet-card.fx .pw-l li:nth-child(n+4){animation-delay:.5s}
-.sheet-card.fx .pw-h>.o3,.sheet-card.fx .sh-ob .o3{animation:gnO .75s cubic-bezier(.3,1.6,.5,1) .12s both}
-.sheet-card.fx .vr-p>i{transform-origin:0 50%;animation:vrT .42s var(--eo) both}
-.sheet-card.fx .vr-p>:nth-of-type(1){animation-delay:.3s}.sheet-card.fx .vr-p>i:nth-of-type(2){animation-delay:.46s}.sheet-card.fx .vr-p>i:nth-of-type(3){animation-delay:.62s}.sheet-card.fx .vr-p>i:nth-of-type(4){animation-delay:.78s}
-.sheet-card.fx .vr-c{animation:vrC .6s cubic-bezier(.3,1.7,.5,1) .95s both}
-.sheet-card.fx .vr-c::after{animation:scR 1.4s ease-out 1.4s 2}
 .sheet-card.fx .pw-g{animation:rvPop .6s cubic-bezier(.3,1.6,.5,1) .5s}
+
+/* l'offre : les cartes arrivent l'une après l'autre, la lumière tourne sur le métal */
+.sheet-card.fx .of>.of-z{animation:none}
+.sheet-card.fx .sh-ob .o3{animation:gnO .75s cubic-bezier(.3,1.6,.5,1) .12s both}
+.sheet-card.fx .of-k{animation:ofIn .8s cubic-bezier(.2,1,.3,1) calc(.1s + var(--d)*.14s) backwards}
+@keyframes ofIn{from{opacity:0;transform:translate3d(0,90px,0) perspective(760px) rotateX(-44deg) scale(.66)}}
+.sheet-card.fx .of-k .ca-r{animation:ofRa 1.7s cubic-bezier(.2,.7,.2,1) .15s backwards}
+@keyframes ofRa{from{transform:rotate(-150deg)}}

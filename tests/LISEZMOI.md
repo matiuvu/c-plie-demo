@@ -9,6 +9,7 @@
 - `capture.js` : une longue capture d'e-mail inventé doit être coupée en pages lisibles, sans couper une ligne ni une image. Une photo ordinaire reste une seule page.
   `node tests/capture.js <dossier des captures>`
 - `glissiere.js` : la glissière « Débloquer ma solution » (toucher, demi-geste, geste complet, clavier, langues). `node tests/glissiere.js <dossier>`
+- `offre.js` : la page de l'offre au doigt (glisser, petit coup, bouts, toucher, année, inclinaison), ce qui se vend vraiment et ce qui n'est qu'un essai, tailles, langues, Google Pay. `node tests/offre.js [dossier] [adresse]`
 - `attente.js` : l'attente pendant l'analyse, avec un faux moteur au rythme du vrai (ancien et nouveau) : ligne de scan, premières trouvailles, temps jusqu'au résultat. `node tests/attente.js <dossier> [adresse] [sms,caf]`
 - `maj.js` : une nouvelle version mise en ligne doit être là dès l'ouverture, même pour qui touche vite, sans jamais couper un scan ou un résultat (réseau lent, sans réseau, retour dans l'onglet, lien de secours). Le lancer seul : il mesure des temps. `node tests/maj.js`
 - `compte.js` : l'inscription au moment d'analyser, avec un faux Google et un faux moteur (`faux-google.js`) : photo gardée pendant la connexion, plusieurs courriers, refus, panne, navigateur de TikTok, exemples sans compte.

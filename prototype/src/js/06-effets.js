@@ -10,14 +10,14 @@ const PN = { tx: 0, ty: 0, x: 0, y: 0, b: null, raf: 0, L: [] };
 function penchePas() {
   PN.x += (PN.tx - PN.x) * .13; PN.y += (PN.ty - PN.y) * .13;
   const fini = Math.abs(PN.tx - PN.x) + Math.abs(PN.ty - PN.y) < .006, x = PN.x, y = PN.y;
-  PN.L.forEach(([el, o]) => { el.style.transform = o ? `perspective(620px) translate3d(${(x * 7).toFixed(2)}px,${(y * 5).toFixed(2)}px,0) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)` : `translate3d(${(x * 34).toFixed(2)}%,0,0)`; });
+  PN.L.forEach(([el, o]) => { if (o === 2) { if (!el.closest('.pose')) el.style.cssText = ofRai(el.d ?? +el.dataset.d, x); return; } el.style.transform = o ? `perspective(620px) translate3d(${(x * 7).toFixed(2)}px,${(y * 5).toFixed(2)}px,0) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)` : `translate3d(${(x * 34).toFixed(2)}%,0,0)`; });
   PN.raf = fini ? 0 : requestAnimationFrame(penchePas);
 }
 function penche(x, y) {
   const b = v => Math.max(-1, Math.min(1, v)); PN.tx = b(x); PN.ty = b(y);
   if (!PN.raf && PN.L.length && Math.abs(PN.tx - PN.x) + Math.abs(PN.ty - PN.y) > .025) PN.raf = requestAnimationFrame(penchePas);
 }
-const pencheOn = sc => { PN.L = RM() ? [] : [...sc.querySelectorAll('[data-penche]')].map(e => [e, 1]).concat([...sc.querySelectorAll('.rfl>i')].map(e => [e, 0])); if (PN.L.length && Math.abs(PN.x) + Math.abs(PN.y) > .01 && !PN.raf) PN.raf = requestAnimationFrame(penchePas); };
+const pencheOn = sc => { PN.L = RM() ? [] : [...sc.querySelectorAll('[data-penche]')].map(e => [e, 1]).concat([...sc.querySelectorAll('.rfl>i')].map(e => [e, 0]), [...sc.querySelectorAll('.ca-r')].map(e => [e, 2])); if (PN.L.length && Math.abs(PN.x) + Math.abs(PN.y) > .01 && !PN.raf) PN.raf = requestAnimationFrame(penchePas); };
 addEventListener('deviceorientation', e => {
   if (e.gamma == null || !PN.L.length || document.hidden) return;
   if (!PN.b) PN.b = [e.gamma, e.beta]; const b = PN.b; b[0] += (e.gamma - b[0]) * .02; b[1] += (e.beta - b[1]) * .02; // la position naturelle de la main devient le repos
