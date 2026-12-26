@@ -27,7 +27,7 @@ i.w-g{background:radial-gradient(110% 60% at 50% 46%,rgba(12,150,112,.6),transpa
 .of-hd{display:flex;align-items:center;height:50px;padding-inline-end:46px}
 .of-u{padding:5px 12px;border-radius:15px;background:rgba(8,3,28,.44);font-size:14px;line-height:20px;color:#E6DFFA;white-space:nowrap}
 .of-u b{font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
-.v-x b{color:#FFA9B8}.v-g b{color:#7DF0CB}.of-u b.o{color:#FFC876}.of-u b.r{color:#FFA9B8}
+.v-g b{color:#7DF0CB}.of-u b.o{color:#FFC876}.of-u b.r{color:#FFA9B8}
 /* la grande phrase. Trois voix : eux à la machine, toi en blanc, moi en métal */
 .of-ts{display:grid;height:147px;padding-bottom:9px}[dir=rtl]>.of-ts{padding-bottom:16px}
 .of-ti{grid-area:1/1;align-self:end;visibility:hidden;font:400 90px/.86 var(--af);letter-spacing:-.022em;white-space:nowrap}

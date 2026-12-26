@@ -15,7 +15,7 @@ html.dark .pt{background:#E2405C}
 
 /* en-tête d'un onglet : le grand titre défile, puis reste en petit */
 .ho{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;min-height:calc(64px + var(--st));padding:calc(4px + var(--st)) var(--g) 0 calc(var(--g) + 4px)}
-.ho::before,.tb::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--ciel) top/100% 420px no-repeat,var(--bg);box-shadow:0 1px 0 var(--line);opacity:0;transition:opacity .2s}
+.ho::before,.tb::before{content:'';position:absolute;inset:0 0 -16px;z-index:-1;background:var(--ciel) top/100% 420px no-repeat,var(--bg);-webkit-mask:linear-gradient(#000 calc(100% - 22px),transparent);mask:linear-gradient(#000 calc(100% - 22px),transparent);opacity:0;transition:opacity .2s;pointer-events:none}
 .sc-d .ho::before,.sc-d .tb::before{opacity:1}
 .ho>:first-child{margin-right:auto}
 .ho h1{font-family:var(--ft);font-size:31px;line-height:36px;font-weight:700;letter-spacing:-.04em}
@@ -81,6 +81,9 @@ button.rg:active,a.rg:active{background:var(--fill)}
 .rg b{display:block;font-size:16px;line-height:21px;font-weight:500}
 .rg small{display:block;font-size:14px;line-height:19px;color:var(--ink2);margin-top:1px}
 .rg>svg:last-child{color:var(--ink3)}
+
+/* des lignes à toucher en bas d'une carte : un trait droit, bord à bord */
+.bl>.rgs:last-child{margin:18px -20px -20px;border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r);background:none;box-shadow:none}
 
 /* interrupteur */
 .itr{position:relative;flex:none;width:50px;height:31px;border-radius:16px;background:var(--ctl);transition:background-color .22s}
@@ -221,6 +224,7 @@ html.dark .wm,.on-dark .wm{background-image:linear-gradient(100deg,#D9CCFF,#9C85
 .bl-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:12px}
 .bl-h h2{font-size:20px;line-height:25px;font-weight:700}
 .bl-h>small{font-size:14px;color:var(--ink2);white-space:nowrap}
+.bl-h.col{display:block}.bl-h.col>small{display:block;margin-top:2px;font-size:15px;line-height:20px}
 .nu{counter-reset:n;display:flex;flex-direction:column;gap:18px}
 .nu li{counter-increment:n;position:relative;display:grid;grid-template-columns:30px 1fr;gap:14px}
 .nu li::before{content:counter(n);width:30px;height:30px;border-radius:50%;background:var(--fill);font-size:14px;line-height:30px;font-weight:650;text-align:center;font-variant-numeric:tabular-nums}

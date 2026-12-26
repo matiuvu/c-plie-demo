@@ -38,30 +38,28 @@ function speedo(r) {
   const R = 92, cx = 120, cy = 118;
   const pt = (v, rr) => { const t = (ang(v) - 90) * Math.PI / 180; return [cx + rr * Math.cos(t), cy + rr * Math.sin(t)]; };
   const arc = (v1, v2, rr) => { const [x1, y1] = pt(v1, rr), [x2, y2] = pt(v2, rr); return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${rr} ${rr} 0 ${(v2 - v1) / max * span > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
-  const ticks = Array.from({ length: max / 10 + 1 }, (_, i) => { const v = i * 10, [x1, y1] = pt(v, R - 4), [x2, y2] = pt(v, R - (i % 2 ? 10 : 16)); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${v > r.limite ? '#FF8DA1' : 'rgba(255,255,255,.55)'}" stroke-width="${i % 2 ? 1.2 : 2}"/>${i % 2 || v === r.limite ? '' : (() => { const [tx, ty] = pt(v, R - 30); return `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}">${v}</text>`; })()}`; }).join('');
+  const ticks = Array.from({ length: max / 10 + 1 }, (_, i) => { const v = i * 10, [x1, y1] = pt(v, R - 4), [x2, y2] = pt(v, R - (i % 2 ? 10 : 16)); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${v > r.limite ? 'tr' : ''}" stroke-width="${i % 2 ? 1.2 : 2}"/>${i % 2 || v === r.limite ? '' : (() => { const [tx, ty] = pt(v, R - 30); return `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}">${v}</text>`; })()}`; }).join('');
   const [lx, ly] = pt(r.limite, R + 9);
-  return `<div class="dash" style="--rot:${ang(r.retenue)}deg">
-    <div class="dash-top"><span>Ta vitesse ce jour-là</span><span class="mono">${r.quand}</span></div>
+  return `<div class="dash" data-vu style="--rot:${ang(r.retenue)}deg">
     <div class="gauge">
       <svg viewBox="0 0 240 196" role="img" aria-label="Vitesse retenue ${r.retenue} km/h pour une limite de ${r.limite} km/h">
-        <defs><linearGradient id="gArc" x1="0" x2="1"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".55" stop-color="#C084FC"/><stop offset="1" stop-color="#FF5C7A"/></linearGradient>
-        <filter id="glow"><feGaussianBlur stdDeviation="3"/></filter></defs>
-        <path d="${arc(0, max, R)}" stroke="rgba(255,255,255,.08)" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <defs><linearGradient id="gArc" x1="0" x2="1"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".55" stop-color="#B26BFF"/><stop offset="1" stop-color="#FF5C7A"/></linearGradient></defs>
+        <path class="g-tr" d="${arc(0, max, R)}" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <path class="g-fill" d="${arc(0, r.retenue, R)}" stroke="url(#gArc)" stroke-width="22" fill="none" stroke-linecap="round" pathLength="100" opacity=".16"/>
         <path class="g-fill" d="${arc(0, r.retenue, R)}" stroke="url(#gArc)" stroke-width="12" fill="none" stroke-linecap="round" pathLength="100"/>
-        <path class="g-fill" d="${arc(0, r.retenue, R)}" stroke="url(#gArc)" stroke-width="12" fill="none" stroke-linecap="round" pathLength="100" filter="url(#glow)" opacity=".7"/>
         <path d="${arc(r.limite, max, R + 9)}" stroke="#FF5C7A" stroke-width="3" fill="none" stroke-dasharray="2 4"/>
         <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="11" fill="#fff" stroke="#E0344F" stroke-width="3"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" class="lim">${r.limite}</text>
         <g class="tk">${ticks}</g>
-        <g class="needle"><path d="M${cx - 4} ${cy}L${cx} ${cy - R + 14}L${cx + 4} ${cy}Z" fill="#fff"/><circle cx="${cx}" cy="${cy}" r="9" fill="#1C0F57" stroke="#fff" stroke-width="3"/></g>
+        <g class="needle"><path d="M${cx - 4} ${cy}L${cx} ${cy - R + 14}L${cx + 4} ${cy}Z"/><circle cx="${cx}" cy="${cy}" r="9" stroke-width="3"/></g>
       </svg>
       <div class="g-read"><b data-countint="${r.retenue}">${r.retenue}</b><small>km/h retenus</small></div>
     </div>
     <div class="dash-row">
-      <div><small>Mesurée</small><b>${r.mesuree} km/h</b></div>
-      <div class="minus"><small>Marge</small><b>−${r.mesuree - r.retenue} km/h</b></div>
-      <div><small>Limite</small><b>${r.limite} km/h</b></div>
-      <div class="over"><small>Excès</small><b>+${r.retenue - r.limite} km/h</b></div>
+      <div><small>Mesurée</small><b>${r.mesuree}</b></div>
+      <div class="minus"><small>Marge</small><b>−${r.mesuree - r.retenue}</b></div>
+      <div><small>Limite</small><b>${r.limite}</b></div>
+      <div class="over"><small>Excès</small><b>+${r.retenue - r.limite}</b></div>
     </div>
-    <p class="dash-note">On retire à la vitesse mesurée la marge d'erreur du radar : 5 km/h en dessous de 100 km/h, 5 % au-dessus.</p>
+    <p class="dash-note">En km/h. Un radar a une petite marge d'erreur, toujours retirée : seule la vitesse retenue compte.</p>
   </div>`;
 }

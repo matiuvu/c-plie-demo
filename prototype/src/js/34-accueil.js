@@ -28,7 +28,7 @@ V.accueil = () => {
       ${mine.length ? `<div class="fa tap">${st('historique', `<span data-dosroll="${Math.round(dosTotal())}">${fmtE(Math.round(dosTotal()))}</span>`, 'trouvés pour toi', dosTotal() ? 'ok' : '')}${st('calendrier', n, 'à faire')}${st('historique', done, done > 1 ? 'pliés' : 'plié')}</div>
       ${un ? `<div class="se"><h2>À faire en premier</h2></div>${carteUne(un)}` : ''}
       ${rest.length ? `<div class="se"><h2>Mes courriers</h2><button class="lk" data-tab="historique">Tout voir</button></div>${lignes(rest.slice(0, 4))}` : ''}
-      <div class="se"><h2>Pour essayer</h2></div>${exemples()}`
+      <div class="se"><h2>Essaie avec un exemple</h2></div>${exemples()}`
       : `<div class="se"><h2>Essaie avec un exemple</h2></div>${exemples('gd')}
       <div class="se"><h2>Ça marche avec</h2></div><div class="car th">${THEMES.map(([k, t]) => `<div class="thm">${ob(k, 64)}<b>${t}</b></div>`).join('')}</div>`}
       <p class="leg">Exemples inventés. C-Plié est indépendant : il n'est affilié à aucun organisme.</p>

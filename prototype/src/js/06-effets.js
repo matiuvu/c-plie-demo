@@ -48,8 +48,10 @@ const mots = t => esc(finT(nbsp(t))).split(' ').map((m, i) => `<span class="mo" 
 function quandVu(sc, quiet) {
   const L = [...sc.querySelectorAll('[data-vu]')]; if (!L.length) return;
   if (quiet || RM() || !window.IntersectionObserver) return L.forEach(e => e.classList.add('vu', 'calme'));
-  const o = new IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vu'); o.unobserve(e.target); } }), { threshold: .5 }); L.forEach(e => o.observe(e));
+  const o = new IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vu'); o.unobserve(e.target); e.target.querySelectorAll('[data-countint]').forEach(compte); } }), { threshold: .5 }); L.forEach(e => o.observe(e));
 }
+/* Un nombre qui monte de zéro (le compteur de vitesse) */
+function compte(el) { const to = +el.dataset.countint, t0 = performance.now(), st = t => { const p = Math.min(1, (t - t0) / 1400); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
 
 /* La jauge d'« À faire » : un arc par courrier, le plus gros d'abord, et la somme qui monte au milieu */
 const JG = [130, 122, 106, 198]; // centre x, centre y, rayon, ouverture en degrés

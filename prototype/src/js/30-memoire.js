@@ -153,6 +153,12 @@ function parseDue(s) { // « 18 décembre 2026, délai… », « 18/12/2026 », 
   const D = new Date(y, m, d); if (isNaN(D) || D.getDate() !== d || y < 2000 || y > 2100) return null;
   return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
+/* La date limite, même écrite dans une autre langue : le jour et l'année lus dans le texte, retrouvés parmi les dates clés de l'analyse (toujours en AAAA-MM-JJ) */
+const dueOf = d => {
+  const t = String((d && d.date_limite) || '').replace(/[٠-٩۰-۹]/g, c => c.charCodeAt(0) % 16), p = parseDue(t); if (p || !t) return p || null;
+  const N = (t.split(/[,،]\s/)[0].match(/\d+/g) || []).map(Number), K = (Array.isArray(d.dates_cles) ? d.dates_cles : []).find(x => x && /^\d{4}-\d\d-\d\d$/.test(String(x.date)) && N.includes(+x.date.slice(8)) && (!N.some(n => n > 1999) || N.includes(+x.date.slice(0, 4))));
+  return K ? K.date : null;
+};
 async function dosSave(R) { // crochet appelé par runReal (analyse prête) et nextStep (solution prête)
   try {
     if (!R || !R.data || R.data.courrier === false) return;
@@ -165,8 +171,8 @@ async function dosSave(R) { // crochet appelé par runReal (analyse prête) et n
     const { g } = gainOf(d), gs = s && +s.gain_euros > 0 ? Math.round(+s.gain_euros * 100) / 100 : 0;
     const x = Object.assign(old || { ...(R.demo ? { demo: R.demo } : {}), id: R.demo ? R.dosId : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: new Date().toISOString(), st: 'todo' }, {
       h: R.dosH, org: str(d.organisme, 80), type: str(d.type, 60), titre: str(d.titre, 140), montant: str(d.montant, 40), dl: str(d.date_limite, 90),
-      due: arn ? null : parseDue(d.date_limite) || parseDue(s && s.date_limite) || (old && old.due) || null, arn: arn ? 1 : 0,
-      gain: gs || g, sens: str((s && s.gain_sens) || (d.gain && d.gain.sens) || '', 12), urg: str(d.urgence, 10), lang: R.lang || 'fr', ...(FO[d.forme] ? { forme: d.forme } : {})
+      due: arn ? null : dueOf(d) || parseDue(s && s.date_limite) || (old && old.due) || null, arn: arn ? 1 : 0,
+      gain: gs || g, sens: str((s && s.gain_sens) || (d.gain && d.gain.sens) || '', 12), urg: str(d.urgence, 10), lang: R.lang || 'fr', ...(R.lang && R.lang !== 'fr' ? { cat: catDe(d, R.lang)[0] } : {}), ...(FO[d.forme] ? { forme: d.forme } : {})
     });
     if (R.demo) x.d0 = R.d0;
     const L = v => (Array.isArray(v) ? v : []).filter(Boolean);
@@ -219,12 +225,12 @@ function etatOf(x) { // [couleur, phrase courte]
   return x.st === 'ready' ? (c === 'r' ? [c, q] : ['v', x.sl ? 'Solution prête' : 'Prêt à envoyer']) : [c, q || 'À regarder'];
 }
 const E_C = { v: 'e-v', a: 'e-a', r: 'e-r', m: 'e-m', g: 'e-g' }; // violet prêt, orange bientôt, rouge urgent, vert plié, gris rien ne presse
-const catX = x => catOf([x.org, x.type, x.titre].join(' '))[0];
+const catX = x => x.cat || catOf([x.org, x.type, x.titre].join(' '))[0];
 const gainMini = sens => sens === 'recupere' || sens === 'recevoir' ? 'à récupérer' : 'en moins'; // les deux seuls mots du gain, partout pareils
 const gainTxt = (g, sens) => +g > 0 ? `<b>${fmtE(+g < 100 ? Math.round(+g * 100) / 100 : Math.round(+g))}</b><small>${gainMini(sens)}</small>` : '';
 // o : { date } case du jour à la place de l'objet (1 = date limite, sinon la date donnée) ; { gli } glisser vers la droite = plié ; { q } cherchable ; { nu } sans l'état (le titre du groupe le dit déjà)
 function ligne(x, o = {}) {
-  const e = etatOf(x), d = o.date && (o.date === 1 ? dosDate(x) : o.date), t = d && /^Avant le/.test(e[1]) ? `Dans ${dosLeft(x)} jours` : e[1], q = o.q ? [x.titre, x.org, x.type, catOf([x.org, x.type, x.titre].join(' '))[1]].join(' ') : '';
+  const e = etatOf(x), d = o.date && (o.date === 1 ? dosDate(x) : o.date), t = d && /^Avant le/.test(e[1]) ? `Dans ${dosLeft(x)} jours` : e[1], q = o.q ? [x.titre, x.org, x.type, CATS.find(c => c[0] === catX(x))[1]].join(' ') : '';
   return `<div class="fr ${o.gli ? 'gli' : ''}" data-k="${esc(x.id)}" ${q ? `data-q="${esc(q.toLowerCase())}"` : ''}>${o.gli ? `<div class="bg">${I('check', 22, 'currentColor', 2.6)}C'est plié</div>` : ''}<button class="fg" data-dos="${esc(x.id)}">
     ${d ? `<span class="li-d ${e[0] === 'r' ? 'r' : ''}"><small>${MOIS[d.getMonth()].replace('.', '')}</small><b>${d.getDate()}</b></span>` : `<span class="li-i">${ob(catX(x), 48)}</span>`}
     <span class="li-t"><b dir="auto">${esc(orgCourt(x.org, 21))}</b><small dir="auto">${esc(nbsp(net(x.titre || x.type || 'Courrier', 34)))}</small>${o.nu ? '' : `<em class="${E_C[e[0]]}">${e[0] === 'm' ? I('check', 15, 'currentColor', 2.6) : ''}${t}${x.nb > 1 ? ` · ${x.nb} courriers` : ''}</em>`}</span>
@@ -232,13 +238,13 @@ function ligne(x, o = {}) {
 }
 const lignes = (L, o) => `<div class="lis">${L.map(x => ligne(x, o)).join('')}</div>`;
 
-/* ---------- Exemples fictifs (photos : demo/carte-….webp) ---------- */
-const EX_TXT = { saisie: ['Menace de saisie', '1 248 € à contester'], recouv: ['Dette internet', '69 € à ne pas payer'], amende: ['Amende radar', '45 € au lieu de 180 €'], caf: ['Dette Caf', '487 € à contester'], impots: ['Avis d\'impôt', '214 € à récupérer'] };
-function exCarte(k) {
+/* ---------- Exemples fictifs : la lettre seule (demo/carte-….webp, brand/objets/scenes.py) et l'objet de son thème, celui du résultat ---------- */
+const EX_TXT = { saisie: ['Menace de saisie', '1 248 €', 'à contester', 'saisie'], recouv: ['Dette internet', '69 €', 'à ne pas payer', 'recouv'], amende: ['Amende radar', '45 €', 'au lieu de 180 €', 'voiture'], caf: ['Dette Caf', '487 €', 'à contester', 'aides'], impots: ['Avis d\'impôt', '214 €', 'à récupérer', 'impots'] };
+function exCarte(k, gd) {
   const T = EX_TXT[k], x = dosGet('ex-' + k), e = x && x.st !== 'todo' ? etatOf(x) : null;
-  return `<button class="xc" data-open="${k}"><span class="xc-i"><img src="demo/carte-${k}.webp?v=__DEMOV__" alt="" width="480" height="480" decoding="async"><i class="xc-e">Exemple</i></span><b>${T[0]}</b><small>${e ? `<em class="${E_C[e[0]]}">${e[1]}</em>` : nbsp(T[1])}</small></button>`;
+  return `<button class="xc" data-open="${k}"><span class="xc-i"><img class="xc-l" src="demo/carte-${k}.webp?v=__DEMOV__" alt="" width="800" height="640" decoding="async"><span class="xc-o">${ob(T[3], gd ? 136 : 88)}</span></span><b>${T[0]}</b><small>${e ? `<em class="${E_C[e[0]]}">${e[1]}</em>` : `<b>${nbsp(T[1])}</b> ${nbsp(T[2])}`}</small></button>`;
 }
-const exemples = (cls = '') => `<div class="car ${cls}">${Object.keys(EX_TXT).map(exCarte).join('')}</div>`;
+const exemples = (cls = '') => `<div class="car ${cls}">${Object.keys(EX_TXT).map(k => exCarte(k, cls === 'gd')).join('')}</div>`;
 
 /* Compteur « trouvé pour toi » : monte depuis la dernière valeur vue */
 function dosRoll(root) {

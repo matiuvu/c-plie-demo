@@ -73,15 +73,15 @@ Il faut Python 3.13 avec `pip install bpy pillow numpy shapely`, Node + Playwrig
 | Fichier | Rôle |
 | --- | --- |
 | `lib.py`, `lib2.py` | formes, matières, lumière de studio, ombre au sol |
-| `scenes.py` | pose une lettre fictive à plat (photo à scanner) ou avec un objet (vignette « Exemple ») |
+| `scenes.py` | pose une lettre fictive à plat (photo à scanner) ou seule, de près, sur fond transparent (vignette « Essaie avec un exemple » ; l'appli pose dessus l'objet du thème) |
 | `pli.py` | la lettre pliée en trois (bloc violet de l'accueil : `assets/lettre.webp`) |
 | `web.py` | des rendus PNG aux images légères de l'appli (WebP) |
-| `objets2.py`, `rendu2.py` | les anciens objets, refusés pour l'appli (« finitions mal faites »). Ils servent encore dans les photos d'exemple |
+| `objets2.py`, `rendu2.py` | les anciens objets, refusés pour l'appli (« finitions mal faites »), gardés pour mémoire |
 
 ## Changer un courrier d'exemple
 1. Modifier `demo/src/<nom>.html` (données fictives, adresses en `.example`, aucun logo officiel). `data-z` = une trouvaille à surligner, `data-d` = une date.
 2. `node demo/src/lettres.js lettres` : les lettres à plat, sans les dates, et leurs mesures.
-3. `python scenes.py lettres fsc scan <nom>` (photo à scanner) et `python scenes.py lettres fca carte <nom>` (vignette).
+3. `python scenes.py lettres fsc scan <nom>` (photo à scanner) et `SPP=36 K=.88 python scenes.py lettres fca carte <nom>` (vignette, 1 min 30 chacune).
 4. `python web.py photos fsc <nom>` et `python web.py cartes fca <nom>`.
 5. `python3 demo/src/geometrie.py lettres/mesures.json fsc` : écrit où sont la feuille, les trouvailles et les dates (`prototype/src/exemples.json`).
 6. `python3 prototype/build.py`. Le texte de l'exemple est dans `prototype/src/js/55-exemples.js`.

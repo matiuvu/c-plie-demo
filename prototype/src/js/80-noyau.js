@@ -129,8 +129,6 @@ function after(quiet) {
   if (s === 'scan') camStart(); else camStop();
   if (s === 'scan' || (s === 'fiche' && (dosAll().find(x => x.id === S.dosId) || {}).st === 'todo')) walSoon(); // Google Pay prêt avant l'offre
   app.classList.toggle('real', ['scan', 'lecture', 'reel', 'dossier'].includes(s));
-  if (!quiet) { requestAnimationFrame(() => requestAnimationFrame(() => sc.querySelectorAll('.dash').forEach(e => e.classList.add('go'))));
-    sc.querySelectorAll('[data-countint]').forEach(el => { const to = +el.dataset.countint, t0 = performance.now(); const st = t => { const p = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(to * e); if (p < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }); }
 }
 const swSet = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }; // un interrupteur bouge sans redessiner l'écran
 

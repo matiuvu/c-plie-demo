@@ -29,6 +29,8 @@ const CATS = [
   ['autre', 'Autres', /$^/]
 ];
 const catOf = t => CATS.find(c => c[2].test(t)) || CATS[CATS.length - 1];
+/* Lu dans une autre langue, tout est traduit, sauf les phrases recopiées du courrier : c'est là qu'on reconnaît son thème */
+const catDe = (d, l) => catOf([d.organisme, l && l !== 'fr' && Array.isArray(d.extraits) ? d.extraits.slice(0, 5).join(' ') : '', d.type, d.titre].join(' '));
 
 /* Calendrier du mois, dans une fenêtre : les dates limites et les relances */
 function calHTML() {
@@ -58,7 +60,7 @@ V.calendrier = () => {
       ${gr('À relancer', rel)}${gr('Bientôt', near, { date: 1, gli: 1 })}${gr(near.length || un ? 'Plus tard' : 'Sans urgence', later, { date: 1, gli: 1 })}
       ${items.length ? `<p class="note">${I('hand', 20, 'currentColor', 1.8)}<span>Déjà réglé ? Glisse-le vers la droite.</span></p>` : ''}
       ${gr('On attend leur réponse', wait)}${gr('C\'est plié', done, { nu: 1 })}
-      ${dosAll().length ? '' : `<div class="se"><h2>Pour essayer</h2></div>${exemples()}`}
+      ${dosAll().length ? '' : `<div class="se"><h2>Essaie avec un exemple</h2></div>${exemples()}`}
     </div>
   </div>
   ${tabbar('calendrier')}
@@ -78,7 +80,7 @@ V.historique = () => {
       ${L.length ? `${gr('À traiter', todo)}${gr('On attend leur réponse', wait)}${gr('C\'est plié', ok, 1)}<p class="none" hidden>Aucun courrier ne correspond.</p>`
       : vide('dossier', 'Tous tes papiers, rangés', 'Chaque courrier scanné se range ici tout seul : impôts, loyer, banque, santé…', btn('data-go="scan"', 'camera', 'Scanner un courrier'))}
       ${ex.length && !f ? `<div class="pg-g"><div class="se"><h2>Exemples essayés</h2></div>${lignes(ex, { q: 1 })}</div>` : ''}
-      ${L.length ? `<p class="leg">Gardés sur ton téléphone seulement. <button class="lk pt0" data-dosact="clearask">Tout effacer</button></p>` : ex.length ? '' : `<div class="se"><h2>Pour essayer</h2></div>${exemples()}`}
+      ${L.length ? `<p class="leg">Gardés sur ton téléphone seulement. <button class="lk pt0" data-dosact="clearask">Tout effacer</button></p>` : ex.length ? '' : `<div class="se"><h2>Essaie avec un exemple</h2></div>${exemples()}`}
     </div>
   </div>
   ${tabbar('historique')}

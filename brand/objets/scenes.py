@@ -1,7 +1,7 @@
-"""Photos de la démo : la lettre FICTIVE posée à plat (photo à scanner) et la même lettre avec un objet (vignettes de l'accueil).
+"""Photos de la démo : la lettre FICTIVE posée à plat (photo à scanner) et la même lettre seule, de près, sur fond transparent (vignettes de l'accueil ; l'objet du thème est posé dessus par l'appli).
    python scenes.py <mesures> <sortie> scan|carte <nom>…   — <mesures> = dossier créé par demo/src/lettres.js"""
 import sys, os, json, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bpy, lib2, objets2; from lib2 import *; from mathutils import Vector, noise
+import bpy, lib2; from lib2 import *; from mathutils import Vector, noise
 from bpy_extras.object_utils import world_to_camera_view as w2c
 SRC, OUT, MODE = sys.argv[1:4]; NOMS = sys.argv[4:]; SPP = int(os.environ.get('SPP', 96)); K = float(os.environ.get('K', 1)); os.makedirs(OUT, exist_ok=True); MES = json.load(open(SRC + '/mesures.json'))
 W, H = 2.1, 2.97   # feuille A4 (décimètres)
@@ -56,16 +56,10 @@ def scan(n):
         a, b, c = P(f['x'], f['y']), P(f['x'] + 100, f['y']), P(f['x'], f['y'] + 100); d.append(dict(k=f['k'], s=f['s'], b=f['b'], c=f['c'], w=f['w'], o=[round(v, 3) for v in a], u=[round(b[0] - a[0], 3), round(b[1] - a[1], 3)], v=[round(c[0] - a[0], 3), round(c[1] - a[1], 3)]))
     json.dump(dict(quad=[[round(v, 2) for v in P(*p)] for p in ((0, 0), (794, 0), (794, 1123), (0, 1123))], z=z, d=d), open(f'{OUT}/{n}.json', 'w')); rendre(s, f'{OUT}/{n}.png')
 def uni(col): return nat('fond', col, .9, bump=.05, ech=14)
-CARTE = dict(  # fond, objet, échelle, position, rotation, feuille (x, y, rot)
-    amende=('#B9CBD8', 'voiture', .42, (.42, -.42, 0), 24, (-.12, .3, 13)), caf=('#E9D3BE', 'logement', .5, (.5, -.36, 0), 6, (-.18, .3, -12)), recouv=('#CFD8C6', 'telecom', .44, (.62, -.3, 0), 4, (-.16, .28, 11)), impots=('#EBDDB4', 'aides', .44, (.52, -.46, 0), 0, (-.14, .3, -10)), saisie=('#DDC7C4', 'dette', .5, (.42, -.44, 0), 8, (-.12, .34, 12)))
-def carte(n):
-    f, ob, k, pos, r, (lx, ly, lr) = CARTE[n]; s = base((900, 900), 96, (.25, -5.6, 5.0), (.08, -.1, .2), lambda: uni(f), float(os.environ.get('MO', .4)), os.environ.get('VT', 'Standard')); o = papier(n, SCAN[n][2], plis=.06, onde=.03, coin=.16); o.location = (lx, ly, 0); o.rotation_euler = (0, 0, math.radians(lr)); av = set(s.objects); soleil((50, -34, 14), float(os.environ.get('SO', 2.6)), 4)
-    objets2.OBJETS[ob](); bpy.context.view_layer.update(); neufs = [x for x in s.objects if x not in av and x.parent is None and x.type != 'LIGHT']; e = empty((0, 0, 0), (0, 0, r), k)
-    for x in neufs: x.parent = e
-    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); z = 9
-    for x in s.objects:
-        if x not in av and x.type in ('MESH', 'CURVE', 'FONT'): ev = x.evaluated_get(dg); me = ev.to_mesh(); z = min([z] + [(ev.matrix_world @ v.co).z for v in me.vertices]); ev.to_mesh_clear()
-    e.location = (pos[0], pos[1], -z + .075); area((3.4, -4.2, 3.2), 3, 18, '#FFFFFF')
-    if os.environ.get('VT') == 'AgX': s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = float(os.environ.get('EX', .5))
-    rendre(s, f'{OUT}/{n}.png')
+CARTE = dict(saisie=-7, recouv=6, caf=-6, amende=7, impots=-8)  # la lettre un peu de travers, chacune son angle
+def carte(n):  # la lettre seule, de près, le haut bien lisible, fond transparent, son ombre gardée : SPP=36 K=.88 suffisent (1 min 30 par lettre)
+    s = base((1000, 800), 90, (.05, -3.4, 6.2), (.05, .47, 0), lambda: uni('#808080'), .5); s.render.film_transparent = True
+    sol = [o for o in s.objects if o.type == 'MESH'][-1]; sol.is_shadow_catcher = True; sol.location.z = -.05
+    o = papier(n, SCAN[n][2], plis=.13, onde=.045, coin=.16); o.rotation_euler = (0, 0, math.radians(CARTE[n])); soleil((-50, -38, 0), 3.35, 13, '#FFFBF4')
+    s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.filepath = f'{OUT}/{n}.png'; s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('TH', 2)); bpy.ops.render.render(write_still=True)
 for n in NOMS: (scan if MODE == 'scan' else carte)(n); print('ok', n, flush=True)

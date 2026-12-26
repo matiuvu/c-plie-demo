@@ -120,7 +120,7 @@ const bodyHTML = m => {
   return rawText(m).replace(/\r/g, '').split(/\n\s*\n/).map(p => {
     const ls = p.split('\n'), first = ls.find(l => l.trim()) || ''; if (/^\s*À .+, le /.test(first)) haut = false;
     const cls = /^\s*objet\s*:/i.test(first) ? 'lp-obj' : /^\s*lettre recommandée/i.test(first) ? 'lp-rec' : first && right(first) && !(haut && applyFill(m, first).trim() === R.sig) ? (R.sig && applyFill(m, first).trim() === R.sig ? 'lp-r lp-sig' : 'lp-r') : '';
-    return `<div class="lpar ${cls}">${markHTML(m, p)}</div>`;
+    return `<div class="lpar ${cls}">${/^\s*À .+, le /.test(first) ? markHTML(m, p).replace(/\d{1,2}(?:er)? \p{L}+ 20\d\d/u, '<span class="nb">$&</span>') : markHTML(m, p)}</div>`; // la date ne se coupe pas en deux lignes
   }).join('');
 };
 function fillHTML(m, R) {
@@ -235,7 +235,7 @@ function stLetter(i) {
   const x = stLetterOf(i); if (!x) return;
   const h = holes(x.text).length;
   sheet(`<h3>Lettre prête</h3><p dir="auto">Pour ${esc(String(x.l.destinataire || 'ce service'))}.${h ? ' Remplace les passages entre [crochets] avant d\'envoyer.' : ''}</p>
-    <div class="ds-sheet paper"><div class="ds-body" dir="ltr" lang="fr">${x.text.split(/\n\s*\n/).map(p => { const f = (p.split('\n')[0] || '').trim(); return `<div class="lpar ${/^objet\s*:/i.test(f) ? 'lp-obj' : x.right.has(f) ? 'lp-r' : ''}">${esc(p)}</div>`; }).join('')}</div></div>
+    <div class="ds-sheet paper"><div class="ds-body" dir="ltr" lang="fr">${x.text.split(/\n\s*\n/).map(p => { const f = (p.split('\n')[0] || '').trim(); return `<div class="lpar ${/^objet\s*:/i.test(f) ? 'lp-obj' : x.right.has(f) ? 'lp-r' : ''}">${esc(p).replace(/, le (\d{1,2}(?:er)? \p{L}+ 20\d\d)$/u, ', le <span class="nb">$1</span>')}</div>`; }).join('')}</div></div>
     ${x.l.email ? btn(`data-act="dstlm" data-i="${i}"`, 'mail', 'Envoyer par e-mail') : btn(`data-act="dstlp" data-i="${i}"`, 'file-down', 'Télécharger en PDF')}
     <div class="b2">${btn(`data-act="dstlc" data-i="${i}"`, 'copy', 'Copier', 'ghost')}${x.l.email ? btn(`data-act="dstlp" data-i="${i}"`, 'file-down', 'PDF', 'ghost') : ''}</div>`, 'hi');
 }

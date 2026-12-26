@@ -27,8 +27,9 @@ if MODE == 'lettre':
     for dy, fl, op in ((5, 4, .22), (20, 15, .40)):
         s = ImageChops.offset(al, 0, dy).filter(ImageFilter.GaussianBlur(fl)).point(lambda v, o=op: int(v * o)); lay = Image.new('RGBA', n.size, (26, 6, 96, 0)); lay.putalpha(s); n = Image.alpha_composite(n, lay)
     t = Image.new('RGBA', n.size, (0, 0, 0, 0)); t.paste(im, (m[0], m[1])); n = Image.alpha_composite(n, t); n.save(R / 'assets/lettre.webp', quality=88, method=6, alpha_quality=92); print(n.size)
-if MODE == 'cartes':
+if MODE == 'cartes':  # la lettre seule, fond transparent : le bruit presque invisible autour de l'ombre est effacé
     for k in A[1:]:
-        p = Image.open(f'{A[0]}/{k}.png').convert('RGB').point(lambda v: min(255, int(((v / 255) ** .95) * 266))); p = ImageEnhance.Color(p).enhance(1.04); p.resize((640, 640), Image.LANCZOS).save(R / f'demo/carte-{k}.webp', quality=84, method=6)
+        a = np.asarray(Image.open(f'{A[0]}/{k}.png').convert('RGBa').resize((720, 576), Image.LANCZOS).convert('RGBA')).copy(); a[a[..., 3] < 3] = 0
+        Image.fromarray(a).save(R / f'demo/carte-{k}.webp', quality=80, method=6, alpha_quality=70)
 if MODE == 'photos':
     for k in A[1:]: Image.open(f'{A[0]}/{k}.png').convert('RGB').save(R / f'demo/{k}.webp', quality=80, method=6)
