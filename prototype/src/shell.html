@@ -11,10 +11,10 @@
 function repart(){try{if(sessionStorage.getItem('cplie-repart'))return;sessionStorage.setItem('cplie-repart','1')}catch(e){return}Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='cplie-share'}).map(function(n){return caches.delete(n)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).catch(function(){}).then(function(){location.reload()})}
 function lit(s,k){try{return window[s].getItem(k)}catch(e){return null}}
 /* Où s'ouvre l'appli ? Le lien ouvre toujours la page de bienvenue : c'est la vitrine, elle est écrite d'avance plus bas. On arrive directement dans l'appli
-   si la personne vient de TikTok ou d'Instagram (?suite, elle a déjà vu cette page), ou si elle est déjà entrée une fois ET : l'appli est installée, ou l'onglet
+   si la personne vient de TikTok ou d'Instagram (?suite, elle a déjà vu cette page), si elle vient vérifier un message (?verif, le lien /verif), ou si elle est déjà entrée une fois ET : l'appli est installée, ou l'onglet
    était déjà dans l'appli (page rechargée, onglet endormi, retour de paiement), ou le lien le demande (?app). */
-var DIRECTE=function(q,o,n){if(/[?&]suite\b/.test(q))return true;if(lit('localStorage','cplie-entree')!=='1'||/[?&]bienvenue\b/.test(q))return false;
-return matchMedia('(display-mode:standalone)').matches||navigator.standalone===true||/[?&]((app|partage|testpaie|diag)\b|sid=cs_)/.test(q)||o==='2'||(o==='1'&&(n!=='navigate'||!!document.wasDiscarded))}(location.search,lit('sessionStorage','cplie-onglet'),(performance.getEntriesByType('navigation')[0]||{}).type);
+var DIRECTE=function(q,o,n){if(/[?&](suite|verif)\b/.test(q))return true;if(lit('localStorage','cplie-entree')!=='1'||/[?&]bienvenue\b/.test(q))return false;
+return matchMedia('(display-mode:standalone)').matches||navigator.standalone===true||/[?&]((app|scan|partage|testpaie|diag)\b|sid=cs_)/.test(q)||o==='2'||(o==='1'&&(n!=='navigate'||!!document.wasDiscarded))}(location.search,lit('sessionStorage','cplie-onglet'),(performance.getEntriesByType('navigation')[0]||{}).type);
 if(DIRECTE||lit('sessionStorage','cplie-ici'))document.documentElement.classList.add('direct');
 /* une version plus récente ? On le demande tout de suite, pendant que l'appli se prépare (la suite dans js/95-depart.js) */
 var NEUF=function(w){if(!w||!w.controller)return null;var n={};w.addEventListener('controllerchange',function(){n.pret=1;n.f&&n.f()});n.r=w.getRegistration().then(function(r){return r?r.update().then(function(){return r}):null}).catch(function(){return null});return n}(navigator.serviceWorker)</script>

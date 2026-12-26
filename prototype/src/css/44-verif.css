@@ -1,0 +1,80 @@
+/* Vérifier un message : le message se fait démonter (js/54-verif.js). La carte reprend la scène du faux SMS du mode d'emploi (.aq, 42-mode.css) : la nuit, dans les deux thèmes. */
+.vf .hl{margin-top:4px;font-size:31px;line-height:36px}
+.vf{--mk:#FFB0C0;--bd:linear-gradient(172deg,#EC4A70,#A01640)}
+.vf-or{--mk:#FFD08A;--bd:linear-gradient(172deg,#E08A1E,#9A5206)}
+.vf-c{--ink3:#A9A0CC;margin-top:18px;color:#F7F5FF;background:radial-gradient(120% 220px at 50% 0,rgba(124,85,255,.34),rgba(124,85,255,0)),#191331;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 18px 34px -22px rgba(40,14,130,.7)}
+.vf-m{display:block;padding:14px 16px 15px;overflow-wrap:anywhere}
+.vf-lg{font-size:15px;line-height:22px}
+.vf-m textarea{display:block;width:100%;min-height:108px;max-height:232px;padding:0;border:0;background:none;color:inherit;resize:none;outline:none;font-weight:500;line-height:24px;scrollbar-width:none}
+.vf-m textarea::placeholder{color:#7D759C;opacity:1}
+.vf-c label:focus-within{box-shadow:0 0 0 3px #8F6CFF}
+.vf-c .btn{margin-top:12px}
+.vf-nt{margin:12px 4px 0;align-items:center}.vf-nt svg{margin:0}
+/* les faux à essayer */
+.vf-x{display:flex;flex-direction:column;gap:9px;width:142px;padding:14px 14px 15px;border-radius:var(--r);background:var(--card);box-shadow:var(--hl);transition:transform .2s var(--eo)}
+.vf-x:active{transform:scale(.97)}
+.vf-x .o3{margin:-2px 0 0 -4px}
+.vf-x b{font-size:16px;line-height:20px;font-weight:650;letter-spacing:-.012em}
+
+/* les pièges : le surligneur mot par mot, le numéro au bout */
+.vf-m mark{color:inherit;background:none;font-weight:700;letter-spacing:-.01em;white-space:normal}
+.vf-m mark::before{content:none}
+.vf-m mark span{position:relative;z-index:0;display:inline-block;max-width:100%;margin:0;padding:0;border-radius:0;color:inherit;background:none;box-shadow:none;font-size:inherit;line-height:inherit;font-weight:700;white-space:normal}
+.vf-m mark span::before{content:'';position:absolute;z-index:-1;inset:0 -4.5px 0 -4px;border-radius:2px;background:var(--mk);transform-origin:0 50%}
+.vf-m mark span:first-child::before{border-radius:6px 2px 2px 6px}.vf-m mark span:last-child::before{border-radius:2px 6px 6px 2px}.vf-m mark span:only-child::before{border-radius:6px}
+.vf-m mark span:last-child{margin-right:5px}.vf-m mark .vf-s::before{left:0}
+.vf-m mark i,.vf-l li>i{display:inline-grid;place-items:center;width:19px;height:19px;margin:0 0 0 4px;border-radius:50%;background:var(--bd);color:#fff;font-size:12px;line-height:19px;font-weight:700;letter-spacing:0;vertical-align:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.vf-m>i::before{height:100%;background:linear-gradient(180deg,rgba(109,69,255,0) calc(100% - 70px),rgba(109,69,255,.24));border-bottom:2px solid #7C55FF;transform:translate3d(0,-101%,0)}
+.vf-c .aq-f{margin-top:28px}
+.vf-c .aq-v b{white-space:normal}.vf-c .aq-v strong{text-wrap:balance}
+.vf-c:first-child{margin-top:2px}
+.vf-or .aq-v{background:radial-gradient(90% 130% at 100% 0,rgba(255,214,140,.5),rgba(255,214,140,0) 62%),linear-gradient(172deg,#C8730F 0%,#A65807 52%,#7A3E04 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 14px 26px -14px rgba(166,88,7,.9)}
+.vf-ok .aq-v{background:var(--mt);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 14px 26px -14px rgba(81,21,236,.9)}
+.vf-ok .aq-v p{text-wrap:balance}
+.vf-ok .aq-v .o3{left:-2px;top:-8px;width:96px;height:96px}
+
+/* le détail de chaque piège */
+.vf-l{display:flex;flex-direction:column;gap:18px}
+.vf-l li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 13px}
+.vf-l li>i{width:28px;height:28px;margin:0;font-size:14px;line-height:28px}
+.vf-l b{font-size:17px;line-height:23px;letter-spacing:-.008em}
+.vf-l li>div{padding-top:2px}
+.vf-l p{margin-top:2px;font-size:15px;line-height:22px;color:var(--ink2)}
+.vf-l p b{font-size:inherit;line-height:inherit;color:var(--ink)}
+/* l'adresse démontée */
+.vf-a{margin-top:11px}
+.vf-a p{margin:0;padding:10px 14px 11px;border-radius:14px;background:var(--fill);font-size:16px;line-height:23px;overflow-wrap:anywhere}
+.vf-a s{text-decoration:none;color:var(--ink3)}
+.vf-a p b{padding:1px 5px;margin:0 -1px;border-radius:6px;color:var(--bad);background:var(--bads);font-weight:700;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.vf-a small{display:inline-flex;align-items:center;gap:7px;margin:9px 16px 0 2px;font-size:13.5px;line-height:18px;color:var(--ink2)}
+.vf-a small i{width:9px;height:9px;border-radius:3px;background:var(--ink3)}
+.vf-a .r i{background:var(--bad)}
+.vf-g .btn{margin-top:18px;min-height:52px}
+.vf-g .btn svg{color:var(--ink3)}
+.vf-rs{margin-top:12px}
+.vf-q{margin-top:22px}.vf-q small{margin-top:1px}.vf-q small a{color:var(--vt);font-weight:600;text-decoration:none;white-space:nowrap}
+
+/* l'arrivée : la ligne descend, le surligneur passe quand elle arrive dessus, puis le verdict tombe et le reste monte */
+.joue .vf-m>i::before{animation:vfB calc(var(--D) + .12s) linear .12s both}
+@keyframes vfB{0%{opacity:0;transform:translate3d(0,-101%,0)}8%,90%{opacity:1}100%{opacity:0;transform:none}}
+.joue .vf-m mark span::before{animation:aqTr .2s var(--eo) var(--d) both}
+.joue .vf-m mark i{animation:aqPop .4s cubic-bezier(.3,1.7,.5,1) calc(var(--d) + .09s) both}
+.joue .aq-f>i{animation:aqX .2s ease-out calc(var(--D) + .22s) both}
+.joue .aq-v{animation:soIn .62s cubic-bezier(.2,1.3,.4,1) calc(var(--D) + .32s) both}
+.joue .aq-v .o3{animation:gnO .8s cubic-bezier(.3,1.6,.5,1) calc(var(--D) + .48s) both}
+.joue .rfl::after{animation-delay:calc(var(--D) + .85s)}
+.joue .tb h2,.joue .dock{animation:efFo .35s ease-out calc(var(--D) + .4s) both}
+.joue.fx .pad>:nth-child(n+2){animation-delay:calc(var(--D) + .55s)}
+.joue.fx .pad>:nth-child(n+3){animation-delay:calc(var(--D) + .65s)}
+
+/* petit écran, ou « Grand texte » */
+.vf .pad{container:vf/inline-size}
+@container vf (max-width:312px){.vf-c .aq-v{padding:14px 12px 15px 88px}.vf-c .aq-v .o3{width:92px;height:92px;top:-13px}.vf-c .aq-v b{font-size:19px;line-height:24px}.vf-c .aq-v p{font-size:14.5px}.vf-ok .aq-v .o3{width:82px;height:82px;top:-6px}.vf .nw .o3{width:68px;height:68px}}
+
+/* l'entrée, depuis l'accueil */
+.vf-b{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:0 14px;width:100%;margin-top:12px;padding:13px 16px 13px 14px;border-radius:var(--r);background:var(--card);box-shadow:var(--hl);transition:transform .2s var(--eo)}
+.vf-b:active{transform:scale(.985)}
+.vf-b b{display:block;font-size:17px;line-height:22px;font-weight:650;letter-spacing:-.012em}
+.vf-b small{display:block;margin-top:1px;font-size:15px;line-height:20px;color:var(--ink2)}
+.vf-b>svg{color:var(--ink3)}
+.vf-md{margin-top:14px}

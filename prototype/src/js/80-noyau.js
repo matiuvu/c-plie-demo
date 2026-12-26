@@ -64,6 +64,7 @@ function go(screen, dir = 1, from) {
 }
 function back() {
   const p = S.stack.pop(); if (!p) return;
+  if (S.vfMd) { S.vfMd = 0; if (p === 'bienvenue') S.mode = 1; } // l'outil « Vérifier un message », ouvert depuis le mode d'emploi : on y retourne
   S.screen = p; render(-1);
 }
 function rerender() { // même écran, sans mouvement
@@ -127,6 +128,7 @@ function after(quiet) {
   if (s === 'bienvenue') { heroJoue(sc); modeOn(sc); } else { onglet('1'); mdStop(); }
   if (s === 'lecture') lectureAnim();
   if (s === 'dossier') dossierAnim();
+  if (s === 'verif') vfSaisie(sc); if (s === 'verdict') vfJoue(sc, quiet);
   if (s === 'reel') { winAnim(); setTimeout(payWarm, 800); if (sc.querySelector('.rv') && !RM()) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
   pencheOn(sc); quandVu(sc, quiet); photoIn(sc); instChip();
   if (s === 'scan') camStart(); else camStop();
@@ -142,7 +144,7 @@ app.addEventListener('click', e => {
   if (!b) return;
   const ds = b.dataset;
   if (/^(scan|lot)$/.test(ds.go || '') && inApp && sansCompte()) return ailleurs();
-  if (ds.go) { closeSheet(); if (ds.go === 'scan' && S.screen === 'bienvenue' && S.stack[S.stack.length - 1] === 'scan') return back(); // le mode d'emploi, ouvert depuis le scanner : on y retourne, photos gardées
+  if (ds.go) { closeSheet(); if (ds.go === 'verif') { S.vf = null; S.vfMd = S.screen === 'bienvenue'; } if (ds.go === 'scan' && S.screen === 'bienvenue' && S.stack[S.stack.length - 1] === 'scan') return back(); // le mode d'emploi, ouvert depuis le scanner : on y retourne, photos gardées
     if (ds.go === 'scan' && S.screen !== 'scan') resetPages(); return go(ds.go, 1); }
   if (ds.tab) { S.stack = []; if (ds.tab === S.screen) { const h = scr().querySelector('.scroll'); return h && h.scrollTo({ top: 0, behavior: 'smooth' }); } if (S.screen === 'accueil') marche(); S.screen = ds.tab; S.cat = null; return render(0); }
   if (ds.cat !== undefined) { S.cat = ds.cat || null; rerender(); return scr().classList.add('tri'); }
@@ -239,9 +241,17 @@ app.addEventListener('click', e => {
         ${o('label', '', 'images', 'Photos ou captures', 'Toutes d\'un coup, même très longues', '<input type="file" accept="image/*" multiple data-file hidden>')}
         ${o('label', '', 'file-text', 'Un PDF', 'Dans tes fichiers ou téléchargements', '<input type="file" accept="application/pdf,.pdf" multiple data-file hidden>')}
         ${o('button', 'data-go="lot"', 'layers', 'Plusieurs courriers', `Jusqu'à ${LOT_MAX} : un fichier = un courrier`)}
-        ${o('button', 'data-act="mode" data-v="mail"', 'mail', 'Un e-mail ou un SMS', 'Voir comment faire')}</div>`);
+        ${o('button', 'data-act="mode" data-v="mail"', 'mail', 'Un e-mail ou un SMS', 'Voir comment faire')}
+        ${o('button', 'data-go="verif"', 'shield-check', 'Un message louche', 'Je te montre les pièges')}</div>`);
     }
     case 'arnpaye': { const X = rui('arn'), R = S.real; if (R && R.dossier) return openDossier(); return sheet(`${shOb('banque')}<h3 dir="auto">${X[9]}</h3><p dir="auto">${X[10]}</p>${btn('data-act="regler"', '', X[11])}`); } // le geste qui presse est dit avant l'offre, gratuitement
+    case 'vfcolle': return void vfColle();
+    case 'vfva': return vfVa();
+    case 'vfex': return vfVa(VF_X[ds.i][2], 1);
+    case 'vfautre': return vfAutre();
+    case 'vfshare': return vfPartage();
+    case 'vfmal': return vfMal();
+    case 'vflire': closeSheet(); return void textPages(S.vf.R.T, '').then(addFiles);
     case 'arnshare': return S.real && S.real.data && shareText(arnTexte(S.real.data));
     case 'forme': return formeSheet();
     case 'formeok': return formeOk(ds.v);

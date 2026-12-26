@@ -164,6 +164,7 @@ const MD_CH = [
     <div class="md-b">${mdListe()}${mdNote()}</div>`,
   () => `${mdTitre(2, 'Je', 'vérifie.')}<p class="me-p">Une arnaque, une erreur ? Je cherche ce qui cloche.</p>
     ${mdPiege()}
+    ${btn('data-go="verif"', 'shield-check', 'Vérifier un message reçu', 'ghost vf-md')}
     ${mdTraque()}`,
   () => `${mdTitre(3, 'Je', 't\'explique.')}<p class="me-p">En mots simples, dans ta langue.</p>
     ${mdClair()}`,

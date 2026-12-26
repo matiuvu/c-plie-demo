@@ -16,6 +16,8 @@
   `node tests/compte.js [dossier] [adresse] [cas,cas]`
 - `formes.js` : un SMS, un e-mail, une arnaque, une carte déjà donnée, une ancienne analyse, une correction à la main. Vérifie les mots à l'écran et qu'une arnaque ne vend rien.
   `node tests/formes.js [dossier] [adresse] [cas,cas] [largeur hauteur] [clair] [grand]`
+- `verif.js` : l'outil « Vérifier un message ». D'abord les règles, sans navigateur (`messages.js` : 128 messages inventés, chacun avec le verdict attendu), puis l'écran au doigt : coller, presse-papiers refusé, exemples, partage depuis un SMS, lien `/verif`, retour, tailles. Vérifie que le message n'est ni envoyé ni gardé.
+  `node tests/verif.js` (règles, 1 seconde) ou `node tests/verif.js <dossier> <adresse> [cas,cas]`. Une nouvelle arnaque connue ? L'ajouter dans `messages.js`, puis corriger la règle.
 - `moteur.mjs` : le moteur (`moteur/worker.js`) sans Cloudflare, sans Google, sans Stripe et sans IA. Connexion, compte exigé, paiement exigé, budget du jour, consignes envoyées selon la forme du message. À lancer avant tout envoi du moteur.
   `node tests/moteur.mjs`
 - `reponses/` : ces réponses gardées. Les courriers sont **inventés** (Inès Moreau, Arvel, Varenne…). `faux-sms`, `sms` et `mail` sont écrites à la main, pas par l'IA. Ne jamais y mettre un vrai courrier : le dépôt est public.

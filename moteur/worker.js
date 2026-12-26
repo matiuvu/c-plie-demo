@@ -125,7 +125,7 @@ async function entitled(env, w) { // → null si rien n'est payé, sinon { k: cl
    On compte des étapes (visite, courrier scanné, prix vu, paiement) par jour et par provenance (lien d'influenceur, pub…).
    Jamais gardés : le courrier, l'analyse, le nom, l'e-mail, l'adresse IP, ni aucun identifiant de visiteur.
    La lecture demande la clé STATS_KEY (secrète, rangée dans Cloudflare). Une panne ici ne bloque jamais l'appli ni un paiement. */
-const EVS = ['visit', 'new', 'demo', 'scan', 'scans', 'ok', 'fail', 'pay', 'porte', 'compte']; // porte : la fenêtre du compte a été montrée ; compte : il a été créé juste après
+const EVS = ['visit', 'new', 'demo', 'scan', 'scans', 'ok', 'fail', 'pay', 'porte', 'compte', 'verif']; // verif : l'outil « Vérifier un message » a servi (jamais le message) ; porte : la fenêtre du compte a été montrée ; compte : il a été créé juste après
 const AUTO = ['direct', 'tiktok', 'instagram', 'facebook', 'snapchat', 'youtube', 'google', 'whatsapp', 'autre'];
 const KINDS = ['influenceur', 'pub', 'video', 'autre'];
 const SLUG = /^[a-z0-9][a-z0-9-]{0,29}$/;

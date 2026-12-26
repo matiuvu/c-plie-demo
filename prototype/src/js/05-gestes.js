@@ -4,8 +4,7 @@ const hap = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) 
 /* « C'est plié » : même écran que la fin du paiement (papier qui se plie en enveloppe, logo, C-Plié), avec le reçu de l'envoi.
    o = { gain, org, lbl, sent } ; then = suite (navigation) quand on touche « Terminé ». */
 const plieOf = x => ({ f: formeOf(x), arn: !!x.arn, gain: +x.gain || 0, org: dosOrg(x).replace(/&amp;/g, '&'), lbl: x.sens === 'recupere' ? 'À récupérer' : x.sens === 'economise' ? 'Économisé' : 'Évité' });
-function shareText(t) {
-  const url = location.origin + location.pathname;
+function shareText(t, url = location.origin + location.pathname) {
   (navigator.share ? navigator.share({ title: 'C-Plié', text: t, url }) : Promise.reject({ name: 'x' })).catch(er => {
     if (er && er.name === 'AbortError') return;
     (navigator.clipboard ? navigator.clipboard.writeText(t + ' ' + url) : Promise.reject()).then(() => toast('Texte copié : colle-le où tu veux.')).catch(() => toast('Partage impossible ici.', false));

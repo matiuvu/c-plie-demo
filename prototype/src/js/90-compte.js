@@ -28,6 +28,7 @@ async function shareIn() {
     for (let i = 0; i < inf.n; i++) { const f = await c.match('/__partage/f' + i); if (f) files.push(new File([await f.blob()], decodeURIComponent(f.headers.get('x-name') || 'fichier'), { type: f.headers.get('content-type') || '' })); }
     for (const k of await c.keys()) await c.delete(k);
     const txt = [inf.text, inf.url].filter(Boolean).join('\n').trim();
+    if (!files.length && txt.length > 2 && txt.length < 1500) { S.stack = ['accueil']; S.screen = 'verif'; return vfVa(txt); } // un SMS, un lien : ses pièges, tout de suite (54-verif.js)
     if (txt.length > 15) files.push(...await textPages(txt, inf.title));
     if (!files.length) return toast('Rien à lire dans ce partage', false);
     if (S.screen === 'bienvenue') { S.stack = []; S.screen = 'accueil'; render(null); }
@@ -114,6 +115,8 @@ function instChip() { // bouton « Installer » dans l'en-tête de l'accueil, qu
 if (ls.get('cplie-premium') === '1') S.premium = true;
 if (ls.get('cplie-big') === '1') S.big = true;
 if (S.screen === 'bienvenue' && DIRECTE) S.screen = 'accueil'; // DIRECTE : où s'ouvre l'appli, décidé tout en haut de la page (shell.html)
+{ const l = DIRECTE && (location.search.match(/[?&](verif|scan)\b/) || [])[1]; // un outil ouvert tout droit : /verif (TikTok, partage), ou un raccourci de l'appli installée (manifest.webmanifest)
+  if (l) { S.stack = [ls.get('cplie-entree') === '1' ? 'accueil' : 'bienvenue']; S.screen = l; try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
 try { // juste après une mise à jour (95-depart.js) : le même écran qu'avant
   const [t, s, d] = JSON.parse(sessionStorage.getItem('cplie-ici') || '[0]'); sessionStorage.removeItem('cplie-ici');
   if (Date.now() - t < 60e3) { if (isTab(s) || s === 'bienvenue') S.screen = s; else { S.screen = 'accueil'; if (s === 'fiche' && dosGet(d)) { S.stack = ['accueil']; S.screen = 'fiche'; S.dosId = d; } } }
