@@ -5,7 +5,7 @@ const prenom = () => ((ME && ME.name) || '').trim().split(/\s+/)[0]; // celui du
 const premier = () => dosSort(dosOpen().concat(relDue()))[0];
 function carteUne(x) {
   const e = etatOf(x), W = affWait(x), i = W && relInfo(x), ok = x.st === 'ready', d = dosDate(x), N = affNow(x), g = +x.gain > 0 ? `${fmtE(+x.gain)} ${gainMini(x.sens)}` : '';
-  const t = W ? (i.a === 'recours' ? `Toujours rien de ${esc(orgCourt(x.org))}` : `${esc(orgCourt(x.org))} n'a pas répondu`) : esc(nbsp(net(x.titre || x.type || 'Courrier', 70)));
+  const t = W ? (i.a === 'recours' ? `Toujours rien de ${esc(orgCourt(x.org))}` : `${esc(orgCourt(x.org))} n'a pas répondu`) : esc(net(x.titre || x.type || 'Courrier', 70));
   return `<div class="un"><button class="un-c" data-dos="${esc(x.id)}">
       <span class="un-t"><em class="${E_C[e[0]]}">${ok && d && e[0] === 'v' ? `Prêt, à envoyer avant le ${fmtS(d)}` : e[1]}</em><b dir="auto">${t}</b><small dir="auto">${W ? 'Ta relance est déjà écrite' : esc(orgCourt(x.org))}</small>${g ? `<span class="tg g">${g}</span>` : ''}</span>
       <span class="nx-o" data-penche>${ob(catX(x), 104)}</span></button>

@@ -14,6 +14,23 @@ const CAS = {
     const { p } = await neuf(), F = t => p.evaluate(t => [sansSi(t), !!siTitre(t)], t);
     for (const [t, v, titre] of [['Si tu ne fais rien, la Caf reprend 487 €.', 'La Caf reprend 487 €.', true], ['Si tu ne fais rien dans les 45 jours, l\'amende devient majorée : 180 €.', 'Si tu ne fais rien dans les 45 jours, l\'amende devient majorée : 180 €.', false], ['Si vous ne faites rien : ton dossier est fermé.', 'Ton dossier est fermé.', true], ['If you do nothing, the fine goes up.', 'The fine goes up.', true], ['If you do nothing within 45 days, it goes up.', 'If you do nothing within 45 days, it goes up.', false], ['Si no haces nada, sube.', 'Sube.', true], ['Sans réponse, le créancier peut aller devant un juge.', 'Sans réponse, le créancier peut aller devant un juge.', true]]) {
       const [a, b] = await F(t); ok(plat(a) === v && b === titre, `« ${t} » → « ${a} », titre à part : ${b}`); } },
+  async titres({ neuf }) { // un titre raccourci garde le sujet et ne dit jamais le contraire ; un titre qui tient n'est jamais touché
+    const { p } = await neuf(); for (const [t, n, v] of [['Excès de vitesse : agis avant le 2 janvier', 60, 'Excès de vitesse : agis avant le 2 janvier'],
+      ['Excès de vitesse : agis avant le 2 janvier', 34, 'Excès de vitesse'],
+      ['Une facture de 34,90 € n\'est pas payée', 34, 'Une facture de 34,90 €'],
+      ['Rendez-vous du 9 décembre déjà passé', 30, 'Rendez-vous du 9 décembre'],
+      ['Délai passé, mais pas de saisie sans juge', 20, 'Délai passé'],
+      ['Le syndic réclame 1 240,50 € de charges, encore', 34, 'Le syndic réclame 1 240,50 €'],
+      ['Ton aide n\'augmente pas', 34, 'Ton aide n\'augmente pas'],
+      ['Tu ne dois rien de plus', 34, 'Tu ne dois rien de plus'],
+      ['Ton aide n\'augmente pas cette année, voici pourquoi', 30, 'Ton aide n\'augmente pas'],
+      ['Arnaque : ne paie rien, ne clique pas sur le lien du SMS', 34, 'Arnaque : ne paie rien'],
+      ['L\'huissier ne peut pas saisir ta voiture sans jugement', 24, 'L\'huissier'],
+      ['Bail…', 30, 'Bail'],
+      ['', 20, 'Courrier']]) {
+      const r = plat(await p.evaluate(([t, n]) => net(t, n), [t, n])); ok(r === v, `« ${t} » en ${n} : « ${r} »`); } },
+  async visible({ neuf }) { // à l'arrivée, sans rien toucher : le montant, la case rouge et les jours sont vraiment affichés, même sur un écran court
+    for (const [w, h, big] of [[360, 648], [360, 592], [320, 568], [360, 604, 1]]) { const { p, x } = await neuf({ w, h, big }); for (const n of ['amende', 'caf', 'mail', 'sms']) { await voir(p, n); await p.evaluate(() => { if (gainOf(S.real.data).g) scr().querySelector('.ej-m').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(1700); /* un gain en euros passe devant : on descend jusqu'à l'enjeu */ const r = await p.evaluate(() => { const D = scr().querySelector('.dock').getBoundingClientRect().top, L = [...scr().querySelectorAll('.ej-m>p,.ej-j u')].filter(e => e.getBoundingClientRect().top < D); return { n: L.length, cache: L.filter(e => +getComputedStyle(e).opacity < .99).map(e => e.className || 'un jour') }; }); ok(r.n > 1 && !r.cache.length, `${w}×${h}${big ? ' grand' : ''}, ${n} : pas affiché : ${[...new Set(r.cache)].join(', ')}`); } await x.close(); } },
   async ordre({ neuf }) { // le danger se voit sans défiler ; un gain en temps reste petit, un gain en euros passe devant
     const { p } = await neuf(); for (const n of ['amende', 'caf', 'saisie', 'mail', 'sms', 'impots']) { await voir(p, n);
       const r = await p.evaluate(() => { const g = scr().querySelector('.gn'), e = scr().querySelector('.ej'), h = scr().querySelector('.dock').getBoundingClientRect().top, y = x => x ? Math.round(x.getBoundingClientRect().top) : null; return { g: y(g), e: y(e), m: y(scr().querySelector('.ej-m')), mb: Math.round(scr().querySelector('.ej-m').getBoundingClientRect().bottom), h: Math.round(h), petit: !!g && g.classList.contains('gn-s'), eur: gainOf(S.real.data).g, t: gainOf(S.real.data).t }; });

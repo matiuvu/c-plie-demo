@@ -211,8 +211,9 @@ const dosTotal = () => Math.round(dosHeads().reduce((a, x) => a + (+x.gain > 0 ?
 const dosOrg = x => esc(String(x.org || '').replace(/\s*\([^)]*\)?\s*/g, ' ').replace(/\s+,/g, ',').trim() || 'Courrier');
 const affWait = x => x.st === 'done' && !!x.sentAt && !x.fin; // réponse partie : on attend la leur
 /* ---------- Un courrier en une ligne : qui écrit, de quoi il s'agit, où ça en est ---------- */
-const FIN_MOT = /[\s,;:(–—-]+(?:l[ea]s?|d[eu]s?|du|à|au|aux|et|ou|en|un|une|pour|par|sur|avec|chez|que|qui|ta|ton|tes|sa|son|ses|leur|n°)?$/i;
-const net = (t, n) => { t = String(t || '').replace(/\s*(?:…|\.\.\.)\s*$/, '').trim(); if (t.length > n) { t = t.slice(0, n + 1); const i = t.lastIndexOf(' '); t = t.slice(0, i > 3 ? i : n); } for (let i = 0; i < 4 && FIN_MOT.test(t); i++) t = t.replace(FIN_MOT, ''); return t || 'Courrier'; };
+/* Un titre trop long : on garde le sujet (ce qui est avant « : »), sinon on s'arrête à un mot plein. Jamais au milieu de « 2 janvier » ou de « 34,90 € ». Une négation reste entière ou part toute entière (« n'est pas payée » coupé après « pas » dirait autre chose), et un titre qui tient n'est jamais touché */
+const FIN_MOT = /(?:[\s,;:(–—-]+(?:l[ea]s?|d[eu]s?|à|au|aux|et|ou|en|une?|pour|par|sur|avec|chez|que?|qui|t[ao]n?|tes|s[ao]n?|ses|leurs?|ces?|cet|cette|n°|mais(?:\s+pas)?|avant|après|dans|sans|sous|entre|contre|déjà|si|car|a|ont|est|sont|[cs]['’]est|(?:n['’](?:est|a|ont)|ne\s+(?:sont|peut|peux|peuvent|doit|dois|doivent))\s+(?:pas|plus|jamais)|(?:ne\s+|n['’])\S+)?|\s+[ldnscj]['’])$/i;
+const net = (t, n) => { t = nbsp(String(t || '').trim()); const u = t.replace(/\s*(?:…|\.\.\.)$/, ''); let c = u.length < t.length; t = u; if (t.length > n) { c = true; const s = t.split(/\s:\s/)[0]; if (s.length > 8 && s.length <= n) t = s; else { t = t.slice(0, n + 1); const i = t.lastIndexOf(' '); t = t.slice(0, i > 3 ? i : n); } } for (let i = 0; c && i < 5 && FIN_MOT.test(t); i++) t = t.replace(FIN_MOT, ''); return t || 'Courrier'; };
 // Nom court d'un organisme : celui que tout le monde emploie, jamais une moitié de nom
 const ORG_N = [[/allocations? familiales|\bcaf\b/i, 'CAF'], [/traitement automatis[ée] des infractions|\bantai\b/i, 'ANTAI'], [/titres s[ée]curis[ée]s|\bants\b/i, 'ANTS'], [/direction g[ée]n[ée]rale des finances|\bdgfip\b|service des imp[ôo]ts/i, 'Impôts'], [/assurance maladie|\bcpam\b|\bameli\b/i, 'Assurance Maladie'], [/france travail|p[ôo]le emploi/i, 'France Travail'], [/\burssaf\b/i, 'URSSAF'], [/mutualit[ée] sociale agricole|\bmsa\b/i, 'MSA']];
 const orgCourt = (o, max = 30) => { const k = ORG_N.find(n => n[0].test(o)), sg = String(o || '').length > 30 && /\(([A-Z][A-Z.&-]{1,8})\)/.exec(o); if (k || sg) return k ? k[1] : sg[1]; let t = String(o || '').replace(/\s*\([^)]*\)?\s*/g, ' ').split(/\s*[,·–—]\s*/)[0].trim(); if (t.length > 26) t = t.replace(/^(?:le|la|les|l')\s*/i, ''); if (t.length > 26) { const i = t.slice(10).search(/\s(?:d[eu]s?|du|d')[\s']?/i); if (i >= 0) t = t.slice(0, i + 10); } t = net(t, max); return t[0].toUpperCase() + t.slice(1); };
@@ -221,7 +222,7 @@ function etatOf(x) { // [couleur, phrase courte]
   if (x.st === 'done') return ['m', x.arn ? 'Arnaque évitée' : 'C\'est plié'];
   if (x.arn && x.st === 'todo') return ['r', 'Arnaque : ne paie pas'];
   const n = dosLeft(x), d = dosDate(x), c = n == null ? 'g' : n <= 7 ? 'r' : n <= 30 ? 'a' : 'g';
-  const q = n == null ? '' : n < 0 ? 'Date dépassée' : n === 0 ? 'À faire aujourd\'hui' : n === 1 ? 'À faire demain' : n <= 7 ? `Plus que ${n} jours` : `Avant le ${fmtS(d)}`;
+  const q = n == null ? '' : n < 0 ? 'Date dépassée' : n === 0 ? 'À faire aujourd\'hui' : n === 1 ? 'À faire demain' : n <= 7 ? `Plus que ${n}\u00a0jours` : `Avant le ${fmtS(d)}`;
   return x.st === 'ready' ? (c === 'r' ? [c, q] : ['v', x.sl ? 'Solution prête' : 'Prêt à envoyer']) : [c, q || 'À regarder'];
 }
 const E_C = { v: 'e-v', a: 'e-a', r: 'e-r', m: 'e-m', g: 'e-g' }; // violet prêt, orange bientôt, rouge urgent, vert plié, gris rien ne presse
@@ -233,7 +234,7 @@ function ligne(x, o = {}) {
   const e = etatOf(x), d = o.date && (o.date === 1 ? dosDate(x) : o.date), t = d && /^Avant le/.test(e[1]) ? `Dans ${dosLeft(x)} jours` : e[1], q = o.q ? [x.titre, x.org, x.type, CATS.find(c => c[0] === catX(x))[1]].join(' ') : '';
   return `<div class="fr ${o.gli ? 'gli' : ''}" data-k="${esc(x.id)}" ${q ? `data-q="${esc(q.toLowerCase())}"` : ''}>${o.gli ? `<div class="bg">${I('check', 22, 'currentColor', 2.6)}C'est plié</div>` : ''}<button class="fg" data-dos="${esc(x.id)}">
     ${d ? `<span class="li-d ${e[0] === 'r' ? 'r' : ''}"><small>${MOIS[d.getMonth()].replace('.', '')}</small><b>${d.getDate()}</b></span>` : `<span class="li-i">${ob(catX(x), 48)}</span>`}
-    <span class="li-t"><b dir="auto">${esc(orgCourt(x.org, 21))}</b><small dir="auto">${esc(nbsp(net(x.titre || x.type || 'Courrier', 34)))}</small>${o.nu ? '' : `<em class="${E_C[e[0]]}">${e[0] === 'm' ? I('check', 15, 'currentColor', 2.6) : ''}${t}${x.nb > 1 ? ` · ${x.nb} courriers` : ''}</em>`}</span>
+    <span class="li-t"><b dir="auto">${esc(orgCourt(x.org, 21))}</b><small dir="auto">${esc(net(x.titre || x.type || 'Courrier', 60))}</small>${o.nu ? '' : `<em class="${E_C[e[0]]}">${e[0] === 'm' ? I('check', 15, 'currentColor', 2.6) : ''}${t}${x.nb > 1 ? ` · ${x.nb} courriers` : ''}</em>`}</span>
     <span class="li-g">${gainTxt(x.gain, x.sens)}</span></button></div>`;
 }
 const lignes = (L, o) => `<div class="lis">${L.map(x => ligne(x, o)).join('')}</div>`;

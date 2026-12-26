@@ -77,10 +77,10 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 .ej-r b{font-weight:650}
 .ej-r p>b{display:block;margin-bottom:2px;font-size:16px;line-height:23px}
 .ej-r p>span{display:block;font-size:16px;line-height:24px}
-.ej[data-vu]:not(.vu) .ej-j u,.ej[data-vu]:not(.vu) .ej-2{opacity:0}
-.ej.vu:not(.calme) .ej-j u{animation:ejU .32s cubic-bezier(.3,1.5,.5,1) calc(.1s + var(--i)*.024s) both}
-.ej.vu:not(.calme) .ej-2{animation:ejM .6s cubic-bezier(.25,1.35,.45,1) .62s both}
-.ej.vu:not(.calme) .ej-2 em{animation:gnO .5s cubic-bezier(.3,1.6,.5,1) 1.05s both}
+.ej-m[data-vu]:not(.vu) .ej-j u,.ej-m[data-vu]:not(.vu) .ej-2{opacity:0}
+.ej-m.vu:not(.calme) .ej-j u{animation:ejU .32s cubic-bezier(.3,1.5,.5,1) calc(.1s + var(--i)*.024s) both}
+.ej-m.vu:not(.calme) .ej-2{animation:ejM .6s cubic-bezier(.25,1.35,.45,1) .62s both}
+.ej-m.vu:not(.calme) .ej-2 em{animation:gnO .5s cubic-bezier(.3,1.6,.5,1) 1.05s both}
 @keyframes ejU{from{opacity:0;transform:scaleY(.1)}}
 @keyframes ejM{from{opacity:0;transform:translate3d(0,46px,0) scale(.94)}}
 .tx.cl{color:color-mix(in srgb,var(--ink) 80%,var(--card))}

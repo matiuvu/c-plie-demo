@@ -33,12 +33,12 @@ function majPrete() {
   if (S.maj > 1) return; S.maj = 2; if (document.getElementById('maj') || frais() || document.hidden) majPose();
   setInterval(() => { if (!document.hidden && deRepos()) majPose(); }, 1000);
 }
-const majCherche = () => navigator.serviceWorker.getRegistration().then(r => r && r.update().then(() => majSuit(r))).catch(() => null); // → true si du nouveau arrive, false sinon, null sans réseau
-if ('serviceWorker' in navigator && (/(^|\.)github\.io$/.test(location.hostname) || location.hostname === 'app.c-plie.workers.dev' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+const majCherche = () => SERV ? SERV.getRegistration().then(r => r && r.update().then(() => majSuit(r))).catch(() => null) : Promise.resolve(null); // → true si du nouveau arrive, false sinon, null sans réseau
+if (SERV && (/(^|\.)github\.io$/.test(location.hostname) || location.hostname === 'app.c-plie.workers.dev' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
   if (NEUF) { NEUF.f = majPrete; if (NEUF.pret) majPrete(); NEUF.r.then(majSuit); }
-  else { let n = 0; navigator.serviceWorker.addEventListener('controllerchange', () => { if (n++) majPrete(); }); } // première visite : la prise en main n'est pas une mise à jour
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => {
-    setTimeout(() => navigator.serviceWorker.ready.then(x => x.active && x.active.postMessage('images')), 2500);
+  else { let n = 0; SERV.addEventListener('controllerchange', () => { if (n++) majPrete(); }); } // première visite : la prise en main n'est pas une mise à jour
+  addEventListener('load', () => SERV.register('sw.js', { updateViaCache: 'none' }).then(() => {
+    setTimeout(() => SERV.ready.then(x => x.active && x.active.postMessage('images')), 2500);
     document.addEventListener('visibilitychange', () => { if (document.hidden) return majPose(); vuA = performance.now(); if (!majPose()) majCherche(); });
   }).catch(() => {}));
 }
