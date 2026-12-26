@@ -555,5 +555,12 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Nouveau : « Vérifier un message ». Coller un SMS louche, voir les pièges surlignés un par un, puis le verdict. Gratuit, sans compte et sans IA. C'est ce que les vidéos TikTok les plus vues racontent (« vérifie avant de payer ») : une raison d'ouvrir C-Plié même sans courrier, et un lien facile à partager.
 - Nouveau : « Garder ou jeter ? ». Une destructrice en métal avale les vieux papiers, puis la liste dit combien de temps garder chacun (durées officielles). Une fois un courrier plié, sa fiche dit jusqu'à quand le garder.
 - Trois défauts trouvés en essayant l'appli entière, écran par écran, et corrigés : la case rouge « 180 € » restait invisible tant qu'on ne descendait pas ; un titre coupé au milieu d'une date (« agis avant le 2 ») ; l'appli ne s'ouvrait pas quand le navigateur bloque la mémoire.
-- Prêt à mettre en ligne à son retour, avec son accord. Tout peut revenir en arrière (version d'avant : `d62f170`).
+- Mis en ligne à son retour, avec son accord (26 déc. 2026, 20 h). Tout peut revenir en arrière (version d'avant : `d62f170`).
 - Pas touché : le moteur, les prix, la vraie IA.
+
+## 26 déc. 2026, le soir : « Je peux pas voir la page de paiement après le glissement, on me propose directement le questionnaire »
+
+- Il avait raison, et c'était notre défaut : avec un exemple, la glissière sautait la page de l'offre, parce que la démo est gratuite. Il ne pouvait donc la voir qu'avec un vrai courrier (et du crédit IA). Même chose sur un téléphone resté en Premium après un paiement d'essai.
+- Corrigé : la glissière mène toujours à la page de l'offre. Avec un exemple, le bouton dit « Continuer la démo · Rien à payer », et dessous « Ces prix sont pour tes vrais courriers. » Sur son téléphone, la page se montre même si Premium est actif.
+- Corrigé aussi : la glissière affichait « 1,99 € » à quelqu'un qui avait déjà payé ou qui est abonné. Elle dit maintenant « Déjà payé » ou « Compris dans ton Premium ». Et en arabe, le bas du grand titre passait sous la carte.
+- Leçon : un écran qu'il doit juger doit se voir avec un exemple, sans rien dépenser. Quand il dit qu'il ne voit pas quelque chose, il a presque toujours raison.

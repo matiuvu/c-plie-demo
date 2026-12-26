@@ -176,16 +176,16 @@ app.addEventListener('click', e => {
       CAM.track.applyConstraints({ advanced: [{ torch: CAM.torch }] }).catch(() => { CAM && (CAM.torch = false); b.classList.remove('on'); toast('Le flash n\'a pas pu s\'allumer', false); });
       b.classList.toggle('on', CAM.torch); b.innerHTML = I(CAM.torch ? 'zap' : 'zap-off', 19, 'currentColor', 2.2); return;
     }
-    case 'regler': { // l'offre, sauf exemple, courrier déjà payé ou Premium
-      const R = S.real;
-      if (freeDemo(R)) { R.paid = true; return openDossier(); }
+    case 'regler': { // la glissière mène à la page de l'offre ; droit aux questions si c'est déjà payé ou compris dans Premium. Un exemple y passe à chaque fois, sauf dans la vidéo de pub
+      const R = S.real, dm = freeDemo(R), offre = R && (dm ? !PUB && !(R.dossier && R.dossier.sol) : !R.dossier && !R.paid && !abonne());
       if (SH.classList.contains('open') && (S.premium || (R && (R.paid || R.dossier)))) closeSheet();
-      if (R && R.data && R.data.courrier !== false && !R.dossier && !R.paid && !S.premium) {
-        if (R.pid = useCredit()) { R.paid = true; closeSheet(); toast(`${fo(R, 1)} payé : solution débloquée`); return openDossier(); }
+      if (offre && R.data && R.data.courrier !== false) {
+        if (!dm && !S.premium && (R.pid = useCredit())) { R.paid = true; closeSheet(); toast(`${fo(R, 1)} payé : solution débloquée`); return openDossier(); }
         S.after = 'dossier'; return (sheet(paywall(), 'pw'), pwQuick());
       }
-      return openDossier();
+      if (dm) R.paid = true; return openDossier();
     }
+    case 'ofva': if (freeDemo(S.real)) S.real.paid = true; closeSheet(); return openDossier();
     case 'dans': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; return answer(ds.v === '?' ? dui(1) : D.cur.choix[+ds.i]); }
     case 'dfree': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; sheet(`<h3 dir="auto">${esc(D.cur.question)}</h3><p>${duk('freeP')}</p><div class="ch-w"><textarea class="ch" data-dfree rows="4" maxlength="400" dir="auto" placeholder="${esc(duk('freePh'))}"></textarea><button class="ib mic" data-act="dmicfree" aria-label="${gui('speak')}">${I('mic', 22, 'currentColor', 2)}</button></div>${btn('data-act="dfreego"', '', duk('freeSend'))}`); setTimeout(() => { const t = document.querySelector('[data-dfree]'); t && t.focus(); }, 350); return; }
     case 'dvoice': { const D = S.real && S.real.dossier; if (!D || !D.cur) return; b.dataset.act = 'dfree'; b.click(); b.dataset.act = 'dvoice'; setTimeout(() => { const m = document.querySelector('[data-act="dmicfree"]'); m && m.click(); }, 380); return; }

@@ -138,8 +138,8 @@ function ofPrend(p, an) {
   if (p !== S.plan) return ofBouge(L.indexOf(p), 1); if (!chg) return;
   const c = w.querySelector('.of-k.on .ca'); if (c && !RM()) { c.classList.remove('dos', 'tour', 'tourd', 'tourf'); void c.offsetWidth; c.classList.add('tour'); setTimeout(() => hap(10), 330); } ofMaj(w);
 }
-const ofBouton = k => `${k === 'u' ? pwT('payU') : pwT({ m: 'payM', f: 'payF', a: 'payA' }[k])} · ${ofPrix(k)}${k === 'u' || ofAn(k) ? '' : pwT('month')}`;
-const ofPied = k => k === 'u' ? pwT('footU') : !S.essai ? pwT('foot') : `${pwT('quo').replace('{n}', OF[k].n)}, ${pwT(ofAn(k) ? 'quA' : 'quL')}.`; // la limite se lit avant de payer (notes/FAITS-JURIDIQUES.md) ; seuls les prix de l'essai en ont une
+const ofBouton = k => ofVa()?.[0] ?? `${k === 'u' ? pwT('payU') : pwT({ m: 'payM', f: 'payF', a: 'payA' }[k])} · ${ofPrix(k)}${k === 'u' || ofAn(k) ? '' : pwT('month')}`;
+const ofPied = k => ofVa()?.[2] ?? (k === 'u' ? pwT('footU') : !S.essai ? pwT('foot') : `${pwT('quo').replace('{n}', OF[k].n)}, ${pwT(ofAn(k) ? 'quA' : 'quL')}.`); // la limite se lit avant de payer (notes/FAITS-JURIDIQUES.md) ; seuls les prix de l'essai en ont une
 
 /* Le temps qui reste, seconde par seconde : la vraie date limite lue sur le courrier (jusqu'à minuit), ou la vraie fin du prix de bienvenue */
 let OFH = 0;

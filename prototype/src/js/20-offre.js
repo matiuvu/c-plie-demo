@@ -1,7 +1,7 @@
 /* ---------- L'offre, le paiement, « C'est plié » ----------
    Contexte : S.after === 'dossier' → un courrier à débloquer (V.reel) ; sinon Premium, depuis le profil. */
 const PW = { // ti… : la grande phrase (i : eux, à la machine ; b, s : toi ; j, p : moi, en métal, plié ou non) ; ph… : la ligne sous la carte ; ec… : des échanges (i : eux, q : toi, puis moi) ; do… : le dos de la carte ; i… : l'enjeu en grand ; bv… : le prix de bienvenue
-  fr: { demo: 'Démo : aucun paiement réel', sec: 'Paiement sécurisé par Stripe, en mode test', secW: 'Stripe, en mode test', m: 'Premium', u: 'Ce courrier', tu: 'Courrier', f: 'Famille', a: 'Assistant', month: '/mois', moT: 'Au mois', anT: 'À l\'année', anU: 'Premium, 1 an', libre: 'sans engagement', une: 'une seule fois', tps: ['j', 'h', 'min', 's', 'jours'],
+  fr: { va: ['Continuer la démo', 'Rien à payer', 'Ces prix sont pour tes vrais courriers.'], sec: 'Paiement sécurisé par Stripe, en mode test', secW: 'Stripe, en mode test', m: 'Premium', u: 'Ce courrier', tu: 'Courrier', f: 'Famille', a: 'Assistant', month: '/mois', moT: 'Au mois', anT: 'À l\'année', anU: 'Premium, 1 an', libre: 'sans engagement', une: 'une seule fois', tps: ['j', 'h', 'min', 's', 'jours'],
     tiU: [['b', 'Un café.'], ['p', 'C\'est plié.']], tiM: [['i', 'Ils écrivent.'], ['j', 'Je réponds.']], tiF: [['s', 'Tu gères tout le monde.'], ['j', 'Moi aussi.']], tiA: [['b', 'Tu vis.'], ['j', 'Je gère.']],
     phU: 'Je vérifie, j\'écris, <b>tu signes.</b>', phM: 'Arnaques, erreurs, oublis : <b>je veille.</b>', phF: 'Parents, enfants : <b>je veille sur tous.</b>', phA: 'Courriers, dates, questions : <b>je prends tout.</b>',
     ecU: [['q', 'Je leur réponds quoi ?', 'Je m\'en charge.'], ['q', 'Et s\'ils se taisent ?', 'Je relance.']],
@@ -12,7 +12,7 @@ const PW = { // ti… : la grande phrase (i : eux, à la machine ; b, s : toi ; 
     iA: 'Aujourd\'hui', iS: 'Si tu attends', iR: 'C\'est à toi', iRu: 'C\'est à toi, jusqu\'à', iE: 'Tu peux éviter', iEu: 'Tu peux éviter jusqu\'à', iC: 'Tu peux garder', iCu: 'Tu peux garder jusqu\'à', iM: 'Ils te réclament', iT: 'Il te reste', upto: 'jusqu\'à', pR: 'à récupérer', pE: 'à éviter', pC: 'à garder', rest: 'encore', pT: 'Il reste', pN: 'De ton côté, pas du leur.',
     payM: 'Activer ma carte', payF: 'Activer Famille', payA: 'Activer Assistant', payU: 'Débloquer ce courrier', foot: 'Sans engagement, tu arrêtes quand tu veux.', quo: 'Jusqu\'à {n} réponses par mois', quL: 'sans engagement', quA: 'sans renouvellement', footU: 'Payé une fois, aucun abonnement.', autre: 'Payer autrement', dosT: 'Voir tout ce que fait cette carte',
     bvT: [['b', 'Allez.'], ['p', 'Je plie le prix.']], bvS: 'Pour toi, une seule fois, pendant 24 heures.', bvN: 'Premium, 1 an', bvA: 'Soit {x} par mois, sans renouvellement.', bvR: 'Il disparaît dans', bvB: 'Prendre à', bvU: 'Juste ce courrier', bvZ: 'Non merci', bvL: 'Jusqu\'à {h}' },
-  en: { demo: 'Demo: no real payment', sec: 'Secure payment by Stripe, test mode', secW: 'Stripe, test mode', m: 'Premium', u: 'This letter', tu: 'Letter', f: 'Family', a: 'Assistant', month: '/month', moT: 'Monthly', anT: 'Yearly', anU: 'Premium, 1 year', libre: 'no commitment', une: 'just once', tps: ['d', 'h', 'min', 's', 'days'],
+  en: { va: ['Continue the demo', 'Nothing to pay', 'These prices are for your real letters.'], sec: 'Secure payment by Stripe, test mode', secW: 'Stripe, test mode', m: 'Premium', u: 'This letter', tu: 'Letter', f: 'Family', a: 'Assistant', month: '/month', moT: 'Monthly', anT: 'Yearly', anU: 'Premium, 1 year', libre: 'no commitment', une: 'just once', tps: ['d', 'h', 'min', 's', 'days'],
     tiU: [['b', 'A coffee.'], ['p', 'Sorted.']], tiM: [['i', 'They write.'], ['j', 'I reply.']], tiF: [['s', 'You look after everyone.'], ['j', 'So do I.']], tiA: [['b', 'You live.'], ['j', 'I handle it.']],
     phU: 'I check, I write, <b>you sign.</b>', phM: 'Scams, errors, deadlines: <b>I keep watch.</b>', phF: 'Parents, kids: <b>I watch over everyone.</b>', phA: 'Letters, dates, questions: <b>I take it all.</b>',
     ecU: [['q', 'What do I tell them?', 'I\'ll handle it.'], ['q', 'And if they go quiet?', 'I follow up.']],
@@ -23,7 +23,7 @@ const PW = { // ti… : la grande phrase (i : eux, à la machine ; b, s : toi ; 
     iA: 'Today', iS: 'If you wait', iR: 'It\'s yours', iRu: 'Yours, up to', iE: 'You can avoid', iEu: 'You can avoid up to', iC: 'You can keep', iCu: 'You can keep up to', iM: 'They want', iT: 'You have', upto: 'up to', pR: 'to get back', pE: 'to avoid', pC: 'to keep', rest: 'left:', pT: 'Time left:', pN: 'On your side, not theirs.',
     payM: 'Activate my card', payF: 'Activate Family', payA: 'Activate Assistant', payU: 'Unlock this letter', foot: 'No commitment, stop anytime.', quo: 'Up to {n} replies a month', quL: 'no commitment', quA: 'never renews', footU: 'Paid once, no subscription.', autre: 'Pay another way', dosT: 'See everything this card does',
     bvT: [['b', 'Alright.'], ['p', 'Price folded.']], bvS: 'For you, only once, for 24 hours.', bvN: 'Premium, 1 year', bvA: 'That\'s {x} a month, never renews.', bvR: 'Gone in', bvB: 'Get it for', bvU: 'Just this letter', bvZ: 'No thanks', bvL: 'Until {h}' },
-  ar: { demo: 'نسخة تجريبية: لا دفع حقيقي', sec: 'دفع آمن عبر Stripe، وضع تجريبي', secW: 'Stripe، وضع تجريبي', m: 'Premium', u: 'هذه الرسالة', tu: 'رسالة', f: 'العائلة', a: 'المساعد', month: ' شهريًا', moT: 'لكل شهر', anT: 'لسنة كاملة', anU: 'Premium لسنة', libre: 'بلا التزام', une: 'مرة واحدة فقط', tps: ['ي', 'س', 'د', 'ث', 'يومًا'],
+  ar: { va: ['متابعة العرض التجريبي', 'لا شيء للدفع', 'هذه الأسعار لرسائلك الحقيقية.'], sec: 'دفع آمن عبر Stripe، وضع تجريبي', secW: 'Stripe، وضع تجريبي', m: 'Premium', u: 'هذه الرسالة', tu: 'رسالة', f: 'العائلة', a: 'المساعد', month: ' شهريًا', moT: 'لكل شهر', anT: 'لسنة كاملة', anU: 'Premium لسنة', libre: 'بلا التزام', une: 'مرة واحدة فقط', tps: ['ي', 'س', 'د', 'ث', 'يومًا'],
     tiU: [['b', 'ثمن قهوة.'], ['p', 'وانتهى الأمر.']], tiM: [['i', 'هم يكتبون.'], ['j', 'وأنا أرد.']], tiF: [['s', 'أنت تهتم بالجميع.'], ['j', 'وأنا أيضًا.']], tiA: [['b', 'عش حياتك.'], ['j', 'وأنا أتكفّل.']],
     phU: 'أدقّق، أكتب، <b>وأنت توقّع.</b>', phM: 'احتيال، أخطاء، نسيان: <b>أنا أسهر.</b>', phF: 'والداك وأولادك: <b>أسهر على الجميع.</b>', phA: 'رسائلك، مواعيدك، أسئلتك: <b>كلها عليّ.</b>',
     ecU: [['q', 'بماذا أرد عليهم؟', 'دع الأمر لي.'], ['q', 'وإن لم يردوا؟', 'أذكّرهم.']],
@@ -34,7 +34,7 @@ const PW = { // ti… : la grande phrase (i : eux, à la machine ; b, s : toi ; 
     iA: 'اليوم', iS: 'إن انتظرت', iR: 'هذا حقك', iRu: 'حقك، حتى', iE: 'يمكنك تجنّب', iEu: 'يمكنك تجنّب حتى', iC: 'يمكنك توفير', iCu: 'يمكنك توفير حتى', iM: 'يطالبونك بـ', iT: 'يتبقى لك', upto: 'حتى', pR: 'تسترجعها', pE: 'تتجنّبها', pC: 'توفّرها', rest: 'يتبقى', pT: 'يتبقى', pN: 'في صفك، لا في صفهم.',
     payM: 'فعّل بطاقتي', payF: 'فعّل العائلة', payA: 'فعّل المساعد', payU: 'افتح هذه الرسالة', foot: 'بلا التزام. توقّف متى شئت.', quo: 'حتى {n} ردود شهريًا', quL: 'بلا التزام', quA: 'بلا تجديد', footU: 'تُدفع مرة واحدة، بلا اشتراك.', autre: 'طريقة دفع أخرى', dosT: 'كل ما تقدّمه هذه البطاقة',
     bvT: [['b', 'حسنًا.'], ['p', 'أخفّض السعر.']], bvS: 'لك وحدك، مرة واحدة، لمدة 24 ساعة.', bvN: 'Premium لسنة', bvA: 'أي {x} شهريًا، بلا تجديد.', bvR: 'يختفي بعد', bvB: 'خذها بسعر', bvU: 'هذه الرسالة فقط', bvZ: 'لا شكرًا', bvL: 'حتى {h}' },
-  es: { demo: 'Demo: ningún pago real', sec: 'Pago seguro con Stripe, modo prueba', secW: 'Stripe, modo prueba', m: 'Premium', u: 'Esta carta', tu: 'Carta', f: 'Familia', a: 'Asistente', month: '/mes', moT: 'Al mes', anT: 'Al año', anU: 'Premium, 1 año', libre: 'sin compromiso', une: 'una sola vez', tps: ['d', 'h', 'min', 's', 'días'],
+  es: { va: ['Seguir con la demo', 'Nada que pagar', 'Estos precios son para tus cartas reales.'], sec: 'Pago seguro con Stripe, modo prueba', secW: 'Stripe, modo prueba', m: 'Premium', u: 'Esta carta', tu: 'Carta', f: 'Familia', a: 'Asistente', month: '/mes', moT: 'Al mes', anT: 'Al año', anU: 'Premium, 1 año', libre: 'sin compromiso', une: 'una sola vez', tps: ['d', 'h', 'min', 's', 'días'],
     tiU: [['b', 'Un café.'], ['p', 'Resuelto.']], tiM: [['i', 'Ellos escriben.'], ['j', 'Yo respondo.']], tiF: [['s', 'Tú cuidas de todos.'], ['j', 'Yo también.']], tiA: [['b', 'Tú, vive.'], ['j', 'Yo me ocupo.']],
     phU: 'Yo reviso, yo escribo, <b>tú firmas.</b>', phM: 'Estafas, errores, olvidos: <b>yo vigilo.</b>', phF: 'Padres, hijos: <b>velo por todos.</b>', phA: 'Cartas, fechas, preguntas: <b>yo con todo.</b>',
     ecU: [['q', '¿Qué les respondo?', 'Yo me encargo.'], ['q', '¿Y si no contestan?', 'Yo insisto.']],
@@ -64,6 +64,11 @@ const TESTPAY = (() => { try { const q = new URLSearchParams(location.search).ge
 const freeDemo = R => !!(R && R.demo && !TESTPAY);
 if (TESTPAY) { try { ['cplie-premium', 'cplie-pids', 'cplie-cus'].forEach(k => localStorage.removeItem(k)); } catch (e) {} } // chaque test repart de zéro
 const realPay = () => { const c = pwCtx(); return c === 'profil' || (c === 'real' && !freeDemo(S.real)); };
+/* La page de l'offre s'ouvre aussi quand il n'y a rien à payer : son bouton continue alors, sans paiement et sans charger Stripe.
+   Un exemple (demande du fondateur, 26 déc. 2026 : avec un exemple, la glissière menait droit aux questions, il ne voyait jamais cette page) ;
+   et, sur son téléphone seulement (« cplie-moi »), un vrai courrier alors que Premium est resté actif après ses essais. Un vrai abonné ne la revoit pas. */
+const abonne = () => S.premium && ls.get('cplie-moi') !== '1';
+const ofVa = () => pwCtx() !== 'real' ? null : freeDemo(S.real) ? (S.essai ? [null, 'Essai : rien à payer'] : pwT('va')) : S.premium && !S.justPaid ? ['Continuer', 'Premium déjà actif', 'Seulement sur ton téléphone, pour voir cette page.'] : null;
 /* Le courrier en cours est rangé sur le téléphone (IndexedDB) le temps du paiement, puis restauré au retour */
 const payDB = (mode, fn) => new Promise(res => { try { const o = indexedDB.open('cplie-pay', 1); o.onupgradeneeded = () => o.result.createObjectStore('s'); o.onsuccess = () => { try { const t = o.result.transaction('s', mode); const r = fn(t.objectStore('s')); t.oncomplete = () => res(r && r.result); t.onerror = () => res(null); } catch (e) { res(null); } }; o.onerror = () => res(null); } catch (e) { res(null); } });
 const PAY_API = 'https://c-plie.c-plie.workers.dev';
@@ -100,9 +105,9 @@ const loadStripe = () => stripeJs || (stripeJs = new Promise((ok, ko) => { if (w
 const PSESS = {};
 const paySess = how => { const c = PSESS[how]; if (c && Date.now() - c.t < 20 * 60e3) return c.p;
   const p = payApi('/pay', { how, v: 'e', ref: 'cp' + Date.now().toString(36) }); PSESS[how] = { t: Date.now(), p }; p.catch(() => { delete PSESS[how]; }); return p; };
-function payWarm() { // écran du vrai courrier, solution pas encore payée : on prépare Stripe en douce
-  const R = S.real; if (!window.isSecureContext || S.premium || !R || !R.data || freeDemo(R) || R.dossier || R.paid || R.data.courrier === false) return;
-  ofPolices(); walPrep(); paySess('m'); paySess('u'); }
+function payWarm() { // écran du courrier, solution pas encore débloquée : les lettres de l'offre, et Stripe en douce s'il y a quelque chose à payer
+  const R = S.real; if (!R || !R.data || R.dossier || R.paid || R.data.courrier === false) return;
+  ofPolices(); if (!window.isSecureContext || S.premium || freeDemo(R)) return; walPrep(); paySess('m'); paySess('u'); }
 function payDrop() { if (PAYCO) { try { PAYCO.destroy(); } catch (e) {} PAYCO = null; } quickDrop(); }
 /* Google Pay / Apple Pay en 1 toucher : le bouton « Passer à Premium / Débloquer » ouvre DIRECTEMENT le portefeuille du téléphone.
    Tout est préparé à l'avance (écran du courrier) ; le navigateur exige seulement que le client touche un bouton.
@@ -152,7 +157,7 @@ async function walWait(how, ms) { // le téléphone n'a pas encore répondu : on
   while (Date.now() - t0 < ms) { const w = WAL.pr[how]; if (w && w.ok !== null) return w.ok; await new Promise(z => setTimeout(z, 80)); }
   return walOk(how);
 }
-function pwQuick() { if (realPay()) cnt('pay'); // panneau ouvert : si le téléphone avait répondu « non » (souvent : trop tôt après le chargement), on redemande
+function pwQuick() { if (ofVa()) return; if (realPay()) cnt('pay'); // panneau ouvert : si le téléphone avait répondu « non » (souvent : trop tôt après le chargement), on redemande
   ['m', 'u'].forEach(h => { const w = WAL.pr[h]; if (w && w.ok === false) { delete WAL.pr[h]; pqLog(h + ':redemande'); } });
   walPrep(); pwWal(); pqLog(''); }
 async function walPaid(how, ev) {
@@ -300,7 +305,7 @@ function ofLa(w) { if (!w.isConnected) return; w.classList.add('la'); ofTeinte(S
 function paywall() {
   const lg = pwLang(), L = langOf(lg), T = pwT, P = ofListe(), neuf = !SH.classList.contains('open'); if (S.an === undefined || (ofBv() && neuf)) { S.an = true; S.plan = 'm'; } // l'année d'abord ; et tant que son prix de bienvenue court, c'est lui qu'on lui remet sous les yeux
   if (!P.includes(S.plan)) S.plan = 'm'; if (P.includes('u') && estArn(S.real)) S.plan = 'u'; // elle vient de se faire avoir : on ne lui pousse pas un abonnement
-  const k = S.plan, at = P.indexOf(k), D = ofDeux(k), jeu = !!D[1]?.r && !RM() && neuf, R = pwCtx() === 'real' ? S.real : null, E = pwEnjeu(), sc = R && !R.vuJeu && neuf && !RM() && E.sc.length; if (sc) R.vuJeu = 1; OFX = at;
+  const k = S.plan, at = P.indexOf(k), D = ofDeux(k), jeu = !!D[1]?.r && !RM() && neuf, va = ofVa(), R = pwCtx() === 'real' ? S.real : null, E = pwEnjeu(), sc = R && !R.vuJeu && neuf && !RM() && E.sc.length; if (sc) R.vuJeu = 1; OFX = at;
   ofPolices().then(() => { const w = SH.querySelector('.po'); if (w) ofAjuste(w); }); setTimeout(() => { ofHeure(); const w = SH.querySelector('.po'); if (!w) return; ofAjuste(w); if (sc) ofJeuJoue(w); else { ofTeinte(S.plan); ofParle(w, neuf ? 1300 : 0); if (jeu) setTimeout(ofJoue, 1100); } });
   return `<div class="cv-pw of po ${OFW[k]} ${ofAn(k) ? 'an' : ''} ${jeu ? '' : 'dit'} ${sc ? '' : 'la'} ${P.length < 2 ? 'seule' : ''}" dir="${L[3] ? 'rtl' : 'ltr'}" lang="${lg}" style="zoom:${ofTaille()}">
     <div class="of-fd" aria-hidden="true">${P.map((p, i) => `<i class="${OFW[p]}" style="opacity:${+(i === at)};visibility:${i === at ? 'visible' : 'hidden'}"></i>`).join('')}</div>
@@ -310,9 +315,9 @@ function paywall() {
     <button class="of-ph" data-act="dos" aria-label="${esc(ofDosL(k))}"><span data-h="${esc(T('ph' + k.toUpperCase()))}">${T('ph' + k.toUpperCase())}</span>${I('info', 16, 'currentColor', 2)}</button>
     ${P.length < 2 ? '' : `<div class="of-o" style="--n:${P.length}" role="radiogroup" aria-label="Formule"><i class="of-i" style="transform:${ofPoint(at)}"></i>${P.map(p => `<button role="radio" aria-checked="${p === k}" data-act="plan" data-p="${p}">${T(p === 'u' ? 'tu' : p)}</button>`).join('')}</div>`}
     ${D.length ? `<div class="of-c" role="radiogroup" aria-label="${T('anT')}">${D.map((t, i) => ofTuile(t, i, jeu && i ? t.b : t.n)).join('')}</div>` : ''}
-    <div class="pw-f"><button class="btn mt cv-pay" data-act="subscribe"><span><b>${ofBouton(k)}</b></span></button>
+    <div class="pw-f"><button class="btn mt cv-pay" data-act="${va ? 'ofva' : 'subscribe'}"><span><b>${ofBouton(k)}</b>${va ? `<small class="cv-wsub">${va[1]}</small>` : ''}</span></button>
       <p class="cv-after small">${ofPied(k)}</p>
-      <p class="small pw-s">${realPay() ? `${I('lock', 13, 'currentColor', 2.2)}<span class="pw-sl">${T('sec')}</span>` : T('demo')}</p></div>
+      ${va ? '' : `<p class="small pw-s">${I('lock', 13, 'currentColor', 2.2)}<span class="pw-sl">${T('sec')}</span></p>`}</div>
     ${sc ? ofJeu(E) : ''}
   </div>`;
 }
@@ -324,7 +329,7 @@ function ofJoue() {
 /* La deuxième offre : elle ferme sans payer, une seule fois. Le prix de l'année se plie (39,99 € devient 29,99 €) pendant 24 heures, pour de vrai :
    passé l'heure, il ne revient jamais (à vérifier aussi dans le moteur, par compte, avant de le vendre). Rend vrai si la fenêtre reste ouverte */
 function ofRetient() {
-  const w = SH.querySelector('.cv-pw.of:not(.bv)'); if (!w || !ofAnOk() || S.bv || !ofListe().includes('m') || (pwCtx() === 'real' && estArn(S.real))) return false;
+  const w = SH.querySelector('.cv-pw.of:not(.bv)'); if (!w || !ofAnOk() || S.bv || (ofVa() && !S.essai) || !ofListe().includes('m') || (pwCtx() === 'real' && estArn(S.real))) return false;
   OFE.forEach(clearTimeout); clearTimeout(OFB); S.bv = Date.now(); S.plan = 'm'; S.an = true; const c = w.closest('.sheet-card'); c.scrollTop = 0; c.classList.remove('fx'); c.insertAdjacentHTML('beforeend', ofBvH()); const n = c.lastElementChild; w.remove(); finTxt(n); ofAjuste(n); ofTeinte('m'); ofHeure(); hap(12);
   if (RM()) n.classList.add('plie'); else setTimeout(() => { if (n.isConnected) { n.classList.add('plie'); setTimeout(() => hap([10, 40, 18]), 300); } }, 900); return true;
 }
