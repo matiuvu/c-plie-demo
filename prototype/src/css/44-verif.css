@@ -77,4 +77,5 @@
 .vf-b b{display:block;font-size:17px;line-height:22px;font-weight:650;letter-spacing:-.012em}
 .vf-b small{display:block;margin-top:1px;font-size:15px;line-height:20px;color:var(--ink2)}
 .vf-b>svg{color:var(--ink3)}
+@media (max-width:349px){.vf-b{grid-template-columns:50px minmax(0,1fr) auto;gap:0 11px;padding:12px 10px 12px 12px}.vf-b .o3{width:50px;height:50px}.vf-b b{font-size:16px}.vf-b small{font-size:14px;line-height:19px}}
 .vf-md{margin-top:14px}

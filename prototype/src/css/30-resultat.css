@@ -153,7 +153,7 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 @keyframes rvBurst{0%{opacity:0;transform:rotate(var(--a)) translate3d(0,0,0) scale(.4)}2%{opacity:1}62%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translate3d(0,calc(-1*var(--d) - 90px),0) scale(.8) rotateY(540deg)}}
 /* arnaque probable : le même moment fort, en rouge. Les ondes, sans les pièces */
 .gn.arn{background:radial-gradient(90% 130% at 100% 0,rgba(255,140,164,.5),rgba(255,140,164,0) 62%),linear-gradient(172deg,#DE3A61 0%,#B31D45 52%,#8C1236 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.26)}
-.gn.arn .gn-t{container-type:inline-size}.gn.arn .gn-n{letter-spacing:-.045em;white-space:normal}.gn.arn .gn-n b{font-size:28px;font-size:min(34px,18.6cqi);line-height:1.18}
+.gn.arn .gn-t{container-type:inline-size}.gn.arn .gn-n{letter-spacing:-.045em;white-space:normal}.gn.arn .gn-n b{font-size:28px;font-size:min(34px,17.8cqi);line-height:1.18}
 .gn.arn .gn-w{font-size:16px;color:rgba(255,255,255,.92)}
 .pu.pg{padding-bottom:0}.pu.pg li{padding-left:24px;color:var(--ink)}.pu.pg li::before{left:2px;top:7px;width:10px;height:10px;border-radius:3px;background:var(--bad);transform:rotate(45deg) scale(.8)}
 [dir=rtl] .pu.pg li{padding:0 24px 0 0}

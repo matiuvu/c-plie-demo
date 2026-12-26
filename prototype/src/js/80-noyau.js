@@ -252,7 +252,7 @@ app.addEventListener('click', e => {
     case 'vfshare': return vfPartage();
     case 'vfmal': return vfMal();
     case 'vflire': closeSheet(); return void textPages(S.vf.R.T, '').then(addFiles);
-    case 'arnshare': return S.real && S.real.data && shareText(arnTexte(S.real.data));
+    case 'arnshare': return S.real && S.real.data && shareText(arnTexte(S.real.data), vfLien());
     case 'forme': return formeSheet();
     case 'formeok': return formeOk(ds.v);
     case 'share-gain': return shareGain(ds.v);

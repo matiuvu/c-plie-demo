@@ -244,10 +244,11 @@ async function vfColle() {
   T.focus();
 }
 function vfAutre() { S.vf = null; if (S.stack[S.stack.length - 1] === 'verif') return back(); S.screen = 'verif'; render(-1); }
+const vfLien = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'verif'; // l'adresse courte de l'outil
 /* Prévenir quelqu'un : le message, sans son lien, et l'adresse de l'outil */
 function vfPartage() {
-  const { R, ex } = S.vf, t = R.L.reduceRight((x, l) => x.slice(0, l.a) + '[lien]' + x.slice(l.b), R.T).replace(/\s+/g, ' ').trim(), ici = location.pathname.replace(/[^/]*$/, '');
-  shareText(ex ? 'Un SMS ou un e-mail louche ? Colle-le ici, les pièges s\'affichent. C\'est gratuit.' : `Attention, ce message est un piège : « ${t.length > 170 ? t.slice(0, 160).replace(/\s\S*$/, '') + '…' : t} » Ne clique pas. Pour vérifier les tiens, c'est gratuit :`, location.origin + ici + 'verif');
+  const { R, ex } = S.vf, t = R.L.reduceRight((x, l) => x.slice(0, l.a) + '[lien]' + x.slice(l.b), R.T).replace(/\s+/g, ' ').trim();
+  shareText(ex ? 'Un SMS ou un e-mail louche ? Colle-le ici, les pièges s\'affichent. C\'est gratuit.' : `Attention, ce message est un piège : « ${t.length > 170 ? t.slice(0, 160).replace(/\s\S*$/, '') + '…' : t} » Ne clique pas. Pour vérifier les tiens, c'est gratuit :`, vfLien());
 }
 const vfMal = () => sheet(`${shOb('banque')}<h3>Appelle ta banque tout de suite</h3><p>Le numéro est au dos de ta carte, ou dans ton appli.</p>
   <ol class="nu vf-q">${[['Fais opposition', 'Ta banque ne répond pas ? <a href="tel:0892705705">0 892 705 705</a>, jour et nuit (0,35 € la minute, plus l\'appel).'], ['Change tes mots de passe', 'Celui de ta banque et celui de ta boîte mail d\'abord.'], ['Garde les preuves', 'Une capture du message, du site et des paiements.'], ['Fais-toi aider', 'Info Escroqueries : <a href="tel:0805805817">0 805 805 817</a>, gratuit, du lundi au vendredi.']].map(([a, b]) => `<li><div><b>${a}</b><small>${b}</small></div></li>`).join('')}</ol>

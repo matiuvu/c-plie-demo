@@ -165,7 +165,7 @@ V.reel = () => {
     ${(A(d.a_verifier).length && !arn) || A(d.references).length ? `<div class="bl dts">${A(d.a_verifier).length && !arn ? pli(ui(3), A(d.a_verifier).length, `<ul class="pu">${A(d.a_verifier).map(x => `<li dir="auto">${esc(String(x))}</li>`).join('')}</ul>`) : ''}
       ${A(d.references).length ? pli(ui(4), A(d.references).length, `<div class="rf">${A(d.references).map(r => `<div><small dir="auto">${esc(String(r.nom || ''))}</small><b dir="ltr">${esc(String(r.valeur || ''))}</b></div>`).join('')}</div>`) : ''}</div>` : ''}
     ${d.confiance_note ? `<p class="note">${I('info', 20, 'currentColor', 1.8)}<span dir="auto">${esc(String(d.confiance_note))}</span></p>` : ''}
-    ${arn ? `<div class="lks mid"><button class="lk" data-act="arnshare">${I('share', 17, 'currentColor', 2.2)}Prévenir mes proches</button></div>` : shareGainBtn(d)}`;
+    ${arn ? `<div class="lks mid"><button class="linkbtn" data-act="arnshare">${I('share', 17, 'currentColor', 2.2)}Prévenir mes proches</button></div>` : shareGainBtn(d)}`;
   return `
 <section class="screen re rl-screen ${rv ? 'rl-rv' : ''}">
   ${hdr(esc(rui('title')), langs)}
