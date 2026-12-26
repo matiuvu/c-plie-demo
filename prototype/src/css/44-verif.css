@@ -1,5 +1,5 @@
 /* Vérifier un message : le message se fait démonter (js/54-verif.js). La carte reprend la scène du faux SMS du mode d'emploi (.aq, 42-mode.css) : la nuit, dans les deux thèmes. */
-.vf .hl{margin-top:4px;font-size:31px;line-height:36px}
+.vf .hl,.gj .hl{margin-top:4px;font-size:31px;line-height:36px}
 .vf{--mk:#FFB0C0;--bd:linear-gradient(172deg,#EC4A70,#A01640)}
 .vf-or{--mk:#FFD08A;--bd:linear-gradient(172deg,#E08A1E,#9A5206)}
 .vf-c{--ink3:#A9A0CC;margin-top:18px;color:#F7F5FF;background:radial-gradient(120% 220px at 50% 0,rgba(124,85,255,.34),rgba(124,85,255,0)),#191331;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 18px 34px -22px rgba(40,14,130,.7)}

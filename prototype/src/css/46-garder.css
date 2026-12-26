@@ -1,0 +1,70 @@
+/* Garder ou jeter ? (js/56-garder.js) : la nuit, une destructrice en platine (la matière de la glissière), une feuille à moitié coupée.
+   Une seule lumière, elle vient d'en haut. La feuille est dessinée deux fois à la même place : entière au-dessus de la fente, en bandes dessous. */
+.gj-s{margin-top:18px;border-radius:var(--r);overflow:hidden;text-align:center;color:#F7F5FF;background:radial-gradient(120% 230px at 50% 0,rgba(124,85,255,.4),rgba(124,85,255,0)),#191331;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 18px 34px -22px rgba(40,14,130,.7)}
+.gj-s h2{padding:0 16px;font-family:var(--ft);font-size:25px;line-height:30px;font-weight:700;letter-spacing:-.04em}
+.gj-s p{margin:8px auto 0;padding:0 22px 22px;max-width:320px;font-size:15px;line-height:21px;color:#C4BCE4;text-wrap:balance}
+.gj-m{--w:114px;--h:150px;--y:86px;--p:18px;position:relative;height:186px}
+.gj-h,.gj-d{position:absolute;left:0;right:0;overflow:hidden}
+.gj-h{top:0;height:var(--y)}
+.gj-d{top:var(--y);bottom:0;-webkit-mask:linear-gradient(#000 58%,transparent 96%);mask:linear-gradient(#000 58%,transparent 96%)}
+.gj-p,.gj-b{position:absolute;left:50%;width:var(--w);height:var(--h);margin-left:calc(var(--w)/-2);--t:0px;transform:translate3d(0,var(--t),0)}
+.gj-p{top:var(--p);padding:12px 13px;border-radius:4px 4px 0 0;text-align:left;color:#17151F;background:linear-gradient(180deg,#fff,#EDEAF6)}
+.gj-p small{display:block;font-size:12px;line-height:15px;font-weight:600;color:#6B6582}
+.gj-p b{display:block;font-family:var(--ft);font-size:27px;line-height:30px;font-weight:700;letter-spacing:-.04em}
+.gj-h::after{content:'';position:absolute;left:50%;bottom:0;width:var(--w);height:16px;margin-left:calc(var(--w)/-2);background:linear-gradient(180deg,rgba(20,8,60,0),rgba(20,8,60,.36))} /* l'ombre de la lèvre, sur la feuille */
+.gj-b{top:calc(var(--p) - var(--y))}
+.gj-d::after{content:'';position:absolute;left:50%;top:18px;width:150px;height:26px;margin-left:-75px;background:radial-gradient(closest-side at 50% 0,rgba(14,4,50,.62),rgba(14,4,50,0))}
+.gj-b svg{position:absolute;left:-28px;top:0}
+.gj-un{visibility:hidden}
+/* la destructrice : platine, une fente, un voyant menthe */
+.gj-a{position:absolute;z-index:1;left:50%;top:calc(var(--y) - 13px);width:212px;height:34px;margin-left:-106px;border-radius:12px;background:linear-gradient(100deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.55) 33%,rgba(255,255,255,0) 46%,rgba(255,255,255,.3) 70%,rgba(255,255,255,0) 82%),linear-gradient(180deg,#fff,#E3E0EC 16%,#C5C0D6 58%,#A29CBA 88%,#D9D6E6);box-shadow:0 0 0 .5px rgba(8,0,44,.5),inset 0 1px 0 #fff,inset 0 -1px 1px rgba(255,255,255,.6),0 2px 3px rgba(4,0,30,.4),0 14px 22px -8px rgba(4,0,30,.75)}
+.gj-a::before{content:'';position:absolute;left:40px;right:40px;top:10px;height:7px;border-radius:4px;background:linear-gradient(180deg,#05021A,#231A52);box-shadow:inset 0 2px 3px #000,0 1px 0 rgba(255,255,255,.85)}
+.gj-a::after{content:'';position:absolute;right:16px;top:11px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#D8FFEF,#3EF0B0 45%,#0FA873);box-shadow:0 0 0 1px rgba(8,0,44,.35),0 0 8px rgba(62,240,176,.9)}
+.gj-h{z-index:2}
+/* à l'arrivée : une première feuille passe d'un trait, la deuxième s'arrête à moitié, le voyant répond */
+.gj.fx .gj-un{visibility:visible;animation:gjPas .95s cubic-bezier(.35,.1,.6,1) .3s both}
+@keyframes gjPas{from{transform:translate3d(0,-190px,0)}to{transform:translate3d(0,190px,0)}}
+.gj.fx .gj-de{animation:gjPose .85s cubic-bezier(.3,.1,.3,1) 1.15s both}
+@keyframes gjPose{from{transform:translate3d(0,-190px,0)}to{transform:none}}
+.gj.fx .gj-a{animation:gjVib .09s linear .55s 14}
+@keyframes gjVib{50%{transform:translate3d(.6px,-.5px,0)}}
+.gj.fx .gj-h::after,.gj.fx .gj-d::after{animation:gjOmb 2s linear both}
+@keyframes gjOmb{0%,31%{opacity:0}33%,46%{opacity:1}48%,70%{opacity:0}73%,to{opacity:1}} /* seulement quand une feuille passe */
+.gj.fx .gj-s h2,.gj.fx .gj-s p{animation:efMo .5s var(--eo) .2s both}
+/* la liste : le papier à gauche, la durée à droite, rien à ouvrir pour savoir */
+.gj-q{margin-top:14px;height:52px;border-radius:18px;box-shadow:var(--hl)}
+.gj-l{min-height:calc(100vh - 120px)}
+.gj-g{overflow:hidden;padding-bottom:6px}
+.gj-o{display:flex;align-items:center;gap:12px;padding:14px 18px 4px 15px}
+.gj-o h2{font-family:var(--ft);font-size:20px;line-height:25px;font-weight:700;letter-spacing:-.03em}
+.gj-r{position:relative;width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:50px;padding:9px 18px;transition:background-color .15s}
+.gj-r:active{background:var(--fill)}
+.gj-r+.gj-r::before{content:'';position:absolute;top:0;left:18px;right:18px;height:1px;background:var(--line)}
+.gj-r span{min-width:0}
+.gj-r b{display:block;font-size:16px;line-height:21px;font-weight:500}
+.gj-r small{display:block;margin-top:1px;font-size:14px;line-height:18px;color:var(--ink2)}
+.gj-r strong{flex:none;max-width:112px;text-align:right;font-size:16px;line-height:20px;font-weight:700;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.gj-r strong.ok{color:var(--ok)}
+/* la fenêtre d'un papier : la durée en grand, la feuille coupée là où on peut jeter */
+.gj-w h3{padding-right:48px;font-size:19px;line-height:24px;color:var(--ink2)}
+.sheet-card .gj-n{margin-top:0;font-family:var(--ft);font-size:60px;line-height:66px;font-weight:700;letter-spacing:-.055em;color:var(--ink)}
+.sheet-card .gj-nl{margin-top:2px;font-size:35px;line-height:42px;letter-spacing:-.045em}
+.gj-n small{display:block;margin:-2px 0 4px;font-family:var(--f);font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.01em;color:var(--ink2)}
+.gj-f{position:relative;height:66px;margin:18px 0 0}
+.gj-c{position:absolute;left:-14px;top:-6px;overflow:visible}
+.gj-e{position:absolute;left:108px;right:0;top:0;bottom:0;border-radius:0 8px 8px 0;background:repeating-linear-gradient(180deg,transparent 0 13px,#C9C3DC 13px 16px) 14px 4px/calc(100% - 32px) 48px no-repeat,linear-gradient(180deg,#fff,#E9E6F3);box-shadow:0 10px 18px -12px rgba(20,8,70,.55)}
+.gj-tout .gj-e{left:0;border-radius:8px}.gj-tout .o3{position:absolute;right:10px;top:3px}
+.gj-t{position:absolute;left:103px;top:-9px;bottom:-9px;width:6px;border-radius:3px;background:linear-gradient(90deg,#8D88A6,#fff 38%,#CFCBDD 62%,#7F7998);box-shadow:0 0 0 .5px rgba(8,0,44,.45),0 6px 12px -3px rgba(8,0,44,.6)}
+html:not(.dark) .gj-e{box-shadow:0 0 0 .5px rgba(60,44,130,.28),0 8px 14px -10px rgba(40,20,110,.45)}html:not(.dark) .gj-c{filter:drop-shadow(0 0 .5px rgba(60,44,130,.7))}
+.gj-k{display:flex;margin-top:18px;font-size:14px;line-height:18px;font-weight:650;color:var(--ink2)}
+.gj-k span:first-child{flex:0 0 108px}.gj-k span:last-child{flex:1;text-align:right;color:var(--ok)}
+.sheet-card .gj-z{margin-top:16px;font-size:18px;line-height:26px;color:var(--ink);text-wrap:balance}
+.gj-z b{font-weight:700;white-space:nowrap}
+.sheet-card .gj-v{display:flex;gap:10px;margin-top:14px;padding:13px 16px 13px 14px;border-radius:16px;background:var(--oks);color:var(--ink);font-size:16px;line-height:22px}
+.gj-v svg{color:var(--ok)}
+.gj-u{margin:8px 0 -8px;padding:12px 0;text-decoration:none}
+.fx .gj-t{animation:gjCoupe .62s cubic-bezier(.45,0,.2,1) .28s both}
+@keyframes gjCoupe{from{transform:translate3d(-120px,0,0);opacity:0}25%{opacity:1}}
+.fx .gj-c>g{animation:gjTombe .5s var(--eo) calc(.32s + var(--i)*.05s) backwards}
+@keyframes gjTombe{from{transform:translate(8px,-9px);opacity:1}}
+@media (max-width:340px){.gj-s h2{font-size:23px;line-height:28px}.gj-r{gap:10px;padding-inline:15px}.gj-r+.gj-r::before{left:15px;right:15px}}

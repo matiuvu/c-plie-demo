@@ -80,6 +80,7 @@ V.historique = () => {
       ${L.length ? `${gr('À traiter', todo)}${gr('On attend leur réponse', wait)}${gr('C\'est plié', ok, 1)}<p class="none" hidden>Aucun courrier ne correspond.</p>`
       : vide('dossier', 'Tous tes papiers, rangés', 'Chaque courrier scanné se range ici tout seul : impôts, loyer, banque, santé…', btn('data-go="scan"', 'camera', 'Scanner un courrier'))}
       ${ex.length && !f ? `<div class="pg-g"><div class="se"><h2>Exemples essayés</h2></div>${lignes(ex, { q: 1 })}</div>` : ''}
+      ${vfPorte('garder', 'corbeille', 'Garder ou jeter ?', 'Je te dis combien de temps.')}
       ${L.length ? `<p class="leg">Gardés sur ton téléphone seulement. <button class="lk pt0" data-dosact="clearask">Tout effacer</button></p>` : ex.length ? '' : `<div class="se"><h2>Essaie avec un exemple</h2></div>${exemples()}`}
     </div>
   </div>

@@ -60,6 +60,7 @@ V.fiche = () => {
         ${x.doc || x.demo ? row('data-dosact="doc"', fo(x, 0), `Voir ${fo(x, 4)}`, x.demo ? 'Document inventé' : `${x.doc} page${x.doc > 1 ? 's' : ''} sur ton téléphone`) : canKeep ? row('data-dosact="dockeep"', 'file-image', estLettre(x) ? 'Garder la photo' : 'Garder l\'image', `Pour revoir ${fo(x, 2)} sans le rescanner`, 'plus') : ''}
         ${x.demo ? row('data-dosact="replay"', 'rotate-ccw', 'Rejouer l\'analyse', 'Revoir le scanner lire ce courrier') : x.arn && !W ? '' : row('data-go="scan"', 'camera', W ? 'J\'ai reçu leur réponse' : 'Ajouter la suite', W ? 'Je la relie à cette affaire' : 'Un nouveau courrier pour cette affaire')}
         ${rap ? row('data-dosact="relcal"', 'bell', 'Me le rappeler', `Dans ton agenda, le ${fmtS(rap)}`) : ''}
+        ${x.st === 'done' && !W && !x.arn && estLettre(x) ? row(...gjLigne(x)) : ''}
         ${x.st !== 'done' ? row('data-dosact="st" data-v="done"', 'circle-check', 'C\'est déjà réglé', 'Je le range avec tes courriers pliés', '') : W ? row('data-dosact="fin"', 'circle-check', 'C\'est réglé', 'Je le range avec tes courriers pliés', '') : ''}
       </div>
       <p class="leg">${x.demo ? 'Courrier inventé pour essayer. Il ne compte pas dans tes gains.' : x.doc ? 'Ta fiche, ta réponse et la photo sont gardées sur ce téléphone seulement.' : 'Ta fiche et ta réponse sont gardées sur ce téléphone seulement.'}</p>

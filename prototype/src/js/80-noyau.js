@@ -128,7 +128,7 @@ function after(quiet) {
   if (s === 'bienvenue') { heroJoue(sc); modeOn(sc); } else { onglet('1'); mdStop(); }
   if (s === 'lecture') lectureAnim();
   if (s === 'dossier') dossierAnim();
-  if (s === 'verif') vfSaisie(sc); if (s === 'verdict') vfJoue(sc, quiet);
+  if (s === 'verif') vfSaisie(sc); if (s === 'verdict') vfJoue(sc, quiet); if (s === 'garder') gjCherche(sc);
   if (s === 'reel') { winAnim(); setTimeout(payWarm, 800); if (sc.querySelector('.rv') && !RM()) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
   pencheOn(sc); quandVu(sc, quiet); photoIn(sc); instChip();
   if (s === 'scan') camStart(); else camStop();
@@ -252,6 +252,8 @@ app.addEventListener('click', e => {
     case 'vfshare': return vfPartage();
     case 'vfmal': return vfMal();
     case 'vflire': closeSheet(); return void textPages(S.vf.R.T, '').then(addFiles);
+    case 'gjshare': return gjPart();
+    case 'gjvoir': { const [g, i] = ds.i.split('.'); return gjFeuille(+g, +i, ds.x && dosGet(ds.x)); }
     case 'arnshare': return S.real && S.real.data && shareText(arnTexte(S.real.data), vfLien());
     case 'forme': return formeSheet();
     case 'formeok': return formeOk(ds.v);

@@ -115,7 +115,7 @@ function instChip() { // bouton « Installer » dans l'en-tête de l'accueil, qu
 if (ls.get('cplie-premium') === '1') S.premium = true;
 if (ls.get('cplie-big') === '1') S.big = true;
 if (S.screen === 'bienvenue' && DIRECTE) S.screen = 'accueil'; // DIRECTE : où s'ouvre l'appli, décidé tout en haut de la page (shell.html)
-{ const l = DIRECTE && (location.search.match(/[?&](verif|scan)\b/) || [])[1]; // un outil ouvert tout droit : /verif (TikTok, partage), ou un raccourci de l'appli installée (manifest.webmanifest)
+{ const l = DIRECTE && (location.search.match(/[?&](verif|garder|scan)\b/) || [])[1]; // un outil ouvert tout droit : /verif et /garder (TikTok, partage), ou un raccourci de l'appli installée (manifest.webmanifest)
   if (l) { S.stack = [ls.get('cplie-entree') === '1' ? 'accueil' : 'bienvenue']; S.screen = l; try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
 try { // juste après une mise à jour (95-depart.js) : le même écran qu'avant
   const [t, s, d] = JSON.parse(sessionStorage.getItem('cplie-ici') || '[0]'); sessionStorage.removeItem('cplie-ici');

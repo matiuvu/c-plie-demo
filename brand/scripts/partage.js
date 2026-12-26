@@ -1,7 +1,7 @@
 /* Les images qui s'affichent quand on partage un lien C-Plié (WhatsApp, Messenger, SMS…), dessinées avec les vrais éléments de l'appli : 1200 × 630.
      python3 -m http.server 8765      (à la racine du projet, après prototype/build.py)
      NODE_PATH=$(npm root -g) node brand/scripts/partage.js [adresse]
-   Elles écrivent assets/partage.jpg et assets/partage-verif.jpg, puis les icônes des raccourcis (appui long sur l'icône de l'appli) : assets/raccourci-*.png. Courriers et messages inventés ; aucune date, l'image ne doit pas vieillir. */
+   Elles écrivent assets/partage.jpg, partage-verif.jpg et partage-garder.jpg, puis les icônes des raccourcis (appui long sur l'icône de l'appli) : assets/raccourci-*.png. Courriers et messages inventés ; aucune date, l'image ne doit pas vieillir. */
 const { chromium } = require('playwright'), path = require('path'), ADR = process.argv[2] || 'http://localhost:8765/', OU = path.join(__dirname, '../../assets/');
 const CSS = `html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0B0820}
 .og{position:relative;width:1200px;height:630px;overflow:hidden;color:#fff;font-family:var(--f);background:radial-gradient(720px 520px at 88% 4%,rgba(110,70,235,.62),transparent 70%),radial-gradient(620px 460px at 4% 104%,rgba(38,190,150,.30),transparent 70%),linear-gradient(160deg,#160D3B 0%,#0B0820 62%)}
@@ -18,7 +18,10 @@ const PAGES = {
     <div class="sc" style="left:706px;top:356px"><div class="aw-stage s-clear" style="margin:0;zoom:1.86"><div class="aw-clear" style="position:static;transform:none">${heroClair(d)}</div></div></div></div>`; },
   'partage-verif.jpg': () => { S.vf = { t: VF_X[1][2], ex: 1, R: vfLit(VF_X[1][2]) }; const x = document.createElement('div'); x.innerHTML = V.verdict(); const c = x.querySelector('.vf-c'); c.querySelectorAll('.aq-h>:not(:first-child):not(b)').forEach(e => e.remove());
     return `<div class="og on-dark"><div class="lg">${logo(22)}</div><div class="tx" style="width:560px"><h1>Un message<em>louche ?</em></h1><p>Colle-le ici : je te montre les pièges.<br><b style="color:#fff">Gratuit, sans compte.</b></p></div>
-    <div class="sc" style="left:682px;top:52px;transform:rotate(2deg)"><div class="vf" style="width:346px;zoom:1.38">${c.outerHTML}</div></div></div>`; }
+    <div class="sc" style="left:682px;top:52px;transform:rotate(2deg)"><div class="vf" style="width:346px;zoom:1.38">${c.outerHTML}</div></div></div>`; },
+  'partage-garder.jpg': () => { const x = document.createElement('div'); x.innerHTML = V.garder(); const m = x.querySelector('.gj-m'); m.querySelectorAll('.gj-p small').forEach(e => { e.textContent = 'Facture'; }); m.querySelectorAll('.gj-p b').forEach(e => { e.textContent = 'trop vieille'; e.style.cssText = 'font-size:17px;line-height:22px;letter-spacing:-.03em;white-space:nowrap'; }); // aucune année : l'image ne doit pas vieillir
+    return `<div class="og on-dark"><div class="lg">${logo(22)}</div><div class="tx" style="width:600px"><h1>Tes papiers<em>on jette ?</em></h1><p>Combien de temps garder chaque papier.<br><b style="color:#fff">Les durées officielles. Gratuit.</b></p></div>
+    <div class="sc" style="left:664px;top:104px"><div class="gj" style="width:226px;zoom:2.2">${m.outerHTML}</div></div></div>`; }
 };
 (async () => { const b = await chromium.launch();
   for (const [n, f] of Object.entries(PAGES)) { const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2, colorScheme: 'dark', reducedMotion: 'reduce', locale: 'fr-FR' }); await p.goto(ADR); await p.waitForTimeout(900);

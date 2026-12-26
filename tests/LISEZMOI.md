@@ -18,6 +18,7 @@
   `node tests/formes.js [dossier] [adresse] [cas,cas] [largeur hauteur] [clair] [grand]`
 - `verif.js` : l'outil « Vérifier un message ». D'abord les règles, sans navigateur (`messages.js` : 128 messages inventés, chacun avec le verdict attendu), puis l'écran au doigt : coller, presse-papiers refusé, exemples, partage depuis un SMS, lien `/verif`, retour, tailles. Vérifie que le message n'est ni envoyé ni gardé.
   `node tests/verif.js` (règles, 1 seconde) ou `node tests/verif.js <dossier> <adresse> [cas,cas]`. Une nouvelle arnaque connue ? L'ajouter dans `messages.js`, puis corriger la règle.
+- `garder.js` : le guide « Garder ou jeter ? ». Compare chaque durée à une copie de la fiche officielle, essaie les dates (31 décembre, 29 février), la recherche, la fiche d'un courrier plié, le lien `/garder`, et toutes les fenêtres en six tailles. `node tests/garder.js <dossier> <adresse> [cas,cas]`
 - `arrivee.js` : la page de bienvenue écrite d'avance : visible avant le code, un bouton touché trop tôt répond, rien ne saute quand le code arrive, tailles et modes. `node tests/arrivee.js <adresse> <dossier>` (l'adresse d'abord).
 - `moteur.mjs` : le moteur (`moteur/worker.js`) sans Cloudflare, sans Google, sans Stripe et sans IA. Connexion, compte exigé, paiement exigé, budget du jour, consignes envoyées selon la forme du message. À lancer avant tout envoi du moteur.
   `node tests/moteur.mjs`

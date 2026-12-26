@@ -17,7 +17,7 @@ Sorties (ne jamais les modifier à la main) :
 - assets/app.<empreinte>.css / .js et assets/langues.<empreinte>.js : l'empreinte change avec le contenu, donc le
   téléphone garde ces fichiers pour toujours et ne retélécharge que ce qui a changé
 - moteur/worker.js, tableau.html, confidentialite.html, conditions.html, maj.html (lien de secours),
-  verif.html (lien court vers « Vérifier un message »)
+  verif.html et garder.html (liens courts vers les deux outils gratuits)
 """
 import base64
 import hashlib
@@ -264,5 +264,5 @@ police = "@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff2;bas
 for nom, titre in (('confidentialite', 'Confidentialité'), ('conditions', 'Conditions')):
     (ROOT / f'{nom}.html').write_text(lire('legal.html').replace('/*TITRE*/', titre).replace('/*FONTS*/', police).replace('/*CORPS*/', lire(f'{nom}.html')))
 (ROOT / 'maj.html').write_text(lire('maj.html'))  # lien de secours : repart de la version en ligne
-(ROOT / 'verif.html').write_text(lire('verif.html'))  # lien court vers l'outil « Vérifier un message »
+for nom in ('verif', 'garder'): (ROOT / f'{nom}.html').write_text(lire(f'{nom}.html'))  # liens courts vers les outils gratuits : « Vérifier un message », « Garder ou jeter ? »
 print('OK :', CSS, JS)

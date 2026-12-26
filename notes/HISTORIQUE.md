@@ -550,7 +550,8 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Sa demande, avant de poser son téléphone : « continue à avancer seul sur le projet sans moi, pousse l'application dans son design et dans ses performances […] je veux quand je reviens une application super utile et super pro, pas de design fait à la va-vite. Tu peux regarder la qualité de toutes les applications pro sur le marché et que les gens aiment. »
 - Regardé : les applis primées (Apple Design Awards, Google Play Best of 2026), Family (tout se révèle petit à petit, rien ne saute), Flighty (« si évident que c'en est presque ennuyeux ») : une seule information qui compte par écran, lisible en une seconde.
 - Refait : la page du résultat (le montant, un trait par jour qui reste, ce que coûte l'attente), les vignettes des exemples, l'enjeu à l'ouverture de l'offre (« Si tu attends 180 € », puis « Aujourd'hui 45 € »).
-- Vitesse : la page de bienvenue s'affiche avant même l'arrivée du code (0,9 s au lieu de 2,3 s en 4G lente), et changer d'écran est deux fois plus rapide.
+- Vitesse : la page de bienvenue s'affiche avant même l'arrivée du code (0,9 s au lieu de 2,3 s en 4G lente), et un résultat s'ouvre un peu plus vite (100 ms au lieu de 150).
 - Nouveau : « Vérifier un message ». Coller un SMS louche, voir les pièges surlignés un par un, puis le verdict. Gratuit, sans compte et sans IA. C'est ce que les vidéos TikTok les plus vues racontent (« vérifie avant de payer ») : une raison d'ouvrir C-Plié même sans courrier, et un lien facile à partager.
-- Mis en ligne sans attendre, parce qu'il voulait trouver l'appli prête à son retour. Tout peut revenir en arrière.
+- Nouveau : « Garder ou jeter ? ». Une destructrice en métal avale les vieux papiers, puis la liste dit combien de temps garder chacun (durées officielles). Une fois un courrier plié, sa fiche dit jusqu'à quand le garder.
+- Prêt à mettre en ligne à son retour, avec son accord. Tout peut revenir en arrière (version d'avant : `d62f170`).
 - Pas touché : le moteur, les prix, la vraie IA.
