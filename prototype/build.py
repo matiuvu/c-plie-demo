@@ -10,6 +10,7 @@ Entrées (prototype/src) :
 - i18n.js      : les 41 langues, dans un fichier à part, chargé seulement si besoin
 - icons.json   : icônes Lucide ; seules celles qui servent sont gardées
 - shell.html   : la page ; sw.js : ouverture instantanée et hors ligne
+- arrivee.js   : (à côté de ce fichier) écrit d'avance la page de bienvenue dans index.html, avec ses styles
 
 Sorties (ne jamais les modifier à la main) :
 - index.html, sw.js
@@ -178,8 +179,21 @@ def serre(code, sorte):
     return code
 
 
+def page_arrivee(icones):
+    """La page de bienvenue écrite d'avance (arrivee.js). Sans Node : rien, l'appli l'écrit elle-même en arrivant."""
+    try:
+        r = subprocess.run(['node', str(ROOT / 'prototype' / 'arrivee.js')], input=icones, capture_output=True, text=True, timeout=60)
+        if r.returncode == 0:
+            return r.stdout
+        print('  (page de bienvenue :', r.stderr.strip()[-300:], ')')
+    except Exception as e:
+        print('  (page de bienvenue non écrite :', str(e)[:120], ')')
+    return ''
+
+
 # ---------- Le code ----------
 GID = lire('google-id.txt').strip()  # identifiant public Google (connexion), pas un secret
+LOGOF = 'data:font/woff2;base64,' + base64.b64encode((FONTS / 'logo.woff2').read_bytes()).decode()  # les lettres du logo (brand/scripts/police-logo.py)
 OBJV, DEMOV, ARRV, METV = empreinte('assets/o/*.webp', 'assets/o/g/*.webp'), empreinte('demo/*.webp', 'demo/*.json'), empreinte('assets/lettre.webp'), empreinte('assets/metal.webp')
 js = '\n'.join(f.read_text() for f in sorted((SRC / 'js').glob('*.js')))
 js = js.replace('/*COMMUN*/', lire('commun.js'))
@@ -192,9 +206,18 @@ assert not re.search(r'__[A-Z]{3,}__', js), 'repère oublié : ' + str(re.findal
 shell = lire('shell.html')
 USED = set(re.findall(r'[\w-]+', js + shell + lire('i18n.js')))
 USED_JS = set(re.findall(r'[\w-]+', js))
-css0 = '\n'.join(f.read_text() for f in sorted((SRC / 'css').glob('*.css'))).replace('__METV__', METV)
+ARRIVEE = page_arrivee(json.dumps(icons, ensure_ascii=False))
+css0 = '\n'.join(f.read_text() for f in sorted((SRC / 'css').glob('*.css'))).replace('__METV__', METV).replace('__LOGOF__', LOGOF)
 css = serre(_min(_strip(css0)) if os.environ.get('NOPURGE') else _min(_kf(_purge(_strip(css0)))), 'css')
 app = serre(js, 'js')
+# Les styles de la page de bienvenue seulement, écrits dans la page : elle s'affiche sans attendre les autres
+tout, tout_js = USED, USED_JS
+USED, USED_JS = {c for m in re.findall(r'class="([^"]*)"', ARRIVEE + shell) for c in m.split()} | {'dark', 'big', 'on', 'tot', 'direct', 's-open', 's-scan', 's-clear', 's-first', 's-fold'}, set()
+crit = '\n'.join((SRC / 'css' / f).read_text() for f in ('00-base.css', '10-elements.css', '40-bienvenue.css', '42-mode.css'))
+crit = re.sub(r'@font-face\{font-family:(?:Caveat|Syne|Figtree;src:url\(fonts/figtree-ext)[^}]*\}', '', _strip(crit))
+crit = serre(_min(_kf(_purge(crit))), 'css').replace('url(fonts/', 'url(assets/fonts/').replace('__LOGOF__', LOGOF) if ARRIVEE else 'body{margin:0}'
+USED, USED_JS = tout, tout_js
+assert 'url(' not in re.sub(r'url\("?(?:assets/|data:)', '', crit), 'adresse à corriger dans les styles de la bienvenue'
 CSS, JS = f'assets/app.{h8(css)}.css', f'assets/app.{h8(app)}.js'
 
 # Les fichiers de la version en ligne (origin/main) restent servis : quelqu'un peut encore avoir l'ancienne page ouverte
@@ -216,7 +239,7 @@ for nom, texte in ((CSS, css), (JS, app), (LANGUES, langues)):
     (ROOT / nom).write_text(texte)
 
 page = shell
-for k, v in {'__CSS__': CSS, '__JS__': JS}.items():
+for k, v in {'__CSS__': CSS, '__JS__': JS, '__CRIT__': crit, '__ARRIVEE__': ARRIVEE}.items():
     page = page.replace(k, v)
 page = re.sub(r'<!--.*?-->\n?', '', page, flags=re.S)
 (ROOT / 'index.html').write_text(page)

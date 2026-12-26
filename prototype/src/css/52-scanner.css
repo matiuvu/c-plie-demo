@@ -48,8 +48,8 @@ html.dark .an-screen{background:radial-gradient(90% 50% at 85% 8%,rgba(124,77,25
 .rx-screen .an-head[dir=rtl]{text-align:right}
 .rx-screen .an-head[dir=rtl] .rx-eye .as{left:auto;right:0}
 .rx-screen .an-head[dir=rtl] .an-status.id::before{margin:0 0 0 10px}
-:is(:lang(ar),:lang(fa),:lang(prs),:lang(ps),:lang(ur),:lang(hi),:lang(pa),:lang(bn),:lang(ta),:lang(si),:lang(am),:lang(ti),:lang(ka),:lang(hy),:lang(zh)) :is(h1,h2,h3,b,small,em,span,.an-status){letter-spacing:0!important}
-:is(:lang(ar),:lang(fa),:lang(prs),:lang(ps),:lang(ur),:lang(hi),:lang(pa),:lang(bn),:lang(ta),:lang(si)) :is(h1,h2,h3,.an-status){line-height:1.35}
+.nl :is(:lang(ar),:lang(fa),:lang(prs),:lang(ps),:lang(ur),:lang(hi),:lang(pa),:lang(bn),:lang(ta),:lang(si),:lang(am),:lang(ti),:lang(ka),:lang(hy),:lang(zh)) :is(h1,h2,h3,b,small,em,span,.an-status){letter-spacing:0!important}
+.nl :is(:lang(ar),:lang(fa),:lang(prs),:lang(ps),:lang(ur),:lang(hi),:lang(pa),:lang(bn),:lang(ta),:lang(si)) :is(h1,h2,h3,.an-status){line-height:1.35}
 .rx-screen{--sc-ink:#F4F1FF;--sc-mute:rgba(236,232,255,.62);--sc-faint:rgba(236,232,255,.42);--sc-line:rgba(255,255,255,.1);--sc-acc:#B9A4FF;--sc-ok:#5EE6A8;--sc-ease:cubic-bezier(.65,0,.25,1);font-family:var(--f);}
 .rx-screen .an-status{font-family:var(--f)}
 .rx-screen{background:radial-gradient(120% 55% at 50% -5%,#2A1670 0%,#170C44 48%,#0C0724 100%)}

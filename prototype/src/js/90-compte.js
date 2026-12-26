@@ -113,20 +113,12 @@ function instChip() { // bouton « Installer » dans l'en-tête de l'accueil, qu
 }
 if (ls.get('cplie-premium') === '1') S.premium = true;
 if (ls.get('cplie-big') === '1') S.big = true;
-/* Où s'ouvre l'appli ? Le lien ouvre toujours la page de bienvenue : c'est la vitrine. On arrive directement à l'accueil si la personne est déjà entrée une fois ET :
-   l'appli est installée sur le téléphone, ou l'onglet était déjà dans l'appli (page rechargée, onglet endormi par le téléphone, retour en arrière, retour de paiement), ou le lien le demande (?app). */
-function directe() {
-  const q = location.search, o = onglet(), nav = (performance.getEntriesByType('navigation')[0] || {}).type;
-  if (/[?&]suite\b/.test(q)) return true; // la personne arrive de TikTok, d'Instagram… (ailleurs) : elle a déjà vu la page de bienvenue
-  if (ls.get('cplie-entree') !== '1' || /[?&]bienvenue\b/.test(q)) return false;
-  return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || !!SID || o === '2' || (o === '1' && (nav !== 'navigate' || document.wasDiscarded)) || /[?&](app|partage|testpaie|diag)\b/.test(q);
-}
-if (S.screen === 'bienvenue' && directe()) S.screen = 'accueil';
+if (S.screen === 'bienvenue' && DIRECTE) S.screen = 'accueil'; // DIRECTE : où s'ouvre l'appli, décidé tout en haut de la page (shell.html)
 try { // juste après une mise à jour (95-depart.js) : le même écran qu'avant
   const [t, s, d] = JSON.parse(sessionStorage.getItem('cplie-ici') || '[0]'); sessionStorage.removeItem('cplie-ici');
   if (Date.now() - t < 60e3) { if (isTab(s) || s === 'bienvenue') S.screen = s; else { S.screen = 'accueil'; if (s === 'fiche' && dosGet(d)) { S.stack = ['accueil']; S.screen = 'fiche'; S.dosId = d; } } }
 } catch (e) {}
-render(null);
+if (S.screen === 'bienvenue' && scr()) reprend(scr()); else render(null);
 shareIn();
 scanRend();
 pubBoot();

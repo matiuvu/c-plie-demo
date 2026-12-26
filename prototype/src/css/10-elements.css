@@ -187,7 +187,7 @@ textarea.ch{height:auto;min-height:120px;padding:14px 16px;resize:none;line-heig
 /* logo */
 .logo-l{display:inline-flex;align-items:center;gap:9px}
 .brand-ic{display:block;flex:none}
-.wm{font-family:Syne,var(--f);font-weight:800;letter-spacing:-.045em;line-height:1.16;background:linear-gradient(100deg,#6A3DFF,#4318D1 45%,#0FB57E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wm{font-family:Logo,Syne,var(--f);font-weight:800;letter-spacing:-.045em;line-height:1.16;background:linear-gradient(100deg,#6A3DFF,#4318D1 45%,#0FB57E);-webkit-background-clip:text;background-clip:text;color:transparent}
 html.dark .wm,.on-dark .wm{background-image:linear-gradient(100deg,#D9CCFF,#9C85FF 45%,#3EF0B0)}
 
 /* faits en bref : trois chiffres séparés par des filets */

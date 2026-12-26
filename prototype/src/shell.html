@@ -9,27 +9,40 @@
 <script>/* thème choisi avant le premier affichage ; et si un fichier manque (vieille copie), on repart propre une seule fois */
 (function(d,t){try{t=localStorage.getItem('cplie-theme')}catch(e){}if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)){d.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#231153'}})(document.documentElement);
 function repart(){try{if(sessionStorage.getItem('cplie-repart'))return;sessionStorage.setItem('cplie-repart','1')}catch(e){return}Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='cplie-share'}).map(function(n){return caches.delete(n)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).catch(function(){}).then(function(){location.reload()})}
+function lit(s,k){try{return window[s].getItem(k)}catch(e){return null}}
+/* Où s'ouvre l'appli ? Le lien ouvre toujours la page de bienvenue : c'est la vitrine, elle est écrite d'avance plus bas. On arrive directement dans l'appli
+   si la personne vient de TikTok ou d'Instagram (?suite, elle a déjà vu cette page), ou si elle est déjà entrée une fois ET : l'appli est installée, ou l'onglet
+   était déjà dans l'appli (page rechargée, onglet endormi, retour de paiement), ou le lien le demande (?app). */
+var DIRECTE=function(q,o,n){if(/[?&]suite\b/.test(q))return true;if(lit('localStorage','cplie-entree')!=='1'||/[?&]bienvenue\b/.test(q))return false;
+return matchMedia('(display-mode:standalone)').matches||navigator.standalone===true||/[?&]((app|partage|testpaie|diag)\b|sid=cs_)/.test(q)||o==='2'||(o==='1'&&(n!=='navigate'||!!document.wasDiscarded))}(location.search,lit('sessionStorage','cplie-onglet'),(performance.getEntriesByType('navigation')[0]||{}).type);
+if(DIRECTE||lit('sessionStorage','cplie-ici'))document.documentElement.classList.add('direct');
 /* une version plus récente ? On le demande tout de suite, pendant que l'appli se prépare (la suite dans js/95-depart.js) */
 var NEUF=function(w){if(!w||!w.controller)return null;var n={};w.addEventListener('controllerchange',function(){n.pret=1;n.f&&n.f()});n.r=w.getRegistration().then(function(r){return r?r.update().then(function(){return r}):null}).catch(function(){return null});return n}(navigator.serviceWorker)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/titre.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="__CSS__" as="style">
+<link rel="preload" href="assets/fonts/titre.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
 <script defer src="__JS__" onerror="repart()"></script>
-<style>html{background:#F3F2F6}html.dark{background:#0B0918}body{margin:0}#ouverture{position:fixed;inset:0;display:grid;place-items:center;background:inherit;z-index:1}#ouverture img{width:76px;height:76px}</style>
+<style>__CRIT__
+html{background:#F3F2F6}html.dark{background:#0B0918}#ouverture{display:none}.direct #ouverture{position:fixed;inset:0;display:grid;place-items:center;background:inherit;z-index:1}#ouverture img{width:76px;height:76px}.direct .device,.direct .side{visibility:hidden}.direct .wel{display:none}</style>
 </head>
 <body>
 <div id="ouverture"><img src="assets/favicon.svg" alt="C-Plié" width="76" height="76"></div>
-<link rel="stylesheet" href="__CSS__" onerror="repart()">
 <aside class="side">
   <h1>Tes courriers administratifs, enfin compris.</h1>
   <p>C-Plié est fait pour le téléphone. Tu peux l'essayer ici, comme en vrai.</p>
 </aside>
 <div class="device">
-  <div id="app"><div class="demo">DÉMO · DONNÉES FICTIVES</div><div id="toasts" aria-live="polite"></div><div id="sheet"></div></div>
+  <div id="app"><div class="demo">DÉMO · DONNÉES FICTIVES</div><div id="toasts" aria-live="polite"></div><div id="sheet"></div>__ARRIVEE__</div>
 </div>
+<script>/* Avant l'arrivée du code : la lettre s'ouvre déjà (ARR : l'heure du départ, js/10-bienvenue.js continue), et un bouton touché trop tôt est gardé (TOT, js/95-depart.js) */
+var ARR=0,TOT=null,PRET=0;(function(w,a,h){if(!w||h.classList.contains('direct'))return;
+if(lit('localStorage','cplie-big')==='1')w.classList.add('big');if((lit('localStorage','cplie-dossiers')||'').length>2){w.querySelector('.wl-s').firstChild.nodeValue='Mes courriers';w.querySelector('.aw-cta').lastChild.nodeValue='Scanner un courrier'}
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)a.className='aw-stage s-open s-scan s-clear';else if(!document.prerendering)requestAnimationFrame(function(){ARR=performance.now();[[450,'s-open'],[1150,'s-open s-scan'],[1900,'s-open s-scan s-clear']].forEach(function(x){setTimeout(function(){if(ARR)a.className='aw-stage '+x[1]},x[0])})})
+})(document.querySelector('.wel'),document.querySelector('.aw-stage'),document.documentElement);
+addEventListener('click',function(e){if(PRET)return;var b=e.target.closest&&e.target.closest('[data-go],[data-act]');if(b){e.stopPropagation();if(TOT)TOT.classList.remove('tot');TOT=b;b.classList.add('tot')}},true)</script>
+<link rel="stylesheet" href="__CSS__" onerror="repart()">
 </body>
 </html>

@@ -4,7 +4,7 @@
      Sinon, qui touche vite reste sur l'ancienne (vu sur le téléphone du fondateur les 25 et 26 déc. 2026).
    - Trouvée plus tard (réseau lent) : elle attend un moment où rien ne se perd (changement d'onglet, retour à l'accueil, appli quittée des yeux, accueil au repos).
    Jamais pendant un scan, un vrai résultat ou une lettre. Essai : node tests/maj.js */
-const splash = document.getElementById('ouverture'); if (splash) splash.remove();
+const splash = document.getElementById('ouverture'); if (splash) splash.remove(); document.documentElement.classList.remove('direct');
 let bouge = 0, vuA = performance.now(); // dernier geste ; dernière arrivée (ouverture, ou retour dans l'appli)
 ['pointerdown', 'keydown', 'touchmove', 'wheel'].forEach(k => addEventListener(k, () => { bouge = performance.now(); }, { passive: true, capture: true }));
 const frais = () => performance.now() - vuA < 6000, deRepos = () => S.screen === 'accueil' && performance.now() - bouge > 2500 && (scr().querySelector('.scroll') || {}).scrollTop < 40;
@@ -43,3 +43,4 @@ if ('serviceWorker' in navigator && (/(^|\.)github\.io$/.test(location.hostname)
   }).catch(() => {}));
 }
 try { sessionStorage.removeItem('cplie-repart'); } catch (e) {}
+PRET = 1; if (TOT) { TOT.classList.remove('tot'); if (TOT.isConnected) TOT.click(); TOT = null; } // un bouton touché avant l'arrivée du code

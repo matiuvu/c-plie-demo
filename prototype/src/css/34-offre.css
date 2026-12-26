@@ -78,7 +78,7 @@ i.w-g{background:radial-gradient(110% 60% at 50% 46%,rgba(12,150,112,.6),transpa
 .ca-n{position:absolute;left:15px;bottom:9px;font:700 23px/28px var(--ft);letter-spacing:-.02em;background:var(--gr);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .9px .3px var(--go))}
 .ca-t{position:absolute;right:15px;bottom:12px;font:560 11.5px/16px var(--f);letter-spacing:.01em;color:var(--tx2);text-shadow:0 .75px 0 var(--go)}
 .ca-w i{font-style:normal}
-.ca-w{position:absolute;left:70px;top:32px;font:800 16px/20px Syne;letter-spacing:-.02em;background:var(--gr);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .8px .2px var(--go))}
+.ca-w{position:absolute;left:70px;top:32px;font:800 16px/20px Logo,Syne;letter-spacing:-.02em;background:var(--gr);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .8px .2px var(--go))}
 .ca-m{position:absolute;left:17.7%;top:28.8%;width:42px;height:42px;margin:-21px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#fff 6%,#EFEEF4 28%,#B4B1C4 66%,#9390A6 84%,#DAD8E4);box-shadow:0 0 0 .75px rgba(10,2,50,.5),0 2px 4px rgba(10,0,60,.55),inset 0 1px 1px #fff}
 .ca-m::before{content:'';position:absolute;inset:3.2px;border-radius:50%;background:radial-gradient(56% 56% at 88% 86%,rgba(43,227,166,.5),transparent),radial-gradient(100% 100% at 32% 8%,#4F38CC,#1D1160 50%,#080523);box-shadow:0 0 0 .8px rgba(12,4,50,.75),0 1px 0 .8px rgba(255,255,255,.95),inset 0 1.5px 2.5px rgba(4,0,30,.6)}
 .ca-m svg{position:relative;grid-area:1/1;filter:drop-shadow(0 1px 1px rgba(3,1,15,.65))}
@@ -238,7 +238,7 @@ i.w-g{background:radial-gradient(110% 60% at 50% 46%,rgba(12,150,112,.6),transpa
 .fx .la .of-k .ca-r{animation:ofRa 1.7s cubic-bezier(.2,.7,.2,1) calc(var(--t0) + .1s) backwards}
 @keyframes ofRa{from{transform:rotate(-150deg)}}
 .of-q{animation:buP .4s cubic-bezier(.3,1.5,.5,1) backwards}.of-r{animation:buP .4s cubic-bezier(.3,1.5,.5,1) .75s backwards}
-.part>*{animation:buX .2s ease-in forwards}
+.of-bs.part>*{animation:buX .2s ease-in forwards}
 @keyframes buP{from{opacity:0;transform:translate3d(0,10px,0) scale(.7)}}
 @keyframes buX{to{opacity:0;transform:translate3d(0,-8px,0) scale(.94)}}
 

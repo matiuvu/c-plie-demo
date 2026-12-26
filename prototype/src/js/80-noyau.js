@@ -25,11 +25,13 @@ function render(dir = 0, from) {
   const r0 = from && from.isConnected && from.getBoundingClientRect(), i0 = r0 && (from.tagName === 'IMG' ? from : from.querySelector('img'));
   app.insertAdjacentHTML('beforeend', V[S.screen]());
   const nu = app.lastElementChild; nu.classList.toggle('big', S.big); finTxt(nu);
-  if (old) { if (dir === 'dessous') { old.classList.add('part'); old.inert = true; old.style.zIndex = 1; } else if (!dir || RM() || !nu.animate) old.remove(); else glisse(old, nu, dir, r0 && i0 ? [i0, r0] : null); }
+  if (old) { if (dir === 'dessous') old.style.zIndex = 1; else if (!dir || RM() || !nu.animate) old.remove(); else glisse(old, nu, dir, r0 && i0 ? [i0, r0] : null); }
   after();
 }
+function reprend(nu) { // la page de bienvenue est déjà là (écrite d'avance dans index.html) : l'appli la reprend telle quelle, sans la redessiner
+  nu.querySelector('.scroll').insertAdjacentHTML('beforeend', modeEmploi()); nu.classList.toggle('big', S.big); finTxt(nu); after();
+}
 function glisse(old, nu, dir, z) {
-  old.classList.add('part'); old.inert = true;
   const fin = a => { const f = () => old.remove(); a.finished.then(f, f); }, o = (d, e = EZ) => ({ duration: d, easing: e });
   const big = z && nu.querySelector('.fi-h img');
   if (big && vole(z[0], z[1], big, nu)) { // la vignette grandit et devient l'image de la fiche
@@ -118,6 +120,7 @@ function after(quiet) {
   const sc = scr(), s = S.screen, h = sc.querySelector('.scroll');
   if (h) { const lim = s === 'fiche' ? 40 : s === 'bienvenue' ? h.clientHeight - 90 : 6; // la barre du haut se remplit ; sur la bienvenue : le mode d'emploi est ouvert
     h.addEventListener('scroll', () => sc.classList.toggle('sc-d', h.scrollTop > lim), { passive: true }); }
+  document.documentElement.classList.toggle('nl', !!S.real && /^(ar|fa|prs|ps|ur|hi|pa|bn|ta|si|am|ti|ka|hy|zh)$/.test(S.real.lang)); // une écriture sans lettres latines à l'écran : ses réglages (52-scanner.css)
   if (!quiet && !RM()) sc.classList.add('fx'); // les entrées animées : à l'arrivée sur l'écran, jamais quand il se redessine
   if (isTab(s)) tabAfter(sc, quiet);
   if (s === 'accueil') { ls.set('cplie-entree', '1'); lettreLue(sc); }
@@ -132,6 +135,8 @@ function after(quiet) {
 }
 const swSet = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }; // un interrupteur bouge sans redessiner l'écran
 
+/* L'écran qui s'en va ne répond plus. Pas avec « inert » : il ferait recalculer les styles de tout l'ancien écran en plein passage au nouveau (la moitié du temps perdu) */
+for (const t of ['pointerdown', 'click']) app.addEventListener(t, e => { const q = e.target.closest('.screen'); if (q && q !== scr()) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-go],[data-act],[data-tab],[data-open],[data-cat]');
   if (!b) return;

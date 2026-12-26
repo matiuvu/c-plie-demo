@@ -46,15 +46,16 @@ V.bienvenue = () => `
 /* Une seule horloge : chaque courrier dure HERO_T, et la dernière image reste affichée quand la page n'est plus à l'écran ou que le mode d'emploi la recouvre. */
 function heroJoue(sc) {
   const st = sc.querySelector('.aw-stage'); if (!st) return;
-  const L = st.querySelector('.aw-l'), T = st.querySelector('.aw-clear'), tags = st.querySelectorAll('.aw-tags span'), pas = (ms, c) => timers.push(setTimeout(() => { if (st.isConnected) st.className = 'aw-stage ' + c; }, ms));
+  const L = st.querySelector('.aw-l'), T = st.querySelector('.aw-clear'), tags = st.querySelectorAll('.aw-tags span'), pas = (ms, c) => ms > t0 && timers.push(setTimeout(() => { if (st.isConnected) st.className = 'aw-stage ' + c; }, ms - t0));
+  let t0 = ARR ? Math.min(performance.now() - ARR, 4100) : 0; ARR = 0; // la page était déjà affichée avant l'arrivée du code : la lettre continue, elle ne repart pas de zéro
   if (RM()) { st.className = 'aw-stage s-open s-scan s-clear'; tags[0].classList.add('on'); return; }
   if (document.prerendering) return document.addEventListener('prerenderingchange', () => sc.isConnected && heroJoue(sc), { once: true }); // page préparée d'avance par Chrome : la lettre attend d'être regardée
   let i = 0;
   const joue = un => {
     tags.forEach((t, j) => { t.classList.toggle('on', j === i); t.classList.toggle('past', j < i); });
-    st.className = 'aw-stage s-fold ' + (un ? 's-first' : 's-in');
+    if (!t0) st.className = 'aw-stage s-fold ' + (un ? 's-first' : 's-in');
     pas(un ? 450 : 380, 's-open'); pas(1150, 's-open s-scan'); pas(1900, 's-open s-scan s-clear'); pas(4700, 's-scan s-fold'); pas(5450, 's-scan s-fold s-done'); pas(6350, 's-fold s-done s-out');
-    timers.push(setTimeout(function suite() { if (!st.isConnected) return; const h = st.closest('.scroll'); if (h && h.scrollTop > h.clientHeight * .7) return timers.push(setTimeout(suite, 700)); i = (i + 1) % HERO.length; L.innerHTML = heroFeuille(HERO[i]); T.innerHTML = heroClair(HERO[i]); joue(false); }, HERO_T));
+    timers.push(setTimeout(function suite() { if (!st.isConnected) return; const h = st.closest('.scroll'); if (h && h.scrollTop > h.clientHeight * .7) return timers.push(setTimeout(suite, 700)); i = (i + 1) % HERO.length; L.innerHTML = heroFeuille(HERO[i]); T.innerHTML = heroClair(HERO[i]); joue(false); }, HERO_T - t0)); t0 = 0;
   };
   joue(true);
 }
