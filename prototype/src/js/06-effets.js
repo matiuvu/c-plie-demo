@@ -57,9 +57,9 @@ function compte(el) { const to = +el.dataset.countint, t0 = performance.now(), s
 const JG = [130, 122, 106, 198]; // centre x, centre y, rayon, ouverture en degrés
 function arc(a, b) { const [x, y, r, o] = JG, p = t => { const g = (90 + o / 2 - t * o) * Math.PI / 180; return `${(x + r * Math.cos(g)).toFixed(2)} ${(y - r * Math.sin(g)).toFixed(2)}`; }; return `M${p(a)}A${r} ${r} 0 ${(b - a) * o > 180 ? 1 : 0} 1 ${p(b)}`; }
 function jauge() {
-  const A = dosOpen().concat(relDue()), L = A.map(x => +x.gain || 0).filter(g => g > 0).sort((a, b) => b - a), T = L.reduce((s, g) => s + g, 0); if (!T) return '';
+  const L = dosOpen().concat(relDue()).map(x => +x.gain || 0).filter(g => g > 0).sort((a, b) => b - a), T = L.reduce((s, g) => s + g, 0); if (!T) return '';
   const P = L.slice(0, 3); if (L.length > 3) P.push(L.slice(3).reduce((s, g) => s + g, 0));
   const W = P.map(g => Math.max(.09, g / T)), som = W.reduce((s, w) => s + w, 0), n = P.length, esp = n > 1 ? .052 : 0; let at = 0;
   const S0 = W.map((w, k) => { const l = w / som * (1 - esp * (n - 1)), s = arc(at, at + l); at += l + esp; return `<path class="${['ja', 'jb', 'jc', 'jd'][k]}" pathLength="1" style="--k:${k}" d="${s}"/>`; }).join('');
-  return `<div class="jg">${reflet}<svg viewBox="0 0 260 146" width="260" height="146" aria-hidden="true"><path class="jf" d="${arc(0, 1)}"/>${S0}</svg><p><small>À gagner</small><b dir="ltr" data-monte="${Math.round(T)}">${fmtE(Math.round(T))}</b><span>avec ${A.length > 1 ? `${A.length} courriers` : 'un courrier'}</span></p></div>`;
+  return `<div class="jg">${reflet}<svg viewBox="0 0 260 146" width="260" height="146" aria-hidden="true"><path class="jf" d="${arc(0, 1)}"/>${S0}</svg><p><small>À gagner</small><b dir="ltr" data-monte="${Math.round(T)}">${fmtE(Math.round(T))}</b><span>avec ${L.length > 1 ? `${L.length} courriers` : 'un courrier'}</span></p></div>`;
 }

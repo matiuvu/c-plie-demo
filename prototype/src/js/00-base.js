@@ -13,6 +13,8 @@ const nrm = x => String(x).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
 const fmtS = d => `${d.getDate() === 1 ? '1er' : d.getDate()}\u00a0${MOIS[d.getMonth()]}`; // « 2 janv. »
 const NOW0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const nbsp = t => String(t).replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d)\s€/g, '$1\u00a0€') // un montant ne se coupe jamais en deux lignes, « semble-t-elle » et « e-mail » non plus
+  .replace(/(\d{1,2}(?:er)?)\s(?=(?:janv|févr|mars\b|avr|mai\b|juin\b|juil|août|sept|oct|nov|déc)[\p{L}.]*)/giu, '$1\u00a0') // « 2 janvier » non plus
+  .replace(/(\d)\s(?=(?:points?|jours?|mois|ans?|semaines?|heures?|minutes?|min|h|km|fois|%|days?|días?|mes(?:es)?)(?![\p{L}]))/giu, '$1\u00a0').replace(/(\d\u00a0h)\s(?=\d\d)/g, '$1\u00a0') // « 1 point », « 45 jours », « 10 h 00 » non plus
   .replace(/(\p{L})-(?=(?:t-)?(?:tu|ils?|elles?|on|nous|vous|les?|la|lui|leur|moi|toi|y|en|ce|ci|là|mails?)(?!\p{L}))/giu, '$1\u2011');
 const sous = t => nbsp(t).replace(/(\d)[,.]00(?=\s*€)/g, '$1'); // « 289,00 € » se lit « 289 € »
 const maj = t => String(t || '').trim().replace(/^./, c => c.toUpperCase());

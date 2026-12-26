@@ -52,14 +52,14 @@ function speedo(r) {
         <g class="tk">${ticks}</g>
         <g class="needle"><path d="M${cx - 4} ${cy}L${cx} ${cy - R + 14}L${cx + 4} ${cy}Z"/><circle cx="${cx}" cy="${cy}" r="9" stroke-width="3"/></g>
       </svg>
-      <div class="g-read"><b data-countint="${r.retenue}">${r.retenue}</b><small>km/h retenus</small></div>
+      <div class="g-read"><b data-countint="${r.retenue}">${r.retenue}</b><small>${rui('vit')[1]}</small></div>
     </div>
     <div class="dash-row">
-      <div><small>Mesurée</small><b>${r.mesuree}</b></div>
-      <div class="minus"><small>Marge</small><b>−${r.mesuree - r.retenue}</b></div>
-      <div><small>Limite</small><b>${r.limite}</b></div>
-      <div class="over"><small>Excès</small><b>+${r.retenue - r.limite}</b></div>
+      <div><small>${rui('vit')[2]}</small><b>${r.mesuree}</b></div>
+      <div class="minus"><small>${rui('vit')[3]}</small><b dir="ltr">−${r.mesuree - r.retenue}</b></div>
+      <div><small>${rui('vit')[4]}</small><b>${r.limite}</b></div>
+      <div class="over"><small>${rui('vit')[5]}</small><b dir="ltr">+${r.retenue - r.limite}</b></div>
     </div>
-    <p class="dash-note">En km/h. Un radar a une petite marge d'erreur, toujours retirée : seule la vitesse retenue compte.</p>
+    <p class="dash-note">${rui('vit')[6]}</p>
   </div>`;
 }

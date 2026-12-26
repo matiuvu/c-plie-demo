@@ -85,9 +85,9 @@ def verre(C, a, p, im, B):
     """Le verre du sablier : on voit à travers. Le sable reste plein, les reflets deviennent un voile blanc, les bords sombres un trait fin."""
     h, w = a.shape; P = [(1177, 636), (1173, 664), (1186, 700), (1214, 728), (1240, 751), (1213, 777), (1186, 806), (1173, 842), (1177, 872), (1194, 898), (1311, 898), (1328, 872), (1333, 842), (1320, 806), (1291, 777), (1263, 751), (1291, 728), (1320, 700), (1333, 664), (1329, 636)]
     z = np.zeros((h * 4, w * 4), np.uint8); cv2.fillPoly(z, [((np.array(P) - p) * 4).astype(np.int32)], 255); z = cv2.resize(cv2.GaussianBlur(z, (0, 0), 5), (w, h), interpolation=cv2.INTER_AREA) / 255
-    sable = doux((ni.gaussian_filter(im.max(-1) - im.min(-1), .7) - 34) / 40); viol = (im[..., 2] > im[..., 0] + 30) & (im[..., 2] > im[..., 1] + 34); sable = np.where(ni.gaussian_filter(viol.astype(np.float32), 1) > .3, 1, sable)
+    sable = doux((ni.gaussian_filter(im.max(-1) - im.min(-1), .7) - 34) / 40); viol = (im[..., 2] > im[..., 0] + 30) & (im[..., 2] > im[..., 1] + 34); viol = ni.gaussian_filter(viol.astype(np.float32), 1); sable = np.where(viol > .3, 1, sable); viol = np.clip(viol / .3, 0, 1)[..., None]  # le bord du socle vu dans le verre : dans sa nouvelle couleur
     e = ni.gaussian_filter((im - B).mean(-1), .5); voile = np.clip(.13 + np.clip(e / (255 - B.mean(-1)), 0, 1), 0, .92); trait = np.clip(np.clip(-e / B.mean(-1), 0, 1) * 1.15, 0, .8); t = sable + (1 - sable) * (trait + (1 - trait) * voile)
-    coul = im * sable[..., None] + (1 - sable[..., None]) * (np.array([92, 88, 116], np.float32) * trait[..., None] + np.array([250, 248, 255], np.float32) * ((1 - trait) * voile)[..., None]); return C * (1 - z[..., None]) + coul / np.maximum(t, 1e-3)[..., None] * z[..., None], a * (1 - z) + t * z
+    coul = (im * (1 - viol) + C * viol) * sable[..., None] + (1 - sable[..., None]) * (np.array([92, 88, 116], np.float32) * trait[..., None] + np.array([250, 248, 255], np.float32) * ((1 - trait) * voile)[..., None]); return C * (1 - z[..., None]) + coul / np.maximum(t, 1e-3)[..., None] * z[..., None], a * (1 - z) + t * z
 
 def teinte(C):
     mx, mn = C.max(-1), C.min(-1); d = np.maximum(mx - mn, 1e-3); r, g, b = C[..., 0], C[..., 1], C[..., 2]; h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60

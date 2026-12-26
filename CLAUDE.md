@@ -105,6 +105,10 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
   - Ajouter une formule : une ligne dans `OF`, ses mots dans `PW` (4 langues), sa matière et son ciel dans `34-offre.css` et `OFW`, puis le prix chez Stripe et les droits dans le moteur **avant** `pret: 1`.
 - **Avant le paiement, on écrit « Je prépare ta réponse »**, jamais « Ta réponse est prête » : l'IA l'écrit après.
 - **La page du résultat** (26 déc. 2026) : `enjeu()` (`60-resultat.js`) réunit le montant, la date limite, un trait par jour qui reste, la marche rouge (« + 135 € si tu ne fais rien ») et les autres dates qui comptent (`dates_cles`). Rien n'y est inventé : ce que l'analyse ne donne pas n'est pas affiché.
+  - **L'ordre** : ce que la personne peut gagner en euros (la grande carte violette), l'enjeu, l'explication, les solutions, la réponse verrouillée. S'il n'y a que du temps à gagner, l'enjeu passe devant et le temps tient en une ligne (`.gn-s`).
+  - **Chaque information une seule fois** : une date déjà passée se dit dans l'enjeu (barrée dans la liste, ou « Passée »), plus dans un pavé à part. « En clair » = une idée par ligne (`phrases`). Les solutions = les titres, le détail en touchant.
+  - **Ne jamais couper une phrase de l'IA au hasard** : « Si tu ne fais rien dans les 45 jours, l'amende devient… », sans son début, disait le contraire (`sansSi`).
+  - Pas de `(?<=` ni de `(?<!` dans le code : les iPhone d'avant 2023 ne les lisent pas et la page reste vide.
 - Une phrase, une action. Noms d'organismes courts (`orgCourt`), titres jamais coupés par « … » (`net`). Rien en double sur un même écran.
 - Un nouvel écran réutilise `css/10-elements.css`, il n'invente pas d'élément.
 - **Outils d'effets** : classe `fx` (posée par `after()` à l'arrivée seulement), `data-penche` (l'objet suit l'inclinaison), `${reflet}`, `data-vu` (s'anime quand on le voit), `data-monte` (le montant monte), `mots(t)` (titre mot après mot). Tous s'éteignent si la personne demande moins d'animations (`RM()`).
@@ -130,7 +134,7 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
 ## Comment tester
 
 - `python3 prototype/build.py`, puis `python3 -m http.server 8765` à la racine et `http://localhost:8765/` (page de bienvenue) ou `http://localhost:8765/?app` (accueil, si on est déjà entré une fois).
-- **D'abord le verrou** (voir `tests/LISEZMOI.md`) : `export NODE_PATH=$(npm root -g) NODE_OPTIONS="-r $PWD/tests/sans-ia.js"`. Puis `node tests/rejoue.js <dossier>` rejoue tout le parcours avec de vraies réponses gardées, sans rien dépenser. `node tests/compte.js` (inscription), `node tests/formes.js` (SMS, e-mail, arnaque), `node tests/capture.js` (longues captures), `node tests/moteur.mjs` (le moteur, tout est imité).
+- **D'abord le verrou** (voir `tests/LISEZMOI.md`) : `export NODE_PATH=$(npm root -g) NODE_OPTIONS="-r $PWD/tests/sans-ia.js"`. Puis `node tests/rejoue.js <dossier>` rejoue tout le parcours avec de vraies réponses gardées, sans rien dépenser. `node tests/compte.js` (inscription), `node tests/formes.js` (SMS, e-mail, arnaque), `node tests/capture.js` (longues captures), `node tests/resultat.js` (la page du résultat), `node tests/moteur.mjs` (le moteur, tout est imité).
 - Avec Playwright, fais des captures en 360×648, 390×633 et 360×592, en clair et en sombre.
 - Vérifie qu'aucun texte ne déborde, ne se chevauche ou n'est coupé, et qu'il n'y a aucune erreur dans la console. Refais-le en 320×568 et en « Grand texte » (`cplie-big` = 1) : un contrôle automatique ne voit pas un objet posé sur un mot, il faut regarder.
 - Taille minimum d'un texte : 12 px (sauf la pastille de la cloche et les mini-étiquettes du scanner, 11 px).

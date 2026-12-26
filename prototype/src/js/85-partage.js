@@ -18,7 +18,7 @@ function gainCat(d) {
   ];
   const m = C.find(([r]) => r.test(t)); return m ? m[1] : 'Un courrier administratif';
 }
-const shareGainBtn = d => { const { g, t } = gainOf(d || {}); return g || (t && formeOf({ data: d }) !== 'sms') ? `<div class="lks mid"><button class="lk" data-act="share-gain">Partager mon gain en image</button></div>` : ''; };
+const shareGainBtn = d => { const { g, t } = gainOf(d || {}); return g || (t && formeOf({ data: d }) !== 'sms') ? `<div class="lks mid"><button class="lk" data-act="share-gain">${rui('part')}</button></div>` : ''; };
 const VG = { blob: null, url: null };
 function vgLoadImg(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
 /* Dessine l'image : le moment du gain (la nuit, la lueur menthe, les pièces), puis une feuille blanche en bas (l'invitation). Rien d'autre du courrier. */
