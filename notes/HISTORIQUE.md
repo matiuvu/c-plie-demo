@@ -535,3 +535,12 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - La concurrence : une vingtaine d'applis « photo, puis explication » sont sorties depuis l'été 2026, presque toutes sans avis. Expliquer un courrier ne suffit plus. Notre différence : vérifier les erreurs, repérer les arnaques, montrer l'argent en jeu, préparer la réponse, les e-mails et les SMS, et marcher sur Android sans rien installer.
 - Refait : une affiche plein écran qui change de couleur avec la carte, une grande phrase à trois voix (« Ils écrivent. Je réponds. »), une conversation sur la carte, le dos de la carte, l'enjeu en grand à l'ouverture, les quatre formules avec l'Assistant.
 - « Tu peux aussi refaire les logos » : il parle des objets de l'appli (voiture, calculatrice, cloche). « Ils font trop dessin animé, pas pro. » À refaire après l'offre, l'ancien et le nouveau côte à côte.
+
+## 26 déc. 2026 : les objets de l'appli, refaits en métal
+
+- Sa demande : « Refaire les logos », car « ils font trop dessin animé, pas pro ». Puis : « Regarde bien les logos des pros, comment ils sont réalisés, et reprends la même finition », et « fais plusieurs recherches sur les autres applications pour voir tous les types de logos professionnels ».
+- Vu chez les autres : six familles. Au trait (déjà refusée par lui), dégradés, verre, **métal satiné à deux matières** (les applis de banque), petites maquettes réalistes (Airbnb), jouet lisse. Nos objets étaient dans la dernière : c'est elle qui fait dessin animé.
+- La finition commune aux pros : une ou deux matières, une seule grande lumière blanche, une couleur qui va du clair au foncé sans autre teinte, des formes exactes aux arêtes nettes, un ou deux détails usinés, la même vue pour tous.
+- Refait : 41 objets de l'appli, en deux métaux, et trois en réserve pour Famille et Assistant. L'avion reste son n° 3, dans la même finition. Marteau, loupe et sablier sortis du violet.
+- PAS EN LIGNE : attend son choix, l'ancien et le nouveau côte à côte.
+

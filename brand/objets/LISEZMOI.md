@@ -1,10 +1,48 @@
 # Les objets de C-Plié
 
 Deux ateliers, aucun logo officiel, que des courriers **fictifs** :
-- **les objets de l'appli** (`assets/o/`) viennent de planches dessinées par l'IA de Canva, avec le compte du fondateur, puis découpées par `canva.py` ;
+- **les objets de l'appli** (`assets/o/`) viennent de planches dessinées par une IA d'images (celle de Figma, avec le compte du fondateur), puis découpées par `metal.py`. Les précédentes, faites avec Canva (`canva.py`), sont gardées pour comparer ;
 - **les photos d'exemple et la lettre pliée** sont faites avec Blender (gratuit).
 
-## Les objets (Canva)
+## Les objets « deux métaux » (26 déc. 2026)
+
+Le fondateur trouvait les anciens « trop dessin animé, pas pro ». Ceux-ci suivent la règle des grandes applis de banque : **deux métaux par objet**, une couleur vive et un platine clair, l'or seulement pour l'argent.
+
+| Fichier | Rôle |
+| --- | --- |
+| `planches/metal-N.avif` | une planche de 6 objets (1536 × 1024, 3 colonnes, 2 rangées), fond gris uni |
+| `planches/metal-forme-N.png` | la silhouette de chaque objet (blanc = objet) |
+| `planches/metal-logo.webp` | le logo gravé dans la carte de l'abonnement |
+| `metal.py` | quel objet dans quelle case, le bord au pixel près, les retouches, les deux tailles (208 et 512 px) |
+| `reserve/` | prêts mais pas encore dans l'appli : `famille`, `sonnette`, `casque` |
+
+`python metal.py` refait tout (40 s), `python metal.py voiture envoi` seulement ceux-là. Il faut `pip install numpy scipy "pillow>=11.3" opencv-python-headless pymatting`. Ensuite, à la racine : `python3 prototype/build.py`.
+
+**Ajouter un objet**
+1. Donner la demande ci-dessous à une IA d'images, en changeant seulement les couleurs et les six objets. Aucune donnée personnelle, aucun logo, aucune marque. Garder six objets par image : la lumière et la vue restent les mêmes que les autres.
+2. Ranger l'image en `planches/metal-N.avif` (qualité 95, sans réduire la couleur : `subsampling='4:4:4'` ; le WebP abîme les bords).
+3. Faire la silhouette `metal-forme-N.png` avec le modèle ISNet (paquet npm `@imgly/background-removal-node` 1.4.5, il tourne sur la machine).
+4. Ajouter la ligne dans `PLANCHES`, lancer `metal.py`, regarder le bord agrandi six fois sur noir et sur blanc. S'il manque un morceau, ou s'il en reste un de trop : `INDICES`.
+5. Le regarder **à côté des autres**, en clair et en sombre, sur le vrai écran.
+
+La demande (en anglais, elle marche mieux) :
+
+> One landscape image: a sheet of six separate objects on a strict grid of 3 columns and 2 rows, one object centred in each cell, same visual size, each filling about 78 percent of its cell, nothing touching or overlapping between cells.
+> These are the interface icons of a premium finance app, modelled and rendered by a top 3D studio in Cinema 4D and Redshift. Precision-machined metal objects, like the finest parts of a luxury watch or a high-end camera.
+> Materials: exactly two metals for every object. First, one satin anodised aluminium in the object's own single vivid colour. Second, very light satin platinum, clean and luminous, close to pearl white where the light falls, always the same, for the secondary parts and the inlays. Extremely fine brushed micro grooves, barely visible, follow the large surfaces. No plastic, no glass, no paper, no leather, no wood: everything is metal, even the paper sheets, which are thin platinum plates.
+> Shapes: the real thing reduced to its few essential volumes, exact proportions, large clean parts, generous thickness, crisp edges finished with a very thin even chamfer. One or two true machined details per object: an engraved line, an inlaid plate, a hinge. Strong clean silhouette that stays readable at 40 pixels. Adult, exact, restrained. Not a toy, not a cartoon, no inflated or balloon shapes, no fussy tiny details.
+> Light: high-key, bright and well exposed studio product photography. One very large soft white softbox from the upper left and a broad white fill on the right. On every surface the colour glides smoothly from a light luminous tint to a rich saturated shade of the same hue; the darkest parts stay clearly coloured. Neutral white light only: no coloured light, no rim light, no neon, no glow, no bloom, no sparkle, no white outline along the edges, no black areas.
+> Colours: (une par objet). Vivid and luminous, so that each object stands out on a very dark violet background as well as on white.
+> Camera: the same orthographic three-quarter view for all six, seen from about 30 degrees above, every object turned the same way with its front facing the lower left.
+> Row 1: (trois objets). Row 2: (trois objets).
+> Background: one perfectly flat, uniform medium grey (#8A8D9A) everywhere, no gradient, no floor, no cast shadow, no frame, no lines. No text, no letters, no numbers, no logos, no brands.
+
+Couleurs de la famille : azur #2B8CFF, indigo #4A55FF, violet #7B45FF, émeraude #12B76A, corail #FF5344, framboise #F0386B, bordeaux #C92A55, or #E9B64A, tournesol #FFC31F, cuivre #F5802E, turquoise #12B5B0.
+
+**Trop de violet** « fait mal à la tête » : `METAL` dans `metal.py` passe un objet violet dans un autre métal de la famille (fait pour le marteau, la loupe et le sablier).
+**Droits** : relire les conditions de Figma sur les images faites avec son IA avant de vendre.
+
+## Les anciens objets (Canva)
 
 | Fichier | Rôle |
 | --- | --- |
