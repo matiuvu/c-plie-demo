@@ -145,6 +145,7 @@ function draw() {
   <h2>Jusqu'où vont les gens ?</h2><p>Imagine 10 visites. En violet, celles qui arrivent à l'étape.</p>
   <section class="card way">${steps.map(([i, l, n], k) => `<div class="st"><div><span class="ti">${I(i)}</span><b>${l}</b><strong>${nf(n)}</strong></div>${people(n, v)}<p class="sub">${k ? onTen(n, v) : v ? 'Le point de départ' : 'Personne pour l\'instant'}${k === 3 && test(t) ? ` · ${pl(test(t), 'paiement')} de test` : ''}</p></div>`).join('')}</section>
   ${g(t, 'porte') ? `<section class="note ${g(t, 'compte') / g(t, 'porte') >= .6 ? 'g' : ''}">${I('users', 22)}<div><b>${pl(g(t, 'compte'), 'compte créé', 'comptes créés')}</b><p>L'appli l'a demandé à ${pl(g(t, 'porte'), 'personne qui avait sa photo prête', 'personnes qui avaient leur photo prête')}.</p></div></section>` : ''}
+  ${g(t, 'verif') ? `<section class="note g">${I('users', 22)}<div><b>${pl(g(t, 'verif'), 'visite a vérifié', 'visites ont vérifié')} un message louche</b><p>L'outil gratuit, sans compte. Il sert à faire connaître C-Plié.</p></div></section>` : ''}
   <section class="note ${A[1]}">${I(A[0], 22)}<div><b>${A[2]}</b><p>${A[3]}</p></div></section>
   <section class="card cash"><span class="ti">${I('euro')}</span><div><p class="sub">Argent gagné ${PER.find(p => p[0] === days)[2]}</p><strong>${eur(cash(t))}</strong>${test(t) ? '<p class="sub">Les paiements de test ne comptent pas.</p>' : ''}${g(t, 'vrai_m') ? '<p class="sub">Premier mois des abonnements, avant les frais de Stripe.</p>' : ''}</div></section>
   ${D.ai ? aiCard(D.ai) : ''}

@@ -36,6 +36,35 @@
       "purpose": "maskable"
     }
   ],
+  "shortcuts": [
+    {
+      "name": "Scanner un courrier",
+      "short_name": "Scanner",
+      "url": "./?scan",
+      "icons": [
+        {
+          "src": "assets/raccourci-scan.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
+        }
+      ]
+    },
+    {
+      "name": "Vérifier un message",
+      "short_name": "Vérifier",
+      "description": "Un SMS, un e-mail ou un lien louche ?",
+      "url": "./?verif",
+      "icons": [
+        {
+          "src": "assets/raccourci-verif.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
+        }
+      ]
+    }
+  ],
   "share_target": {
     "action": "./?partage=1",
     "method": "POST",
