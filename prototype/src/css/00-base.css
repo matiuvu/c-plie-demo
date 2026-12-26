@@ -83,3 +83,11 @@ button{border:0;background:none;padding:0;text-align:inherit;cursor:pointer;touc
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{body>*:not(#printzone){display:none!important}body{overflow:visible;height:auto;background:#fff}#printzone{display:block!important;white-space:pre-wrap;font:12pt/1.5 Georgia,'Times New Roman',serif;color:#000}@page{margin:22mm}}
 #printzone{display:none}
+/* « Je me mets à jour » (js/95-depart.js) : le logo reste à la même place qu'à l'ouverture, la page se recharge sans saut */
+#maj{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:var(--bg);transition:opacity .25s}
+#maj.bye{opacity:0}
+#maj p{position:absolute;left:0;right:0;top:calc(50% + 58px);text-align:center;font:600 17px/24px var(--f);color:var(--ink)}
+#maj p b{font-weight:600}
+#maj p i{display:block;width:128px;height:4px;margin:16px auto 0;border-radius:2px;overflow:hidden;background:var(--fill2)}
+#maj p u{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#7C55FF,#3EF0B0);transform-origin:0 50%;animation:majB 5s cubic-bezier(.1,.7,.2,1) both}
+@keyframes majB{from{transform:scaleX(.04)}to{transform:scaleX(.95)}}

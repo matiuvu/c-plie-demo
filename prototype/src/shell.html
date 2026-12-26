@@ -8,7 +8,9 @@
 <meta name="theme-color" content="#E4DEFB">
 <script>/* thème choisi avant le premier affichage ; et si un fichier manque (vieille copie), on repart propre une seule fois */
 (function(d,t){try{t=localStorage.getItem('cplie-theme')}catch(e){}if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)){d.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#231153'}})(document.documentElement);
-function repart(){try{if(sessionStorage.getItem('cplie-repart'))return;sessionStorage.setItem('cplie-repart','1')}catch(e){return}Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='cplie-share'}).map(function(n){return caches.delete(n)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).catch(function(){}).then(function(){location.reload()})}</script>
+function repart(){try{if(sessionStorage.getItem('cplie-repart'))return;sessionStorage.setItem('cplie-repart','1')}catch(e){return}Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='cplie-share'}).map(function(n){return caches.delete(n)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).catch(function(){}).then(function(){location.reload()})}
+/* une version plus récente ? On le demande tout de suite, pendant que l'appli se prépare (la suite dans js/95-depart.js) */
+var NEUF=function(w){if(!w||!w.controller)return null;var n={};w.addEventListener('controllerchange',function(){n.pret=1;n.f&&n.f()});n.r=w.getRegistration().then(function(r){return r?r.update().then(function(){return r}):null}).catch(function(){return null});return n}(navigator.serviceWorker)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">

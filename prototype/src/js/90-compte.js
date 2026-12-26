@@ -122,6 +122,10 @@ function directe() {
   return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || !!SID || o === '2' || (o === '1' && (nav !== 'navigate' || document.wasDiscarded)) || /[?&](app|partage|testpaie|diag)\b/.test(q);
 }
 if (S.screen === 'bienvenue' && directe()) S.screen = 'accueil';
+try { // juste après une mise à jour (95-depart.js) : le même écran qu'avant
+  const [t, s, d] = JSON.parse(sessionStorage.getItem('cplie-ici') || '[0]'); sessionStorage.removeItem('cplie-ici');
+  if (Date.now() - t < 60e3) { if (isTab(s) || s === 'bienvenue') S.screen = s; else { S.screen = 'accueil'; if (s === 'fiche' && dosGet(d)) { S.stack = ['accueil']; S.screen = 'fiche'; S.dosId = d; } } }
+} catch (e) {}
 render(null);
 shareIn();
 scanRend();

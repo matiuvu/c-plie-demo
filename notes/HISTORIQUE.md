@@ -504,3 +504,9 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - **Son choix : le n° 3, platine** en sombre (« Mets le 3 »), mis en ligne le 25 déc. 2026. Il veut aussi voir le logo de l'appli dans le petit rond, avec une flèche. Trois essais montrés (dessins dans `brand/glissiere/ronds.js`, même page d'essai) : 1 médaillon nuit avec flèche menthe (mon conseil), 2 gravé dans le métal, 3 logo exact.
 - **Son choix : le n° 1** (« Mets le médaillon avec la flèche menthe »), mis en ligne le 25 déc. 2026, en clair comme en sombre.
 - Leçon : ne pas lui montrer d'essais bruts, il les juge comme finis. Travailler la matière et la lumière de près avant.
+
+## 26 déc. 2026 : « tu as pas mis à jour »
+
+- Il voyait encore l'ancienne glissière, alors que la nouvelle était en ligne depuis sept heures. Reproduit : l'appli s'ouvre depuis le téléphone, la nouvelle version arrive une à trois secondes après, et elle était ignorée s'il avait déjà touché un exemple.
+- Fait : l'appli demande s'il y a du nouveau dès l'ouverture et à chaque retour, affiche « Je me mets à jour » deux ou trois secondes, puis rouvre le même écran. Lien de secours `/maj`, et date de la version dans Profil.
+- Leçon : quand il dit qu'il ne voit pas un changement, chercher le défaut avant de lui demander de fermer et rouvrir.

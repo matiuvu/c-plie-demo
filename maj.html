@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>C-Plié : mise à jour</title>
+<style>html{background:#F3F2F6;color:#17151F}@media (prefers-color-scheme:dark){html{background:#0B0918;color:#F7F5FF}}body{margin:0}img{position:fixed;left:50%;top:50%;width:76px;height:76px;margin:-38px}p{position:fixed;left:0;right:0;top:calc(50% + 58px);margin:0;text-align:center;font:600 17px/24px system-ui,sans-serif}</style>
+</head>
+<body>
+<img src="assets/favicon.svg" alt="C-Plié"><p>Je me mets à jour</p>
+<script>
+/* Lien de secours (/maj) : le téléphone oublie l'ancienne version de l'appli, puis ouvre la nouvelle.
+   Rien de personnel n'est touché : les courriers, le compte et les réglages restent où ils sont. */
+(async () => {
+  try { for (const k of await caches.keys()) if (/^cplie-(app|img)-/.test(k)) await caches.delete(k); } catch (e) {}
+  try { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
+  location.replace('./?app');
+})();
+</script>
+</body>
+</html>

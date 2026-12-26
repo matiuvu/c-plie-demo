@@ -20,6 +20,7 @@ function finTxt(root) {
    dir : 1 ouvre (glisse de la droite), -1 revient, 0 onglet (ses blocs montent, css/12-effets.css), null sans mouvement, 'dessous' prépare l'écran sous l'ancien (ouverture de l'appareil photo) ; from : l'image touchée, qui grandit jusqu'à sa place. */
 const EZ = 'cubic-bezier(.32,.72,0,1)';
 function render(dir = 0, from) {
+  if (isTab(S.screen) && majPose()) return; // une nouvelle version attendait : elle s'ouvre directement sur cet onglet
   const L = [...app.querySelectorAll(':scope > .screen')], old = L.pop(); L.forEach(x => x.remove());
   const r0 = from && from.isConnected && from.getBoundingClientRect(), i0 = r0 && (from.tagName === 'IMG' ? from : from.querySelector('img'));
   app.insertAdjacentHTML('beforeend', V[S.screen]());
@@ -225,6 +226,7 @@ app.addEventListener('click', e => {
       return;
     }
     case 'themes': return themeSheet();
+    case 'majver': vuA = performance.now(); return void (majPose() || majCherche().then(n => n || toast(n === null ? 'Pas de réseau pour vérifier' : 'Tu as la dernière version', n !== null)));
     case 'theme': S.theme = ds.v; ls.set('cplie-theme', ds.v); applyTheme(); themeSheet(); return rerender();
     case 'calopen': S.selDay = S.calY = null; return calSheet();
     case 'reallang': { closeSheet(); if (!S.real || ds.l === S.real.lang) return; S.real.lang = ds.l; S.stack = S.stack.filter(x => x !== 'reel'); return void langLoad(ds.l).then(() => { S.screen = 'lecture'; render(0); runReal(); }); }

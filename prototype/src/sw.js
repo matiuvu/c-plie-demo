@@ -6,7 +6,12 @@ const COEUR = __COEUR__, IMAGES = __IMAGES__;
 const BASE = new URL('./', self.location).href;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(COEUR.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE); await c.addAll(COEUR.map(u => new Request(u, { cache: 'reload' })));
+    // la page et son code doivent aller ensemble : si l'hébergeur rend encore l'ancienne page, on abandonne, le téléphone réessaiera
+    if (!(await (await c.match(BASE)).text()).includes(COEUR[2])) { await caches.delete(CACHE); throw new Error('page en retard'); }
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cplie-') && ![CACHE, IMGS, 'cplie-share'].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));

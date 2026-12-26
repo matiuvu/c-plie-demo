@@ -15,7 +15,7 @@ Sorties (ne jamais les modifier à la main) :
 - index.html, sw.js
 - assets/app.<empreinte>.css / .js et assets/langues.<empreinte>.js : l'empreinte change avec le contenu, donc le
   téléphone garde ces fichiers pour toujours et ne retélécharge que ce qui a changé
-- moteur/worker.js, tableau.html, confidentialite.html, conditions.html
+- moteur/worker.js, tableau.html, confidentialite.html, conditions.html, maj.html (lien de secours)
 """
 import base64
 import hashlib
@@ -239,4 +239,5 @@ police = "@font-face{font-family:'Plus Jakarta Sans';src:url(data:font/woff2;bas
 (ROOT / 'tableau.html').write_text(lire('tableau.html').replace('__GID__', GID).replace('/*FONTS*/', police))
 for nom, titre in (('confidentialite', 'Confidentialité'), ('conditions', 'Conditions')):
     (ROOT / f'{nom}.html').write_text(lire('legal.html').replace('/*TITRE*/', titre).replace('/*FONTS*/', police).replace('/*CORPS*/', lire(f'{nom}.html')))
+(ROOT / 'maj.html').write_text(lire('maj.html'))  # lien de secours : repart de la version en ligne
 print('OK :', CSS, JS)

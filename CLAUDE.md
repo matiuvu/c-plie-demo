@@ -44,7 +44,7 @@ Lis ce fichier en entier avant de toucher au code. Ensuite lis `notes/HISTORIQUE
 
 ## Ce qui existe
 
-- **Fichiers générés, à ne jamais éditer à la main** : `index.html`, `sw.js`, `assets/app.<empreinte>.css|js`, `assets/langues.<empreinte>.js`, `moteur/worker.js`, `tableau.html`, `confidentialite.html`, `conditions.html`. Ils sortent de `python3 prototype/build.py` (à lancer après chaque modification).
+- **Fichiers générés, à ne jamais éditer à la main** : `index.html`, `sw.js`, `assets/app.<empreinte>.css|js`, `assets/langues.<empreinte>.js`, `moteur/worker.js`, `tableau.html`, `confidentialite.html`, `conditions.html`, `maj.html`. Ils sortent de `python3 prototype/build.py` (à lancer après chaque modification).
 - `prototype/src/` : les sources.
   - `js/*.js` : l'appli, un fichier par sujet, assemblés dans l'ordre des noms en **un seul script** (vanilla JS, sans framework). Repères : `05-gestes`, `06-effets` (reflets, inclinaison, lettre qui se lit, jauge), `10-bienvenue`, `11-mode` (le mode d'emploi, en bas de la bienvenue), `12-camera`, `20-offre` (offre, paiement, « C'est plié »), `30-memoire` (courriers gardés, relances), `32-fiche`, `34-accueil`, `36-onglets` (À faire, Mes papiers), `38-profil`, `50-moteur` (appel de l'IA), `52-forme` (courrier, e-mail, SMS ou arnaque), `55-exemples`, `60-resultat`, `62-scanner`, `70-dossier` (questions, solution, lettre), `80-noyau` (écrans, fenêtres, gestes), `90-compte`, `95-depart`.
   - `css/*.css` : les styles, un fichier par écran. `00-base.css` = couleurs, tailles, espaces ; `10-elements.css` = éléments communs ; `12-effets.css` = les mouvements.
@@ -100,7 +100,9 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
 ### Vitesse (à garder)
 
 - Mesuré sur un téléphone 6 fois plus lent que ce serveur : ouverture 1 s (contre 2 s avant), téléphone bloqué 0,5 s à l'ouverture (contre 2,5 s), 60 images par seconde en faisant défiler (contre 18 à 30), aucune animation qui tourne au repos.
-- L'appli s'ouvre depuis le téléphone (`sw.js`) puis se met à jour seule en arrière-plan (`js/95-depart.js`). Le nom des fichiers change avec leur contenu. Une nouvelle version s'applique au calme sur l'accueil (2,5 s sans geste) ou quand on quitte l'appli ; jamais pendant un scan ou un résultat (`node tests/maj.js`).
+- L'appli s'ouvre depuis le téléphone (`sw.js`), et la page demande tout de suite s'il y a une version plus récente (`NEUF` dans `shell.html`, la suite dans `js/95-depart.js`). Le nom des fichiers change avec leur contenu.
+  - **Le fondateur a vu deux fois une ancienne version** (25 et 26 déc. 2026) : il touchait un exemple avant l'arrivée de la nouvelle. Depuis, à l'ouverture et au retour dans l'appli, « Je me mets à jour » (2 à 3 s, 7 s au plus) puis la nouvelle s'ouvre au même endroit. Si le réseau est trop lent, elle se pose plus tard (changement d'onglet, appli quittée des yeux, accueil au repos). Jamais pendant un scan, un vrai résultat ou une lettre (`rienAPerdre`). Essai : `node tests/maj.js`.
+  - **Lien de secours : `https://app.c-plie.workers.dev/maj`** (`src/maj.html`) : oublie l'ancienne version, garde les courriers. Profil montre la date de la version, avec « Vérifier ».
 - Stripe pèse 4,5 Mo : il ne se charge **jamais** à l'ouverture, seulement au scan, sur un courrier à traiter ou à l'offre (`walSoon`, `payWarm`).
 - Animer seulement `transform` et `opacity` (exceptions courtes : l'ouverture de l'appareil photo en `clip-path`, la jauge). Pas de `filter: blur`, pas d'animation infinie : tout s'arrête quand plus rien ne bouge.
 - Après avoir ajouté des effets, remesurer : ils ne doivent rien coûter au défilement (60 images par seconde) ni à l'ouverture.

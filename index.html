@@ -8,20 +8,22 @@
 <meta name="theme-color" content="#E4DEFB">
 <script>/* thème choisi avant le premier affichage ; et si un fichier manque (vieille copie), on repart propre une seule fois */
 (function(d,t){try{t=localStorage.getItem('cplie-theme')}catch(e){}if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)){d.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#231153'}})(document.documentElement);
-function repart(){try{if(sessionStorage.getItem('cplie-repart'))return;sessionStorage.setItem('cplie-repart','1')}catch(e){return}Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='cplie-share'}).map(function(n){return caches.delete(n)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).catch(function(){}).then(function(){location.reload()})}</script>
+function repart(){try{if(sessionStorage.getItem('cplie-repart'))return;sessionStorage.setItem('cplie-repart','1')}catch(e){return}Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!=='cplie-share'}).map(function(n){return caches.delete(n)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).catch(function(){}).then(function(){location.reload()})}
+/* une version plus récente ? On le demande tout de suite, pendant que l'appli se prépare (la suite dans js/95-depart.js) */
+var NEUF=function(w){if(!w||!w.controller)return null;var n={};w.addEventListener('controllerchange',function(){n.pret=1;n.f&&n.f()});n.r=w.getRegistration().then(function(r){return r?r.update().then(function(){return r}):null}).catch(function(){return null});return n}(navigator.serviceWorker)</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/titre.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/app.a3736efa.css" as="style">
-<script defer src="assets/app.982239f4.js" onerror="repart()"></script>
+<link rel="preload" href="assets/app.ce4fbe0c.css" as="style">
+<script defer src="assets/app.6ff091ac.js" onerror="repart()"></script>
 <style>html{background:#F3F2F6}html.dark{background:#0B0918}body{margin:0}#ouverture{position:fixed;inset:0;display:grid;place-items:center;background:inherit;z-index:1}#ouverture img{width:76px;height:76px}</style>
 </head>
 <body>
 <div id="ouverture"><img src="assets/favicon.svg" alt="C-Plié" width="76" height="76"></div>
-<link rel="stylesheet" href="assets/app.a3736efa.css" onerror="repart()">
+<link rel="stylesheet" href="assets/app.ce4fbe0c.css" onerror="repart()">
 <aside class="side">
   <h1>Tes courriers administratifs, enfin compris.</h1>
   <p>C-Plié est fait pour le téléphone. Tu peux l'essayer ici, comme en vrai.</p>

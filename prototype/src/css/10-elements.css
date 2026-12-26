@@ -170,6 +170,8 @@ textarea.ch{height:auto;min-height:120px;padding:14px 16px;resize:none;line-heig
 /* texte d'information en bas */
 .leg{margin:26px 4px 0;font-size:13px;line-height:19px;color:var(--ink3)}
 .leg a{color:var(--ink2);font-weight:500}
+.leg.ver{display:block;margin-top:6px;padding:8px 0;font-variant-numeric:tabular-nums}
+.leg.ver u{color:var(--ink2);font-weight:500;text-underline-offset:3px}
 
 /* bouton métallisé : l'offre, le paiement, l'arrivée */
 .btn.mt{min-height:58px;border-radius:18px;font-weight:700;text-shadow:0 1px 0 rgba(30,0,110,.25);
