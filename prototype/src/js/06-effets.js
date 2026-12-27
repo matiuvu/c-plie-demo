@@ -61,5 +61,5 @@ function jauge() {
   const P = L.slice(0, 3); if (L.length > 3) P.push(L.slice(3).reduce((s, g) => s + g, 0));
   const W = P.map(g => Math.max(.09, g / T)), som = W.reduce((s, w) => s + w, 0), n = P.length, esp = n > 1 ? .052 : 0; let at = 0;
   const S0 = W.map((w, k) => { const l = w / som * (1 - esp * (n - 1)), s = arc(at, at + l); at += l + esp; return `<path class="${['ja', 'jb', 'jc', 'jd'][k]}" pathLength="1" style="--k:${k}" d="${s}"/>`; }).join('');
-  return `<div class="jg metal nuit">${reflet}<svg viewBox="0 0 260 146" width="260" height="146" aria-hidden="true"><path class="jf" d="${arc(0, 1)}"/>${S0}</svg><p><small>À gagner</small><b dir="ltr" data-monte="${Math.round(T)}">${fmtE(Math.round(T))}</b><span>avec ${L.length > 1 ? `${L.length} courriers` : 'un courrier'}</span></p></div>`;
+  return `<div class="jg metal">${reflet}<svg viewBox="0 0 260 146" width="260" height="146" aria-hidden="true"><path class="jf" d="${arc(0, 1)}"/>${S0}</svg><p><small>À gagner</small><b dir="ltr" data-monte="${Math.round(T)}">${fmtE(Math.round(T))}</b><span>avec ${L.length > 1 ? `${L.length} courriers` : 'un courrier'}</span></p></div>`;
 }
