@@ -10,12 +10,12 @@ let bouge = 0, vuA = performance.now(); // dernier geste ; dernière arrivée (o
 const frais = () => performance.now() - vuA < 6000, deRepos = () => S.screen === 'accueil' && performance.now() - bouge > 2500 && (scr().querySelector('.scroll') || {}).scrollTop < 40;
 function rienAPerdre() { // les écrans qui se rouvrent tels quels ; un exemple se rejoue gratuitement
   if (SH.classList.contains('open') || document.querySelector('.cv-cel') || S.lotOn || PUB || (S.real && S.real.dossier && S.real.dossier.busy) || (S.pages.length && S.stack.includes('scan'))) return false;
-  return isTab(S.screen) || S.screen === 'fiche' || S.screen === 'bienvenue' || !!(S.real && S.real.demo && /^(lecture|reel|dossier)$/.test(S.screen));
+  return calme(S.screen) || S.screen === 'fiche' || S.screen === 'bienvenue' || !!(S.real && S.real.demo && /^(lecture|reel|dossier)$/.test(S.screen));
 }
 /* S.maj : 1 = la nouvelle version se télécharge, 2 = elle est prête, 3 = elle s'ouvre */
 function majPose() { // aussi appelée par render() à chaque arrivée sur un onglet
   if (S.maj !== 2 || !rienAPerdre()) return S.maj === 3; S.maj = 3;
-  const ex = S.real && S.real.demo && !isTab(S.screen) && S.screen !== 'fiche' && S.screen !== 'bienvenue';
+  const ex = S.real && S.real.demo && !calme(S.screen) && S.screen !== 'fiche' && S.screen !== 'bienvenue';
   try { sessionStorage.setItem('cplie-ici', JSON.stringify([Date.now(), ex ? 'fiche' : S.screen, ex ? 'ex-' + S.real.demo : S.dosId])); } catch (e) {}
   location.reload(); return true;
 }

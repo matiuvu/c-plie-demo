@@ -1,0 +1,90 @@
+/* La page d'un courrier : sa vraie lettre en haut, surlignée, qui fond dans la page ; une grande phrase ; puis les réponses aux questions qu'on se pose */
+.let{--hh:clamp(196px,36vh,280px);--bg1:#EDE6FF}
+.dark .let{--bg1:#1B1553}
+/* la lumière de la lettre descend sous elle, et s'en va avec elle quand on défile */
+.hero+.pad{background:linear-gradient(180deg,var(--bg1),var(--bg)) 0 0/100% 300px no-repeat}
+.let:not(.nue){background:var(--bg)}
+.hero{position:relative;display:block;width:100%;height:var(--hh);overflow:hidden;perspective:900px;text-align:start;background:linear-gradient(200deg,#C6B2FF,#A98CFF)}
+.dark .hero{background:linear-gradient(200deg,#2B1A86,#1A1148)}
+.hero-p{position:absolute;display:block;border-radius:4px;background:#fff;box-shadow:0 24px 50px -14px rgba(16,4,70,.6);transform:rotateX(26deg) rotateZ(-4.4deg);opacity:0;transition:none;backface-visibility:hidden}
+.hero-c{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+.hero-s{position:absolute;clip-path:inset(0 100% 0 0)}
+.la .hero-p{opacity:1;animation:hePo .7s cubic-bezier(.2,.9,.25,1) both}
+@keyframes hePo{from{opacity:0;transform:translate3d(0,90px,0) rotateX(40deg) rotateZ(1deg)}}
+.la .hero-s{clip-path:none;animation:heTr .45s cubic-bezier(.3,.1,.2,1) calc(.55s + var(--d)*.22s) both}
+@keyframes heTr{from{clip-path:inset(0 100% 0 0)}}
+.calme .hero-p,.calme .hero-s{animation:none}
+/* elle fond dans la page */
+.hero::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(18,10,58,.42) 0,rgba(18,10,58,0) 24%,rgba(74,44,205,0) 66%,color-mix(in srgb,var(--bg1) 32%,transparent) 76%,color-mix(in srgb,var(--bg1) 78%,transparent) 87%,var(--bg1) 97%)}
+html:not(.dark) .hero::after{background:linear-gradient(180deg,rgba(60,30,150,.26) 0,rgba(60,30,150,0) 24%,rgba(237,230,255,0) 64%,rgba(237,230,255,.4) 76%,rgba(237,230,255,.86) 88%,var(--bg1) 97%)}
+/* sans photo : ses phrases, remises sur une feuille ou dans une bulle */
+.hero-m{left:-4px;width:112%;padding:26px 34px 40px 26px}
+.hero-m>b{display:block;margin-bottom:14px;font-size:14px;line-height:18px;font-weight:750}
+.hero-m>span,.ml-m>span{display:block;margin-bottom:7px;font-size:12px;line-height:17px;color:#443C62}
+.hero-m .fort,.ml-m .fort{font-weight:700;color:#150B3C}
+.hero-m .sur,.ml-m .sur{font-weight:700;white-space:normal}
+.bulle{--su-l:#CDBBFF;--su-r:#FFA9C4;--su-m:#5CF0B4;color:#150B3C;background:linear-gradient(180deg,#fff,#F0EDF8);border-radius:22px 22px 22px 6px}
+.bulle .sur{--k:var(--tr1)}
+.hero .bulle{left:20px;right:40px;width:auto;padding:17px 19px 11px}
+.hero .bulle>span{font-size:16px;line-height:22px}
+
+.ph{font-size:26px;line-height:33px;font-weight:800;letter-spacing:-.026em;text-wrap:pretty}
+[lang]:not(:lang(fr),:lang(en),:lang(es),:lang(pt),:lang(it)) .ph{font-size:24px;line-height:36px;letter-spacing:-.012em}
+.nue .ph{margin-top:8px}
+.tx.cl{margin-top:12px;font-size:16px;line-height:24px;color:var(--ink2);text-wrap:pretty}
+.tx.cl+.tx.cl{margin-top:8px}
+.tx.cl b{font-weight:650;color:var(--ink)}
+.let .se+.tx{color:var(--ink2);line-height:24px;text-wrap:pretty}.let .se+.tx b{font-weight:650;color:var(--ink)}
+.sup{display:none}.tout .sup{display:block;animation:efFo .3s ease-out}.tout .pls{display:none}
+.pls{white-space:nowrap}
+/* les quatre gestes */
+.gss{display:flex;margin:18px -8px 0}
+.gs{flex:0 0 25%;min-width:0;display:grid;justify-items:center;gap:7px;transition:transform .2s var(--eo)}
+.gs:active{transform:scale(.94)}
+.gs i{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--ink);font-style:normal;transition:background-color .2s}
+.gs>span{font-size:13px;line-height:17px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.gs .fl{font-size:22px;line-height:1}.gs .fl svg{width:26px;height:auto;border-radius:3px}
+.gs.on i{background:var(--v);color:#fff}.gs.on svg{display:none}.gs.on .say-eq{display:flex}
+
+/* avant quand : une feuille de calendrier par date */
+.qd{display:flex;flex-direction:column;margin-top:2px}
+.qd li{position:relative;display:grid;grid-template-columns:48px 1fr;align-items:center;gap:14px;padding:11px 0}
+.qd li+li::before{content:'';position:absolute;top:0;left:62px;right:0;height:1px;background:var(--line)}
+[dir=rtl] .qd li+li::before{left:0;right:62px}
+.qd b{display:block;font-size:16px;line-height:21px;font-weight:650}
+.qd small{display:block;margin-top:1px;font-size:14px;line-height:20px;color:var(--ink2);text-wrap:pretty}
+.qd small b{display:inline;font-size:inherit;line-height:inherit;color:var(--ink)}
+.fc{display:grid;grid-template-rows:17px 1fr;width:46px;height:50px;margin-left:1px;border-radius:9px;overflow:hidden;text-align:center;background:linear-gradient(180deg,#fff,#F1EEF8);box-shadow:0 1px 1px rgba(20,8,60,.2),0 6px 12px -6px rgba(20,8,60,.5)}
+.fc i{font-size:12px;line-height:17px;font-weight:650;color:#fff;background:#6B3DF7}
+.fc b{font-size:22px;line-height:32px;font-weight:800;letter-spacing:-.03em;color:#150B3C}
+.fc.r i{background:#D92B58}
+.fc.pa{opacity:.5}.fc.pa i{background:#6F6989}
+.fc-o{width:48px;height:48px;display:grid;place-items:center}
+.pa>div>b{color:var(--ink2)}
+.mch{display:flex;margin:0 0 5px}
+.mch .sur{flex:none;box-sizing:border-box;width:max(var(--w),86px);padding:3px 10px;margin:0;font-size:19px;line-height:26px;font-weight:800;letter-spacing:-.02em}
+.qd-n{margin-top:6px;font-size:14px;line-height:20px;color:var(--ink2);text-wrap:pretty}
+
+/* ce que tu peux faire : les titres d'abord, le détail en touchant */
+.nu-o{counter-reset:n}
+.nu-o li{counter-increment:n;position:relative}
+.nu-o li+li::after{content:'';position:absolute;top:0;inset-inline:62px 0;height:1px;background:var(--line)}
+.nu-o summary,.nu-o li>div{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 0;list-style:none}
+.nu-o summary{cursor:pointer}
+.nu-o summary::-webkit-details-marker{display:none}
+.nu-o b{flex:1;min-width:0;font-size:16px;line-height:21px;font-weight:650;letter-spacing:-.006em;text-wrap:balance}
+.nu-o summary svg{flex:none;color:var(--ink3);transition:transform .25s var(--eo)}
+.nu-o details[open] summary svg{transform:rotate(180deg)}
+.nu-o small{display:block;margin:-6px 32px 14px 62px;font-size:14px;line-height:20px;color:var(--ink2);text-wrap:pretty}[dir=rtl] .nu-o small{margin:-6px 62px 14px 32px}
+.nu-o u{flex:none;width:32px;height:32px;margin:0 2px 0 14px;border-radius:50%;background:var(--fill);font-size:14px;line-height:32px;font-weight:650;text-align:center;text-decoration:none}[dir=rtl] .nu-o u{margin:0 14px 0 2px}
+.nu-o u::before{content:counter(n)}
+
+/* la lettre en entier, dans une fenêtre */
+.ml{position:relative;margin:16px 0 4px;border-radius:5px;overflow:hidden;background:#fff;box-shadow:var(--shp)}
+.ml .hero-s{clip-path:none}
+.ml-m{padding:20px 20px 12px;aspect-ratio:auto}
+.ml-m>span{font-size:15px;line-height:22px}
+.ml-l{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;line-height:18px;color:var(--ink2)}
+.ml-l>span{display:flex;align-items:center;gap:7px}
+.ml-k{width:22px;height:13px;background:var(--c);-webkit-mask:var(--tp1) 0 0/100% 100%;mask:var(--tp1) 0 0/100% 100%}
+.ml-1{--c:var(--su-l)}.ml-2{--c:var(--su-r)}.ml-3{--c:var(--su-m)}

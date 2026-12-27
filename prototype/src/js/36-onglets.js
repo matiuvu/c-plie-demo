@@ -42,44 +42,43 @@ function calHTML() {
   const inM = all.filter(e => e.date.getFullYear() === y && e.date.getMonth() === m && (!S.selDay || e.date.getDate() === S.selDay)).sort((a, b) => a.date - b.date);
   return `<div class="cal"><div class="cal-h"><button class="ib" data-cal="-1" aria-label="Mois précédent">${I('chevron-left', 24, 'currentColor', 2)}</button><h3>${MOIS_L[m]} <span>${y}</span></h3><button class="ib" data-cal="1" aria-label="Mois suivant">${I('chevron-right', 24, 'currentColor', 2)}</button></div>
     <div class="cal-g">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<i>${x}</i>`).join('')}${'<span></span>'.repeat(start)}${Array.from({ length: nd }, (_, k) => cell(k + 1)).join('')}</div>
-    <div class="cal-l">${inM.length ? inM.map(e => ligne(e.x, { date: e.date })).join('') : `<p>${S.selDay ? `Rien le ${S.selDay} ${MOIS_L[m].toLowerCase()}.` : `Aucune date en ${MOIS_L[m].toLowerCase()}.`}</p>`}</div>
+    <div class="cal-l">${inM.length ? inM.map(e => ligne(e.x)).join('') : `<p>${S.selDay ? `Rien le ${S.selDay} ${MOIS_L[m].toLowerCase()}.` : `Aucune date en ${MOIS_L[m].toLowerCase()}.`}</p>`}</div>
     <div class="rg cal-r">${I('bell', 24, 'currentColor', 1.8)}<span><b>Me prévenir</b><small>Dans l'appli, 7 jours avant</small></span>${sw(S.reminders, 'data-act="remind"', 'Me prévenir')}</div></div>`;
 }
 const calSheet = () => { const c = document.querySelector('#sheet.open .cal'); if (c) c.outerHTML = calHTML(); else sheet(calHTML()); };
 
+/* À faire : ce qui presse d'abord, une ligne par courrier. Ouvert par la cloche de l'accueil */
 V.calendrier = () => {
-  const un = premier(), due = relDue(), items = dosSort(dosOpen()).concat(due).filter(x => !un || x.id !== un.id), wait = dosHeads().filter(x => affWait(x) && !due.some(y => y.id === x.id)), done = dosHeads().filter(x => x.st === 'done' && !affWait(x)).sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 4);
-  const near = items.filter(x => !affWait(x) && dosLeft(x) != null && dosLeft(x) <= 31), rel = items.filter(affWait), later = items.filter(x => !near.includes(x) && !rel.includes(x));
-  const gr = (t, L, o) => L.length ? `<div class="se"><h2>${t}</h2></div>${lignes(L, o)}` : '';
+  const due = relDue(), L = dosSort(dosOpen()), wait = dosHeads().filter(x => affWait(x) && !due.some(y => y.id === x.id)), done = dosHeads().filter(x => x.st === 'done' && !affWait(x)).sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 4);
+  const j = x => dosLeft(x) ?? 999, sem = L.filter(x => j(x) <= 7), mois = L.filter(x => j(x) > 7 && j(x) <= 31), plus = L.filter(x => j(x) > 31), n = L.length + due.length;
+  const gr = (t, A, o) => A.length ? `<div class="se"><h2>${t}</h2></div>${lignes(A, o)}` : '', scan = btn('data-go="scan"', 'camera', 'Scanner un courrier');
   return `
 <section class="screen acc-cal">
-  <div class="scroll tabpad">
-    <header class="ho"><h1>À faire</h1><button class="ib" data-act="calopen" aria-label="Calendrier">${I('calendar-days', 25, 'currentColor', 1.8)}</button></header>
-    <div class="pad">
-      ${jauge()}${un ? poche(un) : dosAll().length ? vide('pile', wait.length ? 'Rien à faire' : 'Tout est plié', wait.length ? 'On attend leur réponse. Je te préviens si rien n\'arrive.' : 'Un nouveau courrier ? Prends-le en photo.', btn('data-go="scan"', 'camera', 'Scanner un courrier')) : vide('calendrier', 'Rien à faire pour l\'instant', 'Scanne un courrier : sa date limite et la prochaine étape viendront ici.', btn('data-go="scan"', 'camera', 'Scanner un courrier'))}
-      ${gr('À relancer', rel)}${gr('Bientôt', near, { date: 1, gli: 1 })}${gr(near.length || un ? 'Plus tard' : 'Sans urgence', later, { date: 1, gli: 1 })}
-      ${items.length ? `<p class="note">${I('hand', 20, 'currentColor', 1.8)}<span>Déjà réglé ? Glisse-le vers la droite.</span></p>` : ''}
+  ${hdr('À faire', `<button class="ib" data-act="calopen" aria-label="Calendrier">${I('calendar-days', 24, 'currentColor', 1.9)}</button>`)}
+  <div class="scroll pad">
+      ${n ? '' : !dosAll().length ? vide('calendrier', 'Rien à faire pour l\'instant', 'Scanne un courrier : sa date limite et la prochaine étape viendront ici.', scan) : wait.length ? vide('pile', 'Rien à faire', 'On attend leur réponse. Je te préviens si rien n\'arrive.', scan) : vide('pile', 'Tout est plié', 'Un nouveau courrier ? Prends-le en photo.', scan)}
+      ${gr('Cette semaine', sem, { gli: 1 })}${gr('Ce mois-ci', mois, { gli: 1 })}${gr('À relancer', due)}${gr(sem.length || mois.length ? 'Plus tard' : 'Sans urgence', plus, { gli: 1 })}
+      ${L.length ? `<p class="note">${I('hand', 20, 'currentColor', 1.8)}<span>Déjà réglé ? Glisse-le vers la droite.</span></p>` : ''}
       ${gr('On attend leur réponse', wait)}${gr('C\'est plié', done, { nu: 1 })}
       ${dosAll().length ? '' : `<div class="se"><h2>Essaie avec un exemple</h2></div>${exemples()}`}
-    </div>
   </div>
-  ${tabbar('calendrier')}
 </section>`;
 };
 V.historique = () => {
   const L = dosSort(dosHeads()), ex = exAll(), k = x => catX(x), cats = CATS.filter(c => L.some(x => k(x) === c[0])), f = cats.some(c => c[0] === S.cat) ? S.cat : null, M = f ? L.filter(x => k(x) === f) : L;
-  const todo = M.filter(x => x.st !== 'done'), wait = M.filter(affWait), ok = M.filter(x => x.st === 'done' && !affWait(x)), gr = (t, A, nu) => A.length ? `<div class="pg-g"><div class="se"><h2>${t}</h2><small>${A.length}</small></div>${lignes(A, { q: 1, nu })}</div>` : '';
-  const cat = (c, t, o, n) => `<button class="pc ${f === c ? 'on' : ''}" data-cat="${c || ''}" aria-pressed="${f === c}"><i class="pc-b"></i><i class="pc-p"></i><i class="pc-o">${ob(o, 68)}</i><span class="pc-f metal ${f === c ? '' : 'nuit'}">${reflet}<b>${t}</b><small>${n} courrier${n > 1 ? 's' : ''}</small></span></button>`; // une pochette par thème : elle s'ouvre et trie la liste
+  const todo = M.filter(x => x.st !== 'done'), wait = M.filter(affWait), ok = M.filter(x => x.st === 'done' && !affWait(x)), sauve = Math.round(ok.reduce((a, x) => a + (+x.gain > 0 ? +x.gain : 0), 0));
+  const gr = (t, A, o = {}, r = '') => A.length ? `<div class="pg-g"><div class="se"><h2>${t}</h2>${r}</div>${lignes(A, { q: 1, ...o })}</div>` : '';
+  const cat = (c, t, o) => `<button class="thb ${f === c ? 'on' : ''}" data-cat="${c || ''}" aria-pressed="${f === c}">${o ? ob(o, 28) : ''}${t}</button>`; // un thème : il trie la liste
   return `
 <section class="screen acc-hist">
   <div class="scroll tabpad">
-    <header class="ho"><h1>Mes papiers</h1><button class="ib" data-go="scan" aria-label="Ajouter un papier">${I('plus', 26, 'currentColor', 1.8)}</button></header>
-    ${L.length ? `<div class="pad"><label class="srch">${I('search', 21, 'currentColor', 2.2)}<input type="search" data-q0 placeholder="Chercher un courrier" aria-label="Chercher un courrier" autocomplete="off" enterkeyhint="search"></label></div>
-    ${cats.length > 1 ? `<div class="pcs">${cat(null, 'Tout', 'pile', L.length)}${cats.map(c => cat(c[0], c[1], c[0], L.filter(x => k(x) === c[0]).length)).join('')}</div>` : ''}` : ''}
+    <header class="ho"><h1>Mes papiers</h1><button class="ib" data-go="scan" aria-label="Ajouter un papier">${I('plus', 26, 'currentColor', 1.9)}</button></header>
+    ${L.length ? `<div class="pad"><label class="srch">${I('search', 20, 'currentColor', 2.2)}<input type="search" data-q0 placeholder="Chercher un courrier" aria-label="Chercher un courrier" autocomplete="off" enterkeyhint="search"></label></div>
+    ${cats.length > 1 ? `<div class="pcs">${cat(null, 'Tout')}${cats.map(c => cat(c[0], c[1], c[0])).join('')}</div>` : ''}` : ''}
     <div class="pad">
-      ${L.length ? `${gr('À traiter', todo)}${gr('On attend leur réponse', wait)}${gr('C\'est plié', ok, 1)}<p class="none" hidden>Aucun courrier ne correspond.</p>`
+      ${L.length ? `${gr('À régler', todo)}${gr('On attend leur réponse', wait)}${gr('Réglés', ok, { nu: 1 }, sauve > 0 ? `<small class="e-m">${fmtE(sauve)} trouvés</small>` : '')}<p class="none" hidden>Aucun courrier ne correspond.</p>`
       : vide('dossier', 'Tous tes papiers, rangés', 'Chaque courrier scanné se range ici tout seul : impôts, loyer, banque, santé…', btn('data-go="scan"', 'camera', 'Scanner un courrier'))}
-      ${ex.length && !f ? `<div class="pg-g"><div class="se"><h2>Exemples essayés</h2></div>${lignes(ex, { q: 1 })}</div>` : ''}
+      ${ex.length && !f ? gr('Exemples essayés', ex) : ''}
       ${vfPorte('garder', 'corbeille', 'Garder ou jeter ?', 'Je te dis combien de temps.')}
       ${L.length ? `<p class="leg">Gardés sur ton téléphone seulement. <button class="lk pt0" data-dosact="clearask">Tout effacer</button></p>` : ex.length ? '' : `<div class="se"><h2>Essaie avec un exemple</h2></div>${exemples()}`}
     </div>
@@ -89,7 +88,7 @@ V.historique = () => {
 };
 /* Gestes des onglets (appelé par after) */
 function tabAfter(sc, quiet) {
-  dosRoll(sc); if (!quiet) monte(sc);
+  dosRoll(sc); pilePose(sc);
   sc.querySelectorAll('.fr.gli').forEach(r => { const fg = r.querySelector('.fg'); let x0 = null, id, moved = 0; // glisser vers la droite = c'est plié
     fg.addEventListener('pointerdown', e => { x0 = e.clientX; id = e.pointerId; moved = 0; fg.style.transition = 'none'; });
     fg.addEventListener('pointermove', e => { if (x0 == null || e.pointerId !== id) return; const dx = Math.max(0, e.clientX - x0); if (dx > 8 && !moved) { moved = 1; r.classList.add('mv'); fg.setPointerCapture(id); } if (!moved) return; fg.style.transform = `translate3d(${dx}px,0,0)`; const arm = dx > r.offsetWidth * .33; if (arm !== r.classList.contains('arm')) { r.classList.toggle('arm', arm); if (arm) hap(10); } });

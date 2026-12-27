@@ -4,7 +4,7 @@ const scr = () => { const l = app.querySelectorAll(':scope > .screen'); return l
 /* Apparence : comme le téléphone, clair ou sombre ; le choix est gardé sur l'appareil */
 S.theme = ls.get('cplie-theme') || 'auto';
 const DARKQ = matchMedia('(prefers-color-scheme: dark)');
-function applyTheme() { const d = S.theme === 'dark' || (S.theme === 'auto' && DARKQ.matches); document.documentElement.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#231153' : '#E4DEFB'; }
+function applyTheme() { const d = S.theme === 'dark' || (S.theme === 'auto' && DARKQ.matches); document.documentElement.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#2D1D86' : '#DFD5FF'; }
 applyTheme(); DARKQ.addEventListener && DARKQ.addEventListener('change', applyTheme);
 /* Finition du texte : un montant, une référence, « C-Plié », « e-mail », un guillemet ou un « ? » ne se retrouve jamais seul en bout de ligne */
 const FIN_T = /(\d)\s(?=[€%])|([A-Z]{2,}|\bC|\b[eE])-(?=\d|Pli|mail)|(«)\s|\s(?=[?!:;»])/g;
@@ -20,7 +20,7 @@ function finTxt(root) {
    dir : 1 ouvre (glisse de la droite), -1 revient, 0 onglet (ses blocs montent, css/12-effets.css), null sans mouvement, 'dessous' prépare l'écran sous l'ancien (ouverture de l'appareil photo) ; from : l'image touchée, qui grandit jusqu'à sa place. */
 const EZ = 'cubic-bezier(.32,.72,0,1)';
 function render(dir = 0, from) {
-  if (isTab(S.screen) && majPose()) return; // une nouvelle version attendait : elle s'ouvre directement sur cet onglet
+  if (calme(S.screen) && majPose()) return; // une nouvelle version attendait : elle s'ouvre directement sur cette page
   const L = [...app.querySelectorAll(':scope > .screen')], old = L.pop(); L.forEach(x => x.remove());
   const r0 = from && from.isConnected && from.getBoundingClientRect(), i0 = r0 && (from.tagName === 'IMG' ? from : from.querySelector('img'));
   app.insertAdjacentHTML('beforeend', V[S.screen]());
@@ -119,17 +119,18 @@ function after(quiet) {
   timers.forEach(clearTimeout); timers = [];
   sayStop(); if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
   const sc = scr(), s = S.screen, h = sc.querySelector('.scroll');
-  if (h) { const lim = s === 'fiche' ? 40 : s === 'bienvenue' ? h.clientHeight - 90 : 6; // la barre du haut se remplit ; sur la bienvenue : le mode d'emploi est ouvert
+  if (h) { const lim = sc.querySelector('.hero') ? sc.querySelector('.hero').offsetHeight - 66 : s === 'fiche' ? 40 : s === 'bienvenue' ? h.clientHeight - 90 : 6; // la barre du haut se remplit ; sur la bienvenue : le mode d'emploi est ouvert
     h.addEventListener('scroll', () => sc.classList.toggle('sc-d', h.scrollTop > lim), { passive: true }); }
   document.documentElement.classList.toggle('nl', !!S.real && /^(ar|fa|prs|ps|ur|hi|pa|bn|ta|si|am|ti|ka|hy|zh)$/.test(S.real.lang)); // une écriture sans lettres latines à l'écran : ses réglages (52-scanner.css)
   if (!quiet && !RM()) sc.classList.add('fx'); // les entrées animées : à l'arrivée sur l'écran, jamais quand il se redessine
-  if (isTab(s)) tabAfter(sc, quiet);
+  if (calme(s)) tabAfter(sc, quiet);
   if (s === 'accueil') { ls.set('cplie-entree', '1'); lettreLue(sc); ofTient(); }
   if (s === 'profil') vendFrais();
   if (s === 'bienvenue') { heroJoue(sc); modeOn(sc); } else { onglet('1'); mdStop(); }
   if (s === 'lecture') lectureAnim();
   if (s === 'dossier') dossierAnim();
   if (s === 'verif') vfSaisie(sc); if (s === 'verdict') vfJoue(sc, quiet); if (s === 'garder') gjCherche(sc); if (s === 'preuves') pvPhotos(sc);
+  if (s === 'reel' || s === 'fiche') heroPose(sc, quiet);
   if (s === 'reel') { winAnim(); setTimeout(payWarm, 800); if (sc.querySelector('.rv') && !RM()) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
   pencheOn(sc); quandVu(sc, quiet); photoIn(sc); instChip();
   if (s === 'scan') camStart(); else camStop();
@@ -259,6 +260,11 @@ app.addEventListener('click', e => {
     case 'forme': return formeSheet();
     case 'formeok': return formeOk(ds.v);
     case 'share-gain': return shareGain(ds.v);
+    case 'suite': return b.closest('.rl-body').classList.add('tout');
+    case 'malettre': return maLettre();
+    case 'rappel': { const x = S.real && dosGet(S.real.dosId); return x && relAgenda(x); }
+    case 'partage': return partage();
+    case 'partexte': return S.real && S.real.data && shareText(partTexte(S.real));
     case 'importdemo': closeSheet(); return startDemoReal();
     case 'paywall': S.after = 'stay'; return (sheet(paywall(), 'pw'), pwQuick());
     case 'plan': { const n = ofListe().indexOf(ds.p); return n === Math.round(OFX) && b.classList.contains('of-k') ? ofDosOn() : ofBouge(n, 1); } // la carte du milieu se retourne, les autres viennent

@@ -1,10 +1,9 @@
-/* « Mon dossier de preuves » (js/33-preuves.js) : la pochette de l'accueil, avec toutes les vraies pages en éventail.
+/* « Mon dossier de preuves » (js/33-preuves.js) : toutes les vraies pages, en éventail.
    Chaque feuille porte le même numéro que dans la liste et dans le PDF. Une feuille en pointillé = ce qui manque. */
-.pv-s{margin-top:20px}
-.pv-f{position:relative;height:152px}
-.pv-p{position:absolute;left:calc(50% + var(--k)*var(--e));top:50px;width:104px;height:147px;margin-left:-52px;border-radius:3px;color:#1B1530;background:#fff;box-shadow:0 0 0 .5px rgba(20,10,60,.25),0 8px 18px -8px rgba(4,0,30,.75);transform:translate3d(0,calc(var(--k)*var(--k)*3px),0) rotate(calc(var(--k)*var(--pr,4.5deg)));transform-origin:50% 100%}
+.pv-f{position:relative;height:206px;margin:2px 0 6px}
+.pv-p{position:absolute;left:calc(50% + var(--k)*var(--e));top:28px;width:104px;height:147px;margin-left:-52px;border-radius:3px;color:#1B1530;background:#fff;box-shadow:0 0 0 .5px rgba(20,10,60,.25),0 8px 18px -8px rgba(4,0,30,.75);transform:translate3d(0,calc(var(--k)*var(--k)*3px),0) rotate(calc(var(--k)*var(--pr,4.5deg)));transform-origin:50% 100%}
 .pv-p img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:inherit}
-.pv-p>i{position:absolute;left:9px;top:-15px;width:25px;height:16px;border-radius:5px 5px 0 0;background:#55EBB2;color:#0B2B20;font:700 13px/17px var(--fm);text-align:center}
+.pv-p>i{position:absolute;left:9px;top:-15px;width:25px;height:16px;border-radius:5px 5px 0 0;background:#55EBB2;color:#0B2B20;font-size:12px;line-height:17px;font-weight:750;font-style:normal;text-align:center}
 .pv-p.pv-v{display:grid;justify-items:center;padding-top:30px;color:#D8CEFF;background:rgba(214,205,255,.07);box-shadow:none;border:2px dashed rgba(214,205,255,.6)}
 .pv-v>i{left:7px;top:-17px;background:rgba(214,205,255,.6)}
 .pv-l{position:absolute;left:0;top:0;width:520px;height:735px;padding:52px 56px;overflow:hidden;border-radius:15px;font:15px/1.42 Helvetica,Arial,sans-serif;letter-spacing:0;color:#2A2438;transform:scale(.2);transform-origin:0 0}
@@ -12,11 +11,8 @@
 .pv-l .lp-r{margin-left:50%}
 .pv-l .lp-obj{font-weight:700}
 .pv-l.pv-m{padding-top:44px;font-size:19px}
-.pv-s .poc-f{padding:18px 18px 20px}
-.pv-s .poc-f>b{padding:0}
-.pv-s .poc-g{margin-top:5px;line-height:21px;color:#D6CFF2}
 .pvs .rgs{margin-top:14px}
-.pv-n{width:26px;height:24px;border-radius:6px;background:var(--fill2);color:var(--ink);font:700 15px/25px var(--fm);text-align:center}
+.pv-n{width:26px;height:24px;border-radius:6px;background:var(--fill2);color:var(--ink);font-size:14px;line-height:24px;font-weight:700;text-align:center}
 .pvs label.btn{cursor:pointer}
 /* le PDF est prêt : sa vraie première page, en petit */
 .pv-c{position:relative;height:min(238px,31vh);aspect-ratio:12/17;margin:8px auto 22px}

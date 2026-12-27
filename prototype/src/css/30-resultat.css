@@ -1,18 +1,6 @@
 /* Le résultat de l'analyse */
-.re-h{display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:center;margin-top:2px;padding:0 4px}
-/* leurs mots, recopiés du courrier : la bande de papier, le surligneur de l'accueil */
-.cit{margin:4px 0 12px;padding:0 2px}
-.cit>span{display:inline-block;max-width:100%;padding:7px 13px 5px;border-radius:2px;color:#1B1530;background:linear-gradient(100deg,#fff,#F4F0FA 48%,#E6DFF0 50%,#F8F6FC 53%,#ECE7F5);box-shadow:0 1px 1px rgba(20,8,60,.28),0 8px 18px -8px rgba(8,0,44,.7);font:700 clamp(13.5px,calc((100vw - 60px)/(var(--n)*.572)),20px)/1.42 var(--fm);letter-spacing:-.035em;transform:rotate(-1.1deg)}
-.cit mark{padding:.16em .3em .06em;margin:0 -.3em;border-radius:3px;color:inherit;background:var(--sur);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.cit.r{--sur:rgba(255,92,128,.36)}.cit.m{--sur:rgba(43,227,162,.48)}.cit.j{--sur:rgba(255,205,60,.6)}
-.re-h .o3{margin-right:-8px}
-@media (max-width:339px){.big .re-h{grid-template-columns:minmax(0,1fr) 72px;gap:8px}.big .re-h .o3{width:72px;height:72px;margin-right:-4px}.big .re-h h1{font-size:24px;line-height:28px;overflow-wrap:break-word}}
-.re-s{position:relative;display:flex;align-items:center;gap:10px;margin:10px 0 16px;padding:0 4px;font-size:15px;line-height:20px;color:var(--ink2)}
+.re-s{position:relative;display:flex;align-items:center;gap:10px;margin:22px 0 0;font-size:15px;line-height:20px;color:var(--ink2)}
 .re-s>em,.re-s>span{white-space:nowrap}
-@media (max-width:374px){.re-s:has(.say){padding-inline-end:56px}.re-s .say{width:44px;height:44px;margin-top:-22px;padding:0;justify-content:center;border-radius:50%}.re-s .say>span{display:none}}
-.re-s:has(.say){flex-wrap:wrap;align-content:center;gap:3px 10px;min-height:44px;margin:4px 0 12px;clip-path:inset(-12px -12px -12px 0)}[dir=rtl] .re-s:has(.say){clip-path:inset(-12px 0 -12px -12px)}
-/* le point entre deux mots est posé dans le vide à gauche : si le deuxième mot passe à la ligne, il est coupé avec la marge */
-.re-s em:has(+span){margin-inline-end:10px}.re-s em+span{position:relative}.re-s em+span::before{content:'·';position:absolute;inset-inline-start:-13px}
 /* courrier, e-mail ou SMS : ce que l'appli a compris (52-forme.js). Un toucher pour corriger */
 .fo{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 11px;border-radius:16px;background:var(--card);color:var(--ink);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
 .fo svg{color:var(--vt)}.fo svg+svg{margin:1px -3px 0 -2px;color:var(--ink3)}
@@ -21,7 +9,6 @@ button.fo::before{content:'';position:absolute;inset:-7px 0}
 button.fo:active{background:var(--fill2);transform:scale(.96)}
 .say{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:19px;background:var(--card);font-size:15px;font-weight:600;transition:background-color .15s,transform .2s var(--eo)}
 .say:active{background:var(--fill2);transform:scale(.96)}
-.re-s .say{position:absolute;top:50%;inset-inline-end:4px;color:var(--ink)}@media (min-width:375px){.re-s:has(.say){padding-inline-end:122px}.re-s .say{margin-top:-19px}}
 .say.ib{display:grid;width:44px;height:44px;padding:0;background:none;border-radius:50%}
 .say-eq{display:none;align-items:center;gap:2.5px;height:18px}
 .say-eq u{width:3px;height:100%;border-radius:2px;background:currentColor;transform:scaleY(.35);text-decoration:none}
@@ -31,77 +18,8 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 .say.on .say-eq u:nth-child(2){animation-delay:-.35s}.say.on .say-eq u:nth-child(3){animation-delay:-.6s}
 @keyframes saEq{to{transform:scaleY(1)}}
 
-/* le gain */
-.gn{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:0 6px;margin-top:12px;padding:20px 14px 20px 20px}
-.gn-t small{font-size:15px;line-height:20px;font-weight:600}
-.gn-n{display:flex;align-items:baseline;gap:5px;margin:4px 0 2px;font-family:var(--fn);letter-spacing:-.015em;white-space:nowrap}
-.gn:not(.arn) .gn-t{container-type:inline-size}
-.gn-n b{font-size:72px;font-size:min(72px,40cqi);line-height:64px;font-weight:400}
-.gn-n span{font-size:44px;font-size:min(44px,25cqi)}
-.gn-n.lg b{font-size:54px;font-size:min(54px,30cqi);line-height:50px}.gn-n.lg span{font-size:36px;font-size:min(36px,20cqi)}
-.gn-w{font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.01em}
-.gn .o3{justify-self:end}
-.gn.gn-s{grid-template-columns:minmax(0,1fr) 92px;padding-block:18px 18px}
-.gn-s .gn-n{margin-top:0}
-.gn-p{grid-column:1/-1;margin-top:16px;padding:14px 6px 0 0;text-wrap:pretty;border-top:1px solid rgba(255,255,255,.2);font-size:16px;line-height:24px;color:rgba(255,255,255,.92)}
-
-/* ce qui est en jeu : la somme, la date, une graduation par jour qui reste, et la marche rouge si la somme grossit */
-.ej{container-type:inline-size;margin-top:12px;border-radius:var(--r);background:var(--card);box-shadow:var(--hl);overflow:hidden}
-.ej-m{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:end;padding:20px 20px 0}
-.ej-m small{display:block;font-size:15px;line-height:20px;color:var(--ink2)}
-.ej-m b{display:block;margin-top:3px;font-family:var(--fn);font-size:min(42px,12.4cqi);line-height:40px;font-weight:400;letter-spacing:-.012em;white-space:nowrap}
-[dir=rtl] .ej-m b{font-size:min(27px,8.2cqi)}[dir=rtl] :is(.ej-1,.ej-2) b,[dir=rtl] .re-h small{text-align:right}[dir=rtl] .gn-n{justify-content:flex-end}
-.ej.lg .ej-m b{font-size:28px;line-height:28px;white-space:normal;text-wrap:balance}
-.ej-1.ok b{color:var(--ok)}.ej-3.no b{color:var(--bad)}.ej-3.pa b{color:var(--warn)}
-.ej-3{text-align:end}.ej-m .ej-3 b{font-family:var(--fa)}
-.ej-j{grid-column:1/-1;display:flex;align-items:flex-end;gap:10px;margin-top:16px;font-size:15px;line-height:19px;color:var(--ink2)}
-.ej-j i{flex:0 1 auto;display:flex;align-items:flex-end;gap:min(3px,.72cqi);min-width:0;height:22px}
-.ej-j u{flex:0 1 6px;width:6px;min-width:1.5px;height:14px;border-radius:3px;transform-origin:50% 100%}
-.ej-j u:last-child{height:22px}
-.ej-j .m{background:#2BC98F}.ej-j .a{background:#F5A53B}.ej-j u.r{background:#EE4B6E}
-.ej-j span{flex:none;white-space:nowrap}.ej-j span.r{color:var(--bad);font-weight:600}
-.ej-c{margin:12px 20px 0;font-size:14px;line-height:20px;color:var(--ink2);text-wrap:pretty}
-.ej-k{display:flex;flex-direction:column;gap:12px;margin:18px 20px 0;padding-top:16px;border-top:1px solid var(--line)}
-.ej-k li{position:relative;display:grid;grid-template-columns:68px 1fr;gap:10px;font-size:15px;line-height:21px;color:var(--ink2)}
-.ej-k b{font-weight:650;color:var(--ink);white-space:nowrap}.ej-k span b{color:inherit;font-weight:600}
-.ej-k .r>b{color:var(--bad)}.ej-k .a>b{color:var(--warn)}
-.ej-k .pa>b{font-weight:550;color:var(--ink2);text-decoration:line-through}.ej-k em{font-weight:600;color:var(--warn);white-space:nowrap}
-.ej::after{content:'';display:block;height:20px}.ej:has(.ej-r)::after{display:none}
-/* la somme grossit : une marche rouge, plus haute que la réglette */
-.ej.x .ej-2{grid-area:1/2/3/3;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;width:min(124px,39cqi);min-height:128px;padding:13px 14px;border-radius:18px;--co:18px}
-.ej.x .ej-2 small{font-size:14px;line-height:18px;font-weight:550;color:#fff;text-wrap:balance}
-.ej.x .ej-2 b{font-size:min(40px,12cqi);line-height:38px}.ej.x.lg .ej-2 b{font-size:28px;line-height:28px}
-.ej.x .ej-j{grid-column:1;flex-direction:column;align-items:flex-start;gap:7px}.ej.x .ej-j i{width:100%}.ej.x .ej-j span{white-space:normal}.ej.x .ej-j u{flex-grow:1;max-width:8px}
-.ej.x .ej-2 em{align-self:flex-start;margin:-1px 0 auto -3px;padding:0 9px;border-radius:12px;background:rgba(62,0,20,.42);font-size:14px;line-height:24px;font-weight:650;white-space:nowrap}
-.ej-r{margin:18px 20px 0;padding:18px 0 20px;border-top:1px solid var(--line);font-size:16px;line-height:24px}
-.ej-r p{text-wrap:pretty}.ej-r p b{font-weight:650}
-.ej-r.q{display:grid;grid-template-columns:20px 1fr;gap:12px}
-.ej-r.q i{color:var(--bad);padding-top:2px}
-.ej-m[data-vu]:not(.vu) .ej-j u,.ej-m[data-vu]:not(.vu) .ej-2{opacity:0}
-.ej-m.vu:not(.calme) .ej-j u{animation:ejU .32s cubic-bezier(.3,1.5,.5,1) calc(.1s + var(--i)*.024s) both}
-.ej-m.vu:not(.calme) .ej-2{animation:ejM .6s cubic-bezier(.25,1.35,.45,1) .62s both}
-.ej-m.vu:not(.calme) .ej-2 em{animation:gnO .5s cubic-bezier(.3,1.6,.5,1) 1.05s both}
-@keyframes ejU{from{opacity:0;transform:scaleY(.1)}}
-@keyframes ejM{from{opacity:0;transform:translate3d(0,46px,0) scale(.94)}}
-.tx.cl{color:color-mix(in srgb,var(--ink) 80%,var(--card))}
-.tx.cl b{font-weight:650;color:var(--ink)}
-.tx.cl{line-height:25px;text-wrap:pretty}.tx.cl:first-of-type{color:var(--ink)}.tx.cl+.tx.cl{margin-top:10px}
-/* ce que tu peux faire : les titres d'abord, le détail en touchant */
-.nu-o{counter-reset:n;margin:-6px 0 -12px -6px}
-.nu-o li{counter-increment:n;position:relative}
-.nu-o li+li::after{content:'';position:absolute;top:0;inset-inline:62px 0;height:1px;background:var(--line)}
-.nu-o summary,.nu-o li>div{display:flex;align-items:center;gap:14px;min-height:68px;padding:9px 0;list-style:none}
-.nu-o summary{cursor:pointer}
-.nu-o summary::-webkit-details-marker{display:none}
-.nu-o b{flex:1;min-width:0;font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
-.nu-o summary svg{flex:none;color:var(--ink3);transition:transform .25s var(--eo)}
-.nu-o details[open] summary svg{transform:rotate(180deg)}
-.nu-o small{display:block;margin:-4px 32px 16px 62px;font-size:15px;line-height:21px;color:var(--ink2);text-wrap:pretty}[dir=rtl] .nu-o small{margin:-4px 62px 16px 32px}
-.nu-o u{flex:none;width:32px;height:32px;margin:0 2px 0 14px;border-radius:50%;background:var(--fill);font-size:14px;line-height:32px;font-weight:650;text-align:center;text-decoration:none}[dir=rtl] .nu-o u{margin:0 14px 0 2px}
-.nu-o u::before{content:counter(n)}
-
 /* la réponse, encore fermée */
-.vr{position:relative;width:100%;display:grid;grid-template-columns:118px 1fr;gap:18px;align-items:center;margin-top:12px;padding:20px;border-radius:var(--r);background:var(--card);transition:transform .2s var(--eo)}
+.vr{position:relative;width:100%;display:grid;grid-template-columns:118px 1fr;gap:18px;align-items:center;margin-top:28px;padding:18px;border-radius:var(--r);background:var(--card);box-shadow:var(--hl);text-align:start;transition:transform .2s var(--eo)}
 .vr:active{transform:scale(.985)}
 .vr-l{position:relative;height:158px;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(23,21,31,.08),0 6px 18px -6px rgba(23,21,31,.3);transform:rotate(-2deg)}
 .vr-p{position:absolute;inset:12px 11px 0;display:block;color:#1d1d1f;font:5.6px/1.5 Helvetica,Arial,sans-serif;text-align:left}
@@ -114,13 +32,13 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 .vr-l::after{content:'';position:absolute;inset:34% 0 0;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 62%)}
 .vr-c{position:absolute;left:50%;bottom:16px;z-index:2;width:46px;height:46px;margin-left:-23px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#7C55FF,#5125DD);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px -2px rgba(81,37,221,.5)}
 .vr-t{min-width:0;display:flex;flex-direction:column;gap:9px}
-.vr-t b{font-family:var(--fa);font-size:30px;line-height:29px;font-weight:400;letter-spacing:-.012em;margin-bottom:3px;text-wrap:balance}
+.vr-t b{font-size:19px;line-height:24px;font-weight:750;letter-spacing:-.014em;margin-bottom:2px;text-wrap:balance}
 .vr-t span{display:flex;gap:9px;font-size:14px;line-height:19px;color:var(--ink2)}
 .vr-t svg{color:var(--ok);margin-top:1px}
 @media (max-width:374px){.vr{grid-template-columns:104px 1fr;gap:14px;padding:16px}.vr-l{height:142px}}
 
 /* détails repliés */
-.bl.dts{margin:20px 4px 0;padding:0;border-block:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+.bl.dts{margin:24px 0 0;padding:0;border-block:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
 .dt{border-bottom:1px solid var(--line)}
 .dt:last-child{border-bottom:0}
 .dt summary{display:flex;align-items:center;gap:10px;min-height:60px;list-style:none;cursor:pointer}
@@ -150,12 +68,12 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 .rv-o{animation:rvObj .95s cubic-bezier(.3,1.5,.5,1) .1s both}
 @keyframes rvObj{from{opacity:0;transform:translate3d(0,80px,0) scale(.4) rotate(-20deg)}}
 .rv-k{margin-top:8px;padding:6px 16px;border-radius:18px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font-size:16px;line-height:22px;font-weight:600;color:#D7FFEF;animation:efMo .5s var(--eo) .3s both}
-.rv-n{display:flex;align-items:baseline;gap:8px;margin-top:10px;font-family:var(--fn);letter-spacing:-.015em;animation:rvPop .6s cubic-bezier(.3,1.6,.5,1) 1.85s}
+.rv-n{display:flex;align-items:baseline;gap:6px;margin-top:8px;font-weight:800;letter-spacing:-.045em;animation:rvPop .6s cubic-bezier(.3,1.6,.5,1) 1.85s}
 .rv-n b,.rv-n span{background:linear-gradient(180deg,#fff 18%,#A6FFDD 58%,#3EF0B0 96%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline:.04em}
-.rv-n b{font-size:150px;line-height:132px;font-weight:400}
-.rv-n span{font-size:84px;font-weight:400}
-.rv-n.lg b{font-size:116px;line-height:104px}.rv-n.lg b+b{margin-left:-7px;font-size:62px}.rv-n.lg span{font-size:62px}
-.rv-n .rv-t{font-size:88px;line-height:84px}
+.rv-n b{font-size:104px;line-height:112px;font-weight:800}
+.rv-n span{font-size:60px}
+.rv-n.lg b{font-size:80px;line-height:88px}.rv-n.lg b+b{margin-left:-7px;font-size:46px}.rv-n.lg span{font-size:46px}
+.rv-n .rv-t{font-size:60px;line-height:64px}
 .rv-c{--rvn:0;counter-reset:rvn var(--rvn);animation:rvCount 1.5s cubic-bezier(.16,1,.3,1) .35s forwards}
 .rv-c::before{content:counter(rvn)}
 @keyframes rvCount{to{--rvn:var(--to)}}
@@ -172,14 +90,12 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 .rv-burst i:nth-of-type(3n){width:7px;height:7px;margin:-3.5px;background:#fff}.rv-burst i:nth-of-type(4n){width:9px;height:9px;margin:-4.5px;background:#5BFFC2}
 @keyframes rvBurst{0%{opacity:0;transform:rotate(var(--a)) translate3d(0,0,0) scale(.4)}2%{opacity:1}62%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translate3d(0,calc(-1*var(--d) - 90px),0) scale(.8) rotateY(540deg)}}
 /* arnaque probable : le même moment fort, en rouge. Les ondes, sans les pièces */
-.gn.arn .gn-t{container-type:inline-size}.gn.arn .gn-n{white-space:normal}.gn.arn .gn-n b{font-size:36px;font-size:min(46px,23cqi);line-height:.98}
-.gn.arn .gn-w{font-size:16px;color:rgba(255,255,255,.92)}
 .pu.pg{padding-bottom:0}.pu.pg li{padding-left:26px;color:var(--ink)}.pu.pg li::before{left:2px;top:7px;width:10px;height:10px;border-radius:3px;background:var(--bad);transform:rotate(45deg) scale(.8)}
 [dir=rtl] .pu.pg li{padding:0 24px 0 0}
 .rv.arn{background:radial-gradient(120% 52% at 50% 112%,#C2264F 0%,rgba(140,24,60,.55) 42%,rgba(70,12,40,0) 100%),radial-gradient(80% 40% at 50% -6%,rgba(180,36,80,.45),rgba(180,36,80,0)),#0D0612}
 .rv.arn::before{background:radial-gradient(closest-side,rgba(255,92,128,.42),rgba(255,92,128,.13) 46%,rgba(255,92,128,0))}
-.rv.arn .rv-k{color:#FFE1E8}.rv.arn{container-type:inline-size}.rv.arn .rv-n .rv-t{font-size:68px;font-size:min(80px,calc((100cqi - 48px)/4.2));line-height:1;text-wrap:balance}.rv.arn .rv-n b{background-image:linear-gradient(180deg,#fff 22%,#FFD0DA 62%,#FF8FA8 98%)}.rv.arn .rv-burst u{border-color:#FF9DB3}
-@media (max-height:600px){.rv-n b{font-size:96px;line-height:102px}}
+.rv.arn .rv-k{color:#FFE1E8}.rv.arn{container-type:inline-size}.rv.arn .rv-n .rv-t{font-size:48px;font-size:min(54px,calc((100cqi - 48px)/6));line-height:1.06;text-wrap:balance}.rv.arn .rv-n b{background-image:linear-gradient(180deg,#fff 22%,#FFD0DA 62%,#FF8FA8 98%)}.rv.arn .rv-burst u{border-color:#FF9DB3}
+@media (max-height:600px){.rv-n b{font-size:84px;line-height:92px}}
 @media (prefers-reduced-motion:reduce){.rv{display:none}}
 
 /* la glissière : une rainure de métal anodisé, un médaillon d'émail nuit cerclé d'aluminium avec le logo (40-marque.js), un logement gravé au bout. Une seule lumière, elle vient d'en haut : bord haut clair, creux sombre dessous, rebond en bas.

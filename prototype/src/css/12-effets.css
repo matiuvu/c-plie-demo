@@ -26,9 +26,6 @@
 .btn.mt>span{position:relative}
 @keyframes rfB{26%,to{transform:translate3d(420%,0,0) skewX(-18deg)}}
 
-/* l'arrivée sur un onglet : les blocs montent l'un après l'autre */
-.fx .pad>*{animation:efMo .46s var(--eo) both}
-.fx .pad>:nth-child(2){animation-delay:.04s}.fx .pad>:nth-child(3){animation-delay:.08s}.fx .pad>:nth-child(4){animation-delay:.12s}.fx .pad>:nth-child(5){animation-delay:.16s}.fx .pad>:nth-child(n+6){animation-delay:.2s}
 .tri .pg-g{animation:efMo .36s var(--eo) both}
 .mo{display:inline-block}
 .fx .mo,.ds:not(.still) .mo{animation:moIn .5s var(--eo) calc(.05s + var(--i)*.045s) both}

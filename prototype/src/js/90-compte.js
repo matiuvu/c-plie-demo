@@ -119,7 +119,7 @@ if (S.screen === 'bienvenue' && DIRECTE) S.screen = 'accueil'; // DIRECTE : où 
   if (l) { S.stack = [ls.get('cplie-entree') === '1' ? 'accueil' : 'bienvenue']; S.screen = l; try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
 try { // juste après une mise à jour (95-depart.js) : le même écran qu'avant
   const [t, s, d] = JSON.parse(sessionStorage.getItem('cplie-ici') || '[0]'); sessionStorage.removeItem('cplie-ici');
-  if (Date.now() - t < 60e3) { if (isTab(s) || s === 'bienvenue') S.screen = s; else { S.screen = 'accueil'; if (s === 'fiche' && dosGet(d)) { S.stack = ['accueil']; S.screen = 'fiche'; S.dosId = d; } } }
+  if (Date.now() - t < 60e3) { if (isTab(s) || s === 'bienvenue') S.screen = s; else if (calme(s)) { S.stack = ['accueil']; S.screen = s; } else { S.screen = 'accueil'; if (s === 'fiche' && dosGet(d)) { S.stack = ['accueil']; S.screen = 'fiche'; S.dosId = d; } } }
 } catch (e) {}
 if (S.screen === 'bienvenue' && scr()) reprend(scr()); else render(null);
 shareIn();

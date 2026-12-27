@@ -39,14 +39,13 @@ V.preuves = () => {
   const feuille = (p, i) => `<span class="pv-p ${p.k === 'vide' || !p.ok ? 'pv-v' : ''} ${neuf && p.k === 'pv' && neuf === `${p.y.id}|${p.i}` ? 'pv-x' : ''}" style="--k:${(i - (F.length - 1) / 2).toFixed(1)};--i:${i}" ${p.k === 'vide' ? 'data-pv="plus"' : ''}><i>${p.n}</i>${p.k === 'vide' ? I('plus', 30, 'currentColor', 2) : !p.ok ? I('camera', 30, 'currentColor', 1.8)
     : p.k === 'eux' ? (p.y.demo ? `<img src="demo/${p.y.demo}.webp?v=__DEMOV__" alt="">` : p.y.doc ? `<img data-ph="${esc(p.y.id)}" alt="">` : `<img src="${pvVif(p.y)[0].url}" alt="">`) : p.k === 'pv' ? `<img data-pvi="${esc(p.y.id)}|${p.i}" alt="">` : `<span class="pv-l ${p.p ? '' : 'pv-m'}">${pvLettre(p.txt.slice(0, 1500), p.p && pvDroite(p.txt))}</span>`}</span>`;
   const quand = p => !p.ok ? 'Sa photo n\'est pas gardée' : p.k === 'eux' ? (p.y.dc ? `Daté du ${dayFR(p.j)}` : `Ajouté le ${dayFR(p.j)}`) : p.k === 'pv' ? `Ajouté le ${fmtS(new Date(p.j))}` : `Partie le ${fmtS(new Date(p.j))}, ${p.p ? 'par courrier' : 'par message'}`;
-  const dit = !M ? ['Tout y est.', 'Leur courrier, ta réponse et la preuve d\'envoi.'] : M.k === 'preuve' ? ['Il manque ta preuve d\'envoi.', M.p ? 'Le reçu de La Poste, ou l\'accusé signé.' : 'Une capture de ton message envoyé.'] : [`Il manque leur ${fo(M.y, 5)}.`, `C'est la première chose qu'on te demandera.`];
+  const dit = !M ? [`${su('Tout y est', 'm')}.`, 'Leur courrier, ta réponse et la preuve d\'envoi. Si ça bloque, tu montres tout.'] : M.k === 'preuve' ? [`Il te manque ${su('la preuve d\'envoi', 'r')}.`, M.p ? 'Le reçu de La Poste, ou l\'accusé signé.' : 'Une capture de ton message envoyé.'] : [`Il manque ${su(`leur ${fo(M.y, 5)}`, 'r')}.`, 'C\'est la première chose qu\'on te demandera.'];
   return `
-<section class="screen pvs">${hdrC(orgCourt(x.org, 24))}
+<section class="screen pvs">${hdr('Dossier de preuves')}
   <div class="scroll pad">
-    <h1 class="hl">Ton dossier de preuves</h1><p class="hl-s">Si ça bloque, tu montres tout.</p>
-    <div class="poc pv-s"><span class="poc-e ${M ? 'e-a' : 'e-m'}">${P.length} pièce${P.length > 1 ? 's' : ''}</span>
-      <div class="pv-f" aria-hidden="true" style="--e:${[0, 0, 24, 22, 15, 12][F.length]}%${F.length > 3 ? ';--pr:3.2deg' : ''}">${F.map(feuille).join('')}</div>
-      <div class="poc-f metal nuit">${reflet}<b>${dit[0]}</b><span class="poc-g">${dit[1]}</span></div></div>
+    <div class="pv-f" aria-hidden="true" style="--e:${[0, 0, 24, 22, 15, 12][F.length]}%${F.length > 3 ? ';--pr:3.2deg' : ''}">${F.map(feuille).join('')}</div>
+    <h1 class="ph trace">${dit[0]}</h1><p class="tx cl">${dit[1]}</p>
+    <div class="se"><h2 dir="auto">${esc(orgCourt(x.org, 30))}</h2><small>${P.length} pièce${P.length > 1 ? 's' : ''}</small></div>
     <div class="bl nb rgs">${P.map((p, i) => `<button class="rg" data-pv="voir" data-i="${i}"><span class="pv-n">${i + 1}</span><span><b>${p.t}</b><small>${quand(p)}</small></span>${I('chevron-right', 20, 'currentColor', 2)}</button>`).join('')}
       ${M ? '' : `<button class="rg" data-pv="plus">${I('plus', 24, 'currentColor', 1.8)}<span><b>Ajouter une pièce</b><small>Un reçu, une capture, un PDF</small></span></button>`}</div>
     <p class="leg">Ton PDF est fait sur ton téléphone. Rien n'est envoyé, sauf si tu le partages.</p>

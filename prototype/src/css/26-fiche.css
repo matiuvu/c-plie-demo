@@ -1,23 +1,19 @@
 /* La fiche d'un courrier */
-.fi-h{display:block;justify-self:end}
-.fi-h.ph{width:88px;height:112px;margin:2px 0;border-radius:12px;background:var(--fill2);overflow:hidden;box-shadow:0 0 0 1px rgba(23,21,31,.06),0 8px 20px -8px rgba(23,21,31,.35);transition:transform .2s var(--eo)}
-.fi-h.ph:active{transform:scale(.96)}
-.fi-h.ph img{width:100%;height:100%;object-fit:cover}
+.fi-h{display:block;margin:4px 0 6px -8px}
 /* le suivi, comme celui d'un colis */
 .sv{display:flex;gap:6px;margin-bottom:18px}
-.sv li{flex:1 1 0;min-width:0;font-size:13px;line-height:17px;font-weight:550;color:rgba(255,255,255,.66)}
-.sv i{display:block;height:5px;margin-bottom:9px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
-.sv i::before{content:'';display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#2BE3A2,#7BFFD0);transform-origin:0 0;transform:scaleX(var(--p,0))}
+.sv li{flex:1 1 0;min-width:0;font-size:13px;line-height:17px;font-weight:550;color:var(--ink3)}
+.sv i{display:block;height:5px;margin-bottom:9px;border-radius:3px;background:var(--fill2);overflow:hidden}
+.sv i::before{content:'';display:block;height:100%;border-radius:3px;background:var(--su-m);transform-origin:0 0;transform:scaleX(var(--p,0))}
 [dir=rtl] .sv i::before{transform-origin:100% 0}
-.sv .ok{--p:1;color:rgba(255,255,255,.86)}
-.sv .la{color:#fff;font-weight:700}
-.sv.fin .la{color:#7BFFD0}
+.sv .ok{--p:1;color:var(--ink2)}
+.sv .la{color:var(--ink);font-weight:700}
+.sv.fin .la{color:var(--ok)}
 .fi:not(.still) .sv i::before{animation:svIn .5s var(--eo) calc(.18s + var(--k)*.13s) both}
 @keyframes svIn{from{transform:scaleX(0)}}
-.su{--co:26px;margin-top:12px;padding:30px 20px 20px}
-.su .nw h2{font-family:var(--fa);font-size:32px;line-height:31px;font-weight:400;letter-spacing:-.012em}
-.su .nw p{color:#D6CFF2}
-.su .lks{margin:16px 0 0 82px}.su .lk{color:#D9CCFF}
+.bl.su{margin-top:20px}
+.su .nw .o3{margin:-4px 0 -4px -4px}
+.su .lks{margin:14px 0 0 76px}
 /* le fil de l'affaire */
 .fil{display:flex;flex-direction:column}
 .fil li{position:relative;padding:0 0 20px 28px}

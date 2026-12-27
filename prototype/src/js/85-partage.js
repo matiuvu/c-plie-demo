@@ -18,7 +18,14 @@ function gainCat(d) {
   ];
   const m = C.find(([r]) => r.test(t)); return m ? m[1] : 'Un courrier administratif';
 }
-const shareGainBtn = d => { const { g, t } = gainOf(d || {}); return g || (t && formeOf({ data: d }) !== 'sms') ? `<div class="lks mid"><button class="linkbtn" data-act="share-gain">${rui('part')}</button></div>` : ''; };
+const gainPart = d => { const { g, t } = gainOf(d || {}); return !!g || (t && formeOf({ data: d }) !== 'sms'); };
+/* « Partager » : l'explication à un proche (texte), ou le gain en image, sans aucune donnée personnelle */
+const partTexte = R => { const d = R.data, t = document.createElement('i'); t.innerHTML = phraseDe(d, R.lang || 'fr'); return `${orgCourt(d.organisme || '', 40)} : ${t.textContent}\n\n${phrases(d.en_clair).join(' ')}\n\nExpliqué par C-Plié :`; };
+function partage() {
+  const R = S.real, d = R && R.data; if (!d) return; if (!gainPart(d)) return shareText(partTexte(R));
+  const o = (a, ic, t, p) => `<button class="so" data-act="${a}"><span class="so-i">${I(ic, 21, 'currentColor', 1.9)}</span><span><b>${t}</b><small>${p}</small></span>${I('chevron-right', 20, 'currentColor', 2)}</button>`;
+  sheet(`<h3>Partager</h3><div class="sh-l">${o('partexte', 'message-square-text', 'L\'explication, à un proche', 'Le message part avec les détails du courrier')}${o('share-gain', 'image', 'Mon gain, en image', 'Sans ton nom ni ton courrier')}</div>`);
+}
 const VG = { blob: null, url: null };
 function vgLoadImg(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
 /* Dessine l'image : le moment du gain (la nuit, la lueur menthe, les pièces), puis une feuille blanche en bas (l'invitation). Rien d'autre du courrier. */

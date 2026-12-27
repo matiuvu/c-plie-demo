@@ -10,9 +10,8 @@ V.profil = () => {
   const row = (ic, t, s, end, at) => `<${at ? 'button' : 'div'} class="rg" ${at || ''}>${I(ic, 25, 'currentColor', 1.7)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${end}</${at ? 'button' : 'div'}>`, go = I('chevron-right', 20, 'currentColor', 2);
   return `
 <section class="screen acc-prof">
-  <div class="scroll tabpad">
-    <header class="ho"><h1>Profil</h1><button class="ib" data-dosact="bell" aria-label="Rappels">${I('bell', 25, 'currentColor', 1.8)}</button></header>
-    <div class="pad">
+  ${hdr('Profil')}
+  <div class="scroll pad">
       ${meCard()}
       ${premCard()}
       ${ME && ME.admin ? `<div class="rgs"><a class="rg" href="/tableau">${I('chart-no-axes-column', 25, 'currentColor', 1.7)}<span><b>Mon tableau</b><small>Visites et ventes</small></span>${go}</a></div>` : ''}
@@ -33,9 +32,7 @@ V.profil = () => {
       </div>
       <p class="leg">C-Plié est une appli indépendante, non affiliée à la CAF, l'ANTAI, l'Assurance Maladie, la DGFiP ou France Travail.</p>
       <button class="leg ver" data-act="majver">${verDate()} · <u>Vérifier</u></button>
-    </div>
   </div>
-  ${tabbar('profil')}
 </section>`;
 };
 const themeSheet = () => sheet(`<h3>Apparence</h3><div class="tp3" role="radiogroup" aria-label="Apparence">${[['auto', 'Auto', 'tpa'], ['light', 'Clair', 'tpl'], ['dark', 'Sombre', 'tpd']].map(([k, t, c]) => `<button class="tp ${S.theme === k ? 'on' : ''}" role="radio" aria-checked="${S.theme === k}" data-act="theme" data-v="${k}"><i class="tp-s ${c}"><u></u><u></u><u></u><u></u></i><b>${t}</b><i class="tp-k">${I('check', 14, '#fff', 3.4)}</i></button>`).join('')}</div><p class="small">Auto suit le réglage de ton téléphone.</p>`);

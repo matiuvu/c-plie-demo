@@ -12,12 +12,12 @@
 .needle circle{fill:var(--card);stroke:var(--ink)}
 .dash.vu .needle{transform:rotate(var(--rot))}
 .g-read{position:absolute;left:0;right:0;top:69%;text-align:center;display:flex;flex-direction:column;align-items:center}
-.g-read b{font-family:var(--fn);font-size:60px;letter-spacing:-.01em;line-height:.86;font-weight:400}
+.g-read b{font-size:46px;letter-spacing:-.045em;line-height:1;font-weight:800}
 .g-read small{margin-top:3px;font-size:13px;line-height:17px;color:var(--ink2);font-weight:500}
 .dash-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px}
 .dash-row div{display:flex;flex-direction:column;gap:1px;padding:10px 4px 9px;border-radius:14px;background:var(--fill);text-align:center}
 .dash-row small{font-size:13px;line-height:17px;color:var(--ink2)}
-.dash-row b{font-family:var(--fn);font-size:28px;line-height:27px;font-weight:400;letter-spacing:-.01em;white-space:nowrap}
+.dash-row b{font-size:19px;line-height:25px;font-weight:750;letter-spacing:-.02em;white-space:nowrap}
 .dash-row .minus b{color:var(--ok)}
 .dash-row .over{background:var(--bads)}.dash-row .over b{color:var(--bad)}
 .dash-note{margin:14px 0 0;font-size:14px;line-height:20px;color:var(--ink2);text-wrap:pretty}
