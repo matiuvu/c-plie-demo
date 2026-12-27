@@ -124,7 +124,8 @@ function after(quiet) {
   document.documentElement.classList.toggle('nl', !!S.real && /^(ar|fa|prs|ps|ur|hi|pa|bn|ta|si|am|ti|ka|hy|zh)$/.test(S.real.lang)); // une écriture sans lettres latines à l'écran : ses réglages (52-scanner.css)
   if (!quiet && !RM()) sc.classList.add('fx'); // les entrées animées : à l'arrivée sur l'écran, jamais quand il se redessine
   if (isTab(s)) tabAfter(sc, quiet);
-  if (s === 'accueil') { ls.set('cplie-entree', '1'); lettreLue(sc); }
+  if (s === 'accueil') { ls.set('cplie-entree', '1'); lettreLue(sc); ofTient(); }
+  if (s === 'profil') vendFrais();
   if (s === 'bienvenue') { heroJoue(sc); modeOn(sc); } else { onglet('1'); mdStop(); }
   if (s === 'lecture') lectureAnim();
   if (s === 'dossier') dossierAnim();
@@ -267,7 +268,7 @@ app.addEventListener('click', e => {
     case 'bvu': S.plan = 'u'; return void (S.essai ? toast('C\'est un essai : rien n\'est payé.') : payStart('u'));
     case 'paycancel': payDrop(); return closeSheet();
     case 'payconfirm': return payConfirm(b);
-    case 'subscribe': { if (S.essai) return toast('C\'est un essai : rien n\'est payé.'); const how = pwHow(); if (!realPay()) return cvUnlocked(how);
+    case 'subscribe': { if (S.essai) return toast('C\'est un essai : rien n\'est payé.'); if (!ofPret(S.plan)) return ofNote(S.plan); const how = pwHow(); if (!realPay()) return cvUnlocked(how);
       if (walOk(how)) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show:' + e.message); } } // 1 toucher : Google Pay / Apple Pay s'ouvre tout de suite
       if (window.isSecureContext && window.PaymentRequest && !(WAL.pr[how] && WAL.pr[how].ok === false)) { // réponse du téléphone pas encore arrivée : on l'attend (max ~4 s, le toucher reste valable 5 s) au lieu d'ouvrir le panneau carte
         const b = document.querySelector('#sheet .cv-pay'); if (b) b.classList.add('busy'); pqLog(how + ':attente');
@@ -279,7 +280,7 @@ app.addEventListener('click', e => {
     case 'lien': { const ok = () => toast(`Lien copié. Colle-le dans ${IOS ? 'Safari' : 'Chrome'}.`), t = suiteUrl(); return void (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok).catch(() => { const z = document.createElement('textarea'); z.value = t; z.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(z); z.select(); let c = false; try { c = document.execCommand('copy'); } catch (e) {} z.remove(); c ? ok() : toast(`Écris cette adresse dans ${IOS ? 'Safari' : 'Chrome'} : ${t.replace(/^https:\/\/|\/\?.*$/g, '')}`, false); }); }
     case 'me': return meSheet();
     case 'authout': authApi({ a: 'out' }).catch(() => {}); meSet(null); closeSheet(); toast('Tu es déconnecté'); return rerender();
-    case 'authdel': if (S.premium && ls.get('cplie-cus')) return toast('Résilie d\'abord ton abonnement, juste en dessous de ton nom.', false);
+    case 'authdel': if (S.premium && ls.get('cplie-cus') && !premFin()) return toast('Résilie d\'abord ton abonnement, juste en dessous de ton nom.', false);
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Touche encore pour tout supprimer'; return; }
       return void authApi({ a: 'del' }).then(() => { meSet(null); closeSheet(); toast('Compte supprimé'); rerender(); }).catch(() => toast('Ça n\'a pas marché. Réessaie.', false));
     case 'install': if (INSTALL) { const e = INSTALL; INSTALL = null; e.prompt(); e.userChoice.finally(() => { rerender(); instChip(); }); } return;

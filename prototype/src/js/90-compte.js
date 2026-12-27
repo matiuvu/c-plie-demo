@@ -50,7 +50,7 @@ function meSet(u) { // u : compte renvoyé par le serveur, ou null
   if (u.cus && u.cus !== ls.get('cplie-cus')) { ls.set('cplie-cus', u.cus); premSync(); }
 }
 const premSync = () => payApi('/pay/premium', { customer: ls.get('cplie-cus') }).then(r => { // l'abonnement est-il toujours actif ?
-  if (!!r.active === !!S.premium) return; S.premium = !!r.active; ls.set('cplie-premium', r.active ? '1' : null); rerender();
+  ls.set('cplie-fin', r.active && r.fin ? String(r.fin) : null); if (!!r.active === !!S.premium) return; S.premium = !!r.active; ls.set('cplie-premium', r.active ? '1' : null); rerender();
 }).catch(() => {});
 const meLink = cus => { if (ME && cus) authApi({ a: 'link', cus }).catch(() => {}); };
 let gsiJs = null;

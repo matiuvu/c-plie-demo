@@ -37,7 +37,7 @@ async function stepJSON(R, signal) {
   const historique = affHist(R);
   const base = { ...R.data, historique }; delete base.premiere_question;
   let r;
-  try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pay: { t: ls.get('cplie-ses') || undefined, cus: ls.get('cplie-cus') || undefined, pid: R.pid || undefined }, lang: R.lang, step: { data: base, qa: R.dossier.qa.map(x => ({ q: x.q, a: x.a })) } }), signal }); }
+  try { r = await fetch(ENGINE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pay: { t: ls.get('cplie-ses') || undefined, cus: ls.get('cplie-cus') || undefined, pid: R.pid || undefined, id: R.dosId || undefined }, lang: R.lang, step: { data: base, qa: R.dossier.qa.map(x => ({ q: x.q, a: x.a })) } }), signal }); }
   catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' }; }
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.data) throw { code: j.code || 'api' };
@@ -68,10 +68,17 @@ async function nextStep() {
       if (S.screen === 'dossier') { S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'reel'; render(-1); S.after = 'dossier'; setTimeout(() => { if (S.screen === 'reel' && S.real === R) { sheet(paywall(), 'pw'); pwQuick(); } }, 500); }
       return toast(`Débloque ${fo(R, 2)} pour avoir ta solution`, false);
     }
+    if (e && e.code === 'quota') return moisPlein(R);
     D.err = { rate_limited: duk('errRate'), network: duk('errNet'), not_granted: duk('errDenied') }[e && e.code] || duk('errGen');
   }
   D.busy = false; dosSave(R);
   if (S.screen === 'dossier') { rerender(); const sc = scr().querySelector('.scroll'); if (sc) sc.scrollTop = 0; }
+}
+/* Abonné, mais toutes les réponses du mois sont prises : elles reviennent le 1er. Ce courrier seul peut toujours se débloquer */
+function moisPlein(R) {
+  R.dossier = null; const d = new Date(), m = new Date(d.getFullYear(), d.getMonth() + 1, 1).toLocaleDateString('fr-FR', { month: 'long' }), n = vend().n;
+  if (S.screen === 'dossier') { S.stack = S.stack.filter(x => x !== 'reel'); S.screen = 'reel'; render(-1); }
+  S.after = 'dossier'; setTimeout(() => { if (S.screen === 'reel' && S.real === R) sheet(`${shOb('sablier')}<h3>Tes ${n ? n + ' ' : ''}réponses du mois sont prises</h3><p>Les prochaines arrivent le 1er&nbsp;${m}. Ça ne peut pas attendre&nbsp;? Débloque juste ${fo(R, 2)}.</p>${btn('data-act="bvu"', '', `Débloquer pour ${ofEur(OF.u.prix)}`, 'mt')}${btn('data-act="close"', '', 'J\'attends', 'ghost')}`); }, 500);
 }
 function answer(a) {
   const D = S.real && S.real.dossier; if (!D || !D.cur || !String(a).trim()) return;

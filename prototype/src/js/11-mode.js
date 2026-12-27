@@ -140,10 +140,16 @@ const mdVeille = () => `<h3 class="me-s">Je ne lâche rien</h3><ul class="tq su"
 const mdQ = (o, q, r, h, on) => `<details class="fq" ${on ? 'open' : ''}><summary>${ob(o, 48)}<span><b>${q}</b>${r}</span><i></i></summary><div class="fq-d">${h}</div></details>`;
 const mdPrix = (i, t, p, m = '') => `<li>${I(i, 20, 'currentColor', 2)}${t}<b>${p}${m ? `<small>${m}</small>` : ''}</b></li>`;
 const mdRoute = E => `<ol class="fq-r">${E.map(([i, t]) => `<li><i>${I(i, 21, 'currentColor', 2)}</i>${t}</li>`).join('')}</ol>`; // trois étapes reliées
+/* Le chemin d'un courrier, et jusqu'où chacun va (la même idée que le dos de la carte Premium, 22-plaque.js). Aucune marque n'est nommée. */
+const MD_JQ = ['Lu', 'Réponse', 'Envoi', 'Relance', 'Plié'];
+const mdJusque = () => `<div class="jq" data-vu aria-hidden="true">${[2, 5].map(k => `<p class="${k > 2 ? 'jq-m' : ''}" style="--n:${k}">${k > 2 ? '<b class="wm">C-Plié</b>' : '<b>Une IA gratuite</b><em>le reste, c\'est toi</em>'}<span>${MD_JQ.map((t, i) => `<i style="--i:${i}" class="${i < k ? 'ok' : ''}">${i < k ? I('check', 12, 'currentColor', 3.8) : ''}</i>`).join('')}</span></p>`).join('')}<div>${MD_JQ.map(t => `<small>${t}</small>`).join('')}</div></div>`;
 const mdFaq = () => `<h2 class="me-t fq-t"><b>Tes questions, <em>mes réponses.</em></b></h2><div class="fqs">
   ${mdQ('lettres', 'Quels courriers ?', 'Tous ceux qui fâchent.', `<ul class="fq-g">${THEMES.slice(0, 16).map(([k, t]) => `<li>${ob(k, 52)}${k === 'telecom' ? 'Mobile' : t}</li>`).join('')}</ul>`, 1)}
-  ${mdQ('aides', 'C\'est gratuit ?', 'L\'analyse, oui.', `<ul class="fq-p">${mdPrix('scan-text', 'L\'analyse', 'Gratuit')}${mdPrix('pen-line', 'La solution et ta lettre', '1,99&nbsp;€')}${mdPrix('layers', 'Tous tes courriers', '4,99&nbsp;€', '&nbsp;/mois')}</ul>
+  ${mdQ('aides', 'C\'est gratuit ?', 'L\'analyse, oui.', `<ul class="fq-p">${mdPrix('scan-text', 'L\'analyse', 'Gratuit')}${mdPrix('pen-line', 'La solution et ta lettre', ofEur(OF.u.prix))}${mdPrix('layers', 'Premium', ofEur(OF.m.prix), '&nbsp;/mois')}${ofAnOk('m') ? mdPrix('calendar-days', 'Premium, toute l\'année', ofEur(OF.m.an)) : ''}</ul>
     <p>Tu paies seulement si tu veux la solution. Le Premium est sans engagement&nbsp;: tu l'arrêtes dans Profil.</p>`)}
+  ${mdQ('plie', 'Pourquoi pas une IA gratuite ?', 'Elle répond. Moi, je termine.', `${mdJusque()}
+    <p>Une IA gratuite peut t'expliquer un courrier et t'écrire un texte. Après, tout est pour toi&nbsp;: trouver l'adresse, envoyer, noter la date, relancer.</p>
+    <p>Moi, je te pose les bonnes questions, je mets la lettre à ton nom, je te guide pour l'envoyer, même sans imprimante. Et je garde le dossier jusqu'au bout.</p>`)}
   ${mdQ('bouclier', 'Qui lit mon courrier ?', 'Une IA, pas nous.', `${mdRoute([['smartphone', 'Ton téléphone'], ['lock', 'Envoi chiffré'], ['sparkles', 'L\'IA le lit']])}
     <p>C-Plié ne garde ni la photo, ni l'analyse. L'IA peut garder ton courrier jusqu'à 30&nbsp;jours. Rien n'est vendu. Pas de pub.</p><p><a href="confidentialite">Tes données, en clair</a></p>`)}
   ${mdQ('loupe', 'Et si tu te trompes ?', 'Tu gardes le dernier mot.', `${mdRoute([['eye', 'Tu relis'], ['pen-line', 'Tu corriges'], ['send', 'Tu envoies']])}
