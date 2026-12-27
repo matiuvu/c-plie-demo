@@ -23,11 +23,24 @@ Charger aussi le skill `frontend-design` (conseils généraux d'Anthropic contre
 
 Ce qui rend C-Plié reconnaissable sans logo, sur chaque écran :
 
-- **eux** (l'administration) : la machine à écrire sur une bande de papier ;
+- **eux** (l'administration) : la machine à écrire sur une bande de papier (`.eti`, `.cit`) ;
 - **toi** : l'affiche, blanche et large ;
-- **moi** (C-Plié) : le métal violet, le pli, la menthe quand c'est gagné.
+- **moi** (C-Plié) : le métal, le pli, la menthe quand c'est gagné.
 
-Un écran fort dit qui parle. Les deux polices d'affiche sont lourdes : une seule phrase par écran, jamais dans une liste.
+Un écran fort dit qui parle.
+
+## Le même style sur chaque page
+
+Sa demande, le 27 déc. 2026 : « Essaye de faire un site homogène qui a une cohérence entre chaque page ». Une page nouvelle se fabrique avec ces huit pièces, elle n'en invente pas :
+
+1. **Les titres et les chiffres qui comptent** : l'affiche (`--fa` ; `--fn` pour un chiffre, dans toutes les langues). Le reste : Figtree. Bricolage ne sert plus qu'aux petits titres de bloc.
+2. **La bande de papier** : qui écrit (`.eti`), et leurs mots exacts, surlignés (`.cit`). Jamais nos mots à nous.
+3. **Le métal** (`.metal` + `${reflet}` en enfant direct) : la carte forte de l'écran, une seule par vue. Sa couleur dit de quoi on parle : violet = ce que C-Plié fait gagner, `nuit` = outils et suivi, `rge` = danger, `ora` = prudence, `vrt` = l'argent vient vers toi, ou c'est gagné. Le coin plié est la marque.
+4. **Une carte = quelque chose qu'on touche, ou un chiffre.** Un texte à lire n'a pas de cadre (`.libre`). Un avertissement = un titre en couleur (`.si`) et son texte, sans pavé.
+5. **Un courrier = une pochette** (`.poc`) : l'étiquette dépasse, l'objet du thème devant.
+6. **Un seul bouton principal** (`.btn`, pilule de 56 px) : platine en sombre et toujours platine posé sur du métal ; violet nuit en clair. Le reste : `.btn.ghost` ou un lien `.lk`.
+7. **Une lettre ou un e-mail à nous = une vraie feuille blanche**, dans les deux thèmes.
+8. **Un objet 3D à la place d'un numéro**, sauf si l'ordre compte vraiment.
 
 ## La méthode
 
@@ -43,8 +56,10 @@ Un écran fort dit qui parle. Les deux polices d'affiche sont lourdes : une seul
 
 La régularité est ce qui sépare une appli finie d'une page bricolée. En dehors des dessins et de l'affiche :
 
-- texte (Figtree) : **13** note, **14** texte secondaire, **16** texte courant, lignes et boutons ; graisses **400** et **600** ;
-- titres (Bricolage 700) : **20** titre de bloc, **26** titre de page ou de courrier, **32** grand titre, **44** chiffre qui compte ;
+- texte (Figtree) : **13** note, **15** texte secondaire, **16** ou **17** texte courant, lignes et boutons ; graisses **400** et **600** ;
+- titres (affiche) : **50/46** page principale, **36/35** page intérieure, écran vide ou question, **32/32** fenêtre du bas et verdict, **28/28** titre de bloc en couleur ; **20/25** en Bricolage pour un petit titre de bloc ;
+- chiffres (affiche) : **62** celui de l'écran, **33** dans une ligne ; l'affiche est étroite, il lui faut un tiers de plus que Bricolage pour la même largeur ;
+- l'affiche ne sait écrire que le français, l'anglais et l'espagnol : ailleurs `--fa` retombe sur Figtree avec ses propres tailles (`10-elements.css`, `[lang]:not(…)`) ;
 - espaces : **4, 8, 12, 16, 24, 32** ; arrondis : **28** la grande carte, **22** les cartes, **14** les petites pièces, pilule pour les boutons ;
 - texte jamais sous 12 px ; contraste 4,5 au moins ; 40 px au moins sous le doigt (un bord invisible suffit : `::before{inset:-5px}`).
 

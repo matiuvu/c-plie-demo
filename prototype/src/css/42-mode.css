@@ -202,7 +202,7 @@
 .aq-m mark{position:relative;z-index:0;color:inherit;background:none;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
 .aq-m mark::before{content:'';position:absolute;z-index:-1;inset:0 -4px;border-radius:5px;background:#FFB0C0;transform-origin:0 50%}
 .aq-m u{flex:1;min-width:14px;height:2px;margin:0 -3px 0 3px;background:#DE3A61;transform-origin:0 50%}
-.aq-m span{position:relative;margin-right:-8px;padding:6px 14px 8px 13px;border-radius:15px;color:rgba(255,255,255,.92);font-size:13px;line-height:16px;font-weight:550;white-space:nowrap;background:linear-gradient(172deg,#EC4A70 0%,#C4234E 56%,#A01640 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 8px 16px -6px rgba(140,18,54,.6);transform-origin:0 50%}
+.aq-m span{position:relative;margin-right:-8px;padding:6px 14px 8px 13px;border-radius:15px;color:rgba(255,255,255,.92);font-size:13px;line-height:16px;font-weight:550;white-space:nowrap;background:linear-gradient(172deg,#D9365F 0%,#BE1F4A 56%,#A01640 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 8px 16px -6px rgba(140,18,54,.6);transform-origin:0 50%}
 .aq-m span b{display:block;font-family:var(--ft);font-size:17.5px;line-height:20px;font-weight:700;letter-spacing:-.03em;color:#fff}
 .aq-m>i{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
 .aq-m>i::before{content:'';position:absolute;left:0;right:0;top:0;height:60px;opacity:0;background:linear-gradient(180deg,rgba(109,69,255,0),rgba(109,69,255,.26));border-bottom:2px solid #7C55FF}
@@ -251,7 +251,7 @@
 .tq-3 .tq-p>b{display:block;width:88px;margin-top:6px;padding:4px 7px;border:2px solid #D62F58;border-radius:6px;font-size:12px;line-height:14px;font-weight:800;color:#D62F58;transform:rotate(-4deg)}
 .tq-4 mark{position:relative;z-index:0;color:inherit;background:none;font-weight:700}.tq-4 mark::before{content:'';position:absolute;z-index:-1;inset:1px -4px;border-radius:4px;background:#FFDF5A;transform-origin:0 50%}
 .tq-4 .tq-p p{margin-top:6px}
-.tq-5 .tq-p{background:linear-gradient(180deg,#C9B78F,#F3E8CF 42%);color:#5B4A2C}.tq-5 .tq-p small{color:#86724A}.tq-5 .tq-p>i{background:#DCCBA5}
+.tq-5 .tq-p{background:linear-gradient(180deg,#C9B78F,#F3E8CF 42%);color:#5B4A2C}.tq-5 .tq-p small{color:#5F4D2A}.tq-5 .tq-p>i{background:#DCCBA5}
 .tq-5 .tq-p b{font-family:var(--ft);font-size:25px;line-height:28px;letter-spacing:-.03em}.tq-5 svg{position:absolute;right:0;top:12px;color:#8F7C54}
 /* l'arrivée : le papier descend, la marque se pose, puis la trouvaille */
 .tq-c:not(.vu) .tq-p{transform:translate3d(0,-60px,0) rotate(-2.500deg)}
@@ -278,7 +278,7 @@
 .cr-t:lang(ar){font-family:var(--f);letter-spacing:0}
 .cr-b .ib{flex:none;background:var(--fill2)}.cr-b .ib.on{background:var(--v)}
 .cr-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.cr-l button,.cr-l span{height:38px;padding:0 14px;border-radius:19px;background:var(--fill);font-size:15px;line-height:38px;font-weight:600;color:var(--ink2);transition:background-color .2s,color .2s}
+.cr-l button,.cr-l span{height:40px;padding:0 14px;border-radius:20px;background:var(--fill);font-size:15px;line-height:40px;font-weight:600;color:var(--ink2);transition:background-color .2s,color .2s}
 .cr-l button[aria-checked=true]{background:#fff;color:#1B1140}
 .cr-l span{padding:0 6px;background:none}
 

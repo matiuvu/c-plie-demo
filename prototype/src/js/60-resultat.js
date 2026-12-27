@@ -94,7 +94,7 @@ const recu = d => d.sens === 'recevoir' && !!d.montant && !d.date_limite;
    Une date déjà passée (late) se dit ici et nulle part ailleurs : barrée au-dessus des dates à venir ou, s'il n'y en a plus, expliquée sous la somme. */
 const eurDe = t => { const m = /(\d[\d\s.]*(?:,\d{1,2})?)\s*€/.exec(String(t || '')), e = !m && /€\s?(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?)/.exec(String(t || '')); return m ? +m[1].replace(/[\s.]/g, '').replace(',', '.') : e ? +e[1].replace(/,/g, '') : 0; };
 const hausseOf = d => { const m = eurDe(d.montant), ph = phrases(d.risque).find(x => /major|devien|passe(?:ra)? à|augment|doubl|goes? up|ris(?:es?|ing) to|increase|becomes|sube|pasa a|aumenta/i.test(x)), M = ph ? eurDe(ph) : 0; return m && M > m && d.sens !== 'recevoir' ? M : 0; };
-const dansJ = (n, l) => { try { return new Intl.RelativeTimeFormat(l === 'ar' ? 'ar-u-nu-latn' : l, { numeric: 'auto' }).format(n, 'day'); } catch (e) { return n > 1 ? `dans ${n} jours` : n ? 'demain' : 'aujourd\'hui'; } };
+const dansJ = (n, l) => { try { return new Intl.RelativeTimeFormat(l === 'ar' ? 'ar-u-nu-latn' : l, { numeric: 'auto' }).format(n, 'day').replace(/(\d)\s/, '$1\u00a0'); } catch (e) { return n > 1 ? `dans ${n} jours` : n ? 'demain' : 'aujourd\'hui'; } };
 const jourL = (D, l) => { if (l === 'fr') return fmtS(D); try { return D.toLocaleDateString({ ar: 'ar-u-nu-latn', en: 'en-GB' }[l] || l, { day: 'numeric', month: 'short' }).replace(/\s/g, '\u00a0'); } catch (e) { return fmtS(D); } };
 function enjeu(d, L, sens, urg, late) {
   if (!d.montant && !d.date_limite) return '';

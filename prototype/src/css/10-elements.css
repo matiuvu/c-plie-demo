@@ -17,8 +17,8 @@ html.dark .pt{background:#E2405C}
 .ho{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;min-height:calc(64px + var(--st));padding:calc(4px + var(--st)) var(--g) 0 calc(var(--g) + 4px)}
 /* la page d'un courrier : l'étiquette de l'expéditeur, à gauche, comme le titre dessous */
 .tb.tc{grid-template-columns:auto minmax(0,1fr) auto;gap:2px}
-.tc h2{padding:6px 0;margin-block:-6px;overflow:visible;text-align:start;line-height:0}
-.eti{display:inline-block;max-width:100%;padding:5px 12px 3px;border-radius:2px;color:#1B1530;background:linear-gradient(100deg,#fff,#F4F0FA 48%,#E6DFF0 50%,#F8F6FC 53%,#ECE7F5);box-shadow:0 1px 1px rgba(20,8,60,.28),0 5px 12px -6px rgba(8,0,44,.6);font:700 17px/21px var(--fm);letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:rotate(-1.3deg)}
+.tc h2{container-type:inline-size;padding:6px 0;margin-block:-6px;overflow:visible;text-align:start;line-height:0}
+.eti{display:inline-block;max-width:100%;padding:5px 12px 3px;border-radius:2px;color:#1B1530;background:linear-gradient(100deg,#fff,#F4F0FA 48%,#E6DFF0 50%,#F8F6FC 53%,#ECE7F5);box-shadow:0 1px 1px rgba(20,8,60,.28),0 5px 12px -6px rgba(8,0,44,.6);font:700 17px/21px var(--fm);font-size:clamp(12px,(100cqi - 27px)/(var(--n,1)*.572),17px);letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:rotate(-1.3deg)}
 .tc-d{display:flex;align-items:center;margin-right:-10px}
 .ho::before,.tb::before{content:'';position:absolute;inset:0 0 -16px;z-index:-1;background:var(--ciel) top/100% 420px no-repeat,var(--bg);-webkit-mask:linear-gradient(#000 calc(100% - 22px),transparent);mask:linear-gradient(#000 calc(100% - 22px),transparent);opacity:0;transition:opacity .2s;pointer-events:none}
 .sc-d .ho::before,.sc-d .tb::before{opacity:1}

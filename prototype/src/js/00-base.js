@@ -31,7 +31,7 @@ const V = {}; // les écrans : V.accueil(), V.fiche()…
 /* ---------- Morceaux d'écran communs ---------- */
 const hdr = (title, right = '') => `<header class="tb"><button class="ib" data-act="back" aria-label="Retour">${I('chevron-left', 24, 'currentColor', 2)}</button><h2>${title}</h2>${right || '<span></span>'}</header>`;
 /* l'en-tête de toutes les pages d'un courrier : qui écrit, tapé à la machine sur une étiquette. C'est leur voix ; la nôtre est l'affiche, juste dessous */
-const eti = t => `<span class="eti" dir="auto">${esc(t)}</span>`;
+const eti = t => `<span class="eti" dir="auto" style="--n:${String(t).length}">${esc(t)}</span>`; // --n : le nombre de lettres, pour qu'un long nom tienne en entier
 const hdrC = (org, right = '') => `<header class="tb tc"><button class="ib" data-act="back" aria-label="Retour">${I('chevron-left', 24, 'currentColor', 2)}</button><h2>${eti(org)}</h2><span class="tc-d">${right}</span></header>`;
 const btn = (at, ic, t, cls = '') => `<button class="btn ${cls}" ${at}>${ic ? I(ic, 20, 'currentColor', 2) : ''}${t}</button>`;
 /* une question, une valeur : [libellé, valeur déjà échappée, précision, couleur] */

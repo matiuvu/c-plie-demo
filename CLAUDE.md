@@ -102,11 +102,11 @@ Quand une décision est prise avec lui, l'écrire tout de suite dans le skill co
 
 **En ligne** (`main`, `da388c0`, 26 déc. 2026 au soir) : objets en deux métaux, page de l'offre (3e version), page de bienvenue instantanée, résultat plus clair, « Vérifier un message », « Garder ou jeter ? ».
 
-**Sur la branche de travail, pas encore en ligne** : les quatre formules et l'année sur la page de l'offre, le dos des cartes en métal gravé, les phrases selon le courrier, la correction de « Ils te réclament » sur un remboursement, et un moteur qui sait encaisser l'année (essayé sans argent réel, pas encore envoyé sur Cloudflare).
+**Sur la branche de travail, pas encore en ligne** : le même style sur toutes les pages (27 déc. 2026, « un site homogène qui a une cohérence entre chaque page »), les quatre formules et l'année sur la page de l'offre, le dos des cartes en métal gravé, les phrases selon le courrier, la correction de « Ils te réclament » sur un remboursement, et un moteur qui sait encaisser l'année (essayé sans argent réel, pas encore envoyé sur Cloudflare).
 
 Dans l'ordre :
 
-1. **La refonte de tout le site** au niveau de la page de l'offre, « à notre sauce » (sa demande, 26 déc. 2026) : un écran à la fois, l'ancien et le nouveau côte à côte.
+1. **Son avis sur le nouveau style commun**, l'ancien et le nouveau côte à côte, puis la mise en ligne avec son accord.
 2. **Devenir irremplaçable** (la question de ses deux amis : « pourquoi payer si une IA gratuite le fait ? ») : prévenir avant la date limite, un dossier de preuves, l'envoi sans imprimante.
 3. Ses choix sur les prix (Premium 4,99 ou 6,99 €, Famille, Assistant), puis la mise en ligne et l'envoi du moteur, chacun avec son accord.
 4. **Un vrai essai de l'IA** avec les nouvelles consignes, seulement avec son accord et le prix annoncé.
