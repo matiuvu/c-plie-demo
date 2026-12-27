@@ -302,7 +302,7 @@ V.dossier = () => {
     </div>${n ? `<div class="q-u">${undo}</div>` : ''}`;
   else if (s) {
     const m = s.message && typeof s.message === 'object' && s.message.corps ? normMsg(s.message) : null, showTr = m && D.tr && m.traduction, P = m && isPaper(m);
-    const jour = x => esc(jourC(x).replace(/\s/g, '\u00a0'));
+    const jour = x => esc(jourC(x).replace(/\s/g, '\u00a0')), aQui = m ? `<div class="ds-to"><div><small>${dui(21)}</small><b dir="auto">${esc(String(m.destinataire || ''))}</b><span dir="auto">${esc(P ? m.postale || duk('noPost') : m.email || (m.conseil === 'en_ligne' ? duk('inbox') : duk('noMail')))}</span></div></div>` : '';
     const F = [s.a_payer && [dui(4), esc(sous(s.a_payer)), maj(s.a_payer_quand)], s.date_limite && [dui(5), jour(s.date_limite), maj(s.date_conseil)]].filter(Boolean);
     main = `
     <div class="so-h"><span class="tg g">${I('check', 15, 'currentColor', 3)}${dui(20)}</span>
@@ -314,17 +314,16 @@ V.dossier = () => {
       <div class="sg" role="tablist" style="--i:${P ? 1 : 0}"><i></i>${[['mail', m.conseil === 'en_ligne' ? duk('online') : (DUK[L[0]] || {}).byMail || dui(12)], ['paper', duk('reco')]].map(([k, t]) => `<button role="tab" aria-selected="${m.mode === k}" data-act="dmode" data-v="${k}">${t}</button>`).join('')}</div>
       ${m.canal_pourquoi ? `<p class="note">${I('lightbulb', 20, 'currentColor', 1.8)}<span dir="auto">${esc(String(m.canal_pourquoi))}</span></p>` : ''}
       ${showTr ? '' : fillHTML(m, R)}
-      <div class="ds-to"><div><small>${dui(21)}</small><b dir="auto">${esc(String(m.destinataire || ''))}</b><span dir="auto">${esc(P ? m.postale || duk('noPost') : m.email || (m.conseil === 'en_ligne' ? duk('inbox') : duk('noMail')))}</span></div></div>
-      ${!P && m.objet && !showTr ? `<div class="ds-to"><div><small>${dui(22)}</small><b lang="fr" dir="ltr">${esc(String(m.objet))}</b></div><button class="ib" data-act="dcopyobj" aria-label="${duk('copyObj')}">${I('copy', 20, 'currentColor', 1.8)}</button></div>` : ''}
-      <div class="ds-sheet ${P ? 'paper' : 'mail'}"><div class="ds-body" ${showTr ? `dir="${dir}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : bodyHTML(m)}</div></div>
+      ${P ? aQui : ''}
+      <div class="ds-sheet ${P ? 'paper' : 'mail'}">${P ? '' : aQui}${!P && m.objet && !showTr ? `<div class="ds-to"><div><small>${dui(22)}</small><b lang="fr" dir="ltr">${esc(String(m.objet))}</b></div><button class="ib" data-act="dcopyobj" aria-label="${duk('copyObj')}">${I('copy', 20, 'currentColor', 1.8)}</button></div>` : ''}<div class="ds-body" ${showTr ? `dir="${dir}" lang="${L[0]}"` : 'contenteditable="true" spellcheck="false" data-dbody lang="fr" dir="ltr"'}>${showTr ? esc(String(m.traduction)) : bodyHTML(m)}</div></div>
       ${showTr ? '' : `<p class="small">${duk('tapEdit')}</p>`}
       <div class="acts">${dActs(m).filter(([a]) => a !== dMain(m)[0]).map(([a, ic, t]) => `<button data-act="${a}"><i>${I(ic, 22, 'currentColor', 1.8)}</i><span>${t}</span></button>`).join('')}</div>
       ${m.traduction && R.lang !== 'fr' ? btn('data-act="dtr"', 'languages', showTr ? dui(15) : dui(14), 'ghost') : ''}
       ${P ? `<div class="rgs"><button class="rg" data-act="dposte">${I('printer', 24, 'currentColor', 1.8)}<span><b>Pas d'imprimante ?</b><small>La Poste l'imprime et l'envoie pour toi</small></span>${I('chevron-right', 20, 'currentColor', 2)}</button></div>` : ''}
     </div>` : ''}
-    ${A(s.etapes).length ? `<div class="bl"><div class="bl-h"><h2>${dui(6)}</h2></div><ol class="nu fl">${A(s.etapes).map((e, i) => { const u = safeUrl(e.lien); return `<li><div>${e.quand ? `<small class="e-v" dir="auto">${esc(String(e.quand))}</small>` : ''}<b dir="auto">${esc(nbsp(String(e.titre || '')))}</b><p dir="auto">${esc(nbsp(String(e.detail || '')))}</p>${e.lettre && e.lettre.corps ? `<button class="lk" data-act="dstl" data-i="${i}">Voir la lettre prête</button>` : ''}${u ? `<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a>` : ''}</div></li>`; }).join('')}</ol></div>` : ''}
+    ${A(s.etapes).length ? `<div class="libre"><div class="bl-h"><h2>${dui(6)}</h2></div><ol class="nu fl">${A(s.etapes).map((e, i) => { const u = safeUrl(e.lien); return `<li><div>${e.quand ? `<small class="e-v" dir="auto">${esc(String(e.quand))}</small>` : ''}<b dir="auto">${esc(nbsp(String(e.titre || '')))}</b><p dir="auto">${esc(nbsp(String(e.detail || '')))}</p>${e.lettre && e.lettre.corps ? `<button class="lk" data-act="dstl" data-i="${i}">Voir la lettre prête</button>` : ''}${u ? `<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a>` : ''}</div></li>`; }).join('')}</ol></div>` : ''}
     ${A(s.documents).length ? `<div class="bl"><div class="bl-h"><h2>${dui(7)}</h2></div><div class="cks">${A(s.documents).map((x, i) => `<button role="checkbox" aria-checked="${!!D.done[i]}" class="ck ${D.done[i] ? 'on' : ''}" data-act="ddoc" data-i="${i}"><i>${I('check', 15, 'currentColor', 3)}</i><span><b dir="auto">${esc(String(x.nom || ''))}</b><small dir="auto">${esc(String(x.detail || ''))}${x.obligatoire === false ? ` (${duk('ifHave')})` : ''}</small></span></button>`).join('')}</div></div>` : ''}
-    ${s.prudence ? `<div class="al"><i>${I('shield-alert', 22, 'currentColor', 2)}</i><div><b>${dui(10)}</b><p dir="auto">${esc(nbsp(String(s.prudence)))}</p></div></div>` : ''}
+    ${s.prudence ? `<div class="al"><b class="si">${dui(10)}</b><p dir="auto">${esc(nbsp(String(s.prudence)))}</p></div>` : ''}
     ${s.apres || n ? `<div class="bl dts">${s.apres ? pli(dui(9), 0, `<p class="tx" dir="auto">${esc(nbsp(String(s.apres)))}</p>`) : ''}${n ? pli(dui(19), n, rep) : ''}</div>` : ''}`;
   }
   const steps = Math.max(3, n + 2), mn = s && s.message && s.message.corps && dMain(s.message);

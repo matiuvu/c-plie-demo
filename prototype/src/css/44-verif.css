@@ -2,7 +2,8 @@
 .vf .hl,.gj .hl{margin-top:4px}
 .vf{--mk:#FFB0C0;--bd:linear-gradient(172deg,#EC4A70,#A01640)}
 .vf-or{--mk:#FFD08A;--bd:linear-gradient(172deg,#E08A1E,#9A5206)}
-.vf-c{--ink3:#A9A0CC;margin-top:18px;color:#F7F5FF;background:radial-gradient(120% 220px at 50% 0,rgba(124,85,255,.34),rgba(124,85,255,0)),#191331;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 18px 34px -22px rgba(40,14,130,.7)}
+.aq.vf-c{--ink3:#C4BCE4;--co:28px;margin-top:18px;background:none;box-shadow:0 2.5px 0 var(--ep),0 20px 28px -18px var(--om)}
+.vf-c .aq-h{padding-right:24px}
 .vf-m{display:block;padding:14px 16px 15px;overflow-wrap:anywhere}
 .vf-lg{font-size:15px;line-height:22px}
 .vf-m textarea{display:block;width:100%;min-height:108px;max-height:232px;padding:0;border:0;background:none;color:inherit;resize:none;outline:none;font-weight:500;line-height:24px;scrollbar-width:none}
@@ -26,10 +27,8 @@
 .vf-m mark i,.vf-l li>i{display:inline-grid;place-items:center;width:19px;height:19px;margin:0 0 0 4px;border-radius:50%;background:var(--bd);color:#fff;font-size:12px;line-height:19px;font-weight:700;letter-spacing:0;vertical-align:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .vf-m>i::before{height:100%;background:linear-gradient(180deg,rgba(109,69,255,0) calc(100% - 70px),rgba(109,69,255,.24));border-bottom:2px solid #7C55FF;transform:translate3d(0,-101%,0)}
 .vf-c .aq-f{margin-top:28px}
-.vf-c .aq-v b{white-space:normal}.vf-c .aq-v strong{text-wrap:balance}
+.vf-c .aq-v strong{text-wrap:balance}
 .vf-c:first-child{margin-top:2px}
-.vf-or .aq-v{background:radial-gradient(90% 130% at 100% 0,rgba(255,214,140,.5),rgba(255,214,140,0) 62%),linear-gradient(172deg,#C8730F 0%,#A65807 52%,#7A3E04 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 14px 26px -14px rgba(166,88,7,.9)}
-.vf-ok .aq-v{background:var(--mt);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 14px 26px -14px rgba(81,21,236,.9)}
 .vf-ok .aq-v p{text-wrap:balance}
 .vf-ok .aq-v .o3{left:-2px;top:-8px;width:96px;height:96px}
 
@@ -69,7 +68,7 @@
 
 /* petit écran, ou « Grand texte » */
 .vf .pad{container:vf/inline-size}
-@container vf (max-width:312px){.vf-c .aq-v{padding:14px 12px 15px 88px}.vf-c .aq-v .o3{width:92px;height:92px;top:-13px}.vf-c .aq-v b{font-size:19px;line-height:24px}.vf-c .aq-v p{font-size:14.5px}.vf-ok .aq-v .o3{width:82px;height:82px;top:-6px}.vf .nw .o3{width:68px;height:68px}}
+@container vf (max-width:312px){.vf-c .aq-v{padding:14px 12px 15px 88px}.vf-c .aq-v .o3{width:92px;height:92px;top:-13px}.vf-c .aq-v b{font-size:28px;line-height:27px}.vf-c .aq-v p{font-size:14.5px}.vf-ok .aq-v .o3{width:82px;height:82px;top:-6px}.vf .nw .o3{width:68px;height:68px}}
 
 /* l'entrée, depuis l'accueil */
 .vf-b{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:0 14px;width:100%;margin-top:12px;padding:13px 16px 13px 14px;border-radius:var(--r);background:var(--card);box-shadow:var(--hl);transition:transform .2s var(--eo)}

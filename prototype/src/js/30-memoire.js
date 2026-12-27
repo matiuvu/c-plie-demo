@@ -92,7 +92,7 @@ function relAgenda(x) {
 function openNoDoc(x) { // le papier est perdu : on repart de ce que dit la fiche, l'IA demande le reste
   realFree(); S.real = { lang: x.lang || 'fr', dosId: x.id, dosH: x.h || '', pages: [], seen: true, dossier: null, data: {
     organisme: x.org || '', type: x.type || '', titre: x.titre || '', montant: x.montant || null, date_limite: x.dl || (x.due ? dayFR(x.due) : null), urgence: x.urg || null, forme: x.forme, arnaque: !!x.arn, references: (x.refs || []).map(v => ({ nom: 'Référence', valeur: v })), a_verifier: x.pts || [], options: [],
-    en_clair: 'Le message d\'origine n\'est plus disponible. Seules les informations de cette fiche sont connues : il faut demander à la personne ce qui manque, sans rien supposer.' } };
+    en_clair: `Je n'ai plus la photo de ton courrier. Je repars de ta fiche, et je te demande ce qui manque, sans rien supposer.` } }; // lu par la personne ET par l'IA
   closeSheet(); return S.premium ? openDossier() : go('reel', 1);
 }
 let repT = 0; const repSoon = () => { if (S.screen !== 'dossier') return; clearTimeout(repT); const R = S.real; repT = setTimeout(() => repSave(R), 700); }; // lettre modifiée : gardée aussi

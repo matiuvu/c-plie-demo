@@ -24,7 +24,7 @@ addEventListener('deviceorientation', e => {
   penche((e.gamma - b[0]) / 16, (e.beta - b[1]) / 18);
 });
 document.addEventListener('pointerdown', e => {
-  const z = e.target.closest('.scn,.pr,.gn,.jg,.so-g'); if (!z || !PN.L.length) return;
+  const z = e.target.closest('.metal'); if (!z || !PN.L.length) return;
   const r = z.getBoundingClientRect(), pos = v => penche(((v.clientX - r.left) / r.width - .5) * 1.7, ((v.clientY - r.top) / r.height - .5) * 1.5), fin = () => { penche(0, 0); ['pointerup', 'pointercancel'].forEach(k => removeEventListener(k, fin)); removeEventListener('pointermove', pos); };
   pos(e); addEventListener('pointermove', pos, { passive: true }); ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, fin));
 }, { passive: true });

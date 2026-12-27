@@ -168,7 +168,7 @@ const VF_X = [
   ['banque', 'Faux conseiller', 'Service fraude : un paiement de 799,00 € est en cours. Si ce n\'est pas vous, appelez vite votre conseiller au 01 99 00 12 34']];
 const VF_CL = { r: 'vf-ar', o: 'vf-or', n: 'vf-ok', c: 'vf-ok' }; // le ton de l'écran : arnaque, méfiance, rien trouvé
 const vfPorte = (go, o, t, p) => `<button class="vf-b" data-go="${go}">${ob(o, 56)}<span><b>${t}</b><small>${p}</small></span>${I('chevron-right', 22, 'currentColor', 1.8)}</button>`; // une grande ligne qui mène à un outil (accueil, bas du verdict)
-const vfCarte = (h, note = '') => `<div class="aq vu calme vf-c"><p class="aq-h"><i>${I('user-round', 16, '#fff', 2.2)}</i><b>Message reçu</b>${note ? `<small>${note}</small>` : ''}</p>${h}</div>`;
+const vfCarte = (h, note = '') => `<div class="aq vu calme vf-c metal nuit">${reflet}<p class="aq-h"><i>${I('user-round', 16, '#fff', 2.2)}</i><b>Message reçu</b>${note ? `<small>${note}</small>` : ''}</p>${h}</div>`;
 const vfBtn = t => t.trim() ? btn('data-act="vfva"', 'shield-check', 'Vérifier', 'mt') : btn('data-act="vfcolle"', 'clipboard-paste', 'Coller mon message', 'mt');
 V.verif = () => { const t = S.vf && S.vf.main ? S.vf.t : ''; return `
 <section class="screen vf">${hdr('')}
@@ -208,8 +208,8 @@ V.verdict = () => {
 <section class="screen vf ${VF_CL[v]}">${hdr(mal && R.f || 'Ton message')}
   <div class="scroll"><div class="pad">
     ${vfCarte(`<div class="aq-m vf-m ${R.T.length > 220 ? 'vf-lg' : ''}"><p dir="auto">${vfTexte(R)}</p><i aria-hidden="true"></i></div>
-      <div class="aq-f"><i aria-hidden="true">Je cherche les pièges…</i><div class="aq-v" role="status">${reflet}${ob(o, 106)}<p><b>${t}</b>${x}${y ? `<strong>${y}</strong>` : ''}</p></div></div>`, ex ? 'Exemple inventé' : '')}
-    ${P.length ? `<div class="bl"><div class="bl-h"><h2>${P.length > 1 ? 'Les pièges' : 'Le piège'}</h2></div><ol class="vf-l">${P.map((p, i) => `<li><i>${i + 1}</i><div><b>${p.t}</b><p>${p.p}</p>${p.l ? vfAdr(p.l) : ''}</div></li>`).join('')}</ol></div>` : ''}
+      <div class="aq-f"><i aria-hidden="true">Je cherche les pièges…</i><div class="aq-v metal ${v === 'r' ? 'rge' : v === 'o' ? 'ora' : ''}" role="status">${reflet}${ob(o, 106)}<p><b>${t}</b>${x}${y ? `<strong>${y}</strong>` : ''}</p></div></div>`, ex ? 'Exemple inventé' : '')}
+    ${P.length ? `<div class="libre"><div class="bl-h"><h2>${P.length > 1 ? 'Les pièges' : 'Le piège'}</h2></div><ol class="vf-l">${P.map((p, i) => `<li><i>${i + 1}</i><div><b>${p.t}</b><p>${p.p}</p>${p.l ? vfAdr(p.l) : ''}</div></li>`).join('')}</ol></div>` : ''}
     ${vfBon(R)}
     <div class="rgs vf-rs">${mal ? (R.mail ? rgs('href="https://www.signal-spam.fr" target="_blank" rel="noopener"', 'flag', 'Signaler l\'e-mail', 'Sur signal-spam.fr', 'a') : rgs(`href="sms:33700${/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(R.T.slice(0, 900))}"`, 'flag', 'Transférer au 33700', 'Pour signaler ce SMS', 'a')) + rgs('data-act="vfmal"', 'triangle-alert', 'J\'ai payé ou donné un code', 'Voici quoi faire') : ''}
       ${v === 'n' || v === 'o' ? rgs('data-act="vflire"', 'file-text', 'Me l\'expliquer en entier', 'Je le lis et je prépare ta réponse') : ''}${mal ? rgs('data-act="vfautre"', 'rotate-ccw', 'Vérifier un autre message', 'Colle-le, c\'est gratuit') : ''}</div>

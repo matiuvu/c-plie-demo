@@ -29,7 +29,7 @@
 .ds-mens{margin-top:22px;padding:20px;border-radius:var(--r);background:var(--card)}
 .ds-mens .btn{margin-top:18px}
 .me-n{display:flex;align-items:baseline;gap:8px}
-.me-n b{font-size:46px;line-height:52px;font-weight:750;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.me-n b{font-family:var(--fn);font-size:62px;line-height:58px;font-weight:400;letter-spacing:-.015em}
 .me-n span{font-size:17px;color:var(--ink2)}
 .me-l{display:flex;justify-content:space-between;gap:12px;margin-top:4px;font-size:15px;line-height:21px;color:var(--ink2)}
 .ds-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:14px 0 6px;background:none;touch-action:pan-y}
@@ -46,7 +46,7 @@
 .so-g{position:relative;display:flex;align-items:center;gap:14px;margin-top:12px;padding:16px 16px 16px 20px;--co:26px}
 .so-g p{flex:1;min-width:0;display:flex;flex-direction:column}
 .so-g small{font-size:15px;line-height:20px;color:rgba(255,255,255,.82)}
-.so-g b{font-family:var(--fa);font-size:54px;line-height:50px;font-weight:400;letter-spacing:-.015em}
+.so-g b{font-family:var(--fn);font-size:54px;line-height:50px;font-weight:400;letter-spacing:-.015em}
 .so-g span{font-size:16px;line-height:22px;font-weight:550}
 .so-g .s{font-size:19px;line-height:26px;font-weight:650;letter-spacing:-.015em}
 .so-g .o3{margin:-6px 0 -10px}
@@ -72,7 +72,7 @@ html.dark .ds-fill .ch{background:var(--fill2)}
 .acts i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--fill);transition:background-color .15s,transform .2s var(--eo)}
 .acts button:active i{background:var(--fill2);transform:scale(.93)}
 .trous{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.dock .lk{display:block;margin:12px auto 0;padding:2px 0}
+.dock .lk{display:block;margin:4px auto -8px;padding:10px 14px}
 .adr{display:grid;gap:12px;margin-top:18px}
 /* la réflexion : une lettre qui s'écrit, puis se plie */
 .ds-think{--paper:#fff;--e:cubic-bezier(.2,.8,.2,1);--dl:var(--line2);--dvf:var(--v);display:flex;flex-direction:column;align-items:center;padding:0 8px;text-align:center}

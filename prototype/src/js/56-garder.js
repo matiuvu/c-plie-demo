@@ -97,7 +97,7 @@ V.garder = () => { const L = gjJour(gjAns(NOW0(), -5)); return `
 <section class="screen gj">${hdr('', `<button class="ib" data-act="gjshare" aria-label="Envoyer à un proche">${I('share', 21, 'currentColor', 2)}</button>`)}
   <div class="scroll"><div class="pad">
     <h1 class="hl">Garder ou jeter ?</h1><p class="hl-s">Les durées officielles, papier par papier.</p>
-    <div class="gj-s">
+    <div class="gj-s metal nuit">${reflet}
       <div class="gj-m" aria-hidden="true"><div class="gj-d"><span class="gj-b gj-un">${gjBandes(0)}</span><span class="gj-b gj-de">${gjBandes(60)}</span></div><u class="gj-a"></u><div class="gj-h"><span class="gj-p gj-un"><small>Facture</small><b>${NOW0().getFullYear() - 7}</b></span><span class="gj-p gj-de"><small>Facture</small><b>${NOW0().getFullYear() - 6}</b></span></div></div>
       <h2>Avant le ${L}&nbsp;?<br>Tu peux jeter.</h2><p>Électricité, gaz, eau, téléphone, internet, relevés de banque.</p>
     </div>

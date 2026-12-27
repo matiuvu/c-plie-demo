@@ -9,7 +9,7 @@
 .av.g{width:88px;height:88px;font-size:36px;margin-bottom:14px}
 .pr{position:relative;width:100%;display:grid;grid-template-columns:1fr 108px;align-items:center;gap:4px;margin-top:12px;padding:20px 12px 20px 20px;transition:transform .2s var(--eo)}
 button.pr:active{transform:scale(.985)}
-.pr b{display:block;font-family:var(--ft);font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.035em}
+.pr b{display:block;font-family:var(--fa);font-size:33px;line-height:32px;font-weight:400;letter-spacing:-.012em;text-wrap:balance}
 .pr small{display:block;margin-top:4px;font-size:15px;line-height:21px;color:rgba(255,255,255,.82)}
 .pr .lk{display:inline-flex;align-items:center;height:40px;margin:16px 0 0;padding:0 17px;border-radius:20px;background:var(--pla);color:var(--plx);box-shadow:var(--plo)}
 .acc-prof .pad>.pr+.rgs{margin-top:12px}

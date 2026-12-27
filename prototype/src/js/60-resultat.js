@@ -60,7 +60,8 @@ const redit = (p, g) => g > 0 && (String(p).replace(/\s/g, '').match(/€?\d[\d.
 function gainCard(d, R) {
   const { G, g, t } = gainOf(d); if (!g && !t) return '';
   const done = R.won; R.won = true; const dec = g % 1 ? 2 : 0, n = g ? rlEur(g, dec) : dur(t), p = G.phrase && !redit(G.phrase, g) ? `<p class="gn-p" dir="auto">${esc(nbsp(G.phrase))}</p>` : '';
-  if (!g) return `<div class="gn metal gn-s ${done ? 'done' : ''}" data-win>${reflet}<i data-penche>${ob('sablier', 60)}</i><div class="gn-t"><p class="gn-w"><b dir="ltr">${n.replace(/ /g, '\u00a0')}</b> ${gui('time')}</p>${p}</div></div>`; // pas d'argent à gagner : une ligne, sous l'enjeu
+  if (!g && recu(d) && t < 20) return '';
+  if (!g) return `<div class="gn metal gn-s ${done ? 'done' : ''}" data-win>${reflet}<div class="gn-t"><p class="gn-n lg"><b dir="ltr">${n.replace(/ /g, '\u00a0')}</b></p><p class="gn-w">${gui('time')}</p></div><i data-penche>${ob('sablier', 92)}</i>${p}</div>`; // pas d'argent à gagner : le temps, après l'enjeu
   return `<div class="gn metal ${done ? 'done' : ''}" data-win>${reflet}
     <div class="gn-t"><small>${gainTop(G)}</small><p class="gn-n ${n.length > 5 ? 'lg' : ''}" dir="ltr"><b data-count="${g}" data-dec="${dec}">${done ? n : '0'}</b><span>€</span></p><p class="gn-w">${gainMot(G)}</p></div>
     <i data-penche>${ob('aides', 112)}</i>
@@ -86,6 +87,7 @@ function revealHTML(d, L) {
     <span class="rv-tap">${rui('tap')}</span>
   </label>`;
 }
+const recu = d => d.sens === 'recevoir' && !!d.montant && !d.date_limite;
 /* L'enjeu, d'un coup d'œil : la somme, la date, une graduation par jour qui reste (menthe, puis orange, puis rouge), la marche si la somme grossit, et les dates qui comptent.
    Rien n'est inventé : la hausse est lue dans le risque de l'analyse (hausseOf), les dates sont celles du courrier, les jours sont comptés pour de vrai.
    La marche dit « Si tu ne fais rien », jamais « après telle date » : entre les deux, il peut y avoir une étape (45 €, puis 68 €, puis 180 €).
@@ -96,17 +98,18 @@ const dansJ = (n, l) => { try { return new Intl.RelativeTimeFormat(l === 'ar' ? 
 const jourL = (D, l) => { if (l === 'fr') return fmtS(D); try { return D.toLocaleDateString({ ar: 'ar-u-nu-latn', en: 'en-GB' }[l] || l, { day: 'numeric', month: 'short' }).replace(/\s/g, '\u00a0'); } catch (e) { return fmtS(D); } };
 function enjeu(d, L, sens, urg, late) {
   if (!d.montant && !d.date_limite) return '';
+  if (recu(d)) { const e = eurDe(d.montant), v = e && /^[\d\s.,]+€$/.test(sous(d.montant).trim()) ? rlEur(e, e % 1 ? 2 : 0) : ''; return `<div class="gn metal vrt">${reflet}<div class="gn-t"><small>${sens}</small><p class="gn-n ${v && v.length < 6 ? '' : 'lg'}" dir="ltr">${v ? `<b>${v}</b><span>€</span>` : `<b dir="auto">${esc(sous(d.montant))}</b>`}</p></div><i data-penche>${ob('aides', 100)}</i></div>${d.risque ? `<div class="al r">${siTitre(d.risque)}<p dir="auto">${clair(sansSi(d.risque))}</p></div>` : ''}`; }
   const m = sous(d.montant || ''), due = dueOf(d), J = x => Math.round((new Date(x + 'T12:00:00') - new Date().setHours(12, 0, 0, 0)) / 864e5), n = due ? J(due) : null, M = hausseOf(d), [dt, ...dn] = String(d.date_limite || '').split(/[,،]\s+/), jour = esc(due && L[0] !== 'fr' ? jourL(new Date(due + 'T12:00:00'), L[0]) : jourC(dt).replace(/\s/g, '\u00a0')), ok = d.sens === 'recevoir';
   const u = n > 217 ? 30.4 : n > 31 ? 7 : 1, k = n > 0 ? Math.min(31, Math.ceil(n / u)) : 0, c = j => j <= 7 ? 'r' : j <= 14 ? 'a' : 'm', lg = Math.max(m.length, M ? 0 : jour.length) > 11;
   // les autres dates à venir du courrier ; s'il n'y en a pas, ce que l'IA dit de cette date (« fixée par la société, pas par la loi »)
-  const D = (Array.isArray(d.dates_cles) ? d.dates_cles : []).filter(x => x && x.quoi && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date))).sort((a, b) => a.date < b.date ? -1 : 1), P = late && n >= 0 && n != null ? D.filter(x => J(x.date) < 0).slice(-1) : [], K = P.concat(D.filter(x => J(x.date) >= 0).slice(0, 3)), plus = K.some(x => x.date !== due), dit = phrases(String(d.date_note || '').replace(/\s*\((?:art|article)s?\b[^)]*\)/gi, ''))[0] || '', note = late && !P.length ? late : plus ? '' : maj(dn.join(', ')) || (dit.length < 150 ? dit : '');
+  const D = (Array.isArray(d.dates_cles) ? d.dates_cles : []).filter(x => x && x.quoi && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date))).sort((a, b) => a.date < b.date ? -1 : 1), P = late && n >= 0 && n != null ? D.filter(x => J(x.date) < 0).slice(-1) : [], K = P.concat(D.filter(x => J(x.date) >= 0).slice(0, 3)), plus = K.some(x => x.date !== due), dit = phrases(String(d.date_note || '').replace(/\s*\((?:art|article)s?\b[^)]*\)/gi, ''))[0] || '', note = late && !P.length ? ditPasse(d) ? '' : late : plus ? '' : maj(dn.join(', ')) || (dit.length < 150 ? dit : '');
   return `<div class="ej ${M ? 'x' : ''} ${lg ? 'lg' : ''}"><div class="ej-m" data-vu>
       ${m ? `<p class="ej-1 ${ok ? 'ok' : ''}"><small>${sens}</small><b dir="auto">${esc(m)}</b></p>` : ''}
-      ${M ? `<p class="ej-2">${reflet}<em dir="ltr">+${fmtE(M - eurDe(d.montant))}</em><small dir="auto">${ui(1)}</small><b dir="ltr">${fmtE(M)}</b></p>` : d.date_limite ? `<p class="ej-3 ${urg === 'e-r' ? 'no' : ''}"><small>${ui(8)}</small><b dir="auto">${jour}</b></p>` : late ? `<p class="ej-3 pa"><small>${ui(8)}</small><b dir="auto">${rui('pas')}</b></p>` : ''}
+      ${M ? `<p class="ej-2 metal rge">${reflet}<em dir="ltr">+${fmtE(M - eurDe(d.montant))}</em><small dir="auto">${ui(1)}</small><b dir="ltr">${fmtE(M)}</b></p>` : d.date_limite ? `<p class="ej-3 ${urg === 'e-r' ? 'no' : ''}"><small>${ui(8)}</small><b dir="auto">${jour}</b></p>` : late ? `<p class="ej-3 pa"><small>${ui(8)}</small><b dir="auto">${rui('pas')}</b></p>` : ''}
       ${n != null ? `<p class="ej-j">${k ? `<i aria-hidden="true">${Array.from({ length: k }, (_, i) => `<u class="${c(Math.round((k - i) * u))}" style="--i:${i}"></u>`).join('')}</i>` : ''}<span class="${n <= 7 ? 'r' : ''}">${M ? `${jour} · ` : ''}${M ? dansJ(n, L[0]) : maj(dansJ(n, L[0]))}</span></p>` : ''}
     </div>${note ? `<p class="ej-c" dir="auto">${esc(nbsp(note))}</p>` : ''}
     ${plus ? `<ol class="ej-k">${K.map(x => { const p = J(x.date) < 0; return `<li class="${p ? 'pa' : c(J(x.date))}"><b dir="auto">${jourL(new Date(x.date + 'T12:00:00'), L[0])}</b><span dir="auto">${clair(String(x.quoi).replace(/\s*[:,(–-]*\s*(?:déjà\s+)?pass[ée]e?s?\s*\)?\s*\.?$/i, ''))}${p ? ` <em>${rui('pas')}</em>` : ''}</span></li>`; }).join('')}</ol>` : ''}
-    ${d.risque ? `<div class="ej-r"><i>${I('triangle-alert', 22, 'currentColor', 2)}</i><p>${M ? '' : siTitre(d.risque)}<span dir="auto">${clair(sansSi(d.risque))}</span></p></div>` : ''}</div>`;
+    ${d.risque ? M || !siTitre(d.risque) ? `<div class="ej-r q"><i>${I('triangle-alert', 20, 'currentColor', 2)}</i><p dir="auto">${clair(sansSi(d.risque))}</p></div>` : `<div class="ej-r">${siTitre(d.risque)}<p dir="auto">${clair(sansSi(d.risque))}</p></div>` : ''}</div>`;
 }
 /* Un texte de l'IA, les sommes et les dates en évidence : on trouve l'essentiel sans tout lire */
 const clair = t => esc(nbsp(t)).replace(/€\s?\d[\d,.]*\d|\d[\d\s\u00a0.]*(?:,\d{1,2})?\u00a0?€|\b\d{1,2}(?:er)?\s(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)(?:\s20\d\d)?/g, x => `<b>${x.replace(/\s(?!20\d\d)/g, '\u00a0')}</b>`);
@@ -117,7 +120,7 @@ function radarReal(d) { // vraie amende radar : compteur + lieu sur Maps
   if (R.mesuree < R.retenue) R.mesuree = R.retenue; R.max = Math.max(160, Math.ceil((R.mesuree + 10) / 20) * 20);
   const lieu = String(r.lieu || '').trim().slice(0, 160), pts = n('points');
   return `<div class="bl"><div class="bl-h col"><h2>${rui('vit')[0]}</h2>${R.quand ? `<small><bdi dir="ltr">${R.quand.replace(/(\d)\s*h\s*(\d)/, '$1\u00a0h\u00a0$2')}</bdi></small>` : ''}</div>${speedo(R)}
-    ${pts > 0 ? `<p class="note">${I('triangle-alert', 20, 'currentColor', 1.8)}<span>${rui('vit')[8](pts)}</span></p>` : ''}${lieu ? `<div class="rgs"><a class="rg" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lieu)}" target="_blank" rel="noopener">${I('map-pin', 24, 'currentColor', 1.8)}<span><b>${rui('vit')[7]}</b><small>${esc(lieu).replace(/(\p{L})-(?=\p{L})/gu, '$1\u2011')}</small></span>${I('external-link', 18, 'currentColor', 2)}</a></div>` : ''}</div>`;
+    ${pts > 0 && !/\bpoints?\b/i.test(`${d.risque} ${d.en_clair}`) ? `<p class="note">${I('triangle-alert', 20, 'currentColor', 1.8)}<span>${rui('vit')[8](pts)}</span></p>` : ''}${lieu ? `<div class="rgs"><a class="rg" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lieu)}" target="_blank" rel="noopener">${I('map-pin', 24, 'currentColor', 1.8)}<span><b>${rui('vit')[7]}</b><small>${esc(lieu).replace(/(\p{L})-(?=\p{L})/gu, '$1\u2011')}</small></span>${I('external-link', 18, 'currentColor', 2)}</a></div>` : ''}</div>`;
 }
 function lkObj(d) { // objet de la lettre (aperçu verrouillé) : uniquement ce que l'analyse a lu, rien d'inventé
   const r = (Array.isArray(d.references) ? d.references : []).find(x => x && x.valeur && /r[ée]f|dossier|n°|num[ée]ro|contrat|avis/i.test(String(x.nom || '')));
@@ -128,9 +131,10 @@ function lkObj(d) { // objet de la lettre (aperçu verrouillé) : uniquement ce 
 const lettreV = d => { const k = d.arnaque ? 'arn' : formeOf({ data: d }), [a, b, c] = { arn: ['À l\'attention de', 'Objet :', 'Madame, Monsieur,'], courrier: ['À l\'attention de', 'Objet :', 'Madame, Monsieur,'], email: ['À :', 'Objet :', 'Bonjour,'], sms: ['Ta solution pour', 'Reçu par SMS :', 'À faire, dans l\'ordre :'] }[k]; return `<span class="vr-l" aria-hidden="true"><span class="vr-p" dir="ltr" lang="fr"><small>${a}</small><b>${k === 'arn' ? 'Ta banque' : esc(orgCourt(d.organisme || ''))}</b><small>${b}</small><b>${esc(k === 'arn' ? 'Paiement frauduleux' : k === 'sms' ? net(d.titre || d.type, 34) : lkObj(d))}</b><span>${c}</span><i></i><i></i><i></i><i></i></span><span class="vr-c">${I('lock', 22, '#fff', 2.2)}</span></span>`; };
 /* « Si tu ne fais rien, … » : le titre le dit déjà, on enlève ce début. Mais « Si tu ne fais rien dans les 45 jours, … » reste entier, sans titre : coupé, il dirait le contraire */
 const SI = 'si (?:tu|vous) ne fai(?:s|tes) rien|if you (?:do nothing|don.t do anything)|si no haces nada', sansSi = t => String(t || '').replace(new RegExp(`^\\s*(?:${SI})\\s*[,:]\\s*`, 'i'), '').replace(/^\s*./, c => c.trim().toUpperCase());
-const siTitre = t => new RegExp(`^(?:${SI})`, 'i').test(sansSi(t)) ? '' : `<b>${ui(1)}</b>`;
+const siTitre = t => new RegExp(`^(?:${SI})`, 'i').test(sansSi(t)) ? '' : `<b class="si">${ui(1)}</b>`;
 /* Un texte en phrases, une idée par ligne : on parcourt, on ne lit pas un pavé. Sans « (?<= » : les iPhone d'avant 2023 ne le comprennent pas et la page resterait vide */
 const phrases = t => String(t || '').replace(/(^|[\s('’])(art|n|MM?|Mme|env|tél|ex|av|bd|Ste?)\.\s+/g, '$1$2.\u00a0').replace(/([.!?؟।۔])[ \t\n]+(?=[\p{Lu}\p{Lo}«¿¡])/gu, '$1\n').replace(/([。！？])(?=\S)/g, '$1\n').split('\n').map(x => x.trim()).filter(Boolean);
+const ditPasse = d => /(?:délai|date|échéance|rendez-vous)[^.!?]*(?:pass[ée]|dépass)/i.test(phrases(d.en_clair).slice(0, 2).join(' ')); // l'explication dit déjà que la date est passée : on ne l'écrit pas deux fois
 const latePara = d => { // une date du courrier est passée : l'IA le dit, sinon le code le calcule
   if (d.date_passee) return String(d.date_passee);
   const p = pastDates(d); if (!p.length) return '';
@@ -154,29 +158,34 @@ function citation(d) {
     if (t.length < 8 || t.length > 48 || t.split(/\s+/).length < 2 || (!obj && CIT_N.test(t)) || (cap && !CIT_F.test(t)) || (org.length && org.every(w => nrm(t).includes(w)))) return [];
     const f = CIT_F.test(t); return f || obj ? [[(obj ? 3 : 0) + (cap ? 3 : 0) + (f ? 2 : 0) - i * .04, t]] : [];
   }).sort((a, b) => b[0] - a[0])[0];
-  if (!L || nrm(L[1]) === titre) return ''; const t = L[1].replace(/\s*[:,;]\s*$/, ''), c = d.sens === 'recevoir' ? 'm' : d.sens === 'payer' || d.arnaque ? 'r' : 'j';
-  return `<p class="cit ${c}" lang="fr" dir="ltr"><span style="--n:${t.length}"><mark>${esc(nbsp(t))}</mark></span></p>`;
+  if (!L || nrm(L[1]) === titre) return ''; const t = nbsp(L[1].replace(/\s*[:,;]\s*$/, '')), k = t.length < 29 ? 0 : [...t.matchAll(/ /g)].map(m => m.index).sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0], l = k ? [t.slice(0, k), t.slice(k + 1)] : [t], c = /* une ligne longue se coupe en deux, au milieu */ d.sens === 'recevoir' ? 'm' : d.sens === 'payer' || d.arnaque ? 'r' : 'j';
+  return `<p class="cit ${c}" lang="fr" dir="ltr"><span style="--n:${Math.max(...l.map(x => x.length))}"><mark>${l.map(esc).join('<br>')}</mark></span></p>`;
 }
+/* L'objet de chaque solution : il dit de quoi il s'agit avant qu'on lise. Jamais deux fois le même dans la liste. Une autre langue : un numéro, plutôt qu'un objet au hasard */
+const OPT_O = [[/plusieurs fois|mensualit|[ée]ch[ée]ancier|[ée]chelonn|instal+ment|plazos/i, 'calendrier'], [/v[ée]rifi|pourquoi|compar|\bcheck|comprueb/i, 'loupe'], [/remise|r[ée]du(?:c|ir)|effac|waive|rebaja/i, 'aides'], [/d[ée]lai|sursis|report|more time|aplaz/i, 'sablier'], [/conducteur|d[ée]sign|\bdriver|conductor/i, 'identite'], [/rendez-vous|appointment|\bcita\b/i, 'calendrier'], [/preuve|justif|pi[èe]ces?\b|copie|\bproof|prueba/i, 'dossier'], [/contest|refus|[ée]cri|recours|r[ée]clam|oppos|appeal|dispute|\bwrite|recurr|escrib/i, 'stylo'], [/contest|recours|juge|tribunal|appeal|recurr/i, 'justice'], [/r[ée]sili|cancel/i, 'corbeille'], [/\baide|gratuit|association|conseil|\bhelp|ayuda/i, 'perso'], [/pay|paie|r[èe]gl|virement|pag[au]r?/i, 'credit'], [/contact|appel|t[ée]l[ée]phon|joindre|\bcall|llama/i, 'telecom'], [/banc|banque|\brib\b|iban|\bbank/i, 'banque'], [/messag/i, 'sms'], [/envo[iy]|transmet|e-mail|\bsend|env[ií]a/i, 'envoi'], [/gard|conserv|rang|\bkeep|guard/i, 'dossier'], [/./, 'lettres'], [/./, 'autre'], [/./, 'stylo'], [/./, 'envoi']];
+const optObjets = (L, l) => { const vu = []; return L.map(o => { if (!/^(fr|en|es)$/.test(l)) return '<u></u>'; const k = (OPT_O.find(([r, n]) => r.test(String(o.titre || '')) && !vu.includes(n)) || [])[1] || 'autre'; vu.push(k); return ob(k, 48); }); };
 const ARN_LK = ['Quoi dire à ta banque', 'Ta lettre, prête à envoyer', 'Où le signaler']; // ce que contient la solution quand la carte a déjà été donnée à un escroc
 V.reel = () => {
   const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [], dir = L[3] ? 'rtl' : 'ltr';
   const org = String(d.organisme || '?'), urg = { haute: 'e-r', moyenne: 'e-a', basse: 'e-m' }[d.urgence], arn = estArn(R), X = arn && rui('arn'), late = arn ? '' : latePara(d);
   const sens = d.sens === 'payer' ? ui(['fr', 'en', 'ar', 'es'].includes(L[0]) || !gainOf(d).g ? 5 : 7) : d.sens === 'recevoir' ? ui(6) : ui(7); // « tu dois payer » serait faux quand une partie n'est pas due
   const first = R.data && !R.seen; if (R.data) R.seen = true;
-  const locked = !(R.dossier && R.dossier.sol), pg = (R.pages || []).length > 1 ? R.pages.length : 0, opts = A(d.options);
+  const locked = !(R.dossier && R.dossier.sol), pg = (R.pages || []).length > 1 ? R.pages.length : 0, opts = A(d.options), OB = optObjets(opts, L[0]);
   const rv = first && d.courrier !== false ? revealHTML(d, L) : '';
   const langs = R.data && !(R.pages || []).length ? '' : `<button class="lang" data-act="langpick" aria-label="Changer de langue : ${esc(L[1])}"><span class="fl">${FLAG[L[0]]}</span>${I('chevron-down', 16, 'currentColor', 2.4)}</button>`;
+  const dang = d.risque ? `<div class="al r">${arn ? `<b class="si">${X[8]}</b>` : siTitre(d.risque)}<p dir="auto">${esc(nbsp(sansSi(d.risque)))}</p></div>` : '';
   const F = arn && d.montant ? [[X[2], esc(sous(d.montant)), '', '']] : [];
   const body = d.courrier === false ? `<p class="tx">${esc(String(d.en_clair || ''))}</p>` : `
     ${citation(d)}<div class="re-h"><div><h1 dir="auto">${esc(nbsp(d.titre || ''))}</h1></div>${ob(catDe(d, L[0])[0], 92)}</div>
     <p class="re-s">${R.demo || !R.data ? '' : L[0] === 'fr' || !estLettre(R) ? formeTag(R) : pg ? `<span>${pg} ${rui('pages')}</span>` : ''}${urg && !arn ? `<em class="${urg}">${esc(rui('urg')[d.urgence])}</em>` : ''}${R.demo ? `<span>${rui('ex')}</span>` : ''}</p>
     ${suiteCard(R)}
-    ${late && !d.montant && !d.date_limite ? `<div class="al"><i>${I('triangle-alert', 22, 'currentColor', 2)}</i><div><b>${L[0] === 'fr' ? 'Date déjà passée' : rui('pas')}</b><p dir="auto">${esc(nbsp(late))}</p></div></div>` : ''}
+    ${late && !d.montant && !d.date_limite && !ditPasse(d) ? `<div class="al"><b class="si">${L[0] === 'fr' ? 'Date déjà passée' : rui('pas')}</b><p dir="auto">${esc(nbsp(late))}</p></div>` : ''}
+    ${arn || d.montant || d.date_limite ? '' : dang}
     ${arn ? arnCarte(d, X, R) + kvs(F) + arnListe(d, X) : gainOf(d).g ? gainCard(d, R) + enjeu(d, L, sens, urg, late) : enjeu(d, L, sens, urg, late) + gainCard(d, R)}
-    <div class="bl"><div class="bl-h"><h2>${ui(0)}</h2></div>${phrases(d.en_clair).map(x => `<p class="tx cl" dir="auto">${clair(x)}</p>`).join('')}</div>
-    ${d.risque && (arn || (!d.montant && !d.date_limite)) ? `<div class="al r"><i>${I('triangle-alert', 22, 'currentColor', 2)}</i><div>${arn ? `<b>${X[8]}</b>` : siTitre(d.risque)}<p dir="auto">${esc(nbsp(sansSi(d.risque)))}</p></div></div>` : ''}
+    <div class="libre"><div class="bl-h"><h2>${ui(0)}</h2></div>${phrases(d.en_clair).map(x => `<p class="tx cl" dir="auto">${clair(x)}</p>`).join('')}</div>
+    ${arn ? dang : ''}
     ${radarReal(d)}
-    ${opts.length ? `<div class="bl"><div class="bl-h"><h2>${arn ? X[4] : ui(2)}</h2></div><ol class="nu ${arn ? '' : 'nu-o'}">${opts.map(o => { const b = `<b dir="auto">${esc(nbsp(o.titre || ''))}</b>`, q = o.quand ? `<small dir="auto">${esc(nbsp(o.quand))}</small>` : ''; return `<li>${arn || !q ? `<div>${b}${q}</div>` : `<details><summary>${b}${I('chevron-down', 20, 'currentColor', 1.9)}</summary>${q}</details>`}</li>`; }).join('')}</ol></div>` : ''}
+    ${opts.length ? `<div class="bl"><div class="bl-h"><h2>${arn ? X[4] : ui(2)}</h2></div><ul class="nu-o">${opts.map((o, i) => { const b = `${OB[i]}<b dir="auto">${esc(nbsp(o.titre || ''))}</b>`, q = o.quand ? `<small dir="auto">${esc(nbsp(o.quand))}</small>` : ''; return `<li>${arn || !q ? `<div>${b}</div>${q}` : `<details><summary>${b}${I('chevron-down', 20, 'currentColor', 1.9)}</summary>${q}</details>`}</li>`; }).join('')}</ul></div>` : ''}
     ${R.data && locked ? `<button class="vr" data-act="${arn ? 'arnpaye' : 'regler'}" data-vu>
       ${lettreV(d)}
       <span class="vr-t"><b>${arn ? X[5] : rui('lockT')}</b>${(arn && L[0] === 'fr' ? ARN_LK : rui('lk')).map(x => `<span>${I('check', 18, 'currentColor', 2.6)}${x}</span>`).join('')}</span></button>` : ''}

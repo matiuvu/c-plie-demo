@@ -20,7 +20,7 @@ html.pub #app.real .demo{display:flex!important;top:8px;transform:translateX(-50
 .pub-go,.pub-end{position:absolute;inset:0;z-index:240;display:flex;flex-direction:column}
 .pub-go{justify-content:center;padding:0 28px;color:#fff;background:var(--mt);cursor:pointer;transition:opacity .5s var(--eo)}
 .pub-go.bye{opacity:0}
-.pub-go h2{font-family:var(--ft);font-size:38px;line-height:40px;font-weight:700;letter-spacing:-.045em}
+.pub-go h2{font-family:var(--fa);font-size:50px;line-height:46px;font-weight:400;letter-spacing:-.012em}
 .pub-go ol{display:flex;flex-direction:column;gap:14px;margin:22px 0 30px;font-size:17px;line-height:26px;counter-reset:p}
 .pub-go li{display:flex;gap:12px;counter-increment:p}
 .pub-go li::before{content:counter(p);flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18);font-size:14px;font-weight:650;text-align:center}

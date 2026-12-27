@@ -9,14 +9,14 @@
 /* scanner : le bloc violet de l'accueil ; la lettre en sort */
 .scn{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:188px;margin-top:22px;padding:22px 44% 20px 20px;transition:transform .2s var(--eo)}
 .scn:active{transform:scale(.985)}
-.scn b{font-family:var(--ft);font-size:25px;line-height:27px;font-weight:700;letter-spacing:-.04em}
+.scn b{font-family:var(--fa);font-size:34px;line-height:32px;font-weight:400;letter-spacing:-.012em}
 .scn small{margin-top:6px;font-size:15px;line-height:20px;color:rgba(255,255,255,.96);white-space:nowrap}
 .scn-o{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:46px;margin-top:auto;padding:0 18px 0 15px;border-radius:23px;background:var(--pla);color:var(--plx);box-shadow:var(--plo);font-size:16px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
 .scn-l{position:absolute;right:-9px;top:-24px;width:212px;pointer-events:none}
 .scn-l img{width:100%;height:auto}
 @media (max-width:389px){.scn-l{width:min(194px,100vw - 172px);top:-22px}} /* la lettre suit la largeur : elle ne touche jamais les mots */
-@media (max-width:374px){.scn b{font-size:23px;line-height:25px}}
-.big .scn-l{width:156px;top:-20px}.big .scn b{font-size:21px;line-height:24px}.big .scn small{white-space:normal;text-wrap:balance}
+@media (max-width:339px){.scn b{font-size:31px;line-height:30px}}
+.big .scn-l{width:156px;top:-20px}.big .scn b{font-size:30px;line-height:29px}.big .scn small{white-space:normal;text-wrap:balance}
 @media (max-width:349px){.scn-l{top:-18px}.scn small{white-space:normal;text-wrap:balance}.big .scn-l{width:130px;top:-16px}}
 
 /* la pochette d'un courrier : l'onglet, la feuille qui dépasse, l'objet, le rabat en métal. Elle garde sa nuit en clair : c'est un objet, pas un fond */

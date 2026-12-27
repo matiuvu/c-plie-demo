@@ -1,16 +1,16 @@
 /* Garder ou jeter ? (js/56-garder.js) : la nuit, une destructrice en platine (la matière de la glissière), une feuille à moitié coupée.
    Une seule lumière, elle vient d'en haut. La feuille est dessinée deux fois à la même place : entière au-dessus de la fente, en bandes dessous. */
-.gj-s{margin-top:18px;border-radius:var(--r);overflow:hidden;text-align:center;color:#F7F5FF;background:radial-gradient(120% 230px at 50% 0,rgba(124,85,255,.4),rgba(124,85,255,0)),#191331;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 18px 34px -22px rgba(40,14,130,.7)}
-.gj-s h2{padding:0 16px;font-family:var(--ft);font-size:25px;line-height:30px;font-weight:700;letter-spacing:-.04em}
-.gj-s p{margin:8px auto 0;padding:0 22px 22px;max-width:320px;font-size:15px;line-height:21px;color:#C4BCE4;text-wrap:balance}
+.gj-s{margin-top:18px;overflow:hidden;text-align:center}
+.gj-s h2{padding:0 16px;font-family:var(--fa);font-size:36px;line-height:35px;font-weight:400;letter-spacing:-.012em;text-wrap:balance}
+.gj-s p{margin:8px auto 0;padding:0 22px 22px;max-width:320px;font-size:15px;line-height:21px;color:#D6CFF2;text-wrap:balance}
 .gj-m{--w:114px;--h:150px;--y:86px;--p:18px;position:relative;height:186px}
 .gj-h,.gj-d{position:absolute;left:0;right:0;overflow:hidden}
 .gj-h{top:0;height:var(--y)}
 .gj-d{top:var(--y);bottom:0;-webkit-mask:linear-gradient(#000 58%,transparent 96%);mask:linear-gradient(#000 58%,transparent 96%)}
 .gj-p,.gj-b{position:absolute;left:50%;width:var(--w);height:var(--h);margin-left:calc(var(--w)/-2);--t:0px;transform:translate3d(0,var(--t),0)}
 .gj-p{top:var(--p);padding:12px 13px;border-radius:4px 4px 0 0;text-align:left;color:#17151F;background:linear-gradient(180deg,#fff,#EDEAF6)}
-.gj-p small{display:block;font-size:12px;line-height:15px;font-weight:600;color:#6B6582}
-.gj-p b{display:block;font-family:var(--ft);font-size:27px;line-height:30px;font-weight:700;letter-spacing:-.04em}
+.gj-p small{display:block;font:700 13px/15px var(--fm);letter-spacing:-.03em;color:#5E5778}
+.gj-p b{display:block;margin-top:2px;font:700 27px/30px var(--fm);letter-spacing:-.05em}
 .gj-h::after{content:'';position:absolute;left:50%;bottom:0;width:var(--w);height:16px;margin-left:calc(var(--w)/-2);background:linear-gradient(180deg,rgba(20,8,60,0),rgba(20,8,60,.36))} /* l'ombre de la lèvre, sur la feuille */
 .gj-b{top:calc(var(--p) - var(--y))}
 .gj-d::after{content:'';position:absolute;left:50%;top:18px;width:150px;height:26px;margin-left:-75px;background:radial-gradient(closest-side at 50% 0,rgba(14,4,50,.62),rgba(14,4,50,0))}
@@ -46,9 +46,9 @@
 .gj-r strong{flex:none;max-width:112px;text-align:right;font-size:16px;line-height:20px;font-weight:700;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
 .gj-r strong.ok{color:var(--ok)}
 /* la fenêtre d'un papier : la durée en grand, la feuille coupée là où on peut jeter */
-.gj-w h3{padding-right:48px;font-size:19px;line-height:24px;color:var(--ink2)}
-.sheet-card .gj-n{margin-top:0;font-family:var(--ft);font-size:60px;line-height:66px;font-weight:700;letter-spacing:-.055em;color:var(--ink)}
-.sheet-card .gj-nl{margin-top:2px;font-size:35px;line-height:42px;letter-spacing:-.045em}
+.gj-w h3{padding-right:48px;font-family:var(--f);font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.01em;color:var(--ink2)}
+.sheet-card .gj-n{margin-top:4px;font-family:var(--fa);font-size:84px;line-height:76px;font-weight:400;letter-spacing:-.015em;color:var(--ink)}
+.sheet-card .gj-nl{margin-top:4px;font-size:46px;line-height:43px}
 .gj-n small{display:block;margin:-2px 0 4px;font-family:var(--f);font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.01em;color:var(--ink2)}
 .gj-f{position:relative;height:66px;margin:18px 0 0}
 .gj-c{position:absolute;left:-14px;top:-6px;overflow:visible}
@@ -67,4 +67,4 @@ html:not(.dark) .gj-e{box-shadow:0 0 0 .5px rgba(60,44,130,.28),0 8px 14px -10px
 @keyframes gjCoupe{from{transform:translate3d(-120px,0,0);opacity:0}25%{opacity:1}}
 .fx .gj-c>g{animation:gjTombe .5s var(--eo) calc(.32s + var(--i)*.05s) backwards}
 @keyframes gjTombe{from{transform:translate(8px,-9px);opacity:1}}
-@media (max-width:340px){.gj-s h2{font-size:23px;line-height:28px}.gj-r{gap:10px;padding-inline:15px}.gj-r+.gj-r::before{left:15px;right:15px}}
+@media (max-width:340px){.gj-s h2{font-size:32px;line-height:32px}.gj-r{gap:10px;padding-inline:15px}.gj-r+.gj-r::before{left:15px;right:15px}}
