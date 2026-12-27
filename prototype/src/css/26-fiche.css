@@ -1,6 +1,4 @@
 /* La fiche d'un courrier */
-.fi .tb h2{opacity:0;transform:translate3d(0,6px,0);transition:opacity .2s,transform .25s var(--eo)}
-.fi.sc-d .tb h2{opacity:1;transform:none}
 .fi-h{display:block;justify-self:end}
 .fi-h.ph{width:88px;height:112px;margin:2px 0;border-radius:12px;background:var(--fill2);overflow:hidden;box-shadow:0 0 0 1px rgba(23,21,31,.06),0 8px 20px -8px rgba(23,21,31,.35);transition:transform .2s var(--eo)}
 .fi-h.ph:active{transform:scale(.96)}

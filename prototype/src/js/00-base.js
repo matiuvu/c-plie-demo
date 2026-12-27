@@ -30,6 +30,9 @@ const V = {}; // les écrans : V.accueil(), V.fiche()…
 
 /* ---------- Morceaux d'écran communs ---------- */
 const hdr = (title, right = '') => `<header class="tb"><button class="ib" data-act="back" aria-label="Retour">${I('chevron-left', 24, 'currentColor', 2)}</button><h2>${title}</h2>${right || '<span></span>'}</header>`;
+/* l'en-tête de toutes les pages d'un courrier : qui écrit, tapé à la machine sur une étiquette. C'est leur voix ; la nôtre est l'affiche, juste dessous */
+const eti = t => `<span class="eti" dir="auto">${esc(t)}</span>`;
+const hdrC = (org, right = '') => `<header class="tb tc"><button class="ib" data-act="back" aria-label="Retour">${I('chevron-left', 24, 'currentColor', 2)}</button><h2>${eti(org)}</h2><span class="tc-d">${right}</span></header>`;
 const btn = (at, ic, t, cls = '') => `<button class="btn ${cls}" ${at}>${ic ? I(ic, 20, 'currentColor', 2) : ''}${t}</button>`;
 /* une question, une valeur : [libellé, valeur déjà échappée, précision, couleur] */
 const kvs = F => F.length ? `<div class="kvs">${F.map(([k, v, q, c]) => `<div class="kv ${v.length > 17 ? 'col' : ''} ${c || ''}"><span><b>${k}</b>${q ? `<small dir="auto">${esc(String(q))}</small>` : ''}</span><strong dir="auto">${v}</strong></div>`).join('')}</div>` : '';
@@ -44,5 +47,5 @@ let TAB0 = null; // l'onglet d'avant : la pastille part de là
 const tabbar = active => {
   const i = TABS.findIndex(t => t && t[0] === active), d = TAB0 == null ? 0 : TAB0 - i; TAB0 = i;
   return `<nav class="tabbar" aria-label="Navigation principale">${TABS.map((t, k) => t ? `<button class="tab ${k === i ? 'on' : ''}" data-tab="${t[0]}" ${k === i ? 'aria-current="page"' : ''}>${k === i ? `<i class="tab-p" style="--d:${d}"></i>` : ''}${I(t[1], 25, 'currentColor', k === i ? 2.1 : 1.8)}<span>${t[2]}</span></button>`
-    : `<button class="fab" data-go="scan" aria-label="Scanner un courrier"><i data-ouv>${I('camera', 26, '#fff', 2)}</i><span>Scanner</span></button>`).join('')}</nav>`;
+    : `<button class="fab" data-go="scan" aria-label="Scanner un courrier"><i data-ouv>${I('camera', 25, '#fff', 2)}</i></button>`).join('')}</nav>`;
 };

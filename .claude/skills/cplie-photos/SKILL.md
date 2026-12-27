@@ -30,7 +30,7 @@ Une scène (ou une liste de scènes) :
 | `memoire`, `js` | valeurs à poser dans la mémoire du téléphone ; code à jouer avant tout |
 | `fais` | les gestes, dans l'ordre |
 
-Les gestes : `touche <sélecteur>` ou `touche =texte`, `va <écran>`, `vois <sélecteur>` (fait défiler), `ecris <sélecteur> | <texte>`, `attends <ms>`, `js <code>`, `photo <nom>`, `page <nom>` (toute la hauteur). Sans geste `photo`, une seule image à la fin.
+Les gestes : `touche <sélecteur>` ou `touche =texte`, `va <écran>`, `vois <sélecteur>` (fait défiler), `ecris <sélecteur> | <texte>`, `attends <ms>`, `js <code>`, `photo <nom>`, `page <nom>` (toute la hauteur, coupée en colonnes de la taille du téléphone). Sans geste `photo`, une seule image à la fin.
 
 Recettes qui marchent :
 

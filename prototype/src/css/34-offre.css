@@ -1,7 +1,5 @@
 /* L'offre : une affiche plein écran, toujours de nuit (js/19-formules.js, js/20-offre.js). Elle est dessinée pour 360 × 640, puis agrandie d'un bloc (zoom).
    De haut en bas : la pastille (la somme et le temps), la grande phrase, les cartes et la conversation, ce que ça t'apporte, les formules, les deux prix, un seul bouton */
-@font-face{font-family:Affiche;src:url(fonts/affiche.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Frappe;src:url(fonts/frappe.woff2) format("woff2");font-weight:700;font-display:swap}
 .sheet-card.pw:not(.pay-sheet){top:0;max-height:none;padding:0;border-radius:0;background:#080413;color-scheme:dark}
 .sheet-card.pw:not(.pay-sheet) .sh-p{top:0;z-index:9;height:0;margin:0}
 .sheet-card.pw:not(.pay-sheet) .sh-p::before{display:none}

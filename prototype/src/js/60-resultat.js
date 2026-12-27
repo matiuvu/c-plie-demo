@@ -60,8 +60,8 @@ const redit = (p, g) => g > 0 && (String(p).replace(/\s/g, '').match(/€?\d[\d.
 function gainCard(d, R) {
   const { G, g, t } = gainOf(d); if (!g && !t) return '';
   const done = R.won; R.won = true; const dec = g % 1 ? 2 : 0, n = g ? rlEur(g, dec) : dur(t), p = G.phrase && !redit(G.phrase, g) ? `<p class="gn-p" dir="auto">${esc(nbsp(G.phrase))}</p>` : '';
-  if (!g) return `<div class="gn gn-s ${done ? 'done' : ''}" data-win>${reflet}<i data-penche>${ob('sablier', 60)}</i><div class="gn-t"><p class="gn-w"><b dir="ltr">${n.replace(/ /g, '\u00a0')}</b> ${gui('time')}</p>${p}</div></div>`; // pas d'argent à gagner : une ligne, sous l'enjeu
-  return `<div class="gn ${done ? 'done' : ''}" data-win>${reflet}
+  if (!g) return `<div class="gn metal gn-s ${done ? 'done' : ''}" data-win>${reflet}<i data-penche>${ob('sablier', 60)}</i><div class="gn-t"><p class="gn-w"><b dir="ltr">${n.replace(/ /g, '\u00a0')}</b> ${gui('time')}</p>${p}</div></div>`; // pas d'argent à gagner : une ligne, sous l'enjeu
+  return `<div class="gn metal ${done ? 'done' : ''}" data-win>${reflet}
     <div class="gn-t"><small>${gainTop(G)}</small><p class="gn-n ${n.length > 5 ? 'lg' : ''}" dir="ltr"><b data-count="${g}" data-dec="${dec}">${done ? n : '0'}</b><span>€</span></p><p class="gn-w">${gainMot(G)}</p></div>
     <i data-penche>${ob('aides', 112)}</i>
     ${p}
@@ -143,6 +143,20 @@ const latePara = d => { // une date du courrier est passée : l'IA le dit, sinon
 const deverrou = R => { const [, b, s] = gui('cta').match(/^(.*?)( clé en main)?$/), prix = ofEur(OF.u.prix, R.lang), X = GUI[R.lang || 'fr'] || {};
   const p = freeDemo(R) ? gui('demoFree') : R.paid ? X.paye || `${prix} ✓` : abonne() ? X.incl || 'Premium' : [(s || '').trim().replace(/^./, c => c.toUpperCase()), prix].filter(Boolean).join(' · '); // jamais un prix à quelqu'un qui n'a rien à payer
   return `<button class="ds-go gl" data-act="regler" dir="ltr"><span class="gl-s" aria-hidden="true">${reflet}<i class="gl-q">${I('chevron-right', 19, 'currentColor', 2.05)}</i><i class="gl-e"></i><i class="gl-l"></i></span><span class="gl-t" dir="auto"><b>${b}</b><small>${p}</small></span><i class="gl-o" aria-hidden="true"></i><i class="gl-k" aria-hidden="true"><i class="gl-g"><i></i></i><span class="gl-0">${medaillon()}</span><span class="gl-1">${I('lock-open', 23, 'currentColor', 2.15)}</span></i></button>`; };
+/* Leurs mots, puis les nôtres : une ligne recopiée du courrier, tapée à la machine et surlignée, au-dessus du titre en clair. C'est tout C-Plié en deux lignes.
+   Choisie parmi les lignes que l'analyse a recopiées mot pour mot (`extraits`) : l'objet, ou le titre qui fait peur. Jamais une adresse, un nom, une somme seule ; jamais coupée. Rien de bon : rien d'affiché. */
+const CIT_F = /dernier avis|avis avant|mise en demeure|\bsaisie|convo[cq]u?|dettes?\b|trop.per[çc]u|impay|relance|rappel|contravention|major|commandement|refus|rejet|r[ée]sili|suspen|rembours|augment|[ée]volue|bloqu|expuls|jugement|radiation|coupure|\bavis\b|notification|[ée]ch[ée]ance/i,
+  CIT_N = /https?:|www\.|@|\b\d{5}\b|\b(?:mme|mlle|monsieur|madame)\b|\brue\b|avenue|\bt[ée]l\b|iban|siret|\brcs\b|num[ée]ro|r[ée]f[ée]rence|n°|^\s*(?:le|date)\b.*\d{4}/i;
+function citation(d) {
+  const org = nrm(d.organisme || '').split(/[^a-z]+/).filter(w => w.length > 3), titre = nrm(d.titre || '');
+  const L = (Array.isArray(d.extraits) ? d.extraits : []).slice(0, 26).flatMap((x, i) => {
+    const obj = /^\s*(?:objet|sujet)\s*:\s*/i.test(x), t0 = String(x).replace(/^\s*(?:objet|sujet)\s*:\s*/i, '').trim(), t = t0.length > 48 ? phrases(t0)[0] || '' : t0, u = t.replace(/[^\p{L}]/gu, ''), cap = u.length > 7 && u === u.toUpperCase();
+    if (t.length < 8 || t.length > 48 || t.split(/\s+/).length < 2 || (!obj && CIT_N.test(t)) || (cap && !CIT_F.test(t)) || (org.length && org.every(w => nrm(t).includes(w)))) return [];
+    const f = CIT_F.test(t); return f || obj ? [[(obj ? 3 : 0) + (cap ? 3 : 0) + (f ? 2 : 0) - i * .04, t]] : [];
+  }).sort((a, b) => b[0] - a[0])[0];
+  if (!L || nrm(L[1]) === titre) return ''; const t = L[1].replace(/\s*[:,;]\s*$/, ''), c = d.sens === 'recevoir' ? 'm' : d.sens === 'payer' || d.arnaque ? 'r' : 'j';
+  return `<p class="cit ${c}" lang="fr" dir="ltr"><span style="--n:${t.length}"><mark>${esc(nbsp(t))}</mark></span></p>`;
+}
 const ARN_LK = ['Quoi dire à ta banque', 'Ta lettre, prête à envoyer', 'Où le signaler']; // ce que contient la solution quand la carte a déjà été donnée à un escroc
 V.reel = () => {
   const R = S.real || {}, d = R.data || {}, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [], dir = L[3] ? 'rtl' : 'ltr';
@@ -154,8 +168,8 @@ V.reel = () => {
   const langs = R.data && !(R.pages || []).length ? '' : `<button class="lang" data-act="langpick" aria-label="Changer de langue : ${esc(L[1])}"><span class="fl">${FLAG[L[0]]}</span>${I('chevron-down', 16, 'currentColor', 2.4)}</button>`;
   const F = arn && d.montant ? [[X[2], esc(sous(d.montant)), '', '']] : [];
   const body = d.courrier === false ? `<p class="tx">${esc(String(d.en_clair || ''))}</p>` : `
-    <div class="re-h"><div><small dir="auto">${esc(orgCourt(org))}</small><h1 dir="auto">${esc(nbsp(d.titre || ''))}</h1></div>${ob(catDe(d, L[0])[0], 92)}</div>
-    <p class="re-s">${R.demo || !R.data ? '' : L[0] === 'fr' || !estLettre(R) ? formeTag(R) : pg ? `<span>${pg} ${rui('pages')}</span>` : ''}${urg && !arn ? `<em class="${urg}">${esc(rui('urg')[d.urgence])}</em>` : ''}${R.demo ? `<span>${rui('ex')}</span>` : ''}${R.data ? sayBtnHTML('reel') : ''}</p>
+    ${citation(d)}<div class="re-h"><div><h1 dir="auto">${esc(nbsp(d.titre || ''))}</h1></div>${ob(catDe(d, L[0])[0], 92)}</div>
+    <p class="re-s">${R.demo || !R.data ? '' : L[0] === 'fr' || !estLettre(R) ? formeTag(R) : pg ? `<span>${pg} ${rui('pages')}</span>` : ''}${urg && !arn ? `<em class="${urg}">${esc(rui('urg')[d.urgence])}</em>` : ''}${R.demo ? `<span>${rui('ex')}</span>` : ''}</p>
     ${suiteCard(R)}
     ${late && !d.montant && !d.date_limite ? `<div class="al"><i>${I('triangle-alert', 22, 'currentColor', 2)}</i><div><b>${L[0] === 'fr' ? 'Date déjà passée' : rui('pas')}</b><p dir="auto">${esc(nbsp(late))}</p></div></div>` : ''}
     ${arn ? arnCarte(d, X, R) + kvs(F) + arnListe(d, X) : gainOf(d).g ? gainCard(d, R) + enjeu(d, L, sens, urg, late) : enjeu(d, L, sens, urg, late) + gainCard(d, R)}
@@ -173,7 +187,7 @@ V.reel = () => {
     ${arn ? `<div class="lks mid"><button class="linkbtn" data-act="arnshare">${I('share', 17, 'currentColor', 2.2)}Prévenir mes proches</button></div>` : shareGainBtn(d)}`;
   return `
 <section class="screen re rl-screen ${rv ? 'rl-rv' : ''}">
-  ${hdr(esc(rui('title')), langs)}
+  ${hdrC(orgCourt(org, 24), (R.data ? sayBtnHTML('reel', 'ib') : '') + langs)}
   <div class="scroll pad"><div class="rl-body" dir="${dir}" lang="${L[0]}">${body}</div>
     <p class="leg" dir="auto">${rui('leg') ? `${rui('leg')[arn ? 0 : 1]} ${rui('leg')[2]}` : `${arn ? 'Avis d\'une IA, pas une certitude. Un doute ? Vérifie sur le site officiel, ouvert à la main.' : `Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ${fo(R, 3)}.`} C-Plié ne garde pas ta photo sur ses serveurs.`}</p>
   </div>

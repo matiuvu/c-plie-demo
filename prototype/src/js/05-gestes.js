@@ -20,7 +20,7 @@ function plieFX(o = {}, then) {
   cvCelebrate({ sub: o.arn ? o.sent ? 'Ta lettre est partie à ta banque.' : 'Arnaque évitée. Bien joué !' : o.sent ? `Ta ${(o.f || 'courrier') === 'courrier' ? 'lettre' : 'réponse'} est partie chez ${org}.` : (o.f || 'courrier') === 'courrier' ? `Courrier de ${org} réglé.` : `Ton ${FO[o.f][5]} est réglé.`, rowsHTML, cta: 'Terminé', hap: 1,
     share: g ? `J'ai gardé ${fmtE(g)} dans ma poche grâce à C-Plié, l'appli qui règle tes courriers.` : '' }, then);
 }
-document.addEventListener('click', e => { if (e.target.closest('.btn,.gl,.tab,.fab,.itr,.ck,.un-c,.op')) hap(6); }, { passive: true });
+document.addEventListener('click', e => { if (e.target.closest('.btn,.gl,.tab,.fab,.itr,.ck,.poc-c,.op')) hap(6); }, { passive: true });
 /* La glissière (60-resultat.js) : elle suit le doigt ; dès qu'on la lâche, où qu'on soit, elle finit seule et l'offre s'ouvre. Clavier et lecteur d'écran : un bouton normal. */
 const glPos = (g, x, ms) => { const [k, r, d, t] = ['.gl-k', '.gl-l', '.gl-g>i', '.gl-t'].map(s => g.querySelector(s)), m = g.clientWidth - k.offsetWidth - 2 * k.offsetLeft, v = Math.max(0, Math.min(m, x)), w = ms ? `transform ${ms}ms cubic-bezier(.3,.9,.3,1),opacity ${ms}ms` : 'none';
   [k, r, d, t].forEach(e => { e.style.transition = w; }); k.style.transform = `translate3d(${v}px,0,0)${g.classList.contains('tenu') && !ms ? ' scale(.965)' : ''}`; r.style.transform = v ? `translate3d(${v - m}px,0,0)` : ''; d.style.transform = v ? `translate3d(${v / m * -18}px,0,0)` : ''; t.style.opacity = v ? Math.max(0, 1 - v / m * 1.9) : ''; return v / m; };

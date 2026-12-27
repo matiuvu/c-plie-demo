@@ -274,7 +274,8 @@ function checkHoles(go) { // avant d'envoyer : il reste des [cases] à remplir ?
 }
 
 /* Le gain de la solution : le montant en grand quand la phrase commence par lui */
-const soGain = t => { const m = /^((?:jusqu.[àa]|up to|hasta)\s+)?(\d[\d\s\u00a0\u202f.,]*€)\s*(.*)$/i.exec(t); return `<div class="so-g">${reflet}${m ? `<p dir="auto">${m[1] ? `<small>${esc(m[1].trim())}</small>` : ''}<b>${esc(m[2])}</b>${m[3] ? `<span>${esc(m[3])}</span>` : ''}</p>` : `<p dir="auto"><span class="s">${esc(t)}</span></p>`}<i data-penche>${ob(m ? 'aides' : 'bouclier', 84)}</i></div>`; };
+const soGain = t => { const m = /^((?:jusqu.[àa]|up to|hasta)\s+)?(\d[\d\s\u00a0\u202f.,]*€)\s*(.*)$/i.exec(t); return `<div class="so-g metal">${reflet}${m ? `<p dir="auto">${m[1] ? `<small>${esc(m[1].trim())}</small>` : ''}<b>${esc(m[2])}</b>${m[3] ? `<span>${esc(m[3])}</span>` : ''}</p>` : `<p dir="auto"><span class="s">${esc(t)}</span></p>`}<i data-penche>${ob(m ? 'aides' : 'bouclier', 84)}</i></div>`; };
+const SAIS_PAS = /sais pas|don.?t know|not sure|no (?:lo )?s[ée]|لا أعرف/i; // déjà proposé dans les choix : on ne l'écrit pas deux fois
 V.dossier = () => {
   const R = S.real || {}, d = R.data || {}, D = R.dossier || { qa: [] }, L = langOf(R.lang), A = v => Array.isArray(v) ? v.filter(Boolean) : [], dir = L[3] ? 'rtl' : 'ltr';
   const n = D.qa.length, s = D.sol;
@@ -297,7 +298,7 @@ V.dossier = () => {
       ${D.cur.mens ? mensHTML(D.cur.mens) : ''}
       ${D.cur.mens && D.cur.choix.length ? `<div class="ou"><span>${dui(24)}</span></div>` : ''}
       <div class="ops">${D.cur.choix.map((c, i) => `<button class="op ds-c" data-act="dans" data-i="${i}" style="--d:${i}"><span dir="auto">${esc(c)}</span><i class="rdo"></i></button>`).join('')}</div>
-      <div class="q-a"><button class="lk" data-act="dans" data-v="?">${dui(1)}</button><button class="lk" data-act="dfree">${dui(2)}</button><button class="ib plein" data-act="dvoice" aria-label="${gui('speak')}">${I('mic', 22, 'currentColor', 1.9)}</button></div>
+      <div class="q-a">${D.cur.choix.some(c => SAIS_PAS.test(c)) ? '' : `<button class="lk" data-act="dans" data-v="?">${dui(1)}</button>`}<button class="lk" data-act="dfree">${dui(2)}</button><button class="ib plein" data-act="dvoice" aria-label="${gui('speak')}">${I('mic', 22, 'currentColor', 1.9)}</button></div>
     </div>${n ? `<div class="q-u">${undo}</div>` : ''}`;
   else if (s) {
     const m = s.message && typeof s.message === 'object' && s.message.corps ? normMsg(s.message) : null, showTr = m && D.tr && m.traduction, P = m && isPaper(m);
@@ -329,7 +330,7 @@ V.dossier = () => {
   const steps = Math.max(3, n + 2), mn = s && s.message && s.message.corps && dMain(s.message);
   return `
 <section class="screen ds ${D.busy ? 'is-busy' : D.cur ? 'is-q' : s ? 'is-sol' : ''} ${still ? 'still' : ''}">
-  ${hdr(esc(orgCourt(d.organisme || '', 24)) || dui(0), D.cur || s ? sayBtnHTML(s ? 'sol' : 'q', 'ib') : '')}
+  ${hdrC(orgCourt(d.organisme || '', 24) || dui(0), D.cur || s ? sayBtnHTML(s ? 'sol' : 'q', 'ib') : '')}
   ${!s && !D.err ? `<div class="ds-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${steps}" aria-valuenow="${n}"><i style="--p:${((n + (D.busy ? 1 : .5)) / steps).toFixed(3)}"></i></div>` : ''}
   <div class="scroll pad"><div class="rl-body" dir="${dir}" lang="${L[0]}">${main}</div>${s ? `<p class="leg" dir="${dir}">${duk('legal')}</p>` : ''}</div>
   ${s ? `<div class="dock">${!mn ? `${btn('data-act="dplie"', '', 'C\'est fait, c\'est plié', 'ds-plie')}<button class="lk" data-go="scan">${ui(9)}</button>` : D.tried ? `${btn('data-act="dplie"', '', 'C\'est envoyé, c\'est plié', 'ds-plie')}<button class="lk" data-act="${mn[0]}">${mn[2]}</button>` : btn(`data-act="${mn[0]}"`, mn[1], mn[2], 'ds-send')}</div>` : ''}

@@ -48,9 +48,9 @@ V.fiche = () => {
   const lk = W && relInfo(x).a !== 'rien' ? (relInfo(x).left <= 0 ? '<button class="lk" data-dosact="relplus">Attendre encore 2 semaines</button>' : `<button class="lk" data-dosact="relance">${relInfo(x).a === 'recours' ? 'Ne pas attendre' : 'Relancer maintenant'}</button>`) : '';
   return `
 <section class="screen fi ${still ? 'still' : ''}">
-  ${hdr(esc(orgCourt(x.org, 24)), `<button class="ib" data-dosact="more" aria-label="Plus d'options">${I('ellipsis', 24, 'currentColor', 2)}</button>`)}
+  ${hdrC(orgCourt(x.org, 24), `<button class="ib" data-dosact="more" aria-label="Plus d'options">${I('ellipsis', 24, 'currentColor', 2)}</button>`)}
   <div class="scroll pad">
-      <div class="re-h"><div><small dir="auto">${esc(orgCourt(x.org))}</small><h1 dir="auto">${esc(nbsp(x.titre || x.type || 'Courrier'))}</h1></div>${x.demo || x.doc ? `<button class="fi-h ph" data-dosact="doc" aria-label="Voir ${fo(x, 4)}">${x.demo ? `<img src="demo/${x.demo}.webp?v=__DEMOV__" alt="" width="88" height="112">` : `<img data-ph="${esc(x.id)}" alt="">`}</button>` : `<span class="fi-h">${ob(catX(x), 92)}</span>`}</div>
+      ${citation((repGet(x.id) || {}).data || {})}<div class="re-h"><div><h1 dir="auto">${esc(nbsp(x.titre || x.type || 'Courrier'))}</h1></div>${x.demo || x.doc ? `<button class="fi-h ph" data-dosact="doc" aria-label="Voir ${fo(x, 4)}">${x.demo ? `<img src="demo/${x.demo}.webp?v=__DEMOV__" alt="" width="88" height="112">` : `<img data-ph="${esc(x.id)}" alt="">`}</button>` : `<span class="fi-h">${ob(catX(x), 92)}</span>`}</div>
       <p class="re-s">${estLettre(x) ? '' : formeMot(x)}<span>${x.demo ? 'Exemple fictif' : multi ? `${L.length} courriers depuis le ${dayFR(affDay(L[0]))}` : `Ajouté le ${fmtS(new Date(x.at))}`}</span></p>
       <div class="bl su">${suivi(x, N)}<div class="nw"><i data-penche>${ob(N.o, 72)}</i><div><h2 dir="auto">${esc(N.t)}</h2>${N.p ? `<p dir="auto">${esc(nbsp(N.p))}</p>` : ''}</div></div>${lk ? `<div class="lks">${lk}</div>` : ''}</div>
       ${F.length === 1 ? kvs([[F[0][2] !== 'ok' ? maj(F[0][0]) : !x.fin ? 'En jeu' : x.sens === 'recupere' ? 'À récupérer' : x.sens === 'economise' ? 'Économisé' : 'Évité', F[0][1], '', F[0][2]]]) : F.length ? `<div class="fa">${F.map(([k, v, c]) => `<div class="${c || ''}"><b dir="auto" ${String(v).length > 11 ? 'class="lg"' : ''}>${v}</b><small>${k}</small></div>`).join('')}</div>` : ''}
@@ -88,7 +88,7 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
   const ds = b.dataset;
   if (ds.dos) { if (document.getElementById('sheet').classList.contains('open')) closeSheet(); const y = dosGet(ds.dos); if (!y) return toast('Ce courrier a été effacé', false); S.dosId = ds.dos;
     if (ds.do) return ds.do === 'relance' ? openRelance(y) : openAnswer(y); // « Relire et envoyer » : droit à la réponse
-    return S.screen === 'fiche' ? rerender() : go('fiche', 1, b.querySelector('.li-i,.nx-o')); }
+    return S.screen === 'fiche' ? rerender() : go('fiche', 1, b.querySelector('.li-i,.poc-o')); }
   const x = dosGet(S.dosId);
   switch (ds.dosact) {
     case 'more': return x && ficheMenu(x);

@@ -56,7 +56,7 @@ V.calendrier = () => {
   <div class="scroll tabpad">
     <header class="ho"><h1>À faire</h1><button class="ib" data-act="calopen" aria-label="Calendrier">${I('calendar-days', 25, 'currentColor', 1.8)}</button></header>
     <div class="pad">
-      ${jauge()}${un ? carteUne(un) : dosAll().length ? vide('pile', wait.length ? 'Rien à faire' : 'Tout est plié', wait.length ? 'On attend leur réponse. Je te préviens si rien n\'arrive.' : 'Un nouveau courrier ? Prends-le en photo.', btn('data-go="scan"', 'camera', 'Scanner un courrier')) : vide('calendrier', 'Rien à faire pour l\'instant', 'Scanne un courrier : sa date limite et la prochaine étape viendront ici.', btn('data-go="scan"', 'camera', 'Scanner un courrier'))}
+      ${jauge()}${un ? poche(un) : dosAll().length ? vide('pile', wait.length ? 'Rien à faire' : 'Tout est plié', wait.length ? 'On attend leur réponse. Je te préviens si rien n\'arrive.' : 'Un nouveau courrier ? Prends-le en photo.', btn('data-go="scan"', 'camera', 'Scanner un courrier')) : vide('calendrier', 'Rien à faire pour l\'instant', 'Scanne un courrier : sa date limite et la prochaine étape viendront ici.', btn('data-go="scan"', 'camera', 'Scanner un courrier'))}
       ${gr('À relancer', rel)}${gr('Bientôt', near, { date: 1, gli: 1 })}${gr(near.length || un ? 'Plus tard' : 'Sans urgence', later, { date: 1, gli: 1 })}
       ${items.length ? `<p class="note">${I('hand', 20, 'currentColor', 1.8)}<span>Déjà réglé ? Glisse-le vers la droite.</span></p>` : ''}
       ${gr('On attend leur réponse', wait)}${gr('C\'est plié', done, { nu: 1 })}
@@ -69,7 +69,7 @@ V.calendrier = () => {
 V.historique = () => {
   const L = dosSort(dosHeads()), ex = exAll(), k = x => catX(x), cats = CATS.filter(c => L.some(x => k(x) === c[0])), f = cats.some(c => c[0] === S.cat) ? S.cat : null, M = f ? L.filter(x => k(x) === f) : L;
   const todo = M.filter(x => x.st !== 'done'), wait = M.filter(affWait), ok = M.filter(x => x.st === 'done' && !affWait(x)), gr = (t, A, nu) => A.length ? `<div class="pg-g"><div class="se"><h2>${t}</h2><small>${A.length}</small></div>${lignes(A, { q: 1, nu })}</div>` : '';
-  const cat = (c, t, o, n) => `<button class="pc ${f === c ? 'on' : ''}" data-cat="${c || ''}" aria-pressed="${f === c}"><i class="pc-b"></i><i class="pc-p"></i><i class="pc-o">${ob(o, 68)}</i><span class="pc-f"><b>${t}</b><small>${n} courrier${n > 1 ? 's' : ''}</small></span></button>`; // une pochette par thème : elle s'ouvre et trie la liste
+  const cat = (c, t, o, n) => `<button class="pc ${f === c ? 'on' : ''}" data-cat="${c || ''}" aria-pressed="${f === c}"><i class="pc-b"></i><i class="pc-p"></i><i class="pc-o">${ob(o, 68)}</i><span class="pc-f metal ${f === c ? '' : 'nuit'}">${reflet}<b>${t}</b><small>${n} courrier${n > 1 ? 's' : ''}</small></span></button>`; // une pochette par thème : elle s'ouvre et trie la liste
   return `
 <section class="screen acc-hist">
   <div class="scroll tabpad">
