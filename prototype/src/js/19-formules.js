@@ -55,10 +55,10 @@ function ofScene(L, at) {
   return `<div class="of-z" aria-hidden="true">${L.map((k, i) => { const d = i - at; return `<span class="of-k ${d ? '' : 'on'}" data-act="plan" data-p="${k}" style="${ofPlace(d)};--d:${Math.abs(d)}">${k === 'u' ? ofPli(estArn(S.real) ? 'Ta banque' : org(), qui) : ofCarte(k, pwT(k), qui, d)}</span>`; }).join('')}<span class="of-bs"></span></div>`;
 }
 
-/* La grande phrase parle à trois voix. Eux : une machine à écrire, sur une bande de papier. Toi : l'affiche, en blanc. Moi : le métal de ma carte,
+/* La grande phrase parle à trois voix. Eux : un bout de leur courrier. Toi : en blanc. Moi : le métal de ma carte,
    en trois couches (la tranche, l'arête claire, la feuille), et un éclat qui passe : une fenêtre qui glisse sur les mêmes mots, eux ne bougent pas */
 const afM = t => `<span class="af"><i class="af-o" aria-hidden="true">${t}</i><i class="af-l" aria-hidden="true">${t}</i><i class="af-f">${t}</i><i class="af-s" aria-hidden="true"><i>${t}</i></i></span>`;
-const afI = t => `<span class="frp">${/[\u0600-\u06ff]/.test(t) ? `<b>${t}</b>` : [...t].map((c, i) => `<b style="--i:${i};--y:${((i * 37) % 9 - 4) / 10}px;--o:${(.84 + ((i * 53) % 16) / 100).toFixed(2)}">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</span>`; // une frappe de machine : chaque lettre un peu plus haut, ou moins encrée
+const afI = t => `<span class="frp"><b>${t}</b></span>`;
 const afP = t => `<span class="af-p"><i class="af-a">${afM(t)}</i><i class="af-z" aria-hidden="true">${afM(t)}</i></span>`; // plié : le même mot en deux moitiés, le pli au milieu
 const OFW = { u: 'w-u', m: 'w-m', f: 'w-f', a: 'w-a', x: 'w-x', g: 'w-g', n: 'w-n' }; // les matières et les ciels : une par formule, puis le danger, le gain, le neutre
 const AF = { i: afI, b: t => `<span class="af-b">${t}</span>`, s: t => `<span class="af-b af-c">${t}</span>`, j: afM, p: afP };
@@ -72,7 +72,7 @@ function ofAjuste(w) {
 let OFZ = 1;
 const ofTaille = () => { const l = SH.clientWidth, h = SH.clientHeight; return OFZ = l && h ? +Math.max(.885, Math.min(1.4, l / 360, h / 640)).toFixed(4) : 1; };
 addEventListener('resize', () => { const w = SH.querySelector('.po'); if (w) { w.style.zoom = ofTaille(); ofAjuste(w); } });
-const ofPolices = () => document.fonts ? Promise.all(['400 40px Affiche', '700 20px Frappe', '700 20px Bricolage'].map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve(); // prêtes avant l'offre (walSoon), pour que la page s'ouvre finie
+const ofPolices = () => document.fonts ? document.fonts.load('800 40px Texte').catch(() => {}) : Promise.resolve(); // les lignes se mesurent avec la vraie police
 
 /* La conversation sur la carte : ce qu'on t'écrit, ou ce que tu te demandes, et ma réponse. Trois échanges au plus, puis le dernier reste */
 let OFB = 0;
@@ -95,7 +95,7 @@ function ofBouge(x, lache) {
 let OFX = 0, OFT = 0;
 const ofPoint = x => `translate3d(${(x * 100).toFixed(1)}%,0,0)`; // les onglets vont dans le sens des cartes, en arabe aussi
 /* Un prix qui roule : chaque chiffre est une petite colonne de 0 à 9 qui glisse jusqu'au bon ; sa case prend la largeur du chiffre qui s'arrête (ROL). Le reste ne bouge pas */
-const ROL = [.424, .244, .415, .4, .446, .422, .443, .36, .427, .434];
+const ROL = [.605, .394, .57, .58, .61, .595, .59, .548, .59, .59];
 const roH = t => [...t].map(c => /\d/.test(c) ? `<i class="ro" style="width:${ROL[c]}em"><i style="transform:translate3d(0,${-c * 10}%,0)">${[...'0123456789'].map(n => `<b>${n}</b>`).join('')}</i></i>` : `<i class="ro-s ${c === '€' ? 'eu' : ''}">${/\s/.test(c) ? '&nbsp;' : c}</i>`).join('');
 const roD = el => [...el.querySelectorAll('.ro>i')];
 function roule(el, t, dur = 520) { // les centimes partent les premiers, comme sur un compteur

@@ -3,7 +3,7 @@
 function textPages(text, title) {
   const W = 1240, H = 1754, P = 110, FS = 30, LH = 46, maxW = W - 2 * P, out = [];
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
-  x.font = `${FS}px Figtree, Arial, sans-serif`;
+  x.font = `${FS}px Arial, sans-serif`;
   const lines = [];
   (title ? title + '\n\n' : '').concat(text).replace(/\r/g, '').split('\n').forEach(par => {
     if (!par.trim()) return lines.push('');
@@ -13,7 +13,7 @@ function textPages(text, title) {
   });
   const per = Math.floor((H - 2 * P) / LH);
   for (let p = 0; p < lines.length && p < 6 * per; p += per) {
-    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#16131F'; x.font = `${FS}px Figtree, Arial, sans-serif`;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#16131F'; x.font = `${FS}px Arial, sans-serif`;
     lines.slice(p, p + per).forEach((l, i) => x.fillText(l, P, P + FS + i * LH));
     out.push(new Promise(r => cv.toBlob(b => r(new File([b], 'texte-partage-' + (out.length + 1) + '.png', { type: 'image/png' })), 'image/png')));
   }

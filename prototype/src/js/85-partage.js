@@ -30,8 +30,8 @@ const VG = { blob: null, url: null };
 function vgLoadImg(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
 /* Dessine l'image : le moment du gain (la nuit, la lueur menthe, les pièces), puis une feuille blanche en bas (l'invitation). Rien d'autre du courrier. */
 async function shareCard(d, demo) {
-  const { G, g, t } = gainOf(d || {}), W = 1080, H = 1920, B = 1430, F = 'Figtree, system-ui, sans-serif', FT = 'Bricolage, ' + F, M = W / 2, Y0 = 560;
-  try { await Promise.all(['800 64px Syne', '500 40px Figtree', '600 40px Figtree', '700 100px Bricolage'].map(f => document.fonts.load(f))); } catch (e) {}
+  const { G, g, t } = gainOf(d || {}), W = 1080, H = 1920, B = 1430, F = 'Texte, system-ui, sans-serif', FT = F, M = W / 2, Y0 = 560;
+  try { await Promise.all(['800 64px Syne', '500 40px Texte'].map(f => document.fonts.load(f))); } catch (e) {}
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const sp = v => { if ('letterSpacing' in x) x.letterSpacing = v + 'px'; }, tx = (s, X, Y, f, col, ls = 0, al = 'center', fam = F) => { x.font = f + ' ' + fam; sp(ls); x.textAlign = al; x.fillStyle = col; x.fillText(s, X, Y); };
   const lueur = (X, Y, rx, ry, cols) => { x.save(); x.translate(X, Y); x.scale(1, ry / rx); const q = x.createRadialGradient(0, 0, 0, 0, 0, rx); cols.forEach(([p, v]) => q.addColorStop(p, v)); x.fillStyle = q; x.fillRect(-rx, -rx, 2 * rx, 2 * rx); x.restore(); };
@@ -47,15 +47,15 @@ async function shareCard(d, demo) {
   // le gain
   try { const im = await vgLoadImg(`assets/o/g/${g ? 'aides' : 'sablier'}.webp?v=__OBJV__`); x.drawImage(im, M - 250, Y0 - 250, 500, 500); } catch (e) {}
   tx(gainCat(d || {}), M, 910, '500 44px', 'rgba(236,232,255,.8)');
-  tx(!g ? 'C-Plié m\'a fait gagner' : G.sens === 'recupere' ? 'Je peux récupérer' : G.sens === 'economise' ? 'Je peux économiser' : 'Je peux éviter de payer', M, 988, '700 68px', '#fff', -2.7, 'center', FT);
-  const amt = g ? rlEur(g, g % 1 ? 2 : 0) : dur(t), u = g ? '€' : ''; let fs = 300; const wd = () => { x.font = `700 ${fs}px ${FT}`; sp(-fs * .06); const a = x.measureText(amt).width; x.font = `700 ${Math.round(fs * .54)}px ${FT}`; sp(0); return [a, u ? x.measureText(u).width + fs * .16 : 0]; };
+  tx(!g ? 'C-Plié m\'a fait gagner' : G.sens === 'recupere' ? 'Je peux récupérer' : G.sens === 'economise' ? 'Je peux économiser' : 'Je peux éviter de payer', M, 988, '800 64px', '#fff', -2, 'center', FT);
+  const amt = g ? rlEur(g, g % 1 ? 2 : 0) : dur(t), u = g ? '€' : ''; let fs = 300; const wd = () => { x.font = `800 ${fs}px ${FT}`; sp(-fs * .06); const a = x.measureText(amt).width; x.font = `800 ${Math.round(fs * .54)}px ${FT}`; sp(0); return [a, u ? x.measureText(u).width + fs * .16 : 0]; };
   let [a, b] = wd(); while (a + b > W - 2 * L && fs > 110) { fs -= 8; [a, b] = wd(); }
   const yb = 1016 + fs * .8, or = x.createLinearGradient(0, yb - fs * .74, 0, yb + fs * .06); or.addColorStop(.1, '#FFFFFF'); or.addColorStop(.55, '#A6FFDD'); or.addColorStop(1, '#3EF0B0');
-  tx(amt, M - (a + b) / 2, yb, `700 ${fs}px`, or, -fs * .06, 'left', FT); if (u) tx(u, M - (a + b) / 2 + a + fs * .16, yb, `700 ${Math.round(fs * .54)}px`, or, 0, 'left', FT);
+  tx(amt, M - (a + b) / 2, yb, `800 ${fs}px`, or, -fs * .06, 'left', FT); if (u) tx(u, M - (a + b) / 2 + a + fs * .16, yb, `800 ${Math.round(fs * .54)}px`, or, 0, 'left', FT);
   if (g && t) tx(`et environ ${dur(t)} de paperasse en moins`, M, yb + 84, '500 40px', 'rgba(236,232,255,.85)');
   // l'invitation
   x.fillStyle = '#F6F4FC'; x.beginPath(); x.moveTo(0, H); x.lineTo(0, B + 84); x.arcTo(0, B, 84, B, 84); x.lineTo(W - 84, B); x.arcTo(W, B, W, B + 84, 84); x.lineTo(W, H); x.fill();
-  tx('Un courrier qui t\'angoisse ?', L, B + 134, '700 72px', '#17151F', -2.9, 'left', FT); tx('Une photo, et c\'est plié.', L, B + 200, '500 44px', '#5E5B6B', 0, 'left');
+  tx('Un courrier qui t\'angoisse ?', L, B + 134, '800 66px', '#17151F', -2.2, 'left', FT); tx('Une photo, et c\'est plié.', L, B + 200, '500 44px', '#5E5B6B', 0, 'left');
   const host = SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''); const pg = x.createLinearGradient(L, B + 244, L + 60, B + 362); pg.addColorStop(0, '#7547FA'); pg.addColorStop(.5, '#5822EA'); pg.addColorStop(1, '#4314CB'); pave(L, B + 244, W - 2 * L, 118, 36, pg); tx(host, M, B + 318, '650 44px', '#fff', -.6);
   tx('Analyse gratuite. C-Plié n\'est affilié à aucun organisme.', M, B + 424, '500 28px', '#6E6A7C');
   return new Promise(ok => c.toBlob(ok, 'image/png'));
@@ -137,7 +137,7 @@ async function pubRun() {
 function pubEnd() { // la signature : le courrier se déplie, se lit, se plie. C'est plié.
   const o = document.createElement('div'); o.className = 'pub-end wel on-dark';
   o.innerHTML = `<div class="aw-bg"></div><header class="wl-h">${logo(24)}<button class="wl-s pe-again">Rejouer</button></header>
-  <div class="aw-stage s-fold s-in"><div class="aw-scene" aria-hidden="true"><div class="aw-glow"></div><div class="aw-move"><div class="aw-l">${heroFeuille(HERO[0])}</div><div class="aw-done" style="font-family:var(--ft)"><span>${I('check', 16, '#0B0820', 3.2)}</span>C'est plié</div></div></div></div>
+  <div class="aw-stage s-fold s-in"><div class="aw-scene" aria-hidden="true"><div class="aw-glow"></div><div class="aw-move"><div class="aw-l">${heroFeuille(HERO[0])}</div><div class="aw-done"><span>${I('check', 16, '#0B0820', 3.2)}</span>C'est plié</div></div></div></div>
   <div class="wl-t"><h1>Ton courrier ? <em>C'est plié.</em></h1><p>Analyse gratuite. Solution prête en 1 minute.</p><span class="pe-url">${reflet}${SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span><small>Exemple fictif · C-Plié n'est affilié à aucun organisme</small></div>`;
   o.querySelector('.pe-again').addEventListener('click', () => { o.remove(); S.real = null; S.stack = []; S.screen = 'bienvenue'; render(0); pubRun(); });
   app.parentElement.appendChild(o); finTxt(o); const st = o.querySelector('.aw-stage');

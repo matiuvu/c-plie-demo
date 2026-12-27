@@ -33,11 +33,15 @@
 .me-t em{padding-right:4px;background:linear-gradient(100deg,#D9CCFF 0%,#A68CFF 45%,#5EF2BE 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .me-p{margin-top:6px;font-size:16px;line-height:23px;color:var(--ink2);text-wrap:balance}
 
+/* le choix : courrier, e-mail, PDF, SMS */
+.sg{position:relative;display:grid;padding:4px;border-radius:25px;background:var(--fill)}
+.sg>i{position:absolute;left:4px;top:4px;bottom:4px;border-radius:21px;transform:translate3d(calc(var(--i)*100%),0,0);transition:transform .32s var(--e)}
+.sg button{position:relative;height:42px;font-size:15px;font-weight:650;text-align:center;color:var(--ink2);white-space:nowrap;transition:color .2s}
 /* le petit téléphone */
 .sg4{grid-template-columns:repeat(4,1fr);margin-top:18px;background:rgba(255,255,255,.08)}
-.sg4>i,html.dark .sg4>i{width:calc(25% - 2px);background:#fff;box-shadow:none}
+.sg4>i{width:calc(25% - 2px);background:#fff;box-shadow:none}
 .sg4 button[aria-selected=true]{color:#1B1140}
-.md{height:246px;margin-top:14px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.md{position:relative;height:246px;margin-top:12px;border-radius:26px;overflow:hidden;isolation:isolate;background:radial-gradient(80% 90% at 104% 108%,rgba(46,224,166,.5),rgba(46,224,166,0) 62%),linear-gradient(168deg,#7A4DFF,#4A22D2 56%,#2B1A86);box-shadow:inset 0 1px 0 rgba(255,255,255,.24);user-select:none;-webkit-user-select:none}
 .md.raz *,.md.raz *::before,.md.raz *::after{transition:none!important;animation:none!important}
 .md-t{position:absolute;left:50%;top:22px;width:210px;height:300px;margin-left:-105px;padding:7px;border-radius:35px;background:#0B071C;box-shadow:0 0 0 1px rgba(255,255,255,.3),inset 0 0 0 1px #43357A,0 26px 44px -12px rgba(12,2,66,.8)}
 .md-e{position:relative;height:217px;border-radius:28px 28px 0 0;overflow:hidden;background:#fff;color:#1D1636}
@@ -162,7 +166,7 @@
 .m-def .md-a.ml{transform:translate3d(0,-122px,0) scale(.78);transition:transform 1.35s cubic-bezier(.45,.05,.4,1)}
 .m-tou .md-a.ml{transform:translate3d(0,9px,0) scale(.43);transition:transform .6s cubic-bezier(.3,1.15,.4,1)}
 .m-cap .md-e{background:#2A2152}
-.md-v{position:absolute;left:50%;top:121px;z-index:8;display:flex;align-items:center;gap:6px;height:32px;margin-left:-45px;width:90px;padding-left:6px;border-radius:16px;background:#fff;color:#0B0820;font-family:var(--ft);font-size:14px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 12px 24px -8px rgba(0,0,0,.65),0 0 0 5px rgba(62,240,176,.16);opacity:0;transform:scale(.6);transition:opacity .15s,transform .45s cubic-bezier(.34,1.56,.64,1)}
+.md-v{position:absolute;left:50%;top:121px;z-index:8;display:flex;align-items:center;gap:6px;height:32px;margin-left:-45px;width:90px;padding-left:6px;border-radius:16px;background:#fff;color:#0B0820;font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 12px 24px -8px rgba(0,0,0,.65),0 0 0 5px rgba(62,240,176,.16);opacity:0;transform:scale(.6);transition:opacity .15s,transform .45s cubic-bezier(.34,1.56,.64,1)}
 .md-v i{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:#3EF0B0}
 .md-v.non{width:160px;margin-left:-80px;box-shadow:0 12px 24px -8px rgba(0,0,0,.65),0 0 0 5px rgba(222,58,97,.3)}.md-v.non i{background:#D62F58}
 .m-fin .md-v{opacity:1;transform:none}
@@ -206,12 +210,13 @@
 .aq-m span b{display:block;font-size:16px;line-height:20px;font-weight:750;letter-spacing:-.012em;color:#fff}
 .aq-m>i{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
 .aq-m>i::before{content:'';position:absolute;left:0;right:0;top:0;height:60px;opacity:0;background:linear-gradient(180deg,rgba(109,69,255,0),rgba(109,69,255,.26));border-bottom:2px solid #7C55FF}
-.aq-f{position:relative;margin-top:30px}.aq-f>i{position:absolute;inset:0;display:grid;place-items:center;border-radius:22px;background:rgba(9,4,30,.38);box-shadow:inset 0 2px 8px rgba(4,1,20,.35);font-size:15px;font-weight:550;color:var(--ink3)}
-.aq-v{position:relative;display:flex;align-items:center;min-height:106px;padding:14px 14px 16px 98px;border-radius:22px;--co:22px;box-shadow:0 2.5px 0 var(--ep),0 14px 20px -14px var(--om)}
-.aq-v .o3{position:absolute;left:-4px;top:-17px}
-.aq-v p{position:relative;min-width:0;font-size:15px;line-height:20px;color:rgba(255,255,255,.86);text-wrap:pretty}
-.aq-v b{display:block;margin-bottom:4px;font-size:22px;line-height:27px;font-weight:800;letter-spacing:-.024em;color:#fff;text-wrap:balance}
+.aq-f{position:relative;margin-top:30px}.aq-f>i{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:550;color:var(--ink3)}
+.aq-v{position:relative;display:flex;align-items:center;min-height:98px;padding:2px 0 2px 104px}
+.aq-v .o3{position:absolute;left:-4px;top:-5px}
+.aq-v p{position:relative;min-width:0;font-size:15px;line-height:21px;color:var(--ink2);text-wrap:pretty}
+.aq-v b{display:block;margin-bottom:6px;font-size:20px;line-height:27px;font-weight:800;letter-spacing:-.02em;color:#fff}
 .aq-v strong{display:block;font-weight:650;color:#fff}
+.aq:not(.vu) .aq-v .sur::before{transform:scaleX(0)}.aq-v .sur::before{transform-origin:0 50%}
 .aq:not(.vu) mark::before,.aq:not(.vu) .aq-m u{transform:scaleX(0)}
 .aq:not(.vu) .aq-v,.aq:not(.vu) .aq-m span{opacity:0}
 .aq.vu:not(.calme) .aq-m>i::before{animation:aqBeam 1.7s cubic-bezier(.5,0,.5,1) .15s both}
@@ -225,6 +230,7 @@
 @keyframes aqX{to{color:transparent}}
 .aq.vu:not(.calme) .aq-v{animation:soIn .7s cubic-bezier(.2,1.3,.4,1) 2.4s both}
 .aq.vu:not(.calme) .aq-v .o3{animation:gnO .85s cubic-bezier(.3,1.6,.5,1) 2.6s both}
+.aq.vu:not(.calme) .aq-v .sur::before{animation:aqTr .42s cubic-bezier(.3,.1,.2,1) 2.9s both}
 
 /* ce qui est contrôlé à chaque fois : un papier sort du haut de la case, et C-Plié y pose ce qu'il trouve */
 .me-s{margin:34px 0 0;font-size:19px;line-height:25px;font-weight:750;letter-spacing:-.012em}
@@ -300,7 +306,7 @@
 .rq .aq-m span{background:linear-gradient(172deg,#8A63FF 0%,#5D28EC 56%,#4314CB 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 8px 16px -6px rgba(50,14,160,.62)}
 .rq .aq-m em{display:block;margin:4px 22px 0 0;text-align:right;font-family:Caveat,cursive;font-size:30px;line-height:32px;font-weight:600;color:#3A1BC4}
 .rq .aq-f{margin-top:22px}
-.rq .aq-v .o3{left:-7px;top:-24px}
+.rq .aq-v .o3{left:-6px;top:-10px}
 .rq:not(.vu) .aq-m{opacity:0}
 .rq.vu:not(.calme){--t:1.150s;--e:.54s}
 .rq.vu:not(.calme) .rq-c .on{animation:rqOn .22s ease-out .62s both}
@@ -312,7 +318,7 @@
 .rq.vu:not(.calme) mark::before{animation-delay:calc(var(--t) + var(--k)*var(--e))}.rq.vu:not(.calme) .aq-m u{animation-delay:calc(var(--t) + .2s + var(--k)*var(--e))}.rq.vu:not(.calme) .aq-m span{animation-delay:calc(var(--t) + .32s + var(--k)*var(--e))}
 .rq.vu:not(.calme) .aq-m>i{transform-origin:0 50%;animation:vrT .4s var(--eo) 1.950s both}.rq.vu:not(.calme) .aq-m>p~p~i{animation-delay:2.500s}
 .rq.vu:not(.calme) .aq-m em{animation:rpS .7s cubic-bezier(.4,0,.3,1) 2.750s both}
-.rq.vu:not(.calme) .aq-f>i{animation-delay:3.100s}.rq.vu:not(.calme) .aq-v{animation-delay:3.200s}
+.rq.vu:not(.calme) .aq-f>i{animation-delay:3.100s}.rq.vu:not(.calme) .aq-v{animation-delay:3.200s}.rq.vu:not(.calme) .aq-v .sur::before{animation-delay:3.700s}
 .rq.vu:not(.calme) .aq-v .o3{animation:rqAv 1s cubic-bezier(.2,1.25,.4,1) 3.350s both}
 @keyframes rqAv{from{opacity:0;transform:translate3d(-80px,70px,0) rotate(-24deg) scale(.5)}35%{opacity:1}}
 
@@ -395,17 +401,17 @@
 .me-f{margin-top:18px;font-size:12.5px;line-height:17px;text-align:center;text-wrap:balance;color:var(--ink3)}
 html.pub .me{display:none}html.pub .wel{--pk:0px}
 /* Place réelle dans la page (écran étroit, ou « Grand texte ») : tout se resserre, rien ne déborde */
-@container me (max-width:304px){.me-t{font-size:42px;line-height:40px}}
+@container me (max-width:304px){.me-t{font-size:27px;line-height:33px}}
 @container me (max-width:304px){.md-l span{font-size:15px}.sg4 button{font-size:13px}
 .aq{padding-inline:10px}.aq-m{padding-left:14px;font-size:15.5px}.aq-m u{min-width:8px}.aq-m span{padding-inline:11px;font-size:12px}.aq-m span b{font-size:16px}
-.aq-v{padding:14px 12px 15px 86px}.aq-v .o3{width:90px;height:90px;top:-14px}.aq-v b{font-size:27px;line-height:26px}.aq-v p{font-size:14px;line-height:19px}
+.aq-v{padding-left:92px}.aq-v .o3{width:88px;height:88px;top:2px}.aq-v b{font-size:19px;line-height:25px}.aq-v p{font-size:14px;line-height:19px}
 .tq{gap:10px}.tq-c{padding-inline:12px}.tq-c>p{font-size:17.5px;line-height:21px}.tq-p{left:-2px;right:6px;padding-inline:9px}.tq-o{padding:0 10px;font-size:12.5px;letter-spacing:-.02em}.tq-3 .tq-p>b{width:84px}
 .tq-1{grid-template-columns:1fr 160px}.tq-1 .tq-p{padding-inline:12px}
 .rq .aq-m{padding-left:13px;font-size:14px}.rq .aq-m span{margin-right:-7px;padding-inline:10px}.rq .aq-m span b{font-size:15.5px}.rq .aq-m small{font-size:12.5px}
 .rt{--o:52px}.rt li{font-size:14.5px}
 .su-1{grid-template-columns:92px 1fr}.su-1>.o3{grid-row:1;width:92px;height:92px}.su-1>p{align-self:center}.su-1>span{grid-column:1/-1;margin:12px 0 0}.su-c:not(.su-1)>span{padding:0 10px;font-size:12.5px}
 .fq summary b{font-size:17.5px;line-height:21px}.fq-g li{font-size:12px;letter-spacing:-.02em}.fq-r li{font-size:12.5px;letter-spacing:-.015em}.fq-p li{font-size:14.5px}}
-@container me (max-width:262px){.aq-m{padding-left:11px;font-size:14px}.aq-m span{margin-right:-6px;padding-inline:9px}.aq-v b{font-size:24px;line-height:24px}.aq-h small{display:none}.aq-h b::after{content:' · fictif';font-weight:500;color:var(--ink3)}
+@container me (max-width:262px){.aq-m{padding-left:11px;font-size:14px}.aq-m span{margin-right:-6px;padding-inline:9px}.aq-v b{font-size:17px;line-height:23px}.aq-h small{display:none}.aq-h b::after{content:' · fictif';font-weight:500;color:var(--ink3)}
 .rq-q{font-size:18px}.rq-c{gap:6px}.rq-c b{font-size:13.5px}.rq .aq-m{padding-left:10px;font-size:12px}.rq .aq-m span{padding-inline:7px}.rq .aq-m span b{font-size:14px}.rq .aq-m small{font-size:12px}.rq .aq-m>strong{font-size:13px}
 .rq .aq-v{padding-left:80px}
 .rt{--o:44px}.rt li{font-size:13px}.su-c{padding-inline:11px}.su-1>p{font-size:20px;line-height:23px}.su-c:not(.su-1)>span{margin-left:-6px;padding:0 8px;font-size:12px;letter-spacing:-.025em}

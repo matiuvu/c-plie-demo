@@ -80,7 +80,7 @@ function mdJoue(de = 0) { // de : l'étape où commencer
     if (k != null) mdEtape(k); if (sel) mdDoigt(z, sel); if (/m-fin/.test(c)) z.querySelector('.md-d').classList.remove('la');
     if (tap && !fixe) { const i = z.querySelector('.md-d'); i.classList.remove('tap', 'long'); void i.offsetWidth; i.classList.add(tap > 1 ? 'long' : 'tap'); }
   };
-  z.className = 'md metal raz'; z.querySelector('.md-d').classList.remove('la', 'tap', 'long'); F.slice(0, k0 + 1).forEach(([a, c, k, sel]) => fait([a, c, k, sel])); void z.offsetWidth; z.classList.remove('raz');
+  z.className = 'md raz'; z.querySelector('.md-d').classList.remove('la', 'tap', 'long'); F.slice(0, k0 + 1).forEach(([a, c, k, sel]) => fait([a, c, k, sel])); void z.offsetWidth; z.classList.remove('raz');
   if (fixe) { let k = k0; while (F[k + 1] && (F[k + 1][2] == null || F[k + 1][2] === de)) fait(F[++k]); return; } // « moins d'animations » : l'image arrêtée de l'étape
   F.slice(k0 + 1).forEach(e => { t += e[0]; MD.t.push(setTimeout(() => z.isConnected && fait(e), t)); });
   if (++MD.n < 3) MD.t.push(setTimeout(() => z.isConnected && mdJoue(0), t + 2600)); // trois tours, puis le téléphone se repose
@@ -100,7 +100,7 @@ const MD_PG = [['Réglez 1,95 €', 'L\'appât', 'une petite somme'], ['avant ce
 const mdPiege = () => `<div class="aq" data-vu>
   <p class="aq-h"><i>${I('user-round', 16, '#fff', 2.2)}</i><b>06 39 98 12 34</b><small>Exemple fictif</small></p>
   <div class="aq-m"><p>Votre colis est bloqué.</p>${MD_PG.map(([t, n, p], i) => `<p style="--k:${i}"><mark>${t}</mark><u></u><span><b>${n}</b>${p}</span></p>`).join('')}<i></i></div>
-  <div class="aq-f"><i aria-hidden="true">Je cherche les pièges…</i><div class="aq-v metal rge">${reflet}${ob('alerte', 106)}<p><b>Arnaque probable</b>3 pièges en un seul SMS.<strong>Ne&nbsp;paie pas, ne&nbsp;touche pas au&nbsp;lien.</strong></p></div></div></div>`;
+  <div class="aq-f"><i aria-hidden="true">Je cherche les pièges…</i><div class="aq-v">${ob('alerte', 100)}<p><b>${su('Arnaque probable', 'r')}</b>3 pièges en un seul SMS.<strong>Ne&nbsp;paie pas, ne&nbsp;touche pas au&nbsp;lien.</strong></p></div></div></div>`;
 /* Ce qui est contrôlé à chaque courrier : un papier, et ce que C-Plié y trouve (les contrôles 1 à 4 de prompts.js) */
 const mdCase = (n, a, b, papier, trouve, objet = '') => `<li class="tq-c ${n}" data-vu><div class="tq-s" aria-hidden="true"><div class="tq-p">${papier}</div>${trouve}</div>${objet}<p>${a} <em>${b}</em></p></li>`;
 const mdTrouve = t => `<span class="tq-o">${t}</span>`, mdLg = n => '<i></i>'.repeat(n);
@@ -127,7 +127,7 @@ const mdReponse = () => { const l = i => { const [t, n, p] = MD_RP[i]; return `<
   <p class="rq-q">Quand as-tu déménagé ?</p>
   <div class="rq-c"><b>En mai</b><b class="on" data-t="En juin">En juin</b><b>En juillet</b></div>
   <div class="aq-m">${l(0)}<small>12 rue des Tanneurs<br>69001 Lyon<b>Caf du Rhône</b></small><strong>Objet : je conteste la dette</strong>${l(1)}${mdLg(2)}${l(2)}${mdLg(2)}<em>Inès Moreau</em></div>
-  <div class="aq-f"><i aria-hidden="true">J'écris ta réponse…</i><div class="aq-v metal vrt">${reflet}${ob('envoi', 112)}<p><b>Réponse prête</b>Par la Poste ou par e-mail.<strong>Tu relis, tu envoies.</strong></p></div></div></div>`; };
+  <div class="aq-f"><i aria-hidden="true">J'écris ta réponse…</i><div class="aq-v">${ob('envoi', 106)}<p><b>${su('Réponse prête', 'm')}</b>Par la Poste ou par e-mail.<strong>Tu relis, tu envoies.</strong></p></div></div></div>`; };
 
 /* Le chemin d'un courrier, un objet par arrêt, puis ce que C-Plié fait tout seul : la question dans le titre, sa réponse dans la bulle.
    Rien ici ne promet une notification : l'appli prévient à l'ouverture (À faire) et propose un rappel dans l'agenda. */
@@ -166,7 +166,7 @@ const mdTitre = (n, a, b) => `<h2 class="me-t"><span>${n}</span><b>${a} <em>${b}
 const MD_CH = [
   () => `${mdTitre(1, 'Une photo', 'suffit.')}<p class="me-p">Courrier, e-mail, PDF ou SMS : je lis tout.</p>
     <div class="sg sg4" role="tablist" style="--i:${MD_S.findIndex(x => x[0] === MD.s)}"><i></i>${MD_S.map(([v, t]) => `<button role="tab" aria-selected="${MD.s === v}" data-act="mdsrc" data-v="${v}">${t}</button>`).join('')}</div>
-    <div class="md metal ${mdFilm()[0][1]}" aria-hidden="true">${reflet}<div class="md-t ${IOS ? 'ios' : ''}"><u></u><u></u><div class="md-e">${mdEcran()}</div></div></div>
+    <div class="md ${mdFilm()[0][1]}" aria-hidden="true">${reflet}<div class="md-t ${IOS ? 'ios' : ''}"><u></u><u></u><div class="md-e">${mdEcran()}</div></div></div>
     <div class="md-b">${mdListe()}${mdNote()}</div>`,
   () => `${mdTitre(2, 'Je', 'vérifie.')}<p class="me-p">Une arnaque, une erreur ? Je cherche ce qui cloche.</p>
     ${mdPiege()}
