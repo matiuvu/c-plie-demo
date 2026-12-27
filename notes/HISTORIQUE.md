@@ -582,6 +582,7 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Enlevé : les cadres autour des textes, les numéros là où il n'y a pas d'ordre, les titres de tailles différentes d'une page à l'autre.
 - Gardé tel quel, parce qu'il l'avait validé : les mots et l'animation de la page de bienvenue, l'écran photo et son ouverture, le scanner, « C'est plié », la lettre en papier, la glissière. Sur la bienvenue, seuls la police du titre et le bouton ont changé : l'ancienne et la nouvelle lui sont montrées côte à côte (ancienne : `git show 7c84fea:prototype/src/css/40-bienvenue.css`).
 - Trouvé en route et corrigé : le nom de l'expéditeur était coupé quand le drapeau de langue s'affichait, « 7 jours » se coupait en deux lignes sur un petit téléphone, un remboursement n'avait pas de carte « Tu vas recevoir 214 € », deux textes trop pâles dans le mode d'emploi.
+- Revues aussi, une par une, les petites fenêtres et le « Grand texte » : une ligne trop dure et un champ de recherche invisible dans le choix de la langue, l'arabe rangé à droite, la liste de la cloche collée à son titre, un bouton collé au texte sur l'accueil en grand texte. Corrigé.
 - PAS EN LIGNE : attend son avis. Tout peut revenir en arrière (avant le style commun : `c779fdc`).
 - Montré le 27 déc. 2026 en trois images (toutes les pages ensemble, avant et maintenant, la bienvenue à côté de l'ancienne). Son avis est attendu.
 

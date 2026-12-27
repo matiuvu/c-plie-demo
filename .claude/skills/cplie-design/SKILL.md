@@ -42,6 +42,8 @@ Sa demande, le 27 déc. 2026 : « Essaye de faire un site homogène qui a une co
 7. **Une lettre ou un e-mail à nous = une vraie feuille blanche**, dans les deux thèmes.
 8. **Un objet 3D à la place d'un numéro**, sauf si l'ordre compte vraiment.
 
+Une fenêtre du bas est déjà le cadre : une liste s'y pose sans fond, un champ y prend `--fill` (avec `--card` il disparaît). Un style commun changé se revoit aussi dans les petites fenêtres (`cplie-photos/scenes/fenetres.json`) et en « Grand texte » (`"grand":1`) : c'est là que restaient les derniers défauts (27 déc. 2026).
+
 ## La méthode
 
 1. **Chercher** comment deux ou trois applis que les gens aiment règlent ce problème précis. On cherche une finition et une idée, jamais un écran à recopier.

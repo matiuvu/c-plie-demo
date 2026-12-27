@@ -10,7 +10,7 @@
 .scn{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:188px;margin-top:22px;padding:22px 44% 20px 20px;transition:transform .2s var(--eo)}
 .scn:active{transform:scale(.985)}
 .scn b{font-family:var(--fa);font-size:34px;line-height:32px;font-weight:400;letter-spacing:-.012em}
-.scn small{margin-top:6px;font-size:15px;line-height:20px;color:rgba(255,255,255,.96);white-space:nowrap}
+.scn small{margin:6px 0 10px;font-size:15px;line-height:20px;color:rgba(255,255,255,.96);white-space:nowrap}
 .scn-o{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:46px;margin-top:auto;padding:0 18px 0 15px;border-radius:23px;background:var(--pla);color:var(--plx);box-shadow:var(--plo);font-size:16px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
 .scn-l{position:absolute;right:-9px;top:-24px;width:212px;pointer-events:none}
 .scn-l img{width:100%;height:auto}

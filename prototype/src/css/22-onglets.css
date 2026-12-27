@@ -2,6 +2,7 @@
 .acc-cal .pad>.poc{margin-top:18px}
 .acc-cal .ho .ib,.acc-hist .ho .ib,.acc-prof .ho .ib{margin-right:-10px}
 .srch{display:flex;align-items:center;gap:11px;height:48px;margin-top:8px;padding:0 16px;border-radius:16px;background:var(--card);transition:box-shadow .2s}
+.sheet-card .srch{margin-top:16px;background:var(--fill)}
 .srch>svg{color:var(--ink2)}
 .srch:focus-within{box-shadow:0 0 0 2px var(--v)}
 .srch input{flex:1;min-width:0;height:100%;border:0;background:none;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
@@ -60,7 +61,7 @@
 @media (max-width:374px){.cj{width:40px;height:40px}}
 .cal-l{margin:14px -22px 0;min-height:84px;display:flex;flex-direction:column;justify-content:center}
 .cal-l p{padding:0 22px;text-align:center;color:var(--ink2)}
-.sheet-card .lis{margin:0 -22px;border-radius:0}
+.sheet-card .lis{margin:10px -22px 0;border-radius:0;background:none;box-shadow:none} /* dans une fenêtre, la fenêtre est déjà le cadre */
 .sheet-card .fg{padding-left:22px;padding-right:22px}
 .sheet-card .fr+.fr::before{left:84px;right:22px}
 .rg.cal-r{margin:12px calc(-1*var(--g)) 0;width:auto;border-top:1px solid var(--line);padding-top:16px}

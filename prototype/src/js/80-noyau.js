@@ -224,7 +224,7 @@ app.addEventListener('click', e => {
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
     case 'langpick': { // langue du téléphone d'abord, puis la langue choisie et le français ; recherche sans accents
       const cur = S.real && S.real.lang, ph = phoneLang(), top = [...new Set([ph, cur, 'fr'].filter(Boolean))], T = RUI.fr;
-      const row = l => `<button class="so" role="radio" aria-checked="${l[0] === cur}" data-act="reallang" data-l="${l[0]}" data-n="${esc(nrm(l[1] + ' ' + l[2] + ' ' + l[0]))}"><span class="fl">${FLAG[l[0]]}</span><span><b dir="auto">${l[1]}</b><small>${l[0] === ph && ph !== 'fr' ? T.phone : l[2]}</small></span><i class="rdo ${l[0] === cur ? 'on' : ''}"></i></button>`;
+      const row = l => `<button class="so" role="radio" aria-checked="${l[0] === cur}" data-act="reallang" data-l="${l[0]}" data-n="${esc(nrm(l[1] + ' ' + l[2] + ' ' + l[0]))}"><span class="fl">${FLAG[l[0]]}</span><span><b><bdi>${l[1]}</bdi></b><small>${l[0] === ph && ph !== 'fr' ? T.phone : l[2]}</small></span><i class="rdo ${l[0] === cur ? 'on' : ''}"></i></button>`;
       sheet(`<h3>${T.langT}</h3><p>${T.langP}</p><label class="srch">${I('search', 21, 'currentColor', 2.2)}<input type="search" placeholder="${T.find}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${T.find}"></label>
         <div class="sh-l lg" role="radiogroup">${top.map(c => row(langOf(c))).join('')}<hr>${LANGS.filter(l => !top.includes(l[0])).map(row).join('')}</div><p class="none" hidden>${T.none}</p>`, 'hi');
       const box = SH.querySelector('.sheet-card'), inp = box.querySelector('input');

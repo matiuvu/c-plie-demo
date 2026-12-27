@@ -1,0 +1,14 @@
+[
+ {"nom": "connexion", "courriers": 1, "fais": ["js sheet(authSheet(),'pop')", "attends 1000"]},
+ {"nom": "langues", "reponse": "caf", "fais": ["attends 600", "js const b=document.createElement('button');b.dataset.act='langpick';document.querySelector('#app').append(b);b.click()", "attends 1000"]},
+ {"nom": "cloche", "courriers": 1, "fais": ["js dosBellSheet()", "attends 900"]},
+ {"nom": "apparence", "courriers": 1, "fais": ["va profil", "js themeSheet()", "attends 900"]},
+ {"nom": "menu-courrier", "courriers": 1, "fais": ["js S.dosId=dosAll()[0].id;go('fiche',1)", "attends 800", "js ficheMenu(dosGet(S.dosId))", "attends 700"]},
+ {"nom": "relier", "courriers": 1, "fais": ["js S.dosId=dosAll()[0].id;go('fiche',1)", "attends 800", "js ficheMenu(dosGet(S.dosId))", "attends 600", "touche =Relier à une autre affaire", "attends 800"]},
+ {"nom": "retirer", "courriers": 1, "fais": ["js S.dosId=dosAll()[0].id;go('fiche',1)", "attends 800", "js ficheMenu(dosGet(S.dosId))", "attends 600", "touche =Retirer ce courrier", "attends 800"]},
+ {"nom": "tout-effacer", "courriers": 1, "fais": ["va profil", "attends 600", "touche =Effacer mes courriers", "attends 800"]},
+ {"nom": "la-poste", "reponse": "mail", "etape": "solution", "fais": ["attends 800", "js dPoste()", "attends 900"]},
+ {"nom": "sans-photo", "courriers": 1, "fais": ["js openNoDoc(dosAll()[0])", "attends 1000"]},
+ {"nom": "plusieurs-vide", "fais": ["js go('lot',1)", "attends 800"]},
+ {"nom": "plusieurs", "fais": ["js (async()=>{const F=async n=>new File([await (await fetch('demo/'+n+'.webp')).blob()],n+'.webp',{type:'image/webp'});lotAdd([await F('amende'),await F('caf'),await F('impots')])})()", "attends 1400"]}
+]

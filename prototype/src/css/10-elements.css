@@ -154,6 +154,7 @@ button.rg:active,a.rg:active{background:var(--fill)}
 .small a{display:inline-block;padding:6px 0;margin:-6px 0;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .sh-ob{margin:2px 0 14px -6px}
 .sh-l{margin:14px -22px 0}
+.sh-l hr{height:1px;margin:8px 22px;border:0;background:var(--line2)} /* sans style, le téléphone trace une ligne dure d'un bord à l'autre */
 .so{position:relative;width:100%;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:14px;min-height:66px;padding:10px 22px;transition:background-color .15s}
 .so+.so::before{content:'';position:absolute;top:0;left:80px;right:22px;height:1px;background:var(--line)}
 .so:active{background:var(--fill)}
