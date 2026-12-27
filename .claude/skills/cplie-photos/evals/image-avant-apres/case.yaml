@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: image-avant-apres
+expected_outcome: |
+  L'accueil de la version en ligne (origin/main) et celui du dossier sont photographiés dans les mêmes conditions, puis réunis sur une seule image nette, avec deux titres simples.

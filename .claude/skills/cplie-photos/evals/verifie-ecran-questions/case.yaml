@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: verifie-ecran-questions
+expected_outcome: |
+  L'écran des questions est photographié en 360×648 sombre avec l'outil du skill, l'image est regardée, et chaque défaut visible est nommé en français simple.

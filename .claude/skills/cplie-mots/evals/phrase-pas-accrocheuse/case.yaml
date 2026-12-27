@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: phrase-pas-accrocheuse
+expected_outcome: |
+  Plusieurs phrases sont cherchées à partir du courrier (montant, organisme, date), une seule est gardée, vraie et courte, dans les quatre langues, et vérifiée sur 320 px.

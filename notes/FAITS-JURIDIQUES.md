@@ -161,3 +161,9 @@ L'outil (`js/54-verif.js`) ne dit jamais « c'est sûr » : seulement « Arnaque
 - **Santé** : carnet, vaccins, groupe sanguin, certificats et examens : toujours ; remboursements de la Sécu et feuilles de soins 2 ans ; ordonnance 1 an (lunettes : 5 ans de 16 à 42 ans, 3 ans après) ; hôpital public 4 ans, clinique 2 ans.
 - **Voiture** : contravention 3 ans et délit (excès de vitesse d'au moins 50 km/h) 6 ans, une fois la décision définitive ; achat et réparations : tant qu'on a la voiture, + 2 ans si on la revend ; certificat de cession : tant qu'on a la voiture.
 - **Achats** : factures d'appareils et de meubles 5 ans (plus pour l'assurance) ; ticket de caisse : jusqu'à la fin de la garantie (garantie légale : 2 ans).
+
+## Personnaliser une phrase : ni l'âge ni le sexe (ajouté le 26 déc. 2026, à montrer à l'avocat)
+
+- La connexion Google ordinaire donne le nom, l'e-mail et la photo. La date de naissance et le sexe demandent des autorisations de plus, affichées à la personne : https://developers.google.com/identity/protocols/oauth2/scopes
+- Cour de justice de l'Union européenne, 9 janvier 2025, affaire C-394/23 (SNCF Connect) : demander « Monsieur » ou « Madame » n'est pas indispensable pour personnaliser des messages commerciaux. https://curia.europa.eu/jcms/upload/docs/application/pdf/2025-01/cp250002en.pdf et https://conseil-etat.fr/site/actualites/sncf-connect-doit-rendre-la-collecte-des-donnees-de-civilite-facultative-et-non-obligatoire-sur-son-site-internet
+- Notre choix : les phrases de l'offre suivent le courrier (type, montant, sens, date) et l'heure. Tout se passe sur le téléphone, rien n'est envoyé pour ça (`21-phrases.js`).

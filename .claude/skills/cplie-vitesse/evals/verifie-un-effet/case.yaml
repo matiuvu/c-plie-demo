@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: verifie-un-effet
+expected_outcome: |
+  La vitesse est mesurée en comparant le dossier à la version en ligne, plusieurs fois, et la réponse dit oui ou non avec les chiffres utiles et leurs limites.

@@ -38,9 +38,14 @@ async function telephone(b, o = {}) {
   p.on('console', m => { if (m.type() === 'error' && !/Failed to load|ERR_|503/.test(m.text())) p.erreurs.push('console : ' + m.text().slice(0, 200)); });
   return p;
 }
-/* Ouvre un courrier gardé comme si la personne venait de le scanner : page du résultat. Une personne inventée est connectée. */
-async function courrier(p, nom, { lang = 'fr', compte = 'Inès Moreau', plus = {} } = {}) {
-  await p.evaluate(async ([d, lang, nom]) => { if (lang !== 'fr') await langLoad(lang); ME = nom ? { name: nom, email: 'ines@exemple.example' } : ME; S.real = { data: d, lang, pages: [], won: true, seen: true, vuJeu: 1 }; S.stack = ['accueil']; S.screen = 'accueil'; go('reel', 1); }, [{ ...reponse(nom), ...plus }, lang, compte]);
+/* Ouvre un courrier gardé comme si la personne venait de le scanner : page du résultat. Une personne inventée est connectée.
+   etape : 'question' = la première question ; 'solution' = la réponse prête (seulement mail, sms, rendez-vous et faux-sms : les seules gardées). Le moteur n'est jamais appelé. */
+const FIN = { mail: 'mail-1', sms: 'sms-1', 'rendez-vous': 'rendez-vous-3', 'faux-sms': 'faux-sms-1' };
+async function courrier(p, nom, { lang = 'fr', compte = 'Inès Moreau', plus = {}, etape = '' } = {}) {
+  if (etape === 'solution' && !FIN[nom]) throw new Error(`pas de solution gardée pour « ${nom} » : ${Object.keys(FIN).join(', ')}`);
+  await p.evaluate(async ([d, lang, nom, etape, sol]) => { if (lang !== 'fr') await langLoad(lang); ME = nom ? { name: nom, email: 'ines@exemple.example' } : ME; S.real = { data: d, lang, pages: [], won: true, seen: true, vuJeu: 1 }; S.stack = ['accueil']; S.screen = 'accueil';
+    if (!etape) return go('reel', 1); S.real.paid = true; S.screen = 'reel'; S.stack = ['accueil'];
+    if (sol) { if (sol.message && sol.message.corps) normMsg(sol.message); S.real.dossier = { qa: [{ q: 'Tu veux répondre comment ?', a: 'Par écrit' }], cur: null, sol, err: null, busy: false, done: {}, tr: false }; go('dossier', 1); } else openDossier(); }, [{ ...reponse(nom), ...plus }, lang, compte, etape, etape === 'solution' ? reponse(FIN[nom]) : null]);
 }
 
 /* Ce qu'une machine sait voir : texte trop petit, coupé, hors de l'écran ou trop pâle, bouton trop petit pour un doigt, image cassée.

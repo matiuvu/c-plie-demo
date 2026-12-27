@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: choisit-les-bons-essais
+expected_outcome: |
+  L'appli est reconstruite, puis les essais liés au résultat sont lancés avec essais.mjs, sans appel à l'IA, et le bilan est dit honnêtement.

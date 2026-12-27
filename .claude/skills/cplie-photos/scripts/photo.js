@@ -6,11 +6,11 @@ const [,, DIR, J = '{}'] = process.argv; if (!DIR) { console.log('node photo.js 
 const L = [].concat(JSON.parse(fs.existsSync(J) ? fs.readFileSync(J) : J)), PHOTOS = []; let ko = 0;
 /* Une scène, une taille, un thème */
 async function joue(b, url, s, taille, theme) {
-  const p = await telephone(b, { taille: taille.split('x').map(Number), theme, z: s.z, calme: s.calme, memoire: { ...(s.grand ? { 'cplie-big': '1' } : {}), ...s.memoire } }), suite = [s.tailles && s.tailles.length > 1 ? taille : '', s.themes && s.themes.length > 1 ? theme : ''].filter(Boolean).join('-'); let n = 0, prise = false;
+  const p = await telephone(b, { taille: taille.split('x').map(Number), theme, z: s.z, calme: s.calme, memoire: { ...(s.grand ? { 'cplie-big': '1' } : {}), ...(s.courriers ? require('./courriers.js').memoire : {}), ...s.memoire } }), suite = [s.tailles && s.tailles.length > 1 ? taille : '', s.themes && s.themes.length > 1 ? theme : ''].filter(Boolean).join('-'); let n = 0, prise = false;
   const ou = q => q.startsWith('=') ? p.getByText(q.slice(1), { exact: false }).filter({ visible: true }).first() : p.locator(q).filter({ visible: true }).first();
   const photo = async (nom, page) => { const f = path.join(DIR, [s.nom || 'photo', nom || (n ? String(n + 1) : ''), suite].filter(Boolean).join('-') + '.png'); n++; prise = true; const im = await p.screenshot({ path: f, fullPage: page }), m = [...await controle(p, page ? null : im), ...new Set(p.erreurs.splice(0))]; ko += m.length; PHOTOS.push({ f, t: path.basename(f, '.png'), m }); };
   try {
-    await p.goto(url + (s.page ?? '?app')); await p.waitForTimeout(s.arrivee ?? 700); if (s.js) await p.evaluate(s.js); if (s.reponse) { await courrier(p, s.reponse, { lang: s.lang, compte: s.compte, plus: s.plus }); await p.waitForTimeout(900); }
+    await p.goto(url + (s.page ?? '?app')); await p.waitForTimeout(s.arrivee ?? 700); if (s.js) await p.evaluate(s.js); if (s.reponse) { await courrier(p, s.reponse, { lang: s.lang, compte: s.compte, plus: s.plus, etape: s.etape }); await p.waitForTimeout(900); }
     for (const x of s.fais || []) { const [, v, a = ''] = x.match(/^(\S+)\s*([\s\S]*)$/);
       if (v === 'touche') await ou(a).tap({ timeout: 4000 }); else if (v === 'attends') await p.waitForTimeout(+a); else if (v === 'js') await p.evaluate(a); else if (v === 'va') await p.evaluate(e => go(e, 1), a);
       else if (v === 'vois') await ou(a).evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); else if (v === 'photo') await photo(a); else if (v === 'page') await photo(a, true); else if (v === 'ecris') { const [q, ...t] = a.split(' | '); await ou(q).fill(t.join(' | ')); }
