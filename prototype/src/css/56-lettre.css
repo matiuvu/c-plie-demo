@@ -1,6 +1,5 @@
 /* La lettre : une vraie feuille A4 (version papier) ou un message (e-mail) */
 .ds-to{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.sg+.ds-to,.note+.ds-to{margin-top:6px}
 .ds-to>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;overflow-wrap:anywhere}
 .ds-to small{font-size:14px;line-height:19px;color:var(--ink2)}
 .ds-to b{font-size:16px;line-height:22px}
@@ -10,11 +9,9 @@
 html.dark .ds-sheet{background:#FBFAF7;box-shadow:0 18px 40px -16px #000}
 .ds-body{position:relative;padding:20px;font-size:16px;line-height:26px;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;border-radius:inherit}
 .ds-body[contenteditable]:focus{box-shadow:0 0 0 2px var(--v)}
-.ds-m{padding:1px 5px;border-radius:6px;background:#FFF0BF;color:#7A4B00;font-weight:600}
-.ds-m.ok{background:#DDF6E9;color:#065F46;font-weight:inherit;animation:dsInk .5s var(--eo)}
-@keyframes dsInk{from{background:#A9EBCB}}
-.ds-letter{container-type:inline-size}
-.ds-sheet.paper{min-height:calc(100cqw*1.414)}
+.ds-m{padding:1px 5px;border-radius:4px;background:#DDD0FF;color:#2C1294;font-weight:600}
+.ds-m.ok{background:#CFF7E5;color:#0A4A35;font-weight:inherit;animation:dsInk .5s var(--eo)}
+@keyframes dsInk{from{background:#8FEFC6}}
 /* l'e-mail : à qui et l'objet sont écrits en haut de la feuille, comme dans une boîte mail */
 .mail .ds-to{margin:0 18px;padding:12px 0;border-color:#E6E1F0}
 .mail .ds-to small,.mail .ds-to span{color:#6B6582}
@@ -27,7 +24,18 @@ html.dark .ds-sheet{background:#FBFAF7;box-shadow:0 18px 40px -16px #000}
 .paper .lp-sig{margin-top:3.2em}
 .paper .lp-obj,.paper .lp-rec{font-weight:700}
 .paper .ds-m{font-size:1em;padding:0 2px;border-radius:3px}
-.sheet-card .ds-sheet.paper{min-height:0}
+/* la même lettre, en haut de la page de la réponse */
+.hero-l{left:-4px;width:112%;padding:38px 40px 70px 34px;font:12.5px/1.5 Helvetica,Arial,sans-serif;letter-spacing:0;color:#1d1d1f;background:linear-gradient(180deg,#fff,#F6F4FB)}
+.hero-l .lpar{white-space:pre-wrap;margin:0 0 1.1em}
+.hero-l .lp-r{margin-left:50%}
+.hero-l .lp-sig{margin-top:3em}
+.hero-l .lp-obj,.hero-l .lp-rec{font-weight:700}
+.hero-l .ds-m{padding:0 2px;border-radius:2px;animation:none}
+.hero-l .sur{--k:var(--tr1);font-weight:700}
+.hero-l .sur-m{--c:#5CF0B4}
+.hero-l.mel{font:13px/19px var(--f)}
+.mel .lp-a{padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid #E6E1F0;color:#6B6582;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mel .lp-obj{font-size:14px}
 .sheet-card .adr{display:flex;align-items:flex-end;gap:12px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--fill)}
 .sheet-card .adr>div{flex:1;min-width:0}
 .sheet-card .adr p{font-size:15px;line-height:21px}

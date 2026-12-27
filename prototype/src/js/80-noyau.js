@@ -130,7 +130,7 @@ function after(quiet) {
   if (s === 'lecture') lectureAnim();
   if (s === 'dossier') dossierAnim();
   if (s === 'verif') vfSaisie(sc); if (s === 'verdict') vfJoue(sc, quiet); if (s === 'garder') gjCherche(sc); if (s === 'preuves') pvPhotos(sc);
-  if (s === 'reel' || s === 'fiche') heroPose(sc, quiet);
+  if (s === 'reel' || s === 'fiche') heroPose(sc, quiet); if (s === 'dossier') repPose(sc, sc.classList.contains('still'));
   if (s === 'reel') { winAnim(); setTimeout(payWarm, 800); if (sc.querySelector('.rv') && !RM()) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
   pencheOn(sc); quandVu(sc, quiet); photoIn(sc); instChip();
   if (s === 'scan') camStart(); else camStop();
@@ -204,11 +204,13 @@ app.addEventListener('click', e => {
     case 'dretry': return nextStep();
     case 'dmens': { const D = S.real && S.real.dossier, m = D && D.cur && D.cur.mens; if (!m) return; const [each, last] = mensTxt(m, m.v); return answer(`Je choisis de payer ${eur(m.montant)} en ${m.v} mensualités : ${last !== each ? `${m.v - 1} de ${eur(each)} puis une de ${eur(last)}` : `${eur(each)} par mois`}`); }
     case 'ddoc': { const D = S.real.dossier; D.done[ds.i] = !D.done[ds.i]; b.classList.toggle('on', !!D.done[ds.i]); b.setAttribute('aria-checked', !!D.done[ds.i]); return; }
-    case 'dtr': { S.real.dossier.tr = !S.real.dossier.tr; return rerender(); }
+    case 'dlire': S.real.dossier.tr = false; return maReponse();
+    case 'dtr': S.real.dossier.tr = SH.classList.contains('open') ? !S.real.dossier.tr : true; return maReponse();
     case 'dcopy': { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; dTried(); (navigator.clipboard ? navigator.clipboard.writeText(msgText(m)) : Promise.reject()).then(() => toast(duk('copied'))).catch(() => toast(duk('noCopy'), false)); return; }
     case 'dpdf': return checkHoles(() => { dTried(); dPdf(); });
     case 'dposte': return checkHoles(() => dPoste());
     case 'lppdf': return dPdf();
+    case 'lpgo': return dTried(); // le lien s'ouvre tout seul ; au retour, on demande si c'est parti
     case 'lpcopy': { const m = S.real.dossier.sol.message, t = lpAddr(m, ds.k); try { navigator.clipboard.writeText(t); } catch (e) {} b.classList.add('ok'); b.innerHTML = I('check', 15, 'currentColor', 2.6) + 'Copié'; return toast(ds.k === 'to' ? 'Adresse du destinataire copiée' : 'Ton adresse copiée'); }
     case 'dpdfshare': return checkHoles(() => { dTried(); dPdf('share'); });
     case 'dplie': return dPlie();
@@ -216,7 +218,7 @@ app.addEventListener('click', e => {
     case 'dstlm': case 'dstlc': case 'dstlp': return stLetterGo(ds.act, +ds.i);
     case 'dnot': return closeSheet();
     case 'dprint': return checkHoles(dPrint);
-    case 'dfill': { closeSheet(); const mk = scr().querySelector('.ds-body .ds-m'); if (mk) { mk.scrollIntoView({ block: 'center', behavior: 'smooth' }); const r = document.createRange(); r.selectNodeContents(mk); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); mk.closest('.ds-body').focus(); } return; }
+    case 'dfill': { closeSheet(); const f = [...scr().querySelectorAll('.ds-f')].find(x => !x.classList.contains('ok')), i = f && f.querySelector('input'); if (i) { i.focus({ preventScroll: true }); f.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
     case 'dholesgo': { closeSheet(); const f = S.afterHoles; S.afterHoles = null; return f && f(); }
     case 'dmail': return checkHoles(() => { dTried(); dMail(); });
     case 'dcopyobj': { const m = S.real.dossier.sol.message; (navigator.clipboard ? navigator.clipboard.writeText(String(m.objet || '')) : Promise.reject()).then(() => toast(duk('objCopied'))).catch(() => toast(duk('noCopyObj'), false)); return; }
@@ -309,14 +311,15 @@ SH.addEventListener('click', e => {
   else { S.calM += +b.dataset.cal; if (S.calM < 0) { S.calM = 11; S.calY--; } if (S.calM > 11) { S.calM = 0; S.calY++; } S.selDay = null; }
   calSheet();
 });
+let REV = 0; const repRevoit = () => { clearTimeout(REV); REV = setTimeout(() => { if (S.screen === 'dossier' && scr()) repPose(scr(), 1); }, 350); }; // une case remplie, un mot corrigé : la lettre du haut suit
 app.addEventListener('input', e => {
   if (e.target.matches('[data-mens]')) { const m = S.real.dossier.cur.mens, k = +e.target.value, [each, last] = mensTxt(m, k), sc = e.target.closest('.ds-q'); m.v = k;
     sc.querySelector('[data-mk]').textContent = k; sc.querySelector('[data-me]').textContent = eur(each); sc.querySelector('[data-ml]').textContent = last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`;
     e.target.style.setProperty('--p', ((k - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1) + '%'); return; }
   if (e.target.matches('[data-fill]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; const F = fieldsOf(m), f = F[+e.target.dataset.fill]; if (!f) return;
-    (m.fill = m.fill || {})[f.k] = e.target.value; const sc = e.target.closest('.screen'), bd = sc.querySelector('[data-dbody]'); if (bd) bd.innerHTML = bodyHTML(m);
+    (m.fill = m.fill || {})[f.k] = e.target.value; const sc = e.target.closest('.screen'); repRevoit();
     e.target.closest('.ds-f').classList.toggle('ok', !!e.target.value.trim()); const fn = sc.querySelector('[data-fn]'); if (fn) fn.textContent = `${F.filter(x => (m.fill[x.k] || '').trim()).length} / ${F.length}`; return; }
-  if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) { if (isPaper(m)) { const ps = [...e.target.children].filter(c => c.classList.contains('lpar')); m.paper = ps.length ? ps.map(c => c.innerText.replace(/\n+$/, '')).join('\n\n') : e.target.innerText; } else m.corps = e.target.innerText; } return; }
+  if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) { if (isPaper(m)) { const ps = [...e.target.children].filter(c => c.classList.contains('lpar')); m.paper = ps.length ? ps.map(c => c.innerText.replace(/\n+$/, '')).join('\n\n') : e.target.innerText; } else m.corps = e.target.innerText; repRevoit(); } return; }
 });
 app.addEventListener('change', e => {
   if (e.target.matches('[data-lot]')) { const fs = [...(e.target.files || [])]; e.target.value = ''; return fs.length && lotAdd(fs); }

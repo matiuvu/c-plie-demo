@@ -200,7 +200,7 @@ V.reel = () => {
   <div class="scroll">${hero}<div class="pad"><div class="rl-body" dir="${dir}" lang="${L[0]}">${body}</div>
     <p class="leg" dir="auto">${rui('leg') ? `${rui('leg')[arn ? 0 : 1]} ${rui('leg')[2]}` : `${arn ? 'Avis d\'une IA, pas une certitude. Un doute ? Vérifie sur le site officiel, ouvert à la main.' : `Information générale produite par une IA, pas un conseil juridique. Vérifie les chiffres sur ${fo(R, 3)}.`} C-Plié ne garde pas ta photo sur ses serveurs.`}</p>
   </div></div>
-  <div class="dock" dir="${dir}">${d.courrier === false || !R.data ? btn('data-go="scan"', 'camera', ui(9)) : !locked ? btn('data-act="regler"', '', dui(8), 'ds-go') : arn ? `${(dosGet(R.dosId) || {}).st === 'done' ? btn('data-go="scan"', 'camera', ui(9)) : btn('data-act="dplie"', '', X[6], 'mt ds-go')}<button class="lk" data-act="arnpaye">${X[7]}</button>` : deverrou(R)}</div>
+  <div class="dock" dir="${dir}">${d.courrier === false || !R.data ? btn('data-go="scan"', 'camera', ui(9)) : !locked ? btn('data-act="regler"', '', prete(R), 'ds-go') : arn ? `${(dosGet(R.dosId) || {}).st === 'done' ? btn('data-go="scan"', 'camera', ui(9)) : btn('data-act="dplie"', '', X[6], 'mt ds-go')}<button class="lk" data-act="arnpaye">${X[7]}</button>` : deverrou(R)}</div>
   ${rv}
 </section>`;
 };

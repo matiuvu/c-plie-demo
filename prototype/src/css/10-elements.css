@@ -31,8 +31,8 @@
 .sc-d .ho::before,.sc-d .tb::before{opacity:1}
 .ho>:first-child{margin-right:auto}
 /* le titre d'un écran, d'un courrier, d'une question */
-.hl,.ho h1,.re-h h1,.ds-q h1,.so-h h1{font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.026em;text-wrap:balance}
-[lang]:not(:lang(fr),:lang(en),:lang(es),:lang(pt),:lang(it)) :is(.hl,.re-h h1,.ds-q h1,.so-h h1){font-size:25px;line-height:34px;letter-spacing:-.012em}
+.hl,.ho h1,.ds-q h1{font-size:28px;line-height:34px;font-weight:800;letter-spacing:-.026em;text-wrap:balance}
+[lang]:not(:lang(fr),:lang(en),:lang(es),:lang(pt),:lang(it)) :is(.hl,.ds-q h1){font-size:25px;line-height:34px;letter-spacing:-.012em}
 
 /* boutons : un seul principal par écran, violet, son icône en menthe. Sur le papier, il est nuit */
 .btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:0 24px;border-radius:28px;color:var(--ctx);font-size:17px;line-height:22px;font-weight:700;letter-spacing:-.008em;text-align:center;text-decoration:none;background:var(--cta);box-shadow:var(--cto);transition:transform .18s var(--eo),filter .18s,opacity .2s}
@@ -58,7 +58,8 @@
 
 /* étiquettes */
 .tg{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;background:var(--fill);color:var(--ink2);font-size:13px;font-weight:650;white-space:nowrap}
-.tg.g{background:var(--oks);color:var(--ok)}
+.tg.g{background:var(--oks);color:var(--ok)}.tg.r{background:var(--bads);color:var(--bad)}
+.exf{height:28px;margin-right:10px;padding:0 11px;border-radius:14px;font-size:13px;line-height:28px;font-weight:600;white-space:nowrap;background:var(--fill);color:var(--ink2)}
 .e-v,.e-a,.e-r,.e-m,.e-g{font-weight:650}
 .e-v{color:var(--vt)}.e-a{color:var(--warn)}.e-r{color:var(--bad)}.e-m{color:var(--ok)}.e-g{color:var(--ink2);font-weight:400}
 

@@ -96,7 +96,16 @@ async function heroPose(sc, quiet) {
     await peins(el, F); if (vit()) h.classList.add('la'); return; }
   const Z = feuilleMots(d); if (!Z) return h.classList.add('la');
   el.className = `hero-p hero-m ${Z.sms ? 'bulle' : 'pap'}`; el.innerHTML = `${Z.sms ? '' : `<b>${esc(orgCourt(d.organisme || '', 34))}</b>`}${Z.li.map(l => `<span class="${l.fort ? 'fort' : ''}" data-l="${l.i}">${l.h}</span>`).join('')}`;
-  const c = el.querySelector(`[data-l="${Z.M}"] .sur`) || el.querySelector(`[data-l="${Z.M}"]`), y = c ? c.offsetTop + c.offsetHeight / 2 + (c.offsetParent === el ? 0 : c.offsetParent.offsetTop) : 0, HT = el.offsetHeight, top = Math.max(Math.min(H + 20 - HT, Z.sms ? 74 : 40), Math.min(Z.sms ? 74 : 40, H * .66 - y)); el.style.top = top.toFixed(1) + 'px'; el.style.transformOrigin = `50% ${(H * .53 - top).toFixed(0)}px`; h.classList.add('la');
+  heroCale(h, el, el.querySelector(`[data-l="${Z.M}"] .sur`) || el.querySelector(`[data-l="${Z.M}"]`), Z.sms ? 74 : 40); h.classList.add('la');
+}
+function heroCale(h, el, c, haut) { // une feuille de mots : la ligne qui compte arrive aux deux tiers de l'image
+  const H = h.clientHeight, y = c ? c.offsetTop + c.offsetHeight / 2 + (c.offsetParent === el ? 0 : c.offsetParent.offsetTop) : 0, top = Math.max(Math.min(H + 20 - el.offsetHeight, haut), Math.min(haut, H * .66 - y));
+  el.style.top = top.toFixed(1) + 'px'; el.style.transformOrigin = `50% ${(H * .53 - top).toFixed(0)}px`;
+}
+function parLignes(el, c) { // un trait par ligne, comme avec un vrai surligneur : on regarde où le texte passe à la ligne
+  el.innerHTML = el.textContent.split(/[ \n]+/).map(w => `<u>${esc(w)}</u>`).join(' '); const L = []; let y = null;
+  el.querySelectorAll('u').forEach(w => { const t = w.offsetTop; if (y == null || Math.abs(t - y) > 4) { L.push([]); y = t; } L[L.length - 1].push(w.textContent); });
+  el.innerHTML = L.map((l, i) => su(esc(l.join(' ')), c, i + 1)).join('<br>');
 }
 /* Toute la lettre, avec ses traits et ce que veulent dire les couleurs */
 function maLettre() {

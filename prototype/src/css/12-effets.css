@@ -67,11 +67,8 @@
 .vu:not(.calme) .vr-t>:nth-child(2){animation-delay:.5s}.vu:not(.calme) .vr-t>:nth-child(3){animation-delay:.85s}.vu:not(.calme) .vr-t>:nth-child(4){animation-delay:1.2s}
 
 /* la solution arrive : le titre, puis chaque bloc ; les pièces sautent */
-.ds:not(.still) .so-h~*{animation:efMo .5s var(--eo) both}
-.ds:not(.still) .so-h+*{animation:soIn .7s cubic-bezier(.2,1.3,.4,1) .42s both}
-.ds:not(.still) .so-h+*+*{animation-delay:.56s}.ds:not(.still) .so-h+*+*+*{animation-delay:.68s}
 @keyframes soIn{from{opacity:0;transform:translate3d(0,34px,0) scale(.92)}}
-.ds:not(.still) .so-g .o3,.gn.go .o3{animation:gnO .85s cubic-bezier(.3,1.6,.5,1) .75s both}
+.gn.go .o3{animation:gnO .85s cubic-bezier(.3,1.6,.5,1) .75s both}
 @keyframes gnO{from{opacity:0;transform:translate3d(0,26px,0) scale(.5) rotate(-18deg)}}
 
 /* l'objet en tête d'une fenêtre saute à sa place (l'offre a ses propres mouvements, dans 34-offre.css) */
