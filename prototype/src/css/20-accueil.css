@@ -27,7 +27,8 @@
 .poc-e::before{content:'';display:inline-block;width:8px;height:8px;margin-inline-end:7px;border-radius:50%;background:currentColor;vertical-align:.05em}
 .poc-p{position:absolute;left:14px;right:26px;top:36px;height:70px;padding:9px 96px 0 13px;border-radius:3px 3px 0 0;color:#1B1530;background:linear-gradient(100deg,#fff,#F6F3FC 48%,#EAE4F4 50%,#FAF8FD 53%,#EFEAF7);box-shadow:0 -1px 0 rgba(255,255,255,.7),0 -6px 14px -8px rgba(4,0,30,.6);font-family:var(--fm);transform:rotate(-1deg);transform-origin:0 100%;transition:transform .3s var(--eo)}
 .poc-p b{display:block;font-size:17px;line-height:20px;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.poc-p small{display:block;font-size:12.5px;line-height:17px;letter-spacing:-.03em;color:#4C4566;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poc-p small{display:block;font-size:13px;line-height:17px;letter-spacing:-.03em;color:#4C4566;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:339px){.poc-p{padding-right:88px}.poc-p small{font-size:12px}}
 .poc-c:active .poc-p{transform:translate3d(0,-7px,0) rotate(-1.6deg)}
 .poc .poc-f{--co:0px;display:block;padding:16px 16px 74px 18px;border-radius:18px 18px 26px 26px;box-shadow:0 2.5px 0 var(--ep),0 -8px 14px -8px rgba(4,0,30,.7),0 20px 28px -18px var(--om)}
 .poc-f>b{display:block;padding-inline-end:74px;font-family:var(--fa);font-size:28px;line-height:27px;font-weight:400;letter-spacing:-.01em;text-wrap:balance}

@@ -58,10 +58,11 @@ Une fenêtre du bas est déjà le cadre : une liste s'y pose sans fond, un champ
 
 La régularité est ce qui sépare une appli finie d'une page bricolée. En dehors des dessins et de l'affiche :
 
-- texte (Figtree) : **13** note, **15** texte secondaire, **16** ou **17** texte courant, lignes et boutons ; graisses **400** et **600** ;
+- texte (Figtree) : **13** note, **14** petite étiquette, **15** texte secondaire, **16** ou **17** texte courant, lignes et boutons ; graisses **400** et **600** ;
 - titres (affiche) : **50/46** page principale, **36/35** page intérieure, écran vide ou question, **32/32** fenêtre du bas et verdict, **28/28** titre de bloc en couleur ; **20/25** en Bricolage pour un petit titre de bloc ;
-- chiffres (affiche) : **62** celui de l'écran, **33** dans une ligne ; l'affiche est étroite, il lui faut un tiers de plus que Bricolage pour la même largeur ;
+- chiffres (affiche) : **62** celui de l'écran, **32** dans une ligne, **24** dans une liste ; l'affiche est étroite, il lui faut un tiers de plus que Bricolage pour la même largeur ;
 - l'affiche ne sait écrire que le français, l'anglais et l'espagnol : ailleurs `--fa` retombe sur Figtree avec ses propres tailles (`10-elements.css`, `[lang]:not(…)`) ;
+- jamais une taille « presque pareille » (14,5 ; 18 ; 33) : prendre la plus proche ci-dessus. `style.js` les fait ressortir (rangées le 27 déc. 2026 ; la glissière, le bloc « Scanner » et l'écran photo, validés, gardent les leurs) ;
 - espaces : **4, 8, 12, 16, 24, 32** ; arrondis : **28** la grande carte, **22** les cartes, **14** les petites pièces, pilule pour les boutons ;
 - texte jamais sous 12 px ; contraste 4,5 au moins ; 40 px au moins sous le doigt (un bord invisible suffit : `::before{inset:-5px}`).
 

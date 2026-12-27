@@ -46,7 +46,7 @@
 .gj-r strong{flex:none;max-width:112px;text-align:right;font-size:16px;line-height:20px;font-weight:700;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
 .gj-r strong.ok{color:var(--ok)}
 /* la fenêtre d'un papier : la durée en grand, la feuille coupée là où on peut jeter */
-.gj-w h3{padding-right:48px;font-family:var(--f);font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.01em;color:var(--ink2)}
+.gj-w h3{padding-right:48px;font-family:var(--f);font-size:17px;line-height:24px;font-weight:600;letter-spacing:-.01em;color:var(--ink2)}
 .sheet-card .gj-n{margin-top:4px;font-family:var(--fa);font-size:84px;line-height:76px;font-weight:400;letter-spacing:-.015em;color:var(--ink)}
 .sheet-card .gj-nl{margin-top:4px;font-size:46px;line-height:43px}
 .gj-n small{display:block;margin:-2px 0 4px;font-family:var(--f);font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.01em;color:var(--ink2)}
@@ -58,7 +58,7 @@
 html:not(.dark) .gj-e{box-shadow:0 0 0 .5px rgba(60,44,130,.28),0 8px 14px -10px rgba(40,20,110,.45)}html:not(.dark) .gj-c{filter:drop-shadow(0 0 .5px rgba(60,44,130,.7))}
 .gj-k{display:flex;margin-top:18px;font-size:14px;line-height:18px;font-weight:650;color:var(--ink2)}
 .gj-k span:first-child{flex:0 0 108px}.gj-k span:last-child{flex:1;text-align:right;color:var(--ok)}
-.sheet-card .gj-z{margin-top:16px;font-size:18px;line-height:26px;color:var(--ink);text-wrap:balance}
+.sheet-card .gj-z{margin-top:16px;font-size:17px;line-height:26px;color:var(--ink);text-wrap:balance}
 .gj-z b{font-weight:700;white-space:nowrap}
 .sheet-card .gj-v{display:flex;gap:10px;margin-top:14px;padding:13px 16px 13px 14px;border-radius:16px;background:var(--oks);color:var(--ink);font-size:16px;line-height:22px}
 .gj-v svg{color:var(--ok)}

@@ -48,7 +48,7 @@
 .so-g small{font-size:15px;line-height:20px;color:rgba(255,255,255,.82)}
 .so-g b{font-family:var(--fn);font-size:54px;line-height:50px;font-weight:400;letter-spacing:-.015em}
 .so-g span{font-size:16px;line-height:22px;font-weight:550}
-.so-g .s{font-size:19px;line-height:26px;font-weight:650;letter-spacing:-.015em}
+.so-g .s{font-size:20px;line-height:26px;font-weight:650;letter-spacing:-.015em}
 .so-g .o3{margin:-6px 0 -10px}
 /* la lettre */
 .sg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:17px;background:var(--fill)}

@@ -19,7 +19,7 @@
 button.fo{transition:background-color .15s,transform .2s var(--eo)}
 button.fo::before{content:'';position:absolute;inset:-7px 0}
 button.fo:active{background:var(--fill2);transform:scale(.96)}
-.say{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:19px;background:var(--card);font-size:14.5px;font-weight:600;transition:background-color .15s,transform .2s var(--eo)}
+.say{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:19px;background:var(--card);font-size:15px;font-weight:600;transition:background-color .15s,transform .2s var(--eo)}
 .say:active{background:var(--fill2);transform:scale(.96)}
 .re-s .say{position:absolute;top:50%;inset-inline-end:4px;color:var(--ink)}@media (min-width:375px){.re-s:has(.say){padding-inline-end:122px}.re-s .say{margin-top:-19px}}
 .say.ib{display:grid;width:44px;height:44px;padding:0;background:none;border-radius:50%}
@@ -72,7 +72,7 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 .ej.x .ej-2 small{font-size:14px;line-height:18px;font-weight:550;color:#fff;text-wrap:balance}
 .ej.x .ej-2 b{font-size:min(40px,12cqi);line-height:38px}.ej.x.lg .ej-2 b{font-size:28px;line-height:28px}
 .ej.x .ej-j{grid-column:1;flex-direction:column;align-items:flex-start;gap:7px}.ej.x .ej-j i{width:100%}.ej.x .ej-j span{white-space:normal}.ej.x .ej-j u{flex-grow:1;max-width:8px}
-.ej.x .ej-2 em{align-self:flex-start;margin:-1px 0 auto -3px;padding:0 9px;border-radius:12px;background:rgba(62,0,20,.42);font-size:13.5px;line-height:24px;font-weight:650;white-space:nowrap}
+.ej.x .ej-2 em{align-self:flex-start;margin:-1px 0 auto -3px;padding:0 9px;border-radius:12px;background:rgba(62,0,20,.42);font-size:14px;line-height:24px;font-weight:650;white-space:nowrap}
 .ej-r{margin:18px 20px 0;padding:18px 0 20px;border-top:1px solid var(--line);font-size:16px;line-height:24px}
 .ej-r p{text-wrap:pretty}.ej-r p b{font-weight:650}
 .ej-r.q{display:grid;grid-template-columns:20px 1fr;gap:12px}
@@ -115,7 +115,7 @@ button.fo:active{background:var(--fill2);transform:scale(.96)}
 .vr-c{position:absolute;left:50%;bottom:16px;z-index:2;width:46px;height:46px;margin-left:-23px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#7C55FF,#5125DD);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px -2px rgba(81,37,221,.5)}
 .vr-t{min-width:0;display:flex;flex-direction:column;gap:9px}
 .vr-t b{font-family:var(--fa);font-size:30px;line-height:29px;font-weight:400;letter-spacing:-.012em;margin-bottom:3px;text-wrap:balance}
-.vr-t span{display:flex;gap:9px;font-size:14.5px;line-height:19px;color:var(--ink2)}
+.vr-t span{display:flex;gap:9px;font-size:14px;line-height:19px;color:var(--ink2)}
 .vr-t svg{color:var(--ok);margin-top:1px}
 @media (max-width:374px){.vr{grid-template-columns:104px 1fr;gap:14px;padding:16px}.vr-l{height:142px}}
 
