@@ -23,7 +23,7 @@ const DUK_F = { __proto__: null,
 const duk = k => { const R = S.real, t = DUK[R && R.lang] || DUK.fr, f = t === DUK.fr && autre(R) && DUK_F[k]; return f ? f(R) : t[k] ?? DUK.fr[k]; };
 const okM = m => { if (!m || typeof m !== 'object') return null; const montant = parseFloat(String(m.montant).replace(/\s/g, '').replace(',', '.')), min = Math.max(2, Math.round(+m.min || 2)), max = Math.min(84, Math.round(+m.max || 0)); return montant > 0 && max >= min ? { montant, min, max, v: Math.min(max, Math.max(min, Math.round(+m.conseil || Math.min(6, max)))) } : null; };
 const okQ = q => { if (!q || typeof q !== 'object' || !q.question) return null; const m = okM(q.mensualites), choix = Array.isArray(q.choix) ? q.choix.slice(0, 5).map(String) : []; return choix.length || m ? { question: String(q.question), pourquoi: String(q.pourquoi || ''), choix, mens: m } : null; };
-const eur = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const eur = n => nbFR(n, 2) + ' €';
 const mensTxt = (m, k) => { const each = Math.ceil(m.montant / k * 100) / 100, last = Math.round((m.montant - each * (k - 1)) * 100) / 100; return [each, last]; };
 function mensHTML(m) {
   const [each, last] = mensTxt(m, m.v), p = ((m.v - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1);
@@ -353,7 +353,7 @@ const dur = n => { n = Math.round(+n || 0); return n < 60 ? `${n} min` : `${Math
 function winAnim() { // le montant se compte sous les yeux, une seule fois
   const w = scr().querySelector('[data-win]'); if (!w || w.classList.contains('done')) return;
   const b = w.querySelector('[data-count]'); w.classList.add('go'); if (!b) return;
-  const to = +b.dataset.count, dec = +b.dataset.dec, t0 = performance.now() + 300, T = 1400, out = v => { b.textContent = v.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec }); };
+  const to = +b.dataset.count, dec = +b.dataset.dec, t0 = performance.now() + 300, T = 1400, out = v => { b.textContent = nbFR(v, dec); };
   if (RM()) return out(to);
   const f = now => { if (!b.isConnected) return; const k = Math.max(0, Math.min(1, (now - t0) / T)); out(to * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
 }

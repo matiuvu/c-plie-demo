@@ -12,6 +12,8 @@ python3 prototype/build.py
 node .claude/skills/cplie-vitesse/scripts/vitesse.js premiere      # première visite, 20 s
 node .claude/skills/cplie-vitesse/scripts/vitesse.js usage         # changer d'écran et défiler, 55 s
 node .claude/skills/cplie-vitesse/scripts/vitesse.js usage --n 5   # quand un chiffre paraît douteux (à lancer en arrière-plan)
+node .claude/skills/cplie-vitesse/scripts/bloque.js                # QUI bloque la première visite : les fonctions, en clair
+node .claude/skills/cplie-vitesse/scripts/bloque.js "startDemoReal('saisie')"   # la même chose pour un geste
 ```
 
 L'outil compare le dossier avec la version en ligne (`--avant <commit>` pour une autre), en alternant, et dit si une limite est dépassée. Le téléphone simulé est six fois plus lent que ce serveur : comparer deux versions entre elles, ne pas annoncer ces chiffres comme ceux d'un vrai téléphone.
@@ -35,9 +37,13 @@ Titre de la première page visible avant 1,1 s et appli prête avant 4,2 s en 4G
 | Tout fabriquer d'un coup à l'ouverture (mode d'emploi : 1,2 s) | poser d'abord ce qui se voit, le reste un par un (`modePose`) |
 | Stripe (4,5 Mo) à l'ouverture | jamais : seulement au scan, sur un courrier à traiter ou à l'offre (`walSoon`, `payWarm`) |
 | Polices qui changent la taille du texte | polices `Attente` et `Logo`, mêmes largeurs |
+| `toLocaleString`, `toLocaleDateString`, `Intl` : 10 ms par outil créé, 70 ms la première fois (27 déc. 2026) | un nombre : `nbFR`, `fmtE`, `ofEur` ; une date : `fmtS`, `jISO`, `jFR`. Jamais dans un compteur animé |
+| Un texte encore invisible qui demande une police : elle se charge aussitôt et retarde le code | poser sa police quand l'appli est prête (« C'est plié », dans `heroJoue`) |
+| Lire une taille (`innerHeight`, `offsetTop`) dans une boucle qui change des classes | la lire une fois, avant la boucle |
+| Un long calcul (redresser une photo) | rendre la main toutes les 14 ms (`rxWarp`) |
 | Images lourdes | WebP ou AVIF à la taille affichée × 3 au plus, `loading="lazy"` sous la première page |
 
-Pour trouver la cause : un enregistrement `Tracing` de Chromium (`devtools.timeline`) pendant le geste, puis lire quelle ligne est longue : « Recalculate Style » (trop de style touché), « Layout » (tailles lues après une écriture), « Paint » (ombres, flous), « Evaluate Script ».
+Pour trouver la cause : `bloque.js` d'abord. Si aucune fonction ne ressort, un enregistrement `Tracing` de Chromium (`devtools.timeline`) pendant le geste, puis lire quelle ligne est longue : « Recalculate Style » (trop de style touché), « Layout » (tailles lues après une écriture), « Paint » (ombres, flous), « Evaluate Script ».
 
 ## Règles à garder
 

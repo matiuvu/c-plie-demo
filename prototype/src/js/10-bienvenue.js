@@ -45,7 +45,7 @@ V.bienvenue = () => `
 </section>`;
 /* Une seule horloge : chaque courrier dure HERO_T, et la dernière image reste affichée quand la page n'est plus à l'écran ou que le mode d'emploi la recouvre. */
 function heroJoue(sc) {
-  const st = sc.querySelector('.aw-stage'); if (!st) return;
+  const st = sc.querySelector('.aw-stage'); if (!st) return; st.querySelector('.aw-done').style.fontFamily = 'var(--ft)'; // sa police attend l'appli : demandée avant, elle retardait le code (4G lente)
   const L = st.querySelector('.aw-l'), T = st.querySelector('.aw-clear'), tags = st.querySelectorAll('.aw-tags span'), pas = (ms, c) => ms > t0 && timers.push(setTimeout(() => { if (st.isConnected) st.className = 'aw-stage ' + c; }, ms - t0));
   let t0 = ARR ? Math.min(performance.now() - ARR, 4100) : 0; ARR = 0; // la page était déjà affichée avant l'arrivée du code : la lettre continue, elle ne repart pas de zéro
   if (RM()) { st.className = 'aw-stage s-open s-scan s-clear'; tags[0].classList.add('on'); return; }

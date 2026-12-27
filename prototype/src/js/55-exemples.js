@@ -82,14 +82,17 @@ function xDates(k, t0) { // la lettre date d'il y a six jours (quatre pour la sa
   return k === 'recouv' ? { L, D: xDay(L, 16), X: xDay(L, 13), F: xMon(L, -4) } : k === 'caf' ? { L, D: xMon(L, 2), X: new Date(L.getFullYear(), L.getMonth() + 1, 5, 12), M1: xMon(L, -5), M2: xMon(L, -4), M3: xMon(L, -3) }
     : k === 'amende' ? { L, I: xDay(L, -5), D: xDay(L, 30), V: xMon(L, -8), X: xDay(L, -21), E: xDay(L, 45) } : k === 'saisie' ? { L, D: xDay(L, 8) } : {};
 }
-const xForms = (d, l, mois) => { // toutes les façons dont une date est écrite dans les exemples
-  const f = o => d.toLocaleDateString({ en: 'en-GB', es: 'es-ES', ar: 'ar-EG-u-nu-latn' }[l] || 'fr-FR', o).replace(/[,،]/g, '').replace(/^1 (?=\D)/, l === 'fr' ? '1er ' : '1 ');
+const XF = {}, dLoc = (d, l, o) => { const k = l + JSON.stringify(o || 0); return (XF[k] = XF[k] || new Intl.DateTimeFormat(l, o)).format(d); }; // les autres langues : un outil par écriture, gardé
+const jFR = d => jISO(d).split('-').reverse().join('/'); // « 18/12/2026 »
+const xForms = (d, l, mois) => { // toutes les façons dont une date est écrite dans les exemples. En français, directement : l'outil de dates du téléphone bloquait l'ouverture d'un exemple un dixième de seconde
+  if (l === 'fr') { const i = d.getMonth(), a = d.getFullYear(), q = d.getDate(), j = q === 1 ? '1er' : q, m = MOIS_L[i].toLowerCase(), c = MOIS[i], t = `${j} ${m} ${a}`; return [`${JOURS[d.getDay()].slice(0, 3).toLowerCase()}. ${j} ${c} ${a}`, t, `${j} ${c} ${a}`, `${j} ${m}`, `${j} ${c}`, jFR(d), t, jISO(d)].concat(mois ? [`${m} ${a}`] : []); }
+  const f = o => dLoc(d, { en: 'en-GB', es: 'es-ES', ar: 'ar-EG-u-nu-latn' }[l] || 'fr-FR', o).replace(/[,،]/g, '').replace(/^1 (?=\D)/, l === 'fr' ? '1er ' : '1 ');
   const n = { day: 'numeric' }, y = { year: 'numeric' }, j = f({ weekday: l === 'ar' ? 'long' : 'short' });
-  return [`${j} ${f({ ...n, month: 'short', ...y })}`, f({ ...n, month: 'long', ...y }), f({ ...n, month: 'short', ...y }), f({ ...n, month: 'long' }), f({ ...n, month: 'short' }), d.toLocaleDateString('fr-FR'), l === 'es' ? `${j}. ${f(n)} ${f({ month: 'short' })}. ${f(y)}` : f({ ...n, month: 'long', ...y }), d.toLocaleDateString('sv-SE')].concat(mois ? [f({ month: 'long', ...y })] : []);
+  return [`${j} ${f({ ...n, month: 'short', ...y })}`, f({ ...n, month: 'long', ...y }), f({ ...n, month: 'short', ...y }), f({ ...n, month: 'long' }), f({ ...n, month: 'short' }), jFR(d), l === 'es' ? `${j}. ${f(n)} ${f({ month: 'short' })}. ${f(y)}` : f({ ...n, month: 'long', ...y }), jISO(d)].concat(mois ? [f({ month: 'long', ...y })] : []);
 };
 function redate(o, k, l, t0) { // remplace les dates écrites par celles du jour, dans tous les textes de l'exemple (et dans la lettre, toujours en français)
   const N = xDates(k, t0), M = new Map(); [...new Set([l || 'fr', 'fr'])].forEach(g => Object.keys(XO[k]).forEach(c => { const a = xForms(new Date(XO[k][c] + 'T12:00'), g, c === 'F'), b = xForms(N[c], g, c === 'F'); a.forEach((x, i) => M.has(x) || M.set(x, b[i])); }));
-  const X = [...M.keys()].sort((a, b) => b.length - a.length).map(x => x.replace(/[.\/]/g, '\\$&')), rx = X.length && new RegExp(`(^|\\D)(${X.join('|')})(?![\\d\\p{L}])`, 'gu'), m = d => d.toLocaleDateString('fr-FR', { month: 'long' });
+  const X = [...M.keys()].sort((a, b) => b.length - a.length).map(x => x.replace(/[.\/]/g, '\\$&')), rx = X.length && new RegExp(`(^|\\D)(${X.join('|')})(?![\\d\\p{L}])`, 'gu'), m = d => MOIS_L[d.getMonth()].toLowerCase();
   const txt = s => { s = rx ? s.replace(rx, (_, a, x) => a + M.get(x)).replace(/\bde (?=(?:avril|août|octobre) 20)/g, 'd\'') : s; if (!N.M1) return s;
     return s.replace(/(de )?(juillet) (à|et) septembre 2026/gi, (_, de, j, et) => { const a = m(N.M1), g = `${a}${N.M1.getFullYear() !== N.M3.getFullYear() ? ' ' + N.M1.getFullYear() : ''} ${et} ${m(N.M3)} ${N.M3.getFullYear()}`; return (de ? (/^[ao]/.test(a) ? 'd\'' : 'de ') : '') + (j[0] === 'J' ? g[0].toUpperCase() + g.slice(1) : g); }); };
   const go = v => typeof v === 'string' ? txt(v) : Array.isArray(v) ? v.map(go) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, go(b)])) : v;
@@ -100,7 +103,7 @@ async function xPhoto(k, t0) { // la photo de la lettre, avec les dates du jour 
   try {
     await Promise.all([[400, 'r'], [700, 'b']].map(async ([w, f]) => { if (xPhoto[f]) return; const F = await new FontFace('Lettre', `url(assets/fonts/lettre-${f}.woff2)`, { weight: String(w) }).load(); document.fonts.add(F); xPhoto[f] = 1; })).catch(() => {});
     const im = await createImageBitmap(b), c = document.createElement('canvas'), x = c.getContext('2d'), W = c.width = im.width, H = c.height = im.height, q = (a, n) => a * n / 1e4; x.drawImage(im, 0, 0); x.globalCompositeOperation = 'multiply';
-    G.d.forEach(([t, s, g, col, w, ox, oy, ux, uy, vx, vy]) => { const d = D[t.replace('/', '')], T = /^M/.test(t) ? d.toLocaleDateString('fr-FR', { month: '2-digit', year: 'numeric' }) : /\//.test(t) ? d.toLocaleDateString('fr-FR') : xForms(d, 'fr')[1];
+    G.d.forEach(([t, s, g, col, w, ox, oy, ux, uy, vx, vy]) => { const d = D[t.replace('/', '')], T = /^M/.test(t) ? jFR(d).slice(3) : /\//.test(t) ? jFR(d) : xForms(d, 'fr')[1];
       x.setTransform(q(ux, W), q(uy, H), q(vx, W), q(vy, H), ox / 100 * W, oy / 100 * H); x.font = `${g ? 700 : 400} ${s}px Lettre,Arial,Helvetica,sans-serif`; x.fillStyle = `rgba(${col},.82)`; const m = x.measureText(T).width; if (m > w) x.scale(w / m, 1); x.fillText(T, 0, 0); });
     return await new Promise(ok => c.toBlob(y => ok(y || b), 'image/jpeg', .9));
   } catch (e) { return b; }
@@ -126,7 +129,7 @@ const demoTr = (kind, lang) => (DEMO_TR[lang] || {})[kind] || null;
 const demoKind = R => DEMOS[R.demo] ? R.demo : 'saisie';
 function demoA(R) { // l'analyse de l'exemple : dates du jour, repères mesurés (centre sur la photo, taille sur la feuille)
   const k = demoKind(R), T = demoTr(k, R.lang) || {}, a = redate(demoMerge(DEMOS[k].a, T.a), k, R.lang, R.d0);
-  const D = xDates(k, R.d0).L; if (D) a.date_courrier = D.toLocaleDateString('sv-SE');
+  const D = xDates(k, R.d0).L; if (D) a.date_courrier = jISO(D);
   a.zones = a.zones.map((z, i) => { const [x, y, w, h] = GEO[k].z[i]; return { quoi: z.quoi, page: 1, x, y, pb: [w, h] }; }); return a;
 }
 function demoNext(R) { // étape suivante selon les réponses (les réponses gardent le texte du choix affiché)

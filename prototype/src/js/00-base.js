@@ -8,7 +8,10 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const MOIS_L = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-const fmtE = n => n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + '\u00a0€';
+/* « 1 248,50 » écrit directement. L'outil de langues du téléphone (toLocaleString) bloquait la page 70 ms à sa première utilisation, et un compteur animé le relançait à chaque image. */
+const nbFR = (n, dec = n % 1 ? 2 : 0, en) => { const p = 10 ** dec, [e, d] = (Math.round(Math.abs(n) * p + 1e-6) / p).toFixed(dec).split('.'); return (n < 0 ? '-' : '') + e.replace(/\B(?=(\d{3})+$)/g, en ? ',' : '\u202f') + (d ? (en ? '.' : ',') + d : ''); };
+const jISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; // le jour d'ici, « 2026-12-27 »
+const fmtE = n => nbFR(n) + '\u00a0€';
 const nrm = x => String(x).toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''); // sans majuscule ni accent, pour comparer
 const fmtS = d => `${d.getDate() === 1 ? '1er' : d.getDate()}\u00a0${MOIS[d.getMonth()]}`; // « 2 janv. »
 const NOW0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };

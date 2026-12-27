@@ -194,7 +194,7 @@ const affKey = x => x.aff || x.id, affDay = x => x.dc || String(x.at || '').slic
 const affOf = x => x.demo ? [x] : dosAll().filter(y => affKey(y) === affKey(x)).sort((a, b) => affDay(a).localeCompare(affDay(b)) || (a.at || '').localeCompare(b.at || ''));
 const affHead = x => affOf(x).pop() || x;
 function dosHeads() {
-  const g = {}, t = new Date().toLocaleDateString('sv-SE'); dosAll().forEach(x => (g[affKey(x)] = g[affKey(x)] || []).push(x));
+  const g = {}, t = jISO(new Date()); dosAll().forEach(x => (g[affKey(x)] = g[affKey(x)] || []).push(x));
   return Object.values(g).map(L => { const h = affHead(L[0]), due = L.filter(x => x.st !== 'done' && x.due && x.due >= t).map(x => x.due).sort()[0]; // la date la plus proche encore valable de toute l'affaire
     return { ...h, due: due || h.due, gain: Math.max(...L.map(x => +x.gain || 0)), nb: L.length }; });
 }

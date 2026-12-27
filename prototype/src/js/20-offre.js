@@ -278,7 +278,7 @@ function pwGain() {
   if (c === 'real') { const { G, g, t } = gainOf(S.real.data); return { g, t, sens: G.sens }; }
   return { g: 0, t: 0 };
 }
-const pwEur = g => g.toLocaleString('fr-FR', { minimumFractionDigits: g % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+const pwEur = g => nbFR(g) + ' €';
 /* Ce qui est en jeu, lu par l'analyse dans CE courrier : le gain, sinon la somme qui grossit (« Si tu attends, 180 € », « Aujourd'hui, 45 € », si le risque le dit), sinon le montant.
    Et le temps qui reste vraiment. Rien n'est inventé : sans montant ni date, on ne montre ni l'un ni l'autre.
    Une somme qu'on lui rend n'est jamais « réclamée » : c'est le sens lu dans le courrier qui décide des mots (« C'est à toi : 214 € »).

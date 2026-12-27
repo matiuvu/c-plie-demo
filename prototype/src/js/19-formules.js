@@ -24,7 +24,7 @@ const ofPx = k => (S.essai && OF[k].px) || OF[k].prix;
 const BV = 864e5, ofBv = () => S.bv && Date.now() < S.bv + BV ? S.bv + BV : 0; // le prix de bienvenue : l'heure exacte où il s'arrête, ou 0
 const ofAnPx = k => k === 'm' && ofBv() ? OF.m.bv : OF[k].an;
 const ofRem = k => Math.floor(100 * (1 - ofAnPx(k) / (12 * ofPx(k))));
-const ofEur = (c, l = pwLang()) => { const e = l === 'en', n = (c / 100).toLocaleString(e ? 'en-GB' : 'fr-FR', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }).replace(/\s/g, '\u202f'); return e ? '€' + n : n + '\u00a0€'; };
+const ofEur = (c, l = pwLang()) => { const e = l === 'en', n = nbFR(c / 100, c % 100 ? 2 : 0, e); return e ? '€' + n : n + '\u00a0€'; };
 const ofPrix = k => ofEur(ofAn(k) ? ofAnPx(k) : ofPx(k));
 const ofFin = () => { const d = new Date(); return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getFullYear() + 1).slice(2)}`; }; // gravé sur la carte à l'année
 

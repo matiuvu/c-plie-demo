@@ -52,7 +52,7 @@ const RUI_F = { __proto__: null, // les mêmes, quand c'est un e-mail ou un SMS 
 };
 const rui = k => { const R = S.real, l = (R && R.lang) || 'fr'; return (l === 'fr' && RUI_F[formeOf(R)] || {})[k] ?? (RUI[l] || RUI.fr)[k] ?? RUI.fr[k]; };
 const gainOf = d => { const G = d.gain && typeof d.gain === 'object' ? d.gain : {}; return { G, g: +G.euros > 0 && !d.arnaque ? Math.round(+G.euros * 100) / 100 : 0, t: +G.temps > 0 && !d.arnaque ? Math.min(+G.temps, 600) : 0 }; }; // une arnaque n'est jamais comptée comme un gain
-const rlEur = (g, dec) => g.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const rlEur = (g, dec) => nbFR(g, dec);
 const gainTop = G => G.sur ? rui('rvK') : maj(gui('upTo')); // montant certain : pas de « jusqu'à »
 const gainMot = G => gui(G.sens === 'recupere' ? 'recupere' : G.sens === 'economise' ? 'economise' : 'evite');
 // la phrase de l'IA redit parfois le montant écrit en grand juste au-dessus : dans ce cas on ne l'affiche pas

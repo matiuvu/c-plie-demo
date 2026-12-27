@@ -80,22 +80,21 @@ async function rxWarp(img, Q, cv, alive) {
   const PW = Math.round(Math.min(1400, Math.max(500, wq * 1.04))), PH = Math.round(PW * a);
   cv.width = PW; cv.height = PH;
   const g = cv.getContext('2d'), out = g.createImageData(PW, PH), o = new Uint32Array(out.data.buffer), h = rxH([[0, 0], [PW, 0], [PW, PH], [0, PH]], q);
-  for (let y0 = 0; y0 < PH; y0 += 90) {
-    for (let y = y0; y < Math.min(PH, y0 + 90); y++) {
-      let X = h[1] * (y + .5) + h[2] + h[0] * .5, Y = h[4] * (y + .5) + h[5] + h[3] * .5, Wd = h[7] * (y + .5) + h[8] + h[6] * .5;
-      for (let x = 0, k = y * PW; x < PW; x++, k++, X += h[0], Y += h[3], Wd += h[6]) {
-        const sx = X / Wd - .5, sy = Y / Wd - .5, ix = sx | 0, iy = sy | 0;
-        if (ix < 0 || iy < 0 || ix >= SW - 1 || iy >= SH - 1) { o[k] = 0xFFF4F6F7; continue; }
-        const fx = sx - ix, fy = sy - iy, i0 = iy * SW + ix, p00 = src[i0], p10 = src[i0 + 1], p01 = src[i0 + SW], p11 = src[i0 + SW + 1];
-        const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
-        const r = (p00 & 255) * w00 + (p10 & 255) * w10 + (p01 & 255) * w01 + (p11 & 255) * w11;
-        const gg = (p00 >> 8 & 255) * w00 + (p10 >> 8 & 255) * w10 + (p01 >> 8 & 255) * w01 + (p11 >> 8 & 255) * w11;
-        const b = (p00 >> 16 & 255) * w00 + (p10 >> 16 & 255) * w10 + (p01 >> 16 & 255) * w01 + (p11 >> 16 & 255) * w11;
-        o[k] = 0xFF000000 | (b << 16) | (gg << 8) | r;
-      }
+  for (let y = 0, t0 = performance.now(); y < PH; y++) { // on rend la main toutes les 14 ms : peu de lignes à la fois sur un petit téléphone, beaucoup sur un grand
+    let X = h[1] * (y + .5) + h[2] + h[0] * .5, Y = h[4] * (y + .5) + h[5] + h[3] * .5, Wd = h[7] * (y + .5) + h[8] + h[6] * .5;
+    for (let x = 0, k = y * PW; x < PW; x++, k++, X += h[0], Y += h[3], Wd += h[6]) {
+      const sx = X / Wd - .5, sy = Y / Wd - .5, ix = sx | 0, iy = sy | 0;
+      if (ix < 0 || iy < 0 || ix >= SW - 1 || iy >= SH - 1) { o[k] = 0xFFF4F6F7; continue; }
+      const fx = sx - ix, fy = sy - iy, i0 = iy * SW + ix, p00 = src[i0], p10 = src[i0 + 1], p01 = src[i0 + SW], p11 = src[i0 + SW + 1];
+      const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+      const r = (p00 & 255) * w00 + (p10 & 255) * w10 + (p01 & 255) * w01 + (p11 & 255) * w11;
+      const gg = (p00 >> 8 & 255) * w00 + (p10 >> 8 & 255) * w10 + (p01 >> 8 & 255) * w01 + (p11 >> 8 & 255) * w11;
+      const b = (p00 >> 16 & 255) * w00 + (p10 >> 16 & 255) * w10 + (p01 >> 16 & 255) * w01 + (p11 >> 16 & 255) * w11;
+      o[k] = 0xFF000000 | (b << 16) | (gg << 8) | r;
     }
-    await new Promise(ok => setTimeout(ok, 0)); if (!alive()) return null;
+    if ((y & 3) === 3 && performance.now() - t0 > 14) { await new Promise(ok => setTimeout(ok, 0)); if (!alive()) return null; t0 = performance.now(); }
   }
+  if (!alive()) return null;
   g.putImageData(out, 0, 0);
   return a;
 }

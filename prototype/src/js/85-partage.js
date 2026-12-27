@@ -130,7 +130,7 @@ async function pubRun() {
 function pubEnd() { // la signature : le courrier se déplie, se lit, se plie. C'est plié.
   const o = document.createElement('div'); o.className = 'pub-end wel on-dark';
   o.innerHTML = `<div class="aw-bg"></div><header class="wl-h">${logo(24)}<button class="wl-s pe-again">Rejouer</button></header>
-  <div class="aw-stage s-fold s-in"><div class="aw-scene" aria-hidden="true"><div class="aw-glow"></div><div class="aw-move"><div class="aw-l">${heroFeuille(HERO[0])}</div><div class="aw-done"><span>${I('check', 16, '#0B0820', 3.2)}</span>C'est plié</div></div></div></div>
+  <div class="aw-stage s-fold s-in"><div class="aw-scene" aria-hidden="true"><div class="aw-glow"></div><div class="aw-move"><div class="aw-l">${heroFeuille(HERO[0])}</div><div class="aw-done" style="font-family:var(--ft)"><span>${I('check', 16, '#0B0820', 3.2)}</span>C'est plié</div></div></div></div>
   <div class="wl-t"><h1>Ton courrier ? <em>C'est plié.</em></h1><p>Analyse gratuite. Solution prête en 1 minute.</p><span class="pe-url">${reflet}${SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span><small>Exemple fictif · C-Plié n'est affilié à aucun organisme</small></div>`;
   o.querySelector('.pe-again').addEventListener('click', () => { o.remove(); S.real = null; S.stack = []; S.screen = 'bienvenue'; render(0); pubRun(); });
   app.parentElement.appendChild(o); finTxt(o); const st = o.querySelector('.aw-stage');
