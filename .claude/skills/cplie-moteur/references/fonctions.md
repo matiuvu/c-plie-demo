@@ -26,6 +26,12 @@
 
 - **Suivi des affaires** : `affKey/affOf/dosHeads` (`30-memoire.js`), `affNow/suivi/affParti` (`32-fiche.js`). Une affaire = les courriers qui partagent `aff`. L'IA reçoit un résumé des 12 dernières affaires (`affList`) et répond `suite` ; la personne peut séparer ou relier à la main. Tout est gardé sur le téléphone : si ce qui est gardé ou envoyé change, mettre à jour `confidentialite.html`. La fiche montre l'avancée comme le suivi d'un colis (Lu, Réponse, Envoi, Plié) : `affNow(x)` donne l'étape, la phrase et le bouton ; l'accueil et la fiche s'en servent, pour ne jamais dire deux choses différentes. `affParti` est le seul endroit où une réponse devient « partie ».
 - **Relance** (23 déc. 2026) : `relInfo/relSol/openRelance/relDue` dans `30-memoire.js`. Après l'envoi : `x.sentAt`, `x.wait` (champ `silence` de la solution : jours, action `relancer`/`recours`/`rien`, conseil), `x.rel` (relances parties). 1re relance écrite sur le téléphone (gratuite, sans ajout juridique) avec la copie exacte de la lettre (`rep.envoi`). Ensuite : l'IA prépare l'étape d'après. Le dossier de relance est rangé dans `rep.rel`, la réponse d'origine n'est jamais remplacée. Pas de notification : seulement l'appli et l'agenda (`relAgenda`).
+- **Mon dossier de preuves** (27 déc. 2026, `33-preuves.js`) : dès qu'une réponse est partie, la fiche mène à une pochette avec toutes les pièces de l'affaire et à un seul PDF (première page avec la liste, puis chaque pièce tamponnée « Pièce n »). Sans IA, sur le téléphone, rien d'envoyé.
+  - `affParti` garde la **copie exacte** de ce qui part : `rep.envoi` (la réponse) et `rep.rl` (les relances, quatre au plus) = `{ d date, t texte, p 1 si papier, a adresse ou e-mail, o objet }`.
+  - Les preuves ajoutées (reçu, accusé, capture) : les pages dans IndexedDB, clé `<id>:p` (`{ L: [[pages], …] }`), leurs noms dans la fiche, `x.pv`, **dans le même ordre**. Effacer un courrier efface les deux (`docDel`).
+  - `pvPieces(x)` donne la liste dans l'ordre où c'est arrivé, `pvManque(P)` ce qui manque (leur courrier d'abord, puis la preuve du **dernier** envoi). L'écran, la fiche et le PDF s'en servent tous les trois.
+  - Le PDF n'affirme rien de plus que ce qu'on sait : la date d'envoi est « celle indiquée par l'expéditeur », et il le dit. `pdfFait` (`70-dossier.js`) fabrique aussi la lettre seule.
+  - Avec un exemple, `pvFaux` dessine un faux reçu (ou une fausse capture d'e-mail) marqué « exemple fictif », pour voir le dossier complet sans rien envoyer. Jamais proposé pour un vrai courrier.
 
 ## Courrier, SMS ou arnaque
 

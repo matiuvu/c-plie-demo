@@ -40,6 +40,8 @@ Une limite (dix courriers par mois), un prix, un renouvellement se lisent **avan
 - Un titre tient entier, sans « … ». Couper au milieu d'une négation ou d'une date change le sens (`net`, `sansSi`).
 - Tester la phrase la plus longue sur 320 px (skill `cplie-photos`).
 
+Un nom d'organisme dans une phrase : `orgAvec(nom, 'à')` ou `orgAvec(nom, 'de')` (`30-memoire.js`), qui écrit « à la CAF », « du Cabinet Varenne », « de l'Agence… ». Jamais « de » collé au nom.
+
 ## Les quatre langues
 
 Tout texte de l'offre existe en français, anglais, arabe et espagnol. Traduire l'effet, pas les mots ; l'arabe s'écrit de droite à gauche. `21-phrases.js` choisit la phrase selon le courrier, `PW` et `AF` portent celles de l'offre. Les autres langues de l'appli passent par `i18n.js`.

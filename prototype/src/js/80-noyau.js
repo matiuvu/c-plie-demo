@@ -92,7 +92,7 @@ addEventListener('popstate', e => {
 function toast(msg, ok = true) {
   const t = document.createElement('div'); t.className = 'toast' + (ok ? '' : ' nb'); t.setAttribute('role', 'status');
   t.innerHTML = `${I(ok ? 'circle-check' : 'info', 20, 'currentColor', 2.2)}<span>${msg}</span>`;
-  const z = document.getElementById('toasts'); while (z.children.length > 1) z.firstChild.remove(); z.appendChild(t);
+  const z = document.getElementById('toasts'); z.querySelectorAll('.bye').forEach(e => e.remove()); while (z.children.length > 1) z.firstChild.remove(); z.appendChild(t);
   const d = Math.max(2400, Math.min(5200, 900 + String(msg).length * 55)); setTimeout(() => t.classList.add('bye'), d); setTimeout(() => t.remove(), d + 260);
 }
 let sheetT;
@@ -129,7 +129,7 @@ function after(quiet) {
   if (s === 'bienvenue') { heroJoue(sc); modeOn(sc); } else { onglet('1'); mdStop(); }
   if (s === 'lecture') lectureAnim();
   if (s === 'dossier') dossierAnim();
-  if (s === 'verif') vfSaisie(sc); if (s === 'verdict') vfJoue(sc, quiet); if (s === 'garder') gjCherche(sc);
+  if (s === 'verif') vfSaisie(sc); if (s === 'verdict') vfJoue(sc, quiet); if (s === 'garder') gjCherche(sc); if (s === 'preuves') pvPhotos(sc);
   if (s === 'reel') { winAnim(); setTimeout(payWarm, 800); if (sc.querySelector('.rv') && !RM()) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
   pencheOn(sc); quandVu(sc, quiet); photoIn(sc); instChip();
   if (s === 'scan') camStart(); else camStop();

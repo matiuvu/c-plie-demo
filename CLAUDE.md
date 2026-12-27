@@ -62,14 +62,14 @@ Quand une décision est prise avec lui, l'écrire tout de suite dans le skill co
 
 - **Fichiers générés, à ne jamais éditer à la main** : `index.html`, `sw.js`, `assets/app.<empreinte>.css|js`, `assets/langues.<empreinte>.js`, `moteur/worker.js`, `tableau.html`, `confidentialite.html`, `conditions.html`, `maj.html`, `verif.html`, `garder.html`. Ils sortent de `python3 prototype/build.py` (à lancer après chaque modification).
 - `prototype/src/` : les sources.
-  - `js/*.js` : l'appli, un fichier par sujet, assemblés dans l'ordre des noms en **un seul script** (vanilla JS, sans framework). Repères : `05-gestes`, `06-effets` (reflets, inclinaison, lettre qui se lit, jauge), `10-bienvenue`, `11-mode` (le mode d'emploi, en bas de la bienvenue), `12-camera`, `19-formules` (les formules et leurs cartes), `20-offre` (offre, paiement, « C'est plié »), `30-memoire` (courriers gardés, relances), `32-fiche`, `34-accueil`, `36-onglets` (À faire, Mes papiers), `38-profil`, `50-moteur` (appel de l'IA), `52-forme` (courrier, e-mail, SMS ou arnaque), `54-verif` (« Vérifier un message »), `55-exemples`, `56-garder` (« Garder ou jeter ? »), `60-resultat`, `62-scanner`, `70-dossier` (questions, solution, lettre), `80-noyau` (écrans, fenêtres, gestes), `90-compte`, `95-depart`.
+  - `js/*.js` : l'appli, un fichier par sujet, assemblés dans l'ordre des noms en **un seul script** (vanilla JS, sans framework). Repères : `05-gestes`, `06-effets` (reflets, inclinaison, lettre qui se lit, jauge), `10-bienvenue`, `11-mode` (le mode d'emploi, en bas de la bienvenue), `12-camera`, `19-formules` (les formules et leurs cartes), `20-offre` (offre, paiement, « C'est plié »), `30-memoire` (courriers gardés, relances), `32-fiche`, `33-preuves` (« Mon dossier de preuves »), `34-accueil`, `36-onglets` (À faire, Mes papiers), `38-profil`, `50-moteur` (appel de l'IA), `52-forme` (courrier, e-mail, SMS ou arnaque), `54-verif` (« Vérifier un message »), `55-exemples`, `56-garder` (« Garder ou jeter ? »), `60-resultat`, `62-scanner`, `70-dossier` (questions, solution, lettre), `80-noyau` (écrans, fenêtres, gestes), `90-compte`, `95-depart`.
   - `css/*.css` : les styles, un fichier par écran. `00-base.css` = couleurs, tailles, espaces ; `10-elements.css` = éléments communs ; `12-effets.css` = les mouvements.
   - `commun.js` : fonctions partagées avec le moteur. `prompts.js` : les consignes de l'IA (moteur seulement ; éditer `moteur/worker.src.js`, jamais `worker.js`).
   - `i18n.js` : 40 langues, dans un fichier à part, chargé seulement si besoin. `icons.json` : icônes Lucide. `exemples.json` : généré par `demo/src/geometrie.py`.
   - `shell.html` : la page. `verif.html` et `garder.html` : les liens courts `/verif` et `/garder`. `sw.js` : ouverture instantanée et hors ligne. `legal.html` : le cadre des pages Confidentialité et Conditions.
 - `prototype/arrivee.js` : lancé par `build.py`, écrit la page de bienvenue d'avance dans `index.html` (voir Vitesse).
 - `demo/` : les 5 courriers **fictifs** (`saisie`, `recouv`, `caf`, `amende`, `impots`). Sources dans `demo/src/`.
-- `tests/` : les essais sans IA (verrou, réponses gardées de courriers inventés, parcours rejoué, inscription, offre, SMS et arnaques, « Vérifier un message », « Garder ou jeter ? », page d'arrivée, moteur). Mode d'emploi dans son `LISEZMOI.md`.
+- `tests/` : les essais sans IA (verrou, réponses gardées de courriers inventés, parcours rejoué, inscription, offre, SMS et arnaques, « Vérifier un message », « Garder ou jeter ? », dossier de preuves, page d'arrivée, moteur). Mode d'emploi dans son `LISEZMOI.md`.
 - `brand/objets/` : les objets de l'appli (planches découpées par `metal.py`, les anciennes par `canva.py`) et l'atelier Blender (photos d'exemple, lettre pliée de l'accueil). Mode d'emploi dans son `LISEZMOI.md`.
 - `brand/` : la recherche de logo (`svg/`, `planches/`, `scripts/`, `fonts/`). `scripts/partage.js` dessine l'image qui s'affiche quand on partage un lien (`assets/partage*.jpg`) et les icônes des raccourcis.
 - `design/maquettes-canvas/` et `maquettes/` : anciennes maquettes, référence seulement.
@@ -79,7 +79,7 @@ Quand une décision est prise avec lui, l'écrire tout de suite dans le skill co
 ### Architecture
 
 - État global `S` (écran, pile, thème, premium, courrier réel `S.real`, courrier ouvert `S.dosId`…).
-- Écrans dans `V.*` : `bienvenue`, `accueil`, `scan`, `lecture`, `reel` (résultat), `dossier` (questions puis solution), `fiche`, `calendrier` (À faire), `historique` (Mes papiers), `profil`, `lot`, `verif` et `verdict` (« Vérifier un message »), `garder` (« Garder ou jeter ? »).
+- Écrans dans `V.*` : `bienvenue`, `accueil`, `scan`, `lecture`, `reel` (résultat), `dossier` (questions puis solution), `fiche`, `preuves` (le dossier de preuves), `calendrier` (À faire), `historique` (Mes papiers), `profil`, `lot`, `verif` et `verdict` (« Vérifier un message »), `garder` (« Garder ou jeter ? »).
 - **Le lien ouvre toujours la page de bienvenue** (demande du fondateur, 24 déc. 2026), même pour quelqu'un déjà venu : son bouton du haut devient alors « Mes courriers ». `DIRECTE` (`shell.html`, calculé avant le premier affichage) donne les cas où l'appli s'ouvre tout droit : appli installée, page rechargée, retour de paiement, `?app` dans l'adresse (rappels d'agenda, essais), `?scan` (raccourci de l'icône), `?suite` (la personne arrive du navigateur de TikTok ou d'Instagram, voir Comptes) ou `?verif` et `?garder` (les deux outils gratuits, même à la première visite).
 - `render(dir)`, `go(screen)`, `back()`, `rerender()`. `after()` lance ce qui dépend de l'écran affiché.
 - Un seul écouteur de clics : `data-go`, `data-act`, `data-dosact`, `data-dos`, `data-tab`…
@@ -107,7 +107,7 @@ Quand une décision est prise avec lui, l'écrire tout de suite dans le skill co
 Dans l'ordre :
 
 1. **Son avis sur le nouveau style commun**, l'ancien et le nouveau côte à côte, puis la mise en ligne avec son accord.
-2. **Devenir irremplaçable** (la question de ses deux amis : « pourquoi payer si une IA gratuite le fait ? ») : prévenir avant la date limite, un dossier de preuves, l'envoi sans imprimante.
+2. **Devenir irremplaçable** (la question de ses deux amis : « pourquoi payer si une IA gratuite le fait ? ») : le dossier de preuves est fait (27 déc. 2026, pas en ligne) ; restent les rappels sur le téléphone avant la date limite, et l'envoi sans imprimante, mieux montré.
 3. Ses choix sur les prix (Premium 4,99 ou 6,99 €, Famille, Assistant), puis la mise en ligne et l'envoi du moteur, chacun avec son accord.
 4. **Un vrai essai de l'IA** avec les nouvelles consignes, seulement avec son accord et le prix annoncé.
 5. Avant de vendre : relecture juridique par son père, contact de l'éditeur, nom de domaine. Puis TikTok, avec `/verif` et `/garder`.

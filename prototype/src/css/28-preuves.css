@@ -1,0 +1,33 @@
+/* « Mon dossier de preuves » (js/33-preuves.js) : la pochette de l'accueil, avec toutes les vraies pages en éventail.
+   Chaque feuille porte le même numéro que dans la liste et dans le PDF. Une feuille en pointillé = ce qui manque. */
+.pv-s{margin-top:20px}
+.pv-f{position:relative;height:152px}
+.pv-p{position:absolute;left:calc(50% + var(--k)*var(--e));top:50px;width:104px;height:147px;margin-left:-52px;border-radius:3px;color:#1B1530;background:#fff;box-shadow:0 0 0 .5px rgba(20,10,60,.25),0 8px 18px -8px rgba(4,0,30,.75);transform:translate3d(0,calc(var(--k)*var(--k)*3px),0) rotate(calc(var(--k)*var(--pr,4.5deg)));transform-origin:50% 100%}
+.pv-p img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:inherit}
+.pv-p>i{position:absolute;left:9px;top:-15px;width:25px;height:16px;border-radius:5px 5px 0 0;background:#55EBB2;color:#0B2B20;font:700 13px/17px var(--fm);text-align:center}
+.pv-p.pv-v{display:grid;justify-items:center;padding-top:30px;color:#D8CEFF;background:rgba(214,205,255,.07);box-shadow:none;border:2px dashed rgba(214,205,255,.6)}
+.pv-v>i{left:7px;top:-17px;background:rgba(214,205,255,.6)}
+.pv-l{position:absolute;left:0;top:0;width:520px;height:735px;padding:52px 56px;overflow:hidden;border-radius:15px;font:15px/1.42 Helvetica,Arial,sans-serif;letter-spacing:0;color:#2A2438;transform:scale(.2);transform-origin:0 0}
+.pv-l .lpar{margin:0 0 1em;white-space:pre-wrap}
+.pv-l .lp-r{margin-left:50%}
+.pv-l .lp-obj{font-weight:700}
+.pv-l.pv-m{padding-top:44px;font-size:19px}
+.pv-s .poc-f{padding:18px 18px 20px}
+.pv-s .poc-f>b{padding:0}
+.pv-s .poc-g{margin-top:5px;line-height:21px;color:#D6CFF2}
+.pvs .rgs{margin-top:14px}
+.pv-n{width:26px;height:24px;border-radius:6px;background:var(--fill2);color:var(--ink);font:700 15px/25px var(--fm);text-align:center}
+.pvs label.btn{cursor:pointer}
+/* le PDF est prêt : sa vraie première page, en petit */
+.pv-c{position:relative;height:min(238px,31vh);aspect-ratio:12/17;margin:8px auto 22px}
+.pv-c canvas,.pv-c u{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:2px;background:#fff;box-shadow:0 0 0 .5px rgba(30,20,60,.2),0 16px 30px -14px rgba(10,4,40,.6)}
+.pv-c u{background:linear-gradient(120deg,#FDFCFF,#EAE6F4)}
+.pv-c u:first-child{transform:translate3d(-13px,3px,0) rotate(-6deg)}
+.pv-c u:nth-child(2){transform:translate3d(12px,2px,0) rotate(5deg)}
+.fx .pv-p{animation:pvSort .55s var(--eo) calc(.1s + var(--i)*.07s) backwards}
+@keyframes pvSort{from{transform:translate3d(calc(var(--k)*-60%),104px,0)}}
+.pv-p.pv-x{animation:pvTombe .6s var(--eo) .1s backwards}
+@keyframes pvTombe{from{transform:translate3d(0,-170px,0) rotate(14deg);opacity:0}}
+.pv-c u{animation:pvOuvre .5s var(--eo) .12s backwards}
+@keyframes pvOuvre{from{transform:none}}
+@media (max-width:340px){.pv-f{height:142px}}

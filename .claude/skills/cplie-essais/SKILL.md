@@ -24,7 +24,8 @@ L'outil sert le site lui-même, lance jusqu'à quatre essais à la fois et n'éc
 | page de l'offre, cartes, phrases, prix | `offre demo glissiere moteur` |
 | page du résultat, titres, dates | `resultat rejoue formes demo` |
 | scanner, appareil photo, attente | `attente capture rejoue` |
-| accueil, papiers, profil, fiche | `rejoue garder verif compte` |
+| accueil, papiers, profil, fiche | `rejoue garder verif compte preuves` |
+| ce qui part, la lettre en PDF, le dossier de preuves | `preuves rejoue` |
 | page de bienvenue, polices, `shell.html` | `arrivee`, puis `maj` seul |
 | `sw.js`, mise à jour | `maj` seul |
 | moteur, paiement, consignes de l'IA | `moteur compte formes offre` |

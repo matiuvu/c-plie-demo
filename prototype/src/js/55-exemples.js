@@ -126,6 +126,7 @@ const demoTr = (kind, lang) => (DEMO_TR[lang] || {})[kind] || null;
 const demoKind = R => DEMOS[R.demo] ? R.demo : 'saisie';
 function demoA(R) { // l'analyse de l'exemple : dates du jour, repères mesurés (centre sur la photo, taille sur la feuille)
   const k = demoKind(R), T = demoTr(k, R.lang) || {}, a = redate(demoMerge(DEMOS[k].a, T.a), k, R.lang, R.d0);
+  const D = xDates(k, R.d0).L; if (D) a.date_courrier = D.toLocaleDateString('sv-SE');
   a.zones = a.zones.map((z, i) => { const [x, y, w, h] = GEO[k].z[i]; return { quoi: z.quoi, page: 1, x, y, pb: [w, h] }; }); return a;
 }
 function demoNext(R) { // étape suivante selon les réponses (les réponses gardent le texte du choix affiché)

@@ -32,7 +32,8 @@ function affParti(x, sol, rel) { // la réponse (ou la relance) est partie : l'a
   if (w && typeof w === 'object') x.wait = { j: +w.jours || 30, a: ['relancer', 'recours', 'rien'].includes(w.action) ? w.action : 'relancer', c: String(w.conseil || '').slice(0, 260) };
   if (!rel) (x.plan || []).forEach(q => { if (estEnvoi(q)) q.ok = 1; });
   dosUpd(x);
-  if (!rel && sol && sol.message && sol.message.corps) { const o = repAll(), r = o[x.id]; if (r) { r.envoi = { d: now, t: msgText(normMsg({ ...sol.message })) }; repPut(o); } } // copie exacte de ce qui est parti
+  if (sol && sol.message && sol.message.corps) { const o = repAll(), r = o[x.id], m = normMsg({ ...sol.message }), p = isPaper(m); // copie exacte de ce qui est parti (la relance, puis « Mon dossier de preuves »)
+    if (r) { const c = { d: now, t: msgText(m), p: p ? 1 : 0, a: applyFill(m, p ? blk([m.destinataire, m.postale].filter(Boolean).join('\n')).replace(/\n/g, ', ') : m.email || ''), o: String(m.objet || '').slice(0, 120) }; if (rel) r.rl = [...(r.rl || []), c].slice(-4); else { r.envoi = c; delete r.rl; } repPut(o); } }
 }
 V.fiche = () => {
   const x0 = dosGet(S.dosId);
@@ -54,6 +55,7 @@ V.fiche = () => {
       <p class="re-s">${estLettre(x) ? '' : formeMot(x)}<span>${x.demo ? 'Exemple fictif' : multi ? `${L.length} courriers depuis le ${dayFR(affDay(L[0]))}` : `Ajouté le ${fmtS(new Date(x.at))}`}</span></p>
       <div class="su metal nuit">${reflet}${suivi(x, N)}<div class="nw"><i data-penche>${ob(N.o, 72)}</i><div><h2 dir="auto">${esc(N.t)}</h2>${N.p ? `<p dir="auto">${esc(nbsp(N.p))}</p>` : ''}</div></div>${lk ? `<div class="lks">${lk}</div>` : ''}</div>
       ${F.length === 1 ? kvs([[F[0][2] !== 'ok' ? maj(F[0][0]) : !x.fin ? 'En jeu' : x.sens === 'recupere' ? 'À récupérer' : x.sens === 'economise' ? 'Économisé' : 'Évité', F[0][1], '', F[0][2]]]) : F.length ? `<div class="fa">${F.map(([k, v, c]) => `<div class="${c || ''}"><b dir="auto" ${String(v).length > 11 ? 'class="lg"' : ''}>${v}</b><small>${k}</small></div>`).join('')}</div>` : ''}
+      ${pvPorte(x)}
       ${plan.length ? `<div class="bl"><div class="bl-h"><h2>Ton plan</h2><small>${plan.filter(q => q.ok).length} sur ${plan.length}</small></div><div class="cks">${plan.map((q, i) => `<button role="checkbox" aria-checked="${!!q.ok}" class="ck ${q.ok ? 'on' : ''}" data-dosact="step" data-v="${i}"><i>${I('check', 15, 'currentColor', 3)}</i><span><b dir="auto">${esc(nbsp(q.t))}</b>${q.q ? `<small dir="auto">${esc(maj(q.q))}</small>` : ''}</span></button>`).join('')}</div></div>` : ''}
       ${ev.length > 1 ? `<div class="libre"><div class="bl-h"><h2>Le fil de l'affaire</h2></div><ol class="fil">${ev.map(([day, a, b, who, me]) => `<li class="${me ? 'moi' : ''}"><i></i><small>${dayFR(day)} · ${who}</small><b dir="auto">${esc(a)}</b>${b ? `<p dir="auto">${esc(b)}</p>` : ''}</li>`).join('')}</ol></div>` : ''}
       <div class="bl nb rgs">
@@ -122,7 +124,7 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
     case 'linkok': { if (!x) return; dosPut(dosAll().map(z => z.id === x.id ? { ...z, aff: ds.v } : z)); closeSheet(); toast('Courrier relié'); return rerender(); }
     case 'live': { const D = S.real && S.real.dossier; return go(D && (D.sol || D.cur || D.busy) ? 'dossier' : 'reel', 1); }
     case 'del': return sheet(`${shOb('corbeille')}<h3>Retirer ${affOf(x).length > 1 ? 'cette affaire' : x.demo ? 'cet exemple' : fo(x, 2)} ?</h3><p>${affOf(x).length > 1 ? `Ses ${affOf(x).length} courriers et tes réponses seront effacés` : 'Sa fiche et ta réponse seront effacées'} de ce téléphone. C'est définitif.</p>${btn('data-dosact="delok"', '', 'Retirer', 'rouge')}${btn('data-act="close"', '', 'Garder', 'ghost')}`);
-    case 'delok': { const o = repAll(), I2 = affOf(x || {}).map(y => y.id); I2.forEach(i => delete o[i]); repPut(o); docDel(I2); if (x && x.demo) exPut(exAll().filter(y => y.id !== x.id)); } dosPut(dosAll().filter(y => affKey(y) !== affKey(x || {}))); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
+    case 'delok': { const o = repAll(), I2 = affOf(x || {}).map(y => y.id); I2.forEach(i => delete o[i]); repPut(o); docDel([...I2, ...I2.map(i => i + ':p')]); if (x && x.demo) exPut(exAll().filter(y => y.id !== x.id)); } dosPut(dosAll().filter(y => affKey(y) !== affKey(x || {}))); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
     case 'clearask': return sheet(`${shOb('corbeille')}<h3>Tout effacer ?</h3><p>${dosAll().length > 1 ? `Tes ${dosAll().length} courriers, tes réponses et tes photos seront effacés` : 'Ton courrier, ta réponse et sa photo seront effacés'} de ce téléphone. C'est définitif.</p>${btn('data-dosact="clear"', '', 'Tout effacer', 'rouge')}${btn('data-act="close"', '', dosAll().length > 1 ? 'Garder mes courriers' : 'Garder mon courrier', 'ghost')}`);
     case 'clear': try { localStorage.removeItem(DOS_K); localStorage.removeItem(REP_K); localStorage.removeItem(EX_K); docDB('readwrite', st => st.clear()); localStorage.removeItem('cplie-gvu'); PHOTO.clear(); } catch (e) {} if (S.real) S.real.dosId = null; closeSheet(); toast('Tout est effacé de ce téléphone'); return rerender();
   }

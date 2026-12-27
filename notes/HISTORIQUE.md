@@ -583,3 +583,11 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Gardé tel quel, parce qu'il l'avait validé : les mots et l'animation de la page de bienvenue, l'écran photo et son ouverture, le scanner, « C'est plié », la lettre en papier, la glissière. Sur la bienvenue, seuls la police du titre et le bouton ont changé : l'ancienne et la nouvelle lui sont montrées côte à côte (ancienne : `git show 7c84fea:prototype/src/css/40-bienvenue.css`).
 - Trouvé en route et corrigé : le nom de l'expéditeur était coupé quand le drapeau de langue s'affichait, « 7 jours » se coupait en deux lignes sur un petit téléphone, un remboursement n'avait pas de carte « Tu vas recevoir 214 € », deux textes trop pâles dans le mode d'emploi.
 - PAS EN LIGNE : attend son avis. Tout peut revenir en arrière (avant le style commun : `c779fdc`).
+- Montré le 27 déc. 2026 en trois images (toutes les pages ensemble, avant et maintenant, la bienvenue à côté de l'ancienne). Son avis est attendu.
+
+## 27 déc. 2026 : « Mon dossier de preuves »
+
+- D'où ça vient : la question de ses deux amis (« pourquoi payer si une IA gratuite le fait ? »). Une IA gratuite répond, puis elle oublie. C-Plié garde ce qui s'est passé et le ressort le jour où ça bloque.
+- Fait : dès qu'une réponse est partie, la fiche mène à une pochette avec les vraies pages. L'appli dit ce qui manque (souvent le reçu de La Poste), on le prend en photo, et un seul PDF réunit tout : une première page claire, puis chaque pièce avec son numéro.
+- Sans IA (donc gratuit pour lui) et sans rien envoyer : tout est fabriqué sur le téléphone. La page de confidentialité le dit.
+- PAS EN LIGNE : attend son accord, avec le reste.

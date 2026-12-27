@@ -150,46 +150,59 @@ const fillDate = t => String(t || '').replace(/\[\s*(?:la\s+)?date(?:\s+du\s+jou
 const holes = t => (String(t || '').match(/\[[^\]\n]{1,90}\]/g) || []);
 const W1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F, 0x202F: 0xA0, 0x2009: 0xA0, 0x2011: 0x2D, 0x2010: 0x2D };
 const pdfStr = s => { let o = ''; for (const ch of s) { const c = ch.codePointAt(0), b = c < 128 ? c : c >= 0xA0 && c <= 0xFF ? c : W1252[c] || 63; o += b === 40 || b === 41 || b === 92 ? '\\' + String.fromCharCode(b) : b < 32 || b > 126 ? '\\' + b.toString(8).padStart(3, '0') : String.fromCharCode(b); } return o; };
-function letterPDF(text, right) { // right : lignes à placer dans la colonne de droite (destinataire, lieu et date, signature), comme une vraie lettre française
-  const ctx = document.createElement('canvas').getContext('2d'), FS = 11, LH = 15.5, X = 66, XR = 318, TOP = 780, BOT = 70, MAXW0 = 595 - 2 * X, RS = right || new Set();
-  const lines = [], per = Math.floor((TOP - BOT) / LH) + 1; let haut = /^\s*À .+, le /m.test(text); // en haut, le nom de l'expéditeur reste à gauche avec son adresse (il est identique à la signature)
+/* Un texte coupé en lignes d'une largeur donnée, mesuré avec la police du PDF */
+const PDF_C = () => PDF_C.c || (PDF_C.c = document.createElement('canvas').getContext('2d'));
+function pdfLignes(t, max, fs, gras) {
+  const c = PDF_C(), L = []; let cur = ''; c.font = `${gras ? 'bold ' : ''}${fs}px Helvetica, Arial, sans-serif`;
+  for (let w of String(t).split(/ +/)) {
+    while (c.measureText(w).width > max) { let k = w.length; while (k > 1 && c.measureText(w.slice(0, k)).width > max) k--; if (cur) { L.push(cur); cur = ''; } L.push(w.slice(0, k)); w = w.slice(k); }
+    const l = cur ? cur + ' ' + w : w;
+    if (c.measureText(l).width > max && cur) { L.push(cur); cur = w; } else cur = l;
+  }
+  if (cur) L.push(cur); return L;
+}
+function letterPages(text, right) { // la lettre mise en pages : [texte, gras, gauche] par ligne. right : lignes à placer dans la colonne de droite (destinataire, lieu et date, signature), comme une vraie lettre française
+  const FS = 11, X = 66, XR = 318, RS = right || new Set(), lines = [], P = [], per = Math.floor((780 - 70) / 15.5) + 1; let haut = /^\s*À .+, le /m.test(text); // en haut, le nom de l'expéditeur reste à gauche avec son adresse (il est identique à la signature)
   for (const para of String(text).replace(/\r/g, '').split('\n')) {
     if (/^_{20,}$/.test(para.trim())) { while (lines.length % per) lines.push(['', 0]); continue; } // copie d'une ancienne lettre : nouvelle page
     if (/^\s*À .+, le /.test(para)) haut = false;
     if (!para.trim() && lines.length && !(lines.length % per) && !lines[lines.length - 1][0]) continue;
-    const bold = /^\s*(objet\s*:|lettre recommandée)/i.test(para); ctx.font = `${bold ? 'bold ' : ''}${FS}px Helvetica, Arial, sans-serif`;
     if (!para.trim()) { lines.push(['', 0]); continue; }
-    const sg = RS.sig && para.trim() === RS.sig; if (sg && !haut) lines.push(['', 0], ['', 0], ['', 0]); // place pour la signature à la main
-    const rx = RS.has(para.trim()) && !(sg && haut) ? XR : X, MAXW = rx === XR ? 595 - XR - 50 : MAXW0;
-    let cur = '';
-    for (let w of para.split(/ +/)) {
-      while (ctx.measureText(w).width > MAXW) { let k = w.length; while (k > 1 && ctx.measureText(w.slice(0, k)).width > MAXW) k--; if (cur) { lines.push([cur, bold, rx]); cur = ''; } lines.push([w.slice(0, k), bold, rx]); w = w.slice(k); }
-      const t = cur ? cur + ' ' + w : w;
-      if (ctx.measureText(t).width > MAXW && cur) { lines.push([cur, bold, rx]); cur = w; } else cur = t;
-    }
-    if (cur) lines.push([cur, bold, rx]);
+    const bold = /^\s*(objet\s*:|lettre recommandée)/i.test(para), sg = RS.sig && para.trim() === RS.sig; if (sg && !haut) lines.push(['', 0], ['', 0], ['', 0]); // place pour la signature à la main
+    const rx = RS.has(para.trim()) && !(sg && haut) ? XR : X;
+    pdfLignes(para, rx === XR ? 595 - XR - 50 : 595 - 2 * X, FS, bold).forEach(l => lines.push([l, bold, rx]));
   }
-  const pages = [];
-  for (let i = 0; i < lines.length; i += per) pages.push(lines.slice(i, i + per));
-  const objs = [], add = s => objs.push(s) && objs.length;
+  for (let i = 0; i < lines.length; i += per) P.push(lines.slice(i, i + per));
+  return P;
+}
+const pdfMot = (x, y, t, fs, b) => `/F${b ? 2 : 1} ${fs} Tf 1 0 0 1 ${x} ${y} Tm (${pdfStr(t)}) Tj\n`;
+const letterTrace = (pg, n = 1, N = 1) => 'BT\n' + pg.map(([t, b, x], i) => t ? pdfMot(x || 66, (780 - i * 15.5).toFixed(1), t, 11, b) : '').join('') + (N > 1 ? pdfMot(505, 40, `${n}/${N}`, 9) : '') + 'ET';
+/* Un PDF A4 écrit sur le téléphone. Une page : { st: ce qui est tracé, im: [largeur, hauteur, octets d'une image JPEG], liens: [[x, y, l, h, page visée]] }.
+   plan (dossier de preuves) : { titre, table: [[nom, page]] }, pour le sommaire des lecteurs de PDF. */
+function pdfFait(P, plan) {
+  const O = [], add = (...s) => O.push(s), out = [], offs = []; let n = 0;
   add('<< /Type /Catalog /Pages 2 0 R >>'); add('');
   add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
   add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-  const kids = pages.map((pg, pi) => {
-    let st = 'BT\n';
-    pg.forEach(([t, b, x], i) => { if (t) st += `/F${b ? 2 : 1} ${FS} Tf 1 0 0 1 ${x || X} ${(TOP - i * LH).toFixed(1)} Tm (${pdfStr(t)}) Tj\n`; });
-    if (pages.length > 1) st += `/F1 9 Tf 1 0 0 1 ${595 - X - 24} 40 Tm (${pi + 1}/${pages.length}) Tj\n`;
-    st += 'ET';
+  const K = P.map(({ st, im }) => {
+    const i = im && add(`<< /Type /XObject /Subtype /Image /Width ${im[0]} /Height ${im[1]} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im[2].length} >>\nstream\n`, im[2], '\nendstream');
     const c = add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
-    return add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${c} 0 R >>`);
+    return add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${i ? ` /XObject << /I ${i} 0 R >>` : ''} >> /Contents ${c} 0 R >>`);
   });
-  objs[1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
-  let out = '%PDF-1.4\n', offs = [];
-  objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
-  const x = out.length;
-  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
-  return new Blob([out], { type: 'application/pdf' });
+  O[1] = [`<< /Type /Pages /Kids [${K.map(k => k + ' 0 R').join(' ')}] /Count ${K.length} >>`];
+  const vers = p => `/Dest [${K[p]} 0 R /XYZ null null null]`; let info = '';
+  P.forEach((p, i) => { if (p.liens) O[K[i] - 1][0] = O[K[i] - 1][0].replace(/>>$/, `/Annots [${p.liens.map(([x, y, l, h, q]) => `<< /Type /Annot /Subtype /Link /Rect [${x} ${y} ${x + l} ${y + h}] /Border [0 0 0] ${vers(q)} >>`).join(' ')}] >>`); });
+  if (plan) { const T = plan.table, a = O.length + 1; add(`<< /Type /Outlines /First ${a + 1} 0 R /Last ${a + T.length} 0 R /Count ${T.length} >>`);
+    T.forEach(([t, p], i) => add(`<< /Title (${pdfStr(t)}) /Parent ${a} 0 R${i ? ` /Prev ${a + i} 0 R` : ''}${i < T.length - 1 ? ` /Next ${a + i + 2} 0 R` : ''} ${vers(p)} >>`));
+    O[0] = [`<< /Type /Catalog /Pages 2 0 R /Outlines ${a} 0 R /Lang (fr-FR) /ViewerPreferences << /DisplayDocTitle true >> >>`]; info = ` /Info ${add(`<< /Title (${pdfStr(plan.titre)}) /Creator (C-Pli\\351) >>`)} 0 R`; }
+  const put = s => { out.push(s); n += s.length; }; // du texte simple ou des octets : dans les deux cas, une case = un octet
+  put('%PDF-1.4\n'); if (P.some(p => p.im)) put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  O.forEach((o, i) => { offs.push(n); put(`${i + 1} 0 obj\n`); o.forEach(put); put('\nendobj\n'); });
+  const x = n;
+  put(`xref\n0 ${O.length + 1}\n0000000000 65535 f \n${offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${O.length + 1} /Root 1 0 R${info} >>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(out, { type: 'application/pdf' });
 }
+const letterPDF = (text, right) => { const P = letterPages(text, right); return pdfFait(P.map((pg, i) => ({ st: letterTrace(pg, i + 1, P.length) }))); };
 const letterFull = m => applyFill(m, paperText(m));
 function letterRight(m) { // destinataire, « À …, le … » et signature à droite (norme courante des lettres françaises, fenêtre d'enveloppe à droite)
   const R = new Set(), full = letterFull(m), paras = full.split('\n');
@@ -199,7 +212,7 @@ function letterRight(m) { // destinataire, « À …, le … » et signature à 
   if (i >= 0) paras.slice(i + 1).forEach(l => { if (!l.trim()) return; if (!R.sig) R.sig = l.trim(); R.add(l.trim()); });
   return R;
 }
-const pdfName = m => 'lettre-' + String(m.objet || 'c-plie').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.pdf';
+const pdfNom = t => String(t || 'c-plie').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.pdf', pdfName = m => 'lettre-' + pdfNom(m.objet);
 function dMail() { const m = S.real.dossier.sol.message; location.href = `mailto:${m.email}?subject=${encodeURIComponent(m.objet || '')}&body=${encodeURIComponent(applyFill(m, fillDate(m.corps)))}`; }
 async function dPdf(mode) {
   const m = S.real.dossier.sol.message, blob = letterPDF(letterFull(m), letterRight(m)), name = pdfName(m);

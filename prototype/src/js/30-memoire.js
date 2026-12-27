@@ -16,7 +16,7 @@ function repPut(o) { // 60 courriers au plus ; si le téléphone manque de place
 function repSave(R) {
   if (!R || !R.dosId || !R.data || !dosGet(R.dosId)) return;
   const o = repAll(), old = o[R.dosId] || {}, D = R.dossier, keep = D && (D.sol || D.cur || D.qa.length);
-  o[R.dosId] = { t: Date.now(), lang: R.lang, demo: R.demo || undefined, data: R.data, paid: R.paid || old.paid ? 1 : 0, pid: R.pid || old.pid || undefined, dossier: keep && !D.rel ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false } : old.dossier || null, envoi: old.envoi, rel: D && D.rel ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false, rel: 1, k: D.k, a: D.a } : old.rel };
+  o[R.dosId] = { t: Date.now(), lang: R.lang, demo: R.demo || undefined, data: R.data, paid: R.paid || old.paid ? 1 : 0, pid: R.pid || old.pid || undefined, dossier: keep && !D.rel ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false } : old.dossier || null, envoi: old.envoi, rl: old.rl, rel: D && D.rel ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false, rel: 1, k: D.k, a: D.a } : old.rel };
   repPut(o);
 }
 function ansState(x) { // que peut-on rouvrir pour ce courrier ? 'sol' (réponse prête), 'data' (analyse seule), '' (rien de gardé)

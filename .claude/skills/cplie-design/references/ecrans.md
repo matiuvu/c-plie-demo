@@ -16,6 +16,7 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
 - **Le décor** : un ciel violet et menthe en haut de chaque écran (`--ciel`), sur un fond nuit violette (sombre) ou lavande très claire (clair). Des cartes sans contour, un rayon (`--r` 24), une marge (`--g` 16). Aucun gris neutre en mode sombre.
 - **Quatre polices, un rôle chacune** (27 déc. 2026, le même style partout) : **Affiche** (`--fa`, tirée de Bricolage, `brand/scripts/police-affiche.py`) pour les titres et les chiffres ; **Frappe** (`--fm`) pour ce que l'administration écrit ; **Figtree** (`--f`) pour le texte ; **Bricolage** (`--ft`) pour les petits titres de bloc. Le « f » de Bricolage lui déplaisait : `assets/fonts/titre.woff2` est notre version, avec un « f » redessiné (`brand/scripts/police-titre.py`). Ne pas la remplacer par l'originale.
 - **Une matière forte : le métal brossé** (`.metal`, `css/12-effets.css`), une carte par vue, le coin haut droit plié. Cinq couleurs, chacune son sens : violet (ce que C-Plié fait gagner), nuit (outils, suivi), rouge (danger), orange (prudence), vert (l'argent vient vers toi). Un reflet passe à l'arrivée, puis suit l'inclinaison du téléphone (`${reflet}`). En arabe, le coin plié passe à gauche. `--mt` (violet plat) ne sert plus qu'aux petites pièces.
+- **L'argent en jeu et « À gagner » sont toujours en violet**, jamais en nuit : la jauge d'À faire l'avait perdu dans la refonte (27 déc. 2026).
 - **Pas de cadre autour d'un texte** (27 déc. 2026) : une carte est quelque chose qu'on touche, ou un chiffre. « En clair », les avertissements, le fil d'une affaire se lisent directement sur la page.
 - **Un moment fort par écran** : la lettre de l'accueil se fait lire, la jauge d'À faire se remplit, les pochettes de Papiers, la révélation du gain (nuit, lueur menthe, ondes, pièces), les questions qui se disent mot après mot, la lettre verrouillée qui s'écrit.
 - La couleur sert à dire un état : menthe = gagné ou plié, orange = bientôt, rouge = urgent, violet = lien ou action. Pas de fond de couleur par thème.
@@ -30,7 +31,7 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
 - Une phrase, une action. Noms d'organismes courts (`orgCourt`), titres jamais coupés par « … » (`net` : un titre qui tient n'est pas touché, un titre raccourci ne s'arrête ni au milieu d'une date ou d'un montant, ni au milieu d'une négation). Rien en double sur un même écran.
 - Un nouvel écran réutilise `css/10-elements.css`, il n'invente pas d'élément.
 - **Outils d'effets** : classe `fx` (posée par `after()` à l'arrivée seulement), `data-penche` (l'objet suit l'inclinaison), `${reflet}`, `data-vu` (s'anime quand on le voit : à moitié visible, ou quand il remplit 40 % de l'écran ; le poser sur la partie utile, jamais sur une carte haute, sinon son contenu reste caché), `data-monte` (le montant monte), `mots(t)` (titre mot après mot). Tous s'éteignent si la personne demande moins d'animations (`RM()`).
-- **Le 27 déc. 2026**, le titre de la bienvenue est passé en affiche et son bouton en platine, pour que la première page ressemble aux autres (mots, scène et animation inchangés ; son avis attendu, l'ancienne à côté ; retour : `git show 7c84fea:prototype/src/css/40-bienvenue.css`).
+- **Le 27 déc. 2026**, le titre de la bienvenue est passé en affiche et son bouton en platine, pour que la première page ressemble aux autres (mots, scène et animation inchangés, la lettre garde sa taille ; son avis attendu, l'ancienne à côté ; retour : `git show 7c84fea:prototype/src/css/40-bienvenue.css`).
 - **Validé, ne pas changer** : la page de bienvenue (fond nuit, la lettre se déplie, s'explique, se plie, quatre courriers) et son texte choisi par le fondateur (« Tes courriers administratifs, enfin compris. Une photo suffit. Je vérifie, je t'explique et je prépare ta réponse. »), l'écran photo et son ouverture depuis le bouton touché, l'animation du scanner (détails un par un avec le surligneur), « C'est plié » (le papier se plie en enveloppe, `css/54-plie.css`), la lettre A4 réaliste, le bouton métallisé et ses mots « clé en main », le bonjour et le bloc « Scanner un courrier » de l'accueil.
 
 ## La page de l'offre
@@ -61,6 +62,13 @@ Sa demande (26 déc. 2026) : « les infos au dos de la carte j'aime pas la simpl
   - **Chaque information une seule fois** : une date déjà passée se dit dans l'enjeu (barrée dans la liste, ou « Passée »), plus dans un pavé à part. « En clair » = une idée par ligne (`phrases`). Les solutions = les titres, le détail en touchant.
   - **Ne jamais couper une phrase de l'IA au hasard** : « Si tu ne fais rien dans les 45 jours, l'amende devient… », sans son début, disait le contraire (`sansSi`).
   - Pas de `(?<=` ni de `(?<!` dans le code : les iPhone d'avant 2023 ne les lisent pas et la page reste vide.
+
+## Mon dossier de preuves
+
+- **Une seule idée** (27 déc. 2026, son avis attendu ; `33-preuves.js`, `css/28-preuves.css`) : la pochette de l'accueil, ouverte, avec ses **vraies pages** en éventail. Une feuille en pointillé montre ce qui manque ; quand la preuve arrive, elle tombe à sa place. Le même numéro sur la feuille, dans la liste et sur le tampon du PDF.
+- La porte est sur la fiche, juste après le suivi : c'est au retour de La Poste qu'on a le reçu dans la main.
+- L'écart entre les feuilles est une part de la largeur (`--e` en %), pour ne jamais sortir de la pochette, même en grand texte. L'aperçu du PDF suit la hauteur de l'écran : les deux boutons se voient sans défiler.
+- Le PDF : noir sur blanc, une première page qui se comprend en dix secondes (qui, contre qui, combien, les pièces), un coin plié pour la marque. Pas de violet partout : il sera imprimé et lu par un conciliateur.
 
 ## Le mode d'emploi
 
