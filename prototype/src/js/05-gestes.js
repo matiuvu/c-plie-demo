@@ -12,12 +12,12 @@ function shareText(t, url = location.origin + location.pathname) {
 }
 function plieFX(o = {}, then) {
   if (document.querySelector('.cv-cel')) return then && then();
-  const g = +o.gain > 0 ? Math.round(+o.gain * 100) / 100 : 0, org = esc(String(o.org || 'l\'organisme'));
+  const g = +o.gain > 0 ? Math.round(+o.gain * 100) / 100 : 0, org = p => o.org ? ' ' + esc(orgAvec(o.org, p)) : '';
   const hh = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   const row = (k, v) => `<div class="cl-row"><span>${k}</span><b>${v}</b></div>`;
   const rowsHTML = (g ? `<div class="cl-row"><span>${esc(o.lbl || 'Gardés')}</span><b class="cl-g" dir="ltr">${pwEur(g)}</b></div>` : '')
     + row(o.sent ? 'Envoyée' : 'Réglé', `Aujourd'hui, ${hh}`) + row('Statut', `${I('check', 14, 'currentColor', 2.8)}Plié`);
-  cvCelebrate({ sub: o.arn ? o.sent ? 'Ta lettre est partie à ta banque.' : 'Arnaque évitée. Bien joué !' : o.sent ? `Ta ${(o.f || 'courrier') === 'courrier' ? 'lettre' : 'réponse'} est partie chez ${org}.` : (o.f || 'courrier') === 'courrier' ? `Courrier de ${org} réglé.` : `Ton ${FO[o.f][5]} est réglé.`, rowsHTML, cta: 'Terminé', hap: 1,
+  cvCelebrate({ sub: o.arn ? o.sent ? 'Ta lettre est partie à ta banque.' : 'Arnaque évitée. Bien joué !' : o.sent ? `Ta ${(o.f || 'courrier') === 'courrier' ? 'lettre' : 'réponse'} est partie${org('à')}.` : (o.f || 'courrier') === 'courrier' ? `Courrier${org('de')} réglé.` : `Ton ${FO[o.f][5]} est réglé.`, rowsHTML, cta: 'Terminé', hap: 1,
     share: g ? `J'ai gardé ${fmtE(g)} dans ma poche grâce à C-Plié, l'appli qui règle tes courriers.` : '' }, then);
 }
 document.addEventListener('click', e => { if (e.target.closest('.btn,.gl,.tab,.fab,.itr,.ck,.poc-c,.op')) hap(6); }, { passive: true });

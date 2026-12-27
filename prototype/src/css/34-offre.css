@@ -115,6 +115,7 @@ i.w-g{background:radial-gradient(110% 60% at 50% 46%,rgba(12,150,112,.6),transpa
 .bas .of-q{top:86px}.bas .of-r{top:118px}
 /* ce que ça t'apporte, en une ligne. Touchée : le dos de la carte (36-plaque.css) */
 .of-ph{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:26px;font-size:15px;line-height:20px;color:#CFC7E8;white-space:nowrap}
+.of-ph::before{content:'';position:absolute;inset:-14px -12px 0}
 .of-ph b{font-weight:700;color:#fff}
 .of-ph svg{opacity:.75}
 /* les formules : la pilule suit le doigt */
