@@ -51,6 +51,8 @@ Règle du fondateur : « juste un design pro qui fait pas IA », **avec** l'effe
 
 ## Le dos des cartes
 
+Les trois petites conversations posées sur la carte Premium : la question du courrier, « Une IA gratuite suffit, non ? », puis « Nous n'avons rien reçu » / « Si. Voici la preuve. » (27 déc. 2026, `pv` dans `21-phrases.js` : c'est « Mon dossier de preuves », la réponse à ses deux amis ; l'arnaque au colis est déjà au dos).
+
 Sa demande (26 déc. 2026) : « les infos au dos de la carte j'aime pas la simple liste du texte, fais quelque chose de pro ». `22-plaque.js`, `css/36-plaque.css` : une plaque gravée par formule, avec une scène qui montre l'avantage au lieu de le dire (la loupe trouve l'erreur, le rail d'une IA gratuite s'arrête à « Réponse » et celui de C-Plié va jusqu'à « C'est plié », la famille autour d'un dossier, la journée de l'assistant). Un avantage pas encore fabriqué porte « Bientôt ». Dire « une IA gratuite », jamais une marque.
 
 ## La page du résultat

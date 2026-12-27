@@ -15,7 +15,7 @@ C-Plié parle comme un ami qui s'y connaît : il tutoie, il est calme, il est de
 4. En écrire dix, en garder une. Si une autre appli pourrait la dire, la jeter.
 5. La lire à voix haute. Si on ne la dirait pas à un copain, la refaire.
 
-Exemples validés ou en place : « Tes courriers administratifs, enfin compris. », « C'est plié. », « Ils écrivent. Je réponds. », « Elle répond. Moi, je termine. » (contre une IA gratuite), « Dors. Je gère. » (la nuit).
+Exemples validés ou en place : « Tes courriers administratifs, enfin compris. », « C'est plié. », « Ils écrivent. Je réponds. », « Elle répond. Moi, je termine. » (contre une IA gratuite), « Nous n'avons rien reçu. » / « Si. Voici la preuve. » (le dossier de preuves), « Dors. Je gère. » (la nuit).
 
 ## Ce qui est interdit, et pourquoi
 

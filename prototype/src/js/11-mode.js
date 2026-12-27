@@ -149,7 +149,7 @@ const mdFaq = () => `<h2 class="me-t fq-t"><b>Tes questions, <em>mes réponses.<
     <p>Tu paies seulement si tu veux la solution. Le Premium est sans engagement&nbsp;: tu l'arrêtes dans Profil.</p>`)}
   ${mdQ('plie', 'Pourquoi pas une IA gratuite ?', 'Elle répond. Moi, je termine.', `${mdJusque()}
     <p>Une IA gratuite peut t'expliquer un courrier et t'écrire un texte. Après, tout est pour toi&nbsp;: trouver l'adresse, envoyer, noter la date, relancer.</p>
-    <p>Moi, je te pose les bonnes questions, je mets la lettre à ton nom, je te guide pour l'envoyer, même sans imprimante. Et je garde le dossier jusqu'au bout.</p>`)}
+    <p>Moi, je te pose les bonnes questions, je mets la lettre à ton nom, je te guide pour l'envoyer, même sans imprimante. Et s'ils disent n'avoir rien reçu, tu as toutes tes preuves dans un seul PDF.</p>`)}
   ${mdQ('bouclier', 'Qui lit mon courrier ?', 'Une IA, pas nous.', `${mdRoute([['smartphone', 'Ton téléphone'], ['lock', 'Envoi chiffré'], ['sparkles', 'L\'IA le lit']])}
     <p>C-Plié ne garde ni la photo, ni l'analyse. L'IA peut garder ton courrier jusqu'à 30&nbsp;jours. Rien n'est vendu. Pas de pub.</p><p><a href="confidentialite">Tes données, en clair</a></p>`)}
   ${mdQ('loupe', 'Et si tu te trompes ?', 'Tu gardes le dernier mot.', `${mdRoute([['eye', 'Tu relis'], ['pen-line', 'Tu corriges'], ['send', 'Tu envoies']])}
