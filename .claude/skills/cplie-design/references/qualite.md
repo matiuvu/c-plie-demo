@@ -9,6 +9,10 @@
 3. **Des critiques avant lui.** Deux agents qui n'ont pas participé : un directeur artistique dur, et une personne qui découvre l'appli et lit mal le français. Corriger, puis les relancer, jusqu'à ce qu'il ne reste que des détails.
 4. **Lui montrer ensuite**, avec une seule question.
 
+## Ne plus inventer une idée (28 déc. 2026, onze refus)
+
+Partir d'un écran précis qu'il a choisi, et le suivre de près : place des choses, tailles, espaces, mouvements. Changer les couleurs, les mots, les icônes ; ne jamais reprendre un logo ni une image. Sans cet écran, ne pas dessiner.
+
 ## Regarder de vrais écrans, pas des publicités (28 déc. 2026)
 
 - Les images de l'App Store sont des affiches : grands fonds, photos, téléphones penchés. Il l'a vu tout de suite (« les photos c'est pour la pub »). Regarder des captures de l'appli ouverte, de plusieurs applis, pas seulement Revolut.
