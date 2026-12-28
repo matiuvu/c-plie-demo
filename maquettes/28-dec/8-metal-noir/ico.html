@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#444}</style>
+<script src="studio.js"></script>
+<script type="importmap">{"imports":{"three":"./dl/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {SVGLoader} from './dl/three/examples/jsm/loaders/SVGLoader.js';
+const N = 288, r = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
+r.setSize(N, N); r.setPixelRatio(1); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
+document.body.append(r.domElement);
+const env = studio(THREE, r, 1.1);
+window.icone = async (nom, teinte) => {
+  const s = new THREE.Scene(); s.environment = env;
+  const g = new THREE.Group(); s.add(g);
+  const t = plaque(THREE, 2, 2, .56, .16, .07);
+  g.add(new THREE.Mesh(t.corps, new THREE.MeshPhysicalMaterial({color: 0x1b1822, metalness: .75, roughness: .3, clearcoat: .7, clearcoatRoughness: .2})));
+  const d = new SVGLoader().parse(await (await fetch('dl/phosphor/assets/fill/' + nom + '-fill.svg')).text());
+  const v = new THREE.Group();
+  for (const p of d.paths) for (const f of SVGLoader.createShapes(p)) {
+    const e = new THREE.ExtrudeGeometry(f, {depth: 16, bevelEnabled: true, bevelThickness: 5, bevelSize: 3.2, bevelOffset: -2.6, bevelSegments: 5, curveSegments: 14});
+    v.add(new THREE.Mesh(e, new THREE.MeshPhysicalMaterial({color: teinte, metalness: 1, roughness: .24, envMapIntensity: 1.9, iridescence: .55, iridescenceIOR: 1.5, side: THREE.DoubleSide})));
+  }
+  const k = 1.32 / 256; v.scale.set(k, -k, k); v.position.set(-128 * k, 128 * k, t.z);
+  g.add(v);
+  g.rotation.set(-.2, -.26, .02);
+  const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(-1.5, 3, 4); s.add(l);
+  const c = new THREE.PerspectiveCamera(22, 1, .1, 50); c.position.set(0, 0, 6.95);
+  r.setClearColor(0, 0); r.render(s, c);
+  return r.domElement.toDataURL('image/png');
+};
+window.pret = 1;
+</script>

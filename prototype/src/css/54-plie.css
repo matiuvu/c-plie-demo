@@ -43,8 +43,8 @@ html.dark .cl-t span{background-image:linear-gradient(100deg,#C9B8FF,#8B6BFF 45%
 .cl-row span{color:var(--ink2)}
 .cl-row b{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-align:end}
 .cl-row b svg{color:#0FB57E}
-.cl-g{font-family:var(--f);font-size:17px;letter-spacing:-.02em;color:#0E9F6E}
-html.dark .cl-g{color:#5EF2BE}
+.cl-row .cl-g{font-size:20px;font-weight:800;letter-spacing:-.02em;color:#08734A}
+html.dark .cl-row .cl-g{color:#5EF2BE}
 .cl-g small{font-family:var(--f);font-size:13px;font-weight:600;letter-spacing:0;color:var(--ink2)}
 .cl-p svg{color:#C9962B!important}
 .cl-foot{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0 20px calc(18px + env(safe-area-inset-bottom));animation:cvUp .55s cubic-bezier(.2,.8,.2,1) 1.65s both}

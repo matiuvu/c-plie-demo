@@ -12,15 +12,15 @@ function shareText(t, url = location.origin + location.pathname) {
 }
 function plieFX(o = {}, then) {
   if (document.querySelector('.cv-cel')) return then && then();
-  const g = +o.gain > 0 ? Math.round(+o.gain * 100) / 100 : 0, org = esc(String(o.org || 'l\'organisme'));
+  const g = +o.gain > 0 ? Math.round(+o.gain * 100) / 100 : 0, org = p => o.org ? ' ' + esc(orgAvec(o.org, p)) : '';
   const hh = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   const row = (k, v) => `<div class="cl-row"><span>${k}</span><b>${v}</b></div>`;
   const rowsHTML = (g ? `<div class="cl-row"><span>${esc(o.lbl || 'Gardés')}</span><b class="cl-g" dir="ltr">${pwEur(g)}</b></div>` : '')
     + row(o.sent ? 'Envoyée' : 'Réglé', `Aujourd'hui, ${hh}`) + row('Statut', `${I('check', 14, 'currentColor', 2.8)}Plié`);
-  cvCelebrate({ sub: o.arn ? o.sent ? 'Ta lettre est partie à ta banque.' : 'Arnaque évitée. Bien joué !' : o.sent ? `Ta ${(o.f || 'courrier') === 'courrier' ? 'lettre' : 'réponse'} est partie chez ${org}.` : (o.f || 'courrier') === 'courrier' ? `Courrier de ${org} réglé.` : `Ton ${FO[o.f][5]} est réglé.`, rowsHTML, cta: 'Terminé', hap: 1,
+  cvCelebrate({ sub: o.arn ? o.sent ? 'Ta lettre est partie à ta banque.' : 'Arnaque évitée. Bien joué !' : o.sent ? `Ta ${(o.f || 'courrier') === 'courrier' ? 'lettre' : 'réponse'} est partie${org('à')}.` : (o.f || 'courrier') === 'courrier' ? `Courrier${org('de')} réglé.` : `Ton ${FO[o.f][5]} est réglé.`, rowsHTML, cta: 'Terminé', hap: 1,
     share: g ? `J'ai gardé ${fmtE(g)} dans ma poche grâce à C-Plié, l'appli qui règle tes courriers.` : '' }, then);
 }
-document.addEventListener('click', e => { if (e.target.closest('.btn,.gl,.tab,.fab,.itr,.ck,.un-c,.op')) hap(6); }, { passive: true });
+document.addEventListener('click', e => { if (e.target.closest('.btn,.gl,.tab,.fab,.itr,.ck,.poc-c,.op')) hap(6); }, { passive: true });
 /* La glissière (60-resultat.js) : elle suit le doigt ; dès qu'on la lâche, où qu'on soit, elle finit seule et l'offre s'ouvre. Clavier et lecteur d'écran : un bouton normal. */
 const glPos = (g, x, ms) => { const [k, r, d, t] = ['.gl-k', '.gl-l', '.gl-g>i', '.gl-t'].map(s => g.querySelector(s)), m = g.clientWidth - k.offsetWidth - 2 * k.offsetLeft, v = Math.max(0, Math.min(m, x)), w = ms ? `transform ${ms}ms cubic-bezier(.3,.9,.3,1),opacity ${ms}ms` : 'none';
   [k, r, d, t].forEach(e => { e.style.transition = w; }); k.style.transform = `translate3d(${v}px,0,0)${g.classList.contains('tenu') && !ms ? ' scale(.965)' : ''}`; r.style.transform = v ? `translate3d(${v - m}px,0,0)` : ''; d.style.transform = v ? `translate3d(${v / m * -18}px,0,0)` : ''; t.style.opacity = v ? Math.max(0, 1 - v / m * 1.9) : ''; return v / m; };

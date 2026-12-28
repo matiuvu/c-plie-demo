@@ -87,12 +87,12 @@ const MAN = '<svg viewBox="0 0 20 34" fill="currentColor" aria-hidden="true"><ci
 const AUTO = { direct: 'Sans lien suivi', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', snapchat: 'Snapchat', youtube: 'YouTube', google: 'Google', whatsapp: 'WhatsApp', autre: 'Autres sites' };
 const KIND = { influenceur: ['star', 'Influenceur'], pub: ['horn', 'Publicité'], video: ['play', 'Ma vidéo'], autre: ['link', 'Autre'] };
 const PER = [[1, 'Aujourd\'hui', 'aujourd\'hui', 'qu\'hier'], [7, '7 jours', 'en 7 jours', 'que les 7 jours d\'avant'], [30, '30 jours', 'en 30 jours', 'que les 30 jours d\'avant'], [0, 'Tout', 'depuis le début', '']];
-const PRIX = { u: 1.99, m: 4.99 };
+const PRIX = { u: 1.99, m: 4.99, y: 39.99 };
 let days = +(ls.get('cplie-tableau-j') ?? 7), D = null, pick = null, busy = false, kind = 'influenceur';
 const nf = n => (+n || 0).toLocaleString('fr-FR'), eur = n => (+n || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }), pl = (n, a, b = a + 's') => `${nf(n)} ${n > 1 ? b : a}`;
 const api = b => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...(ls.get('cplie-ses') ? { t: ls.get('cplie-ses') } : { k: ls.get('cplie-tableau') || '' }), ...b }) }).then(async r => { const j = await r.json(); if (!r.ok) throw j; return j; });
 const toast = t => { const e = $('#t'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); };
-const g = (o, k) => (o && o[k]) || 0, vrai = o => g(o, 'vrai_u') + g(o, 'vrai_m'), test = o => g(o, 'test_u') + g(o, 'test_m'), cash = o => g(o, 'vrai_u') * PRIX.u + g(o, 'vrai_m') * PRIX.m;
+const g = (o, k) => (o && o[k]) || 0, somme = (o, q, f) => Object.keys(PRIX).reduce((s, k) => s + g(o, q + k) * (f ? PRIX[k] : 1), 0), vrai = o => somme(o, 'vrai_'), test = o => somme(o, 'test_'), cash = o => somme(o, 'vrai_', 1);
 const total = o => { const t = {}; Object.values(o || {}).forEach(s => Object.entries(s).forEach(([k, n]) => { t[k] = (t[k] || 0) + n; })); return t; };
 const linkOf = s => D.links.find(l => l.slug === s), nameOf = s => (linkOf(s) ? linkOf(s).name : AUTO[s] || s);
 const tile = s => { const l = linkOf(s); return `<span class="ti">${l ? I((KIND[l.kind] || KIND.autre)[0]) : s === 'direct' || s === 'autre' ? I('users') : esc(AUTO[s][0])}</span>`; };
@@ -146,6 +146,7 @@ function draw() {
   <section class="card way">${steps.map(([i, l, n], k) => `<div class="st"><div><span class="ti">${I(i)}</span><b>${l}</b><strong>${nf(n)}</strong></div>${people(n, v)}<p class="sub">${k ? onTen(n, v) : v ? 'Le point de départ' : 'Personne pour l\'instant'}${k === 3 && test(t) ? ` · ${pl(test(t), 'paiement')} de test` : ''}</p></div>`).join('')}</section>
   ${g(t, 'porte') ? `<section class="note ${g(t, 'compte') / g(t, 'porte') >= .6 ? 'g' : ''}">${I('users', 22)}<div><b>${pl(g(t, 'compte'), 'compte créé', 'comptes créés')}</b><p>L'appli l'a demandé à ${pl(g(t, 'porte'), 'personne qui avait sa photo prête', 'personnes qui avaient leur photo prête')}.</p></div></section>` : ''}
   ${g(t, 'verif') ? `<section class="note g">${I('users', 22)}<div><b>${pl(g(t, 'verif'), 'visite a vérifié', 'visites ont vérifié')} un message louche</b><p>L'outil gratuit, sans compte. Il sert à faire connaître C-Plié.</p></div></section>` : ''}
+  ${g(t, 'veutf') || g(t, 'veuta') ? `<section class="note g">${I('star', 22)}<div><b>Ils attendent tes prochaines offres</b><p>${[g(t, 'veutf') ? `${pl(g(t, 'veutf'), 'visite')} pour Famille` : '', g(t, 'veuta') ? `${pl(g(t, 'veuta'), 'visite')} pour Assistant` : ''].filter(Boolean).join(', ')}. Elles ont touché « Préviens-moi ».</p></div></section>` : ''}
   <section class="note ${A[1]}">${I(A[0], 22)}<div><b>${A[2]}</b><p>${A[3]}</p></div></section>
   <section class="card cash"><span class="ti">${I('euro')}</span><div><p class="sub">Argent gagné ${PER.find(p => p[0] === days)[2]}</p><strong>${eur(cash(t))}</strong>${test(t) ? '<p class="sub">Les paiements de test ne comptent pas.</p>' : ''}${g(t, 'vrai_m') ? '<p class="sub">Premier mois des abonnements, avant les frais de Stripe.</p>' : ''}</div></section>
   ${D.ai ? aiCard(D.ai) : ''}

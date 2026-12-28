@@ -32,30 +32,31 @@ function affParti(x, sol, rel) { // la réponse (ou la relance) est partie : l'a
   if (w && typeof w === 'object') x.wait = { j: +w.jours || 30, a: ['relancer', 'recours', 'rien'].includes(w.action) ? w.action : 'relancer', c: String(w.conseil || '').slice(0, 260) };
   if (!rel) (x.plan || []).forEach(q => { if (estEnvoi(q)) q.ok = 1; });
   dosUpd(x);
-  if (!rel && sol && sol.message && sol.message.corps) { const o = repAll(), r = o[x.id]; if (r) { r.envoi = { d: now, t: msgText(normMsg({ ...sol.message })) }; repPut(o); } } // copie exacte de ce qui est parti
+  if (sol && sol.message && sol.message.corps) { const o = repAll(), r = o[x.id], m = normMsg({ ...sol.message }), p = isPaper(m); // copie exacte de ce qui est parti (la relance, puis « Mon dossier de preuves »)
+    if (r) { const c = { d: now, t: msgText(m), p: p ? 1 : 0, a: applyFill(m, p ? blk([m.destinataire, m.postale].filter(Boolean).join('\n')).replace(/\n/g, ', ') : m.email || ''), o: String(m.objet || '').slice(0, 120) }; if (rel) r.rl = [...(r.rl || []), c].slice(-4); else { r.envoi = c; delete r.rl; } repPut(o); } }
 }
 V.fiche = () => {
   const x0 = dosGet(S.dosId);
   if (!x0) return `<section class="screen">${hdr('Mon courrier')}<div class="scroll pad">${vide('corbeille', 'Courrier effacé', 'Il n\'est plus sur ce téléphone.')}</div></section>`;
   const L = affOf(x0), x = dosHeads().find(h => affKey(h) === affKey(x0)) || x0, multi = L.length > 1; S.dosId = x.id;
-  const N = affNow(x), W = affWait(x), n = dosLeft(x), d = x.st !== 'done' && dosDate(x), plan = x.st !== 'done' || W ? x.plan || [] : [], rap = rapJour(x);
-  const colle = t => sous(t).replace(/\s/g, ''), dit = x.montant && (colle(x.titre || '').includes(colle(x.montant)) || (+x.gain > 0 && colle(fmtE(+x.gain)) === colle(x.montant))); // le montant déjà écrit dans le titre ne se répète pas
-  const F = [x.montant && !dit && [x.arn ? 'À ne pas payer' : 'Montant', esc(sous(x.montant))], d ? [n === 0 ? 'Dernier jour' : n === 1 ? 'Demain' : n > 1 && n <= 30 ? `Dans ${n} jours` : n < 0 ? 'Date dépassée' : 'Date limite', fmtS(d), n <= 7 ? 'no' : ''] : null, +x.gain > 0 && [gainMini(x.sens), fmtE(+x.gain), 'ok']].filter(Boolean);
+  const N = affNow(x), W = affWait(x), plan = x.st !== 'done' || W ? x.plan || [] : [], rap = rapJour(x), R = repGet(x.id) || {}, D = R.data || {}, l = langOf(R.lang), fini = x.st === 'done';
+  const hero = heroHTML(D, x.doc || x.demo ? 1 : 0), ti = finP(String(x.titre || x.type || 'Ton courrier').trim()); // réglé : plus de menace dans la phrase, son titre suffit
   const ev = L.flatMap(y => [[affDay(y), y.titre || y.type || 'Courrier', y.suite && y.suite.n, dosOrg(y)], y.sentAt ? [y.sentAt.slice(0, 10), 'Ta réponse est partie', y.verdict, 'Toi', 1] : null, y.rel ? [y.rel.at.slice(0, 10), y.rel.n > 1 ? 'Ta dernière lettre est partie' : 'Ta relance est partie', '', 'Toi', 1] : null]).filter(Boolean);
   const canKeep = !x.demo && !x.doc && S.real && S.real.dosId === x.id && (S.real.pages || []).length;
   const row = (at, icn, a, b, end = 'chevron-right') => `<button class="rg" ${at}>${I(icn, 24, 'currentColor', 1.8)}<span><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span>${end ? I(end, 20, 'currentColor', 2) : ''}</button>`;
   const vu = [x.id, x.st, x.sentAt, W && relInfo(x).left].join(), still = S.fiVu === vu; S.fiVu = vu; // le suivi ne se remplit qu'une fois
   const lk = W && relInfo(x).a !== 'rien' ? (relInfo(x).left <= 0 ? '<button class="lk" data-dosact="relplus">Attendre encore 2 semaines</button>' : `<button class="lk" data-dosact="relance">${relInfo(x).a === 'recours' ? 'Ne pas attendre' : 'Relancer maintenant'}</button>`) : '';
   return `
-<section class="screen fi ${still ? 'still' : ''}">
-  ${hdr(esc(orgCourt(x.org, 24)), `<button class="ib" data-dosact="more" aria-label="Plus d'options">${I('ellipsis', 24, 'currentColor', 2)}</button>`)}
-  <div class="scroll pad">
-      <div class="re-h"><div><small dir="auto">${esc(orgCourt(x.org))}</small><h1 dir="auto">${esc(nbsp(x.titre || x.type || 'Courrier'))}</h1></div>${x.demo || x.doc ? `<button class="fi-h ph" data-dosact="doc" aria-label="Voir ${fo(x, 4)}">${x.demo ? `<img src="demo/${x.demo}.webp?v=__DEMOV__" alt="" width="88" height="112">` : `<img data-ph="${esc(x.id)}" alt="">`}</button>` : `<span class="fi-h">${ob(catX(x), 92)}</span>`}</div>
-      <p class="re-s">${estLettre(x) ? '' : formeMot(x)}<span>${x.demo ? 'Exemple fictif' : multi ? `${L.length} courriers depuis le ${dayFR(affDay(L[0]))}` : `Ajouté le ${fmtS(new Date(x.at))}`}</span></p>
-      <div class="bl su">${suivi(x, N)}<div class="nw"><i data-penche>${ob(N.o, 72)}</i><div><h2 dir="auto">${esc(N.t)}</h2>${N.p ? `<p dir="auto">${esc(nbsp(N.p))}</p>` : ''}</div></div>${lk ? `<div class="lks">${lk}</div>` : ''}</div>
-      ${F.length === 1 ? kvs([[F[0][2] !== 'ok' ? maj(F[0][0]) : !x.fin ? 'En jeu' : x.sens === 'recupere' ? 'À récupérer' : x.sens === 'economise' ? 'Économisé' : 'Évité', F[0][1], '', F[0][2]]]) : F.length ? `<div class="fa">${F.map(([k, v, c]) => `<div class="${c || ''}"><b dir="auto" ${String(v).length > 11 ? 'class="lg"' : ''}>${v}</b><small>${k}</small></div>`).join('')}</div>` : ''}
+<section class="screen fi let ${hero ? '' : 'nue'} ${still ? 'still' : ''}">
+  ${hdrC(orgCourt(x.org, 24), `${x.demo ? `<span class="exf">${rui('ex')}</span>` : ''}<button class="ib" data-dosact="more" aria-label="Plus d'options">${I('ellipsis', 24, 'currentColor', 2)}</button>`, hero)}
+  <div class="scroll">${hero}<div class="pad">
+      ${hero ? '' : `<span class="fi-h">${ob(catX(x), 84)}</span>`}<h1 class="ph ${still ? '' : 'trace'}" dir="auto">${fini && !W ? esc(nbsp(ti)) : fini || !R.data ? traits(ti, x.sens === 'recevoir' || x.rec ? 'm' : 'l') : phraseDe(D, l[0])}</h1>
+      ${x.demo && !multi && estLettre(x) ? '' : `<p class="re-s">${estLettre(x) ? '' : formeMot(x)}${x.demo && !multi ? '' : `<span>${multi ? `${L.length} courriers depuis le ${dayFR(affDay(L[0]))}` : `Ajouté le ${fmtS(new Date(x.at))}`}</span>`}</p>`}
+      <div class="bl su">${suivi(x, N)}<div class="nw">${ob(N.o, 64)}<div><h2 dir="auto">${esc(N.t)}</h2>${N.p ? `<p dir="auto">${esc(nbsp(N.p))}</p>` : ''}</div></div>${lk ? `<div class="lks">${lk}</div>` : ''}</div>
+      ${!fini && R.data && !x.arn ? quand(D, l, latePara(D)) : ''}
+      ${pvPorte(x)}
       ${plan.length ? `<div class="bl"><div class="bl-h"><h2>Ton plan</h2><small>${plan.filter(q => q.ok).length} sur ${plan.length}</small></div><div class="cks">${plan.map((q, i) => `<button role="checkbox" aria-checked="${!!q.ok}" class="ck ${q.ok ? 'on' : ''}" data-dosact="step" data-v="${i}"><i>${I('check', 15, 'currentColor', 3)}</i><span><b dir="auto">${esc(nbsp(q.t))}</b>${q.q ? `<small dir="auto">${esc(maj(q.q))}</small>` : ''}</span></button>`).join('')}</div></div>` : ''}
-      ${ev.length > 1 ? `<div class="bl"><div class="bl-h"><h2>Le fil de l'affaire</h2></div><ol class="fil">${ev.map(([day, a, b, who, me]) => `<li class="${me ? 'moi' : ''}"><i></i><small>${dayFR(day)} · ${who}</small><b dir="auto">${esc(a)}</b>${b ? `<p dir="auto">${esc(b)}</p>` : ''}</li>`).join('')}</ol></div>` : ''}
+      ${ev.length > 1 ? `<div class="libre"><div class="bl-h"><h2>Le fil de l'affaire</h2></div><ol class="fil">${ev.map(([day, a, b, who, me]) => `<li class="${me ? 'moi' : ''}"><i></i><small>${dayFR(day)} · ${who}</small><b dir="auto">${esc(a)}</b>${b ? `<p dir="auto">${esc(b)}</p>` : ''}</li>`).join('')}</ol></div>` : ''}
       <div class="bl nb rgs">
         ${x.doc || x.demo ? row('data-dosact="doc"', fo(x, 0), `Voir ${fo(x, 4)}`, x.demo ? 'Document inventé' : `${x.doc} page${x.doc > 1 ? 's' : ''} sur ton téléphone`) : canKeep ? row('data-dosact="dockeep"', 'file-image', estLettre(x) ? 'Garder la photo' : 'Garder l\'image', `Pour revoir ${fo(x, 2)} sans le rescanner`, 'plus') : ''}
         ${x.demo ? row('data-dosact="replay"', 'rotate-ccw', 'Rejouer l\'analyse', 'Revoir le scanner lire ce courrier') : x.arn && !W ? '' : row('data-go="scan"', 'camera', W ? 'J\'ai reçu leur réponse' : 'Ajouter la suite', W ? 'Je la relie à cette affaire' : 'Un nouveau courrier pour cette affaire')}
@@ -64,7 +65,7 @@ V.fiche = () => {
         ${x.st !== 'done' ? row('data-dosact="st" data-v="done"', 'circle-check', 'C\'est déjà réglé', 'Je le range avec tes courriers pliés', '') : W ? row('data-dosact="fin"', 'circle-check', 'C\'est réglé', 'Je le range avec tes courriers pliés', '') : ''}
       </div>
       <p class="leg">${x.demo ? 'Courrier inventé pour essayer. Il ne compte pas dans tes gains.' : x.doc ? 'Ta fiche, ta réponse et la photo sont gardées sur ce téléphone seulement.' : 'Ta fiche et ta réponse sont gardées sur ce téléphone seulement.'}</p>
-  </div>
+  </div></div>
   ${N.b ? `<div class="dock">${btn(`data-dosact="${N.at}"`, N.ic || '', N.b, N.c || '')}</div>` : ''}
 </section>`;
 };
@@ -88,11 +89,10 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
   const ds = b.dataset;
   if (ds.dos) { if (document.getElementById('sheet').classList.contains('open')) closeSheet(); const y = dosGet(ds.dos); if (!y) return toast('Ce courrier a été effacé', false); S.dosId = ds.dos;
     if (ds.do) return ds.do === 'relance' ? openRelance(y) : openAnswer(y); // « Relire et envoyer » : droit à la réponse
-    return S.screen === 'fiche' ? rerender() : go('fiche', 1, b.querySelector('.li-i,.nx-o')); }
+    return S.screen === 'fiche' ? rerender() : go('fiche', 1, b.querySelector('.li-i,.ft-o')); }
   const x = dosGet(S.dosId);
   switch (ds.dosact) {
     case 'more': return x && ficheMenu(x);
-    case 'bell': return dosBellSheet();
     case 'answer': return x && openAnswer(x);
     case 'nodoc': return x && openNoDoc(x);
     case 'relance': return x && openRelance(x);
@@ -122,7 +122,7 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
     case 'linkok': { if (!x) return; dosPut(dosAll().map(z => z.id === x.id ? { ...z, aff: ds.v } : z)); closeSheet(); toast('Courrier relié'); return rerender(); }
     case 'live': { const D = S.real && S.real.dossier; return go(D && (D.sol || D.cur || D.busy) ? 'dossier' : 'reel', 1); }
     case 'del': return sheet(`${shOb('corbeille')}<h3>Retirer ${affOf(x).length > 1 ? 'cette affaire' : x.demo ? 'cet exemple' : fo(x, 2)} ?</h3><p>${affOf(x).length > 1 ? `Ses ${affOf(x).length} courriers et tes réponses seront effacés` : 'Sa fiche et ta réponse seront effacées'} de ce téléphone. C'est définitif.</p>${btn('data-dosact="delok"', '', 'Retirer', 'rouge')}${btn('data-act="close"', '', 'Garder', 'ghost')}`);
-    case 'delok': { const o = repAll(), I2 = affOf(x || {}).map(y => y.id); I2.forEach(i => delete o[i]); repPut(o); docDel(I2); if (x && x.demo) exPut(exAll().filter(y => y.id !== x.id)); } dosPut(dosAll().filter(y => affKey(y) !== affKey(x || {}))); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
+    case 'delok': { const o = repAll(), I2 = affOf(x || {}).map(y => y.id); I2.forEach(i => delete o[i]); repPut(o); docDel([...I2, ...I2.map(i => i + ':p')]); if (x && x.demo) exPut(exAll().filter(y => y.id !== x.id)); } dosPut(dosAll().filter(y => affKey(y) !== affKey(x || {}))); if (S.real && S.real.dosId === S.dosId) S.real.dosId = null; closeSheet(); toast('Courrier retiré'); return back();
     case 'clearask': return sheet(`${shOb('corbeille')}<h3>Tout effacer ?</h3><p>${dosAll().length > 1 ? `Tes ${dosAll().length} courriers, tes réponses et tes photos seront effacés` : 'Ton courrier, ta réponse et sa photo seront effacés'} de ce téléphone. C'est définitif.</p>${btn('data-dosact="clear"', '', 'Tout effacer', 'rouge')}${btn('data-act="close"', '', dosAll().length > 1 ? 'Garder mes courriers' : 'Garder mon courrier', 'ghost')}`);
     case 'clear': try { localStorage.removeItem(DOS_K); localStorage.removeItem(REP_K); localStorage.removeItem(EX_K); docDB('readwrite', st => st.clear()); localStorage.removeItem('cplie-gvu'); PHOTO.clear(); } catch (e) {} if (S.real) S.real.dosId = null; closeSheet(); toast('Tout est effacé de ce téléphone'); return rerender();
   }

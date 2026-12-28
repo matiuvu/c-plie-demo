@@ -4,7 +4,7 @@ const scr = () => { const l = app.querySelectorAll(':scope > .screen'); return l
 /* Apparence : comme le téléphone, clair ou sombre ; le choix est gardé sur l'appareil */
 S.theme = ls.get('cplie-theme') || 'auto';
 const DARKQ = matchMedia('(prefers-color-scheme: dark)');
-function applyTheme() { const d = S.theme === 'dark' || (S.theme === 'auto' && DARKQ.matches); document.documentElement.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#231153' : '#E4DEFB'; }
+function applyTheme() { const d = S.theme === 'dark' || (S.theme === 'auto' && DARKQ.matches); document.documentElement.classList.toggle('dark', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#2D1D86' : '#DFD5FF'; }
 applyTheme(); DARKQ.addEventListener && DARKQ.addEventListener('change', applyTheme);
 /* Finition du texte : un montant, une référence, « C-Plié », « e-mail », un guillemet ou un « ? » ne se retrouve jamais seul en bout de ligne */
 const FIN_T = /(\d)\s(?=[€%])|([A-Z]{2,}|\bC|\b[eE])-(?=\d|Pli|mail)|(«)\s|\s(?=[?!:;»])/g;
@@ -20,7 +20,7 @@ function finTxt(root) {
    dir : 1 ouvre (glisse de la droite), -1 revient, 0 onglet (ses blocs montent, css/12-effets.css), null sans mouvement, 'dessous' prépare l'écran sous l'ancien (ouverture de l'appareil photo) ; from : l'image touchée, qui grandit jusqu'à sa place. */
 const EZ = 'cubic-bezier(.32,.72,0,1)';
 function render(dir = 0, from) {
-  if (isTab(S.screen) && majPose()) return; // une nouvelle version attendait : elle s'ouvre directement sur cet onglet
+  if (calme(S.screen) && majPose()) return; // une nouvelle version attendait : elle s'ouvre directement sur cette page
   const L = [...app.querySelectorAll(':scope > .screen')], old = L.pop(); L.forEach(x => x.remove());
   const r0 = from && from.isConnected && from.getBoundingClientRect(), i0 = r0 && (from.tagName === 'IMG' ? from : from.querySelector('img'));
   app.insertAdjacentHTML('beforeend', V[S.screen]());
@@ -92,7 +92,7 @@ addEventListener('popstate', e => {
 function toast(msg, ok = true) {
   const t = document.createElement('div'); t.className = 'toast' + (ok ? '' : ' nb'); t.setAttribute('role', 'status');
   t.innerHTML = `${I(ok ? 'circle-check' : 'info', 20, 'currentColor', 2.2)}<span>${msg}</span>`;
-  const z = document.getElementById('toasts'); while (z.children.length > 1) z.firstChild.remove(); z.appendChild(t);
+  const z = document.getElementById('toasts'); z.querySelectorAll('.bye').forEach(e => e.remove()); while (z.children.length > 1) z.firstChild.remove(); z.appendChild(t);
   const d = Math.max(2400, Math.min(5200, 900 + String(msg).length * 55)); setTimeout(() => t.classList.add('bye'), d); setTimeout(() => t.remove(), d + 260);
 }
 let sheetT;
@@ -119,17 +119,19 @@ function after(quiet) {
   timers.forEach(clearTimeout); timers = [];
   sayStop(); if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
   const sc = scr(), s = S.screen, h = sc.querySelector('.scroll');
-  if (h) { const lim = s === 'fiche' ? 40 : s === 'bienvenue' ? h.clientHeight - 90 : 6; // la barre du haut se remplit ; sur la bienvenue : le mode d'emploi est ouvert
-    h.addEventListener('scroll', () => sc.classList.toggle('sc-d', h.scrollTop > lim), { passive: true }); }
+  if (h) { let lim = 0; const L = () => { const e = sc.querySelector('.hero'); return e ? e.offsetHeight - 66 : s === 'fiche' ? 40 : s === 'bienvenue' ? h.clientHeight - 90 : 6; }; // la barre du haut se remplit ; sur la bienvenue : le mode d'emploi est ouvert. Mesuré au premier défilement : à l'arrivée, la page serait mise en place deux fois
+    h.addEventListener('scroll', () => sc.classList.toggle('sc-d', h.scrollTop > (lim = lim || L())), { passive: true }); }
   document.documentElement.classList.toggle('nl', !!S.real && /^(ar|fa|prs|ps|ur|hi|pa|bn|ta|si|am|ti|ka|hy|zh)$/.test(S.real.lang)); // une écriture sans lettres latines à l'écran : ses réglages (52-scanner.css)
   if (!quiet && !RM()) sc.classList.add('fx'); // les entrées animées : à l'arrivée sur l'écran, jamais quand il se redessine
-  if (isTab(s)) tabAfter(sc, quiet);
-  if (s === 'accueil') { ls.set('cplie-entree', '1'); lettreLue(sc); }
+  if (calme(s)) tabAfter(sc, quiet);
+  if (s === 'accueil') { ls.set('cplie-entree', '1'); lettreLue(sc); ofTient(); }
+  if (s === 'profil') vendFrais();
   if (s === 'bienvenue') { heroJoue(sc); modeOn(sc); } else { onglet('1'); mdStop(); }
   if (s === 'lecture') lectureAnim();
   if (s === 'dossier') dossierAnim();
-  if (s === 'verif') vfSaisie(sc); if (s === 'verdict') vfJoue(sc, quiet); if (s === 'garder') gjCherche(sc);
-  if (s === 'reel') { winAnim(); setTimeout(payWarm, 800); if (sc.querySelector('.rv') && !RM()) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
+  if (s === 'verif') vfSaisie(sc); if (s === 'verdict') vfJoue(sc, quiet); if (s === 'garder') gjCherche(sc); if (s === 'preuves') pvPhotos(sc);
+  if (s === 'reel' || s === 'fiche') heroPose(sc, quiet); if (s === 'dossier') repPose(sc, sc.classList.contains('still'));
+  if (s === 'reel') { setTimeout(payWarm, 800); if (sc.querySelector('.rv') && !RM()) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
   pencheOn(sc); quandVu(sc, quiet); photoIn(sc); instChip();
   if (s === 'scan') camStart(); else camStop();
   if (s === 'scan' || (s === 'fiche' && (dosAll().find(x => x.id === S.dosId) || {}).st === 'todo')) walSoon(); // Google Pay prêt avant l'offre
@@ -202,19 +204,21 @@ app.addEventListener('click', e => {
     case 'dretry': return nextStep();
     case 'dmens': { const D = S.real && S.real.dossier, m = D && D.cur && D.cur.mens; if (!m) return; const [each, last] = mensTxt(m, m.v); return answer(`Je choisis de payer ${eur(m.montant)} en ${m.v} mensualités : ${last !== each ? `${m.v - 1} de ${eur(each)} puis une de ${eur(last)}` : `${eur(each)} par mois`}`); }
     case 'ddoc': { const D = S.real.dossier; D.done[ds.i] = !D.done[ds.i]; b.classList.toggle('on', !!D.done[ds.i]); b.setAttribute('aria-checked', !!D.done[ds.i]); return; }
-    case 'dtr': { S.real.dossier.tr = !S.real.dossier.tr; return rerender(); }
+    case 'dlire': S.real.dossier.tr = false; return maReponse();
+    case 'dtr': S.real.dossier.tr = SH.classList.contains('open') ? !S.real.dossier.tr : true; return maReponse();
     case 'dcopy': { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; dTried(); (navigator.clipboard ? navigator.clipboard.writeText(msgText(m)) : Promise.reject()).then(() => toast(duk('copied'))).catch(() => toast(duk('noCopy'), false)); return; }
     case 'dpdf': return checkHoles(() => { dTried(); dPdf(); });
     case 'dposte': return checkHoles(() => dPoste());
     case 'lppdf': return dPdf();
-    case 'lpcopy': { const m = S.real.dossier.sol.message, t = lpAddr(m, ds.k); try { navigator.clipboard.writeText(t); } catch (e) {} b.classList.add('ok'); b.innerHTML = I('check', 15, 'currentColor', 2.6) + 'Copié'; return toast(ds.k === 'to' ? 'Adresse du destinataire copiée' : 'Ton adresse copiée'); }
+    case 'lpgo': return dTried(); // le lien s'ouvre tout seul ; au retour, on demande si c'est parti
+    case 'lpcopy': { const m = S.real.dossier.sol.message, t = lpAddr(m, ds.k).split('\n').filter(x => !/^\s*\[[^\]]*\]\s*$/.test(x)).join('\n'); try { navigator.clipboard.writeText(t); } catch (e) {} b.classList.add('ok'); b.innerHTML = I('check', 15, 'currentColor', 2.6) + 'Copié'; return toast(ds.k === 'to' ? 'Adresse du destinataire copiée' : 'Ton adresse copiée'); }
     case 'dpdfshare': return checkHoles(() => { dTried(); dPdf('share'); });
     case 'dplie': return dPlie();
     case 'dstl': return stLetter(+ds.i);
     case 'dstlm': case 'dstlc': case 'dstlp': return stLetterGo(ds.act, +ds.i);
     case 'dnot': return closeSheet();
     case 'dprint': return checkHoles(dPrint);
-    case 'dfill': { closeSheet(); const mk = scr().querySelector('.ds-body .ds-m'); if (mk) { mk.scrollIntoView({ block: 'center', behavior: 'smooth' }); const r = document.createRange(); r.selectNodeContents(mk); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); mk.closest('.ds-body').focus(); } return; }
+    case 'dfill': { closeSheet(); const f = [...scr().querySelectorAll('.ds-f')].find(x => !x.classList.contains('ok')), i = f && f.querySelector('input'); if (i) { i.focus({ preventScroll: true }); f.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
     case 'dholesgo': { closeSheet(); const f = S.afterHoles; S.afterHoles = null; return f && f(); }
     case 'dmail': return checkHoles(() => { dTried(); dMail(); });
     case 'dcopyobj': { const m = S.real.dossier.sol.message; (navigator.clipboard ? navigator.clipboard.writeText(String(m.objet || '')) : Promise.reject()).then(() => toast(duk('objCopied'))).catch(() => toast(duk('noCopyObj'), false)); return; }
@@ -223,7 +227,7 @@ app.addEventListener('click', e => {
     case 'realstop': { if (S.real && S.real.ctl) S.real.ctl.abort(); return back(); }
     case 'langpick': { // langue du téléphone d'abord, puis la langue choisie et le français ; recherche sans accents
       const cur = S.real && S.real.lang, ph = phoneLang(), top = [...new Set([ph, cur, 'fr'].filter(Boolean))], T = RUI.fr;
-      const row = l => `<button class="so" role="radio" aria-checked="${l[0] === cur}" data-act="reallang" data-l="${l[0]}" data-n="${esc(nrm(l[1] + ' ' + l[2] + ' ' + l[0]))}"><span class="fl">${FLAG[l[0]]}</span><span><b dir="auto">${l[1]}</b><small>${l[0] === ph && ph !== 'fr' ? T.phone : l[2]}</small></span><i class="rdo ${l[0] === cur ? 'on' : ''}"></i></button>`;
+      const row = l => `<button class="so" role="radio" aria-checked="${l[0] === cur}" data-act="reallang" data-l="${l[0]}" data-n="${esc(nrm(l[1] + ' ' + l[2] + ' ' + l[0]))}"><span class="fl">${FLAG[l[0]]}</span><span><b><bdi>${l[1]}</bdi></b><small>${l[0] === ph && ph !== 'fr' ? T.phone : l[2]}</small></span><i class="rdo ${l[0] === cur ? 'on' : ''}"></i></button>`;
       sheet(`<h3>${T.langT}</h3><p>${T.langP}</p><label class="srch">${I('search', 21, 'currentColor', 2.2)}<input type="search" placeholder="${T.find}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${T.find}"></label>
         <div class="sh-l lg" role="radiogroup">${top.map(c => row(langOf(c))).join('')}<hr>${LANGS.filter(l => !top.includes(l[0])).map(row).join('')}</div><p class="none" hidden>${T.none}</p>`, 'hi');
       const box = SH.querySelector('.sheet-card'), inp = box.querySelector('input');
@@ -258,6 +262,11 @@ app.addEventListener('click', e => {
     case 'forme': return formeSheet();
     case 'formeok': return formeOk(ds.v);
     case 'share-gain': return shareGain(ds.v);
+    case 'suite': return b.closest('.rl-body').classList.add('tout');
+    case 'malettre': return maLettre();
+    case 'rappel': { const x = S.real && dosGet(S.real.dosId); return x && relAgenda(x); }
+    case 'partage': return partage();
+    case 'partexte': return S.real && S.real.data && shareText(partTexte(S.real));
     case 'importdemo': closeSheet(); return startDemoReal();
     case 'paywall': S.after = 'stay'; return (sheet(paywall(), 'pw'), pwQuick());
     case 'plan': { const n = ofListe().indexOf(ds.p); return n === Math.round(OFX) && b.classList.contains('of-k') ? ofDosOn() : ofBouge(n, 1); } // la carte du milieu se retourne, les autres viennent
@@ -267,7 +276,7 @@ app.addEventListener('click', e => {
     case 'bvu': S.plan = 'u'; return void (S.essai ? toast('C\'est un essai : rien n\'est payé.') : payStart('u'));
     case 'paycancel': payDrop(); return closeSheet();
     case 'payconfirm': return payConfirm(b);
-    case 'subscribe': { if (S.essai) return toast('C\'est un essai : rien n\'est payé.'); const how = pwHow(); if (!realPay()) return cvUnlocked(how);
+    case 'subscribe': { if (S.essai) return toast('C\'est un essai : rien n\'est payé.'); if (!ofPret(S.plan)) return ofNote(S.plan); const how = pwHow(); if (!realPay()) return cvUnlocked(how);
       if (walOk(how)) { try { return WAL.pr[how].pr.show(); } catch (e) { pqLog('show:' + e.message); } } // 1 toucher : Google Pay / Apple Pay s'ouvre tout de suite
       if (window.isSecureContext && window.PaymentRequest && !(WAL.pr[how] && WAL.pr[how].ok === false)) { // réponse du téléphone pas encore arrivée : on l'attend (max ~4 s, le toucher reste valable 5 s) au lieu d'ouvrir le panneau carte
         const b = document.querySelector('#sheet .cv-pay'); if (b) b.classList.add('busy'); pqLog(how + ':attente');
@@ -279,7 +288,7 @@ app.addEventListener('click', e => {
     case 'lien': { const ok = () => toast(`Lien copié. Colle-le dans ${IOS ? 'Safari' : 'Chrome'}.`), t = suiteUrl(); return void (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok).catch(() => { const z = document.createElement('textarea'); z.value = t; z.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(z); z.select(); let c = false; try { c = document.execCommand('copy'); } catch (e) {} z.remove(); c ? ok() : toast(`Écris cette adresse dans ${IOS ? 'Safari' : 'Chrome'} : ${t.replace(/^https:\/\/|\/\?.*$/g, '')}`, false); }); }
     case 'me': return meSheet();
     case 'authout': authApi({ a: 'out' }).catch(() => {}); meSet(null); closeSheet(); toast('Tu es déconnecté'); return rerender();
-    case 'authdel': if (S.premium && ls.get('cplie-cus')) return toast('Résilie d\'abord ton abonnement, juste en dessous de ton nom.', false);
+    case 'authdel': if (S.premium && ls.get('cplie-cus') && !premFin()) return toast('Résilie d\'abord ton abonnement, juste en dessous de ton nom.', false);
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Touche encore pour tout supprimer'; return; }
       return void authApi({ a: 'del' }).then(() => { meSet(null); closeSheet(); toast('Compte supprimé'); rerender(); }).catch(() => toast('Ça n\'a pas marché. Réessaie.', false));
     case 'install': if (INSTALL) { const e = INSTALL; INSTALL = null; e.prompt(); e.userChoice.finally(() => { rerender(); instChip(); }); } return;
@@ -302,14 +311,15 @@ SH.addEventListener('click', e => {
   else { S.calM += +b.dataset.cal; if (S.calM < 0) { S.calM = 11; S.calY--; } if (S.calM > 11) { S.calM = 0; S.calY++; } S.selDay = null; }
   calSheet();
 });
+let REV = 0; const repRevoit = () => { clearTimeout(REV); REV = setTimeout(() => { if (S.screen === 'dossier' && scr()) repPose(scr(), 1); }, 350); }; // une case remplie, un mot corrigé : la lettre du haut suit
 app.addEventListener('input', e => {
   if (e.target.matches('[data-mens]')) { const m = S.real.dossier.cur.mens, k = +e.target.value, [each, last] = mensTxt(m, k), sc = e.target.closest('.ds-q'); m.v = k;
     sc.querySelector('[data-mk]').textContent = k; sc.querySelector('[data-me]').textContent = eur(each); sc.querySelector('[data-ml]').textContent = last !== each ? `dernière : ${eur(last)}` : `total : ${eur(m.montant)}`;
     e.target.style.setProperty('--p', ((k - m.min) / Math.max(1, m.max - m.min) * 100).toFixed(1) + '%'); return; }
   if (e.target.matches('[data-fill]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (!m) return; const F = fieldsOf(m), f = F[+e.target.dataset.fill]; if (!f) return;
-    (m.fill = m.fill || {})[f.k] = e.target.value; const sc = e.target.closest('.screen'), bd = sc.querySelector('[data-dbody]'); if (bd) bd.innerHTML = bodyHTML(m);
+    (m.fill = m.fill || {})[f.k] = e.target.value; const sc = e.target.closest('.screen'); repRevoit();
     e.target.closest('.ds-f').classList.toggle('ok', !!e.target.value.trim()); const fn = sc.querySelector('[data-fn]'); if (fn) fn.textContent = `${F.filter(x => (m.fill[x.k] || '').trim()).length} / ${F.length}`; return; }
-  if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) { if (isPaper(m)) { const ps = [...e.target.children].filter(c => c.classList.contains('lpar')); m.paper = ps.length ? ps.map(c => c.innerText.replace(/\n+$/, '')).join('\n\n') : e.target.innerText; } else m.corps = e.target.innerText; } return; }
+  if (e.target.matches('[data-dbody]')) { const m = S.real && S.real.dossier && S.real.dossier.sol && S.real.dossier.sol.message; if (m) { if (isPaper(m)) { const ps = [...e.target.children].filter(c => c.classList.contains('lpar')); m.paper = ps.length ? ps.map(c => c.innerText.replace(/\n+$/, '')).join('\n\n') : e.target.innerText; } else m.corps = e.target.innerText; repRevoit(); } return; }
 });
 app.addEventListener('change', e => {
   if (e.target.matches('[data-lot]')) { const fs = [...(e.target.files || [])]; e.target.value = ''; return fs.length && lotAdd(fs); }

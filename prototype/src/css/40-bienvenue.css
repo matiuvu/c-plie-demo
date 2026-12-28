@@ -2,16 +2,16 @@
 .wel{background:#0B0820;color:#fff}
 .aw-bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 38% at 88% 4%,rgba(124,77,255,.55),transparent 70%),radial-gradient(55% 30% at 6% 62%,rgba(91,46,255,.28),transparent 70%),radial-gradient(50% 24% at 70% 70%,rgba(62,240,176,.08),transparent 70%),linear-gradient(180deg,#140C3C,#0B0820 60%)}
 .wel>:not(.aw-bg){position:relative;z-index:1;flex:none}
-.wl-h{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + var(--st)) 16px 0 20px}
-.wl-s{display:inline-flex;align-items:center;gap:2px;height:38px;padding:0 10px 0 15px;border-radius:19px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.92);font-size:15px;font-weight:600;transition:transform .2s var(--eo)}
+.wl-h{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + var(--st)) 16px 0 20px}
+.wl-s{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 10px 0 15px;border-radius:20px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.92);font-size:15px;font-weight:600;transition:transform .2s var(--eo)}
 .wl-s:active{transform:scale(.94)}
 .wl-t{padding:16px 20px 0}
-.wl-t h1{font-family:var(--ft);font-size:35px;line-height:37px;font-weight:700;letter-spacing:-.045em}
-.wl-t em{display:block;width:max-content;padding-right:4px;background:linear-gradient(100deg,#D9CCFF 0%,#A68CFF 45%,#5EF2BE 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wl-t h1{font-size:32px;line-height:37px;font-weight:800;letter-spacing:-.034em}
+.wl-t em{display:block;width:max-content;padding:0 4px .1em 0;margin-bottom:-.1em;background:linear-gradient(100deg,#D9CCFF 0%,#A68CFF 45%,#5EF2BE 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .wl-t p{margin-top:9px;max-width:330px;font-size:16px;line-height:22px;color:rgba(236,232,255,.76)}
 /* la promesse : une ligne calme, puis le mot fort en grand */
-.wl-p .wl-t h1{font-size:min(26.5px,6.7vw);line-height:1.16;letter-spacing:-.035em}
-.wl-p .wl-t em{margin-top:-1px;font-size:min(50px,12.3vw);line-height:1.05;letter-spacing:-.045em}
+.wl-p .wl-t h1{font-size:min(27px,calc((100vw - 42px)/13.4));line-height:1.2;letter-spacing:-.03em;white-space:nowrap} /* 13,4 : la largeur de la première ligne pour une taille de 1 */
+.wl-p .wl-t em{margin-top:-1px;font-size:min(52px,12.6vw);line-height:1.05;letter-spacing:-.045em}
 /* la scène */
 .wel .aw-stage{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;margin-top:16px;padding:0 20px}
 .aw-tags{align-self:stretch;display:flex;align-items:flex-start;gap:8px}
@@ -60,7 +60,7 @@
 .s-scan:not(.s-fold) .aw-beam{animation:awBeam 1.1s cubic-bezier(.65,0,.35,1) both}
 @keyframes awBeam{0%{transform:translate3d(0,-14px,0);opacity:0}12%,88%{opacity:1}100%{transform:translate3d(0,186px,0);opacity:0}}
 /* « C'est plié » */
-.aw-done{position:absolute;left:50%;top:106px;z-index:6;display:flex;align-items:center;gap:9px;height:42px;padding:0 17px 0 7px;border-radius:21px;background:#fff;color:#0B0820;font-family:var(--ft);font-size:17px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 14px 30px -10px rgba(0,0,0,.6),0 0 0 6px rgba(62,240,176,.14);transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity .2s,transform .45s cubic-bezier(.34,1.56,.64,1)}
+.aw-done{position:absolute;left:50%;top:106px;z-index:6;display:flex;align-items:center;gap:9px;height:42px;padding:0 17px 0 7px;border-radius:21px;background:#fff;color:#0B0820;font-size:17px;font-weight:700;letter-spacing:-.012em;white-space:nowrap;box-shadow:0 14px 30px -10px rgba(0,0,0,.6),0 0 0 6px rgba(62,240,176,.14);transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity .2s,transform .45s cubic-bezier(.34,1.56,.64,1)}
 .aw-done span{width:28px;height:28px;border-radius:50%;background:#3EF0B0;display:grid;place-items:center}
 .s-done .aw-done{opacity:1;transform:translate(-50%,-50%)}
 .s-out .aw-move{animation:awOut .45s var(--eo) forwards}
@@ -91,8 +91,8 @@
 .s-done~.aw-steps .c3 svg{color:#0B0820}
 /* le bas : bouton blanc, très lisible sur la nuit */
 .wl-b{display:flex;flex-direction:column;align-items:center;padding:18px 20px calc(14px + var(--sb))}
-.btn.aw-cta{min-height:60px;white-space:nowrap;border-radius:20px;gap:12px;background:#fff;color:#16102E;font-size:18px;font-weight:700;letter-spacing:-.015em;box-shadow:0 18px 36px -16px rgba(146,115,255,.8),inset 0 -2px 0 rgba(22,16,46,.08)}
-.aw-cta i{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#8B6BFF,#5122EE)}
+.btn.aw-cta{min-height:60px;white-space:nowrap;border-radius:30px;gap:12px;background:#fff;color:#16102E;font-size:18px;font-weight:700;letter-spacing:-.015em;box-shadow:0 18px 36px -16px rgba(146,115,255,.8),inset 0 -2px 0 rgba(22,16,46,.08)}
+.aw-cta i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8B6BFF,#5122EE)}
 .tot{opacity:.75}.aw-cta.tot i{animation:awTot .5s ease-in-out infinite alternate}@keyframes awTot{to{transform:scale(.86)}} /* touché avant l'arrivée du code : il a compris, il se prépare */
 .wl-x{display:flex;align-items:center;gap:9px;height:46px;padding:0 14px;margin-top:2px;color:#D3C8FF;font-size:16px;font-weight:600}
 .wl-x:active{opacity:.6}
@@ -103,10 +103,10 @@
 @media (max-width:339px){.aw-steps li{gap:5px;font-size:12px}.aw-steps li i{width:20px;height:20px}.btn.aw-cta{font-size:15px;gap:9px;padding:0 10px}.aw-cta i{width:30px;height:30px}}
 /* petits et grands téléphones : la scène prend la place qui reste */
 @media (max-height:700px){.wl-t{padding-top:7px}.wel .aw-stage{margin-top:12px}.aw-scene{transform:scale(.9);margin-bottom:-16px}.wl-b{padding:12px 20px calc(10px + var(--sb))}.btn.aw-cta{min-height:58px}.wl-x{height:40px}}
-@media (max-height:640px){.wl-h{padding-top:calc(8px + var(--st))}.wl-t{padding-top:6px}.wl-t h1{font-size:31px;line-height:33px}.wl-t p{margin-top:7px;font-size:15px;line-height:20px}.wl-p .wl-t em{font-size:min(46px,11.6vw)}.wel .aw-stage{margin-top:10px}.aw-scene{transform:scale(.85);margin-bottom:-27px}.btn.aw-cta{min-height:56px}.wl-b{padding-top:11px}}
+@media (max-height:640px){.wl-h{padding-top:calc(8px + var(--st))}.wl-t{padding-top:6px}.wl-t p{margin-top:7px;font-size:15px;line-height:20px}.wl-p .wl-t em{font-size:min(46px,11.6vw)}.wel .aw-stage{margin-top:10px}.aw-scene{transform:scale(.85);margin-bottom:-27px}.btn.aw-cta{min-height:56px}.wl-b{padding-top:11px}}
 @media (max-height:600px){.aw-scene{transform:scale(.74);margin:4px 0 -51px}.wl-b{padding-top:10px}}
 @media (max-height:580px){.aw-scene{transform:scale(.67);margin:4px 0 -67px}.btn.aw-cta{min-height:54px}.wl-x{height:38px}}
-@media (min-height:760px){.wl-t{padding-top:22px}.wl-t h1{font-size:40px;line-height:42px}.wl-t p{font-size:17px;line-height:24px}.wel .aw-stage{margin-top:24px}.aw-scene{transform:scale(1.08);margin:20px 0 34px}.wl-b{padding-top:24px}}
+@media (min-height:760px){.wl-t{padding-top:22px}.wl-t p{font-size:17px;line-height:24px}.wel .aw-stage{margin-top:24px}.aw-scene{transform:scale(1.08);margin:20px 0 34px}.wl-b{padding-top:24px}}
 @media (min-height:840px){.aw-scene{transform:scale(1.14);margin:40px 0 48px}}
 /* Grand texte : la scène garde sa taille, les mots grandissent ; sur un tout petit écran, la page défile */
 .wel.big{zoom:1}.big .wl-p{position:relative}.big .me-h,.big .me-c{zoom:1.14}

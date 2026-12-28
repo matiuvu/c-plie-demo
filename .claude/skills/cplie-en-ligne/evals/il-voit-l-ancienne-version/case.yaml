@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: il-voit-l-ancienne-version
+expected_outcome: |
+  Le vrai site est comparé fichier par fichier avec le commit attendu avant de répondre ; la réponse dit ce qui est en ligne et donne le lien de secours si le site est à jour.

@@ -99,7 +99,7 @@ V.garder = () => { const L = gjJour(gjAns(NOW0(), -5)); return `
     <h1 class="hl">Garder ou jeter ?</h1><p class="hl-s">Les durées officielles, papier par papier.</p>
     <div class="gj-s">
       <div class="gj-m" aria-hidden="true"><div class="gj-d"><span class="gj-b gj-un">${gjBandes(0)}</span><span class="gj-b gj-de">${gjBandes(60)}</span></div><u class="gj-a"></u><div class="gj-h"><span class="gj-p gj-un"><small>Facture</small><b>${NOW0().getFullYear() - 7}</b></span><span class="gj-p gj-de"><small>Facture</small><b>${NOW0().getFullYear() - 6}</b></span></div></div>
-      <h2>Avant le ${L}&nbsp;?<br>Tu peux jeter.</h2><p>Électricité, gaz, eau, téléphone, internet, relevés de banque.</p>
+      <h2 class="ph trace">Avant le ${L}&nbsp;?<br>${su('Tu peux jeter', 'm', 5)}.</h2><p>Électricité, gaz, eau, téléphone, internet, relevés de banque.</p>
     </div>
     <label class="srch gj-q">${I('search', 21, 'currentColor', 2.2)}<input type="search" data-gjq placeholder="Loyer, paie, amende…" aria-label="Chercher un papier" autocomplete="off" enterkeyhint="search"></label>
     <div class="gj-l">${GJ.map(([o, t, A], g) => `<div class="bl nb gj-g"><div class="gj-o">${ob(o, 48)}<h2>${t}</h2></div>${A.map((p, i) => { const d = gjDit(p); return `<button class="gj-r" data-act="gjvoir" data-i="${g}.${i}" data-q="${esc(' ' + nrm([p[0], t, p[4]].join(' ')).replace(/[^a-z0-9]+/g, ' '))}"><span><b>${p[0]}</b>${d.s ? `<small>${d.s}</small>` : ''}</span><strong class="${p[1] === 'v' || p[1] === 'r' ? 'ok' : ''}">${d.c}</strong></button>`; }).join('')}</div>`).join('')}
@@ -112,7 +112,7 @@ const gjPart = () => shareText('Tes papiers : lesquels garder, lesquels jeter ? 
 /* Un papier : jusqu'à quand, et une feuille coupée là où on peut jeter. x : un vrai courrier, avec sa propre date */
 function gjFeuille(g, i, x) {
   const p = GJ[g][2][i], d = gjDit(p), moi = x && gjFin(x, p);
-  sheet(`<div class="gj-w"><div class="sh-ob">${ob(GJ[g][0], 88)}</div><h3>${p[0]}</h3>
+  sheet(`<div class="gj-w"><div class="sh-ob">${ob(GJ[g][0], 72)}</div><h3>${p[0]}</h3>
     <p class="gj-n ${d.g.length > 9 ? 'gj-nl' : ''}">${d.g}${d.s && gjEst(p[1]) ? `<small>${d.s}</small>` : ''}</p>
     <div class="gj-f ${d.j ? '' : 'gj-tout'}" aria-hidden="true">${d.j ? gjTas() : ''}<span class="gj-e"></span>${d.j ? '<u class="gj-t"></u>' : ob('cadenas', 60)}</div>
     ${d.j ? `<p class="gj-k" aria-hidden="true"><span>À jeter</span><span>À garder</span></p>` : ''}

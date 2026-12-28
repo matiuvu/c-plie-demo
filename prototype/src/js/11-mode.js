@@ -100,7 +100,7 @@ const MD_PG = [['Réglez 1,95 €', 'L\'appât', 'une petite somme'], ['avant ce
 const mdPiege = () => `<div class="aq" data-vu>
   <p class="aq-h"><i>${I('user-round', 16, '#fff', 2.2)}</i><b>06 39 98 12 34</b><small>Exemple fictif</small></p>
   <div class="aq-m"><p>Votre colis est bloqué.</p>${MD_PG.map(([t, n, p], i) => `<p style="--k:${i}"><mark>${t}</mark><u></u><span><b>${n}</b>${p}</span></p>`).join('')}<i></i></div>
-  <div class="aq-f"><i aria-hidden="true">Je cherche les pièges…</i><div class="aq-v">${reflet}${ob('alerte', 106)}<p><b>Arnaque probable</b>3 pièges en un seul SMS.<strong>Ne&nbsp;paie pas, ne&nbsp;touche pas au&nbsp;lien.</strong></p></div></div></div>`;
+  <div class="aq-f"><i aria-hidden="true">Je cherche les pièges…</i><div class="aq-v">${ob('alerte', 100)}<p><b>${su('Arnaque probable', 'r')}</b>3 pièges en un seul SMS.<strong>Ne&nbsp;paie pas, ne&nbsp;touche pas au&nbsp;lien.</strong></p></div></div></div>`;
 /* Ce qui est contrôlé à chaque courrier : un papier, et ce que C-Plié y trouve (les contrôles 1 à 4 de prompts.js) */
 const mdCase = (n, a, b, papier, trouve, objet = '') => `<li class="tq-c ${n}" data-vu><div class="tq-s" aria-hidden="true"><div class="tq-p">${papier}</div>${trouve}</div>${objet}<p>${a} <em>${b}</em></p></li>`;
 const mdTrouve = t => `<span class="tq-o">${t}</span>`, mdLg = n => '<i></i>'.repeat(n);
@@ -127,7 +127,7 @@ const mdReponse = () => { const l = i => { const [t, n, p] = MD_RP[i]; return `<
   <p class="rq-q">Quand as-tu déménagé ?</p>
   <div class="rq-c"><b>En mai</b><b class="on" data-t="En juin">En juin</b><b>En juillet</b></div>
   <div class="aq-m">${l(0)}<small>12 rue des Tanneurs<br>69001 Lyon<b>Caf du Rhône</b></small><strong>Objet : je conteste la dette</strong>${l(1)}${mdLg(2)}${l(2)}${mdLg(2)}<em>Inès Moreau</em></div>
-  <div class="aq-f"><i aria-hidden="true">J'écris ta réponse…</i><div class="aq-v">${reflet}${ob('envoi', 112)}<p><b>Réponse prête</b>Par la Poste ou par e-mail.<strong>Tu relis, tu envoies.</strong></p></div></div></div>`; };
+  <div class="aq-f"><i aria-hidden="true">J'écris ta réponse…</i><div class="aq-v">${ob('envoi', 106)}<p><b>${su('Réponse prête', 'm')}</b>Par la Poste ou par e-mail.<strong>Tu relis, tu envoies.</strong></p></div></div></div>`; };
 
 /* Le chemin d'un courrier, un objet par arrêt, puis ce que C-Plié fait tout seul : la question dans le titre, sa réponse dans la bulle.
    Rien ici ne promet une notification : l'appli prévient à l'ouverture (À faire) et propose un rappel dans l'agenda. */
@@ -140,10 +140,16 @@ const mdVeille = () => `<h3 class="me-s">Je ne lâche rien</h3><ul class="tq su"
 const mdQ = (o, q, r, h, on) => `<details class="fq" ${on ? 'open' : ''}><summary>${ob(o, 48)}<span><b>${q}</b>${r}</span><i></i></summary><div class="fq-d">${h}</div></details>`;
 const mdPrix = (i, t, p, m = '') => `<li>${I(i, 20, 'currentColor', 2)}${t}<b>${p}${m ? `<small>${m}</small>` : ''}</b></li>`;
 const mdRoute = E => `<ol class="fq-r">${E.map(([i, t]) => `<li><i>${I(i, 21, 'currentColor', 2)}</i>${t}</li>`).join('')}</ol>`; // trois étapes reliées
+/* Le chemin d'un courrier, et jusqu'où chacun va (la même idée que le dos de la carte Premium, 22-plaque.js). Aucune marque n'est nommée. */
+const MD_JQ = ['Lu', 'Réponse', 'Envoi', 'Relance', 'Plié'];
+const mdJusque = () => `<div class="jq" data-vu aria-hidden="true">${[2, 5].map(k => `<p class="${k > 2 ? 'jq-m' : ''}" style="--n:${k}">${k > 2 ? '<b class="wm">C-Plié</b>' : '<b>Une IA gratuite</b><em>le reste, c\'est toi</em>'}<span>${MD_JQ.map((t, i) => `<i style="--i:${i}" class="${i < k ? 'ok' : ''}">${i < k ? I('check', 12, 'currentColor', 3.8) : ''}</i>`).join('')}</span></p>`).join('')}<div>${MD_JQ.map(t => `<small>${t}</small>`).join('')}</div></div>`;
 const mdFaq = () => `<h2 class="me-t fq-t"><b>Tes questions, <em>mes réponses.</em></b></h2><div class="fqs">
   ${mdQ('lettres', 'Quels courriers ?', 'Tous ceux qui fâchent.', `<ul class="fq-g">${THEMES.slice(0, 16).map(([k, t]) => `<li>${ob(k, 52)}${k === 'telecom' ? 'Mobile' : t}</li>`).join('')}</ul>`, 1)}
-  ${mdQ('aides', 'C\'est gratuit ?', 'L\'analyse, oui.', `<ul class="fq-p">${mdPrix('scan-text', 'L\'analyse', 'Gratuit')}${mdPrix('pen-line', 'La solution et ta lettre', '1,99&nbsp;€')}${mdPrix('layers', 'Tous tes courriers', '4,99&nbsp;€', '&nbsp;/mois')}</ul>
+  ${mdQ('aides', 'C\'est gratuit ?', 'L\'analyse, oui.', `<ul class="fq-p">${mdPrix('scan-text', 'L\'analyse', 'Gratuit')}${mdPrix('pen-line', 'La solution et ta lettre', ofEur(OF.u.prix))}${mdPrix('layers', 'Premium', ofEur(OF.m.prix), '&nbsp;/mois')}${ofAnOk('m') ? mdPrix('calendar-days', 'Premium, toute l\'année', ofEur(OF.m.an)) : ''}</ul>
     <p>Tu paies seulement si tu veux la solution. Le Premium est sans engagement&nbsp;: tu l'arrêtes dans Profil.</p>`)}
+  ${mdQ('plie', 'Pourquoi pas une IA gratuite ?', 'Elle répond. Moi, je termine.', `${mdJusque()}
+    <p>Une IA gratuite peut t'expliquer un courrier et t'écrire un texte. Après, tout est pour toi&nbsp;: trouver l'adresse, envoyer, noter la date, relancer.</p>
+    <p>Moi, je te pose les bonnes questions, je mets la lettre à ton nom, je te guide pour l'envoyer, même sans imprimante. Et s'ils disent n'avoir rien reçu, tu as toutes tes preuves dans un seul PDF.</p>`)}
   ${mdQ('bouclier', 'Qui lit mon courrier ?', 'Une IA, pas nous.', `${mdRoute([['smartphone', 'Ton téléphone'], ['lock', 'Envoi chiffré'], ['sparkles', 'L\'IA le lit']])}
     <p>C-Plié ne garde ni la photo, ni l'analyse. L'IA peut garder ton courrier jusqu'à 30&nbsp;jours. Rien n'est vendu. Pas de pub.</p><p><a href="confidentialite">Tes données, en clair</a></p>`)}
   ${mdQ('loupe', 'Et si tu te trompes ?', 'Tu gardes le dernier mot.', `${mdRoute([['eye', 'Tu relis'], ['pen-line', 'Tu corriges'], ['send', 'Tu envoies']])}

@@ -166,15 +166,13 @@ const VF_X = [
   ['sante', 'Carte Vitale', 'Assurance Maladie : votre carte Vitale expire bientôt. Commandez la nouvelle, frais d\'envoi 0,99 € : https://ameli-renouvellement.example'],
   ['telecom', '« Coucou maman »', 'Coucou maman, j\'ai cassé mon téléphone. Voici mon nouveau numéro, écris-moi vite sur WhatsApp : 06 39 98 12 34'],
   ['banque', 'Faux conseiller', 'Service fraude : un paiement de 799,00 € est en cours. Si ce n\'est pas vous, appelez vite votre conseiller au 01 99 00 12 34']];
-const VF_CL = { r: 'vf-ar', o: 'vf-or', n: 'vf-ok', c: 'vf-ok' }; // le ton de l'écran : arnaque, méfiance, rien trouvé
 const vfPorte = (go, o, t, p) => `<button class="vf-b" data-go="${go}">${ob(o, 56)}<span><b>${t}</b><small>${p}</small></span>${I('chevron-right', 22, 'currentColor', 1.8)}</button>`; // une grande ligne qui mène à un outil (accueil, bas du verdict)
-const vfCarte = (h, note = '') => `<div class="aq vu calme vf-c"><p class="aq-h"><i>${I('user-round', 16, '#fff', 2.2)}</i><b>Message reçu</b>${note ? `<small>${note}</small>` : ''}</p>${h}</div>`;
 const vfBtn = t => t.trim() ? btn('data-act="vfva"', 'shield-check', 'Vérifier', 'mt') : btn('data-act="vfcolle"', 'clipboard-paste', 'Coller mon message', 'mt');
 V.verif = () => { const t = S.vf && S.vf.main ? S.vf.t : ''; return `
 <section class="screen vf">${hdr('')}
   <div class="scroll"><div class="pad">
     <h1 class="hl">Un message louche ?</h1><p class="hl-s">Colle-le ici. Je te montre les pièges.</p>
-    ${vfCarte(`<label class="aq-m vf-m"><textarea id="vfT" rows="4" maxlength="9000" placeholder="Ton SMS, ton e-mail ou un lien…" aria-label="Le message à vérifier" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(t)}</textarea></label><div id="vfB">${vfBtn(t)}</div>`)}
+    <label class="vf-m bulle"><textarea id="vfT" rows="4" maxlength="9000" placeholder="Ton SMS, ton e-mail ou un lien…" aria-label="Le message à vérifier" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(t)}</textarea></label><div id="vfB">${vfBtn(t)}</div>
     <p class="note vf-nt">${I('lock', 18, 'currentColor', 2)}Gratuit. Il reste sur ton téléphone.</p>
     <div class="se"><h2>Essaie avec un faux</h2></div>
     <div class="car">${VF_X.map(([o, t], i) => `<button class="vf-x" data-act="vfex" data-i="${i}">${ob(o, 64)}<b>${t}</b></button>`).join('')}</div>
@@ -197,19 +195,20 @@ const VF_G = { enfant: ['telecom', 'Appelle-le toi-même', 'Sur son numéro habi
 function vfBon(R) {
   const { v, P, org } = R;
   const g = VF_G[(P.find(p => VF_G[p.k]) || {}).k], s = !g && org && org.s, [o, t, x] = v === 'c' ? ['alerte', 'Ce n\'était pas toi ?', 'Quelqu\'un essaie peut-être d\'entrer sur ton compte. Garde ce code pour toi, et change ton mot de passe.'] : g || (org ? [org.o, 'Vérifie au bon endroit', org.v] : v === 'n' ? ['bouclier', 'Le réflexe qui protège', R.lien ? 'Ouvre toi-même l\'appli ou le site du service, sans toucher au lien.' : 'Un doute ? Appelle un numéro que tu connais déjà, pas celui du message.'] : []);
-  return t ? `<div class="bl vf-g"><div class="nw">${ob(o, 84)}<div><h2>${t}</h2><p>${x}</p></div></div>${s ? `<a class="btn ghost" href="https://${s}" target="_blank" rel="noopener">Ouvrir ${s.replace(/^www\./, '')}${I('external-link', 18, 'currentColor', 2)}</a>` : ''}</div>` : '';
+  return t ? `<div class="bl vf-g"><div class="nw">${ob(o, 68)}<div><h2>${t}</h2><p>${x}</p></div></div>${s ? `<a class="btn ghost" href="https://${s}" target="_blank" rel="noopener">Ouvrir ${s.replace(/^www\./, '')}${I('external-link', 18, 'currentColor', 2)}</a>` : ''}</div>` : '';
 }
-const vfDit = R => { const n = R.P.length, p = n > 1 ? `${n} pièges trouvés.` : 'Un piège trouvé.'; return R.v === 'r' ? ['alerte', 'Arnaque probable', p, R.lien ? 'Ne clique pas, ne réponds pas.' : R.tel ? 'N\'appelle pas, ne réponds pas.' : 'Ne réponds pas, ne paie pas.'] : R.v === 'o' ? ['alerte', 'Méfie-toi', p, R.lien ? 'Ne clique pas avant d\'avoir vérifié.' : 'Ne réponds pas avant d\'avoir vérifié.'] : R.v === 'c' ? ['cadenas', 'Un code secret', 'Il ouvre ton compte.', 'Ne le donne à personne, même à ta « banque ».'] : ['loupe', 'Pas de piège connu', 'Mais ça ne prouve pas qu\'il est vrai.', '']; };
+/* Le verdict en une phrase : [objet, icône et mots de l'étiquette, ce que c'est, quoi faire]. Rien trouvé ne veut jamais dire « c'est vrai » */
+const vfDit = R => { const n = R.P.length, p = n > 1 ? `${n} pièges trouvés` : 'Un piège trouvé'; return R.v === 'r' ? ['alerte', 'triangle-alert', p, 'Arnaque probable', R.lien ? 'Ne clique pas, ne réponds pas.' : R.tel ? 'N\'appelle pas, ne réponds pas.' : 'Ne réponds pas, ne paie pas.'] : R.v === 'o' ? ['alerte', 'triangle-alert', p, 'Méfie-toi', R.lien ? 'Ne clique pas avant d\'avoir vérifié.' : 'Ne réponds pas avant d\'avoir vérifié.'] : R.v === 'c' ? ['cadenas', 'lock', 'Il ouvre ton compte', 'Un code secret', 'Ne le donne à personne, même à ta «\u00a0banque\u00a0».'] : ['loupe', '', 'Reste prudent', 'Pas de piège connu', 'Mais ça ne prouve pas qu\'il est vrai.']; };
 const rgs = (at, ic, b, s, tag = 'button') => `<${tag} class="rg" ${at}>${I(ic, 22, 'currentColor', 1.8)}<span><b>${b}</b><small>${s}</small></span>${I('chevron-right', 20, 'currentColor', 1.8)}</${tag}>`;
 V.verdict = () => {
   if (!S.vf || !S.vf.R) return V.verif();
-  const { R, ex } = S.vf, { v, P } = R, [o, t, x, y] = vfDit(R), mal = v === 'r' || v === 'o';
+  const { R, ex } = S.vf, { v, P } = R, [o, ic, x, t, y] = vfDit(R), mal = v === 'r' || v === 'o';
   return `
-<section class="screen vf ${VF_CL[v]}">${hdr(mal && R.f || 'Ton message')}
+<section class="screen vf">${hdrC(mal && R.f || 'Ton message', ex ? '<span class="exf">Exemple fictif</span>' : '')}
   <div class="scroll"><div class="pad">
-    ${vfCarte(`<div class="aq-m vf-m ${R.T.length > 220 ? 'vf-lg' : ''}"><p dir="auto">${vfTexte(R)}</p><i aria-hidden="true"></i></div>
-      <div class="aq-f"><i aria-hidden="true">Je cherche les pièges…</i><div class="aq-v" role="status">${reflet}${ob(o, 106)}<p><b>${t}</b>${x}${y ? `<strong>${y}</strong>` : ''}</p></div></div>`, ex ? 'Exemple inventé' : '')}
-    ${P.length ? `<div class="bl"><div class="bl-h"><h2>${P.length > 1 ? 'Les pièges' : 'Le piège'}</h2></div><ol class="vf-l">${P.map((p, i) => `<li><i>${i + 1}</i><div><b>${p.t}</b><p>${p.p}</p>${p.l ? vfAdr(p.l) : ''}</div></li>`).join('')}</ol></div>` : ''}
+    <div class="vf-m bulle ${R.T.length > 220 ? 'vf-lg' : ''}"><p dir="auto">${vfTexte(R)}</p><i aria-hidden="true"></i></div>
+    <div class="vf-f"><i aria-hidden="true">Je cherche les pièges…</i><div class="vf-v" role="status">${ob(o, 92)}<span class="tg ${ic ? 'r' : ''}">${ic ? I(ic, 15, 'currentColor', 2.4) : ''}${x}</span><h1 class="ph"><b>${ic ? su(t, 'r') : t}</b>. ${y}</h1></div></div>
+    ${P.length ? `<div class="se"><h2>${P.length > 1 ? 'Les pièges' : 'Le piège'}</h2></div><ol class="vf-l">${P.map((p, i) => `<li><i>${i + 1}</i><div><b>${p.t}</b><p>${p.p}</p>${p.l ? vfAdr(p.l) : ''}</div></li>`).join('')}</ol>` : ''}
     ${vfBon(R)}
     <div class="rgs vf-rs">${mal ? (R.mail ? rgs('href="https://www.signal-spam.fr" target="_blank" rel="noopener"', 'flag', 'Signaler l\'e-mail', 'Sur signal-spam.fr', 'a') : rgs(`href="sms:33700${/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(R.T.slice(0, 900))}"`, 'flag', 'Transférer au 33700', 'Pour signaler ce SMS', 'a')) + rgs('data-act="vfmal"', 'triangle-alert', 'J\'ai payé ou donné un code', 'Voici quoi faire') : ''}
       ${v === 'n' || v === 'o' ? rgs('data-act="vflire"', 'file-text', 'Me l\'expliquer en entier', 'Je le lis et je prépare ta réponse') : ''}${mal ? rgs('data-act="vfautre"', 'rotate-ccw', 'Vérifier un autre message', 'Colle-le, c\'est gratuit') : ''}</div>
@@ -222,7 +221,7 @@ V.verdict = () => {
 
 /* Le message se fait lire : la ligne descend, chaque piège s'allume quand elle passe dessus, puis le verdict tombe */
 function vfJoue(sc, quiet) {
-  const c = sc.querySelector('.vf-c'), m = c && c.querySelector('.aq-m'), R = S.vf && S.vf.R; if (!m || !R || quiet || RM()) return;
+  const m = sc.querySelector('.vf-v') && sc.querySelector('.vf-m'), R = S.vf && S.vf.R; if (!m || !R || quiet || RM()) return;
   const B = m.getBoundingClientRect(), D = Math.min(1700, 850 + B.height * 2.4), quand = e => { const b = e.getBoundingClientRect(); return Math.round(120 + (D + 120) * (b.top + b.height * .55 - B.top) / B.height + (b.left - B.left) * .35); }; // la ligne descend à vitesse constante
   m.querySelectorAll('mark span').forEach(e => e.style.setProperty('--d', quand(e) + 'ms')); sc.style.setProperty('--D', D + 'ms'); sc.classList.add('joue');
   const plus = (t, p) => timers.push(setTimeout(() => hap(p), t)); m.querySelectorAll('mark i').forEach(e => plus(quand(e.parentNode) + 90, 7)); plus(D + 420, R.v === 'r' ? [24, 44, 24, 44, 46] : R.v === 'o' ? [20, 40, 20] : 14);

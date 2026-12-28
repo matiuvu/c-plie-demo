@@ -8,7 +8,10 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const MOIS_L = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-const fmtE = n => n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + '\u00a0€';
+/* « 1 248,50 » écrit directement. L'outil de langues du téléphone (toLocaleString) bloquait la page 70 ms à sa première utilisation, et un compteur animé le relançait à chaque image. */
+const nbFR = (n, dec = n % 1 ? 2 : 0, en) => { const p = 10 ** dec, [e, d] = (Math.round(Math.abs(n) * p + 1e-6) / p).toFixed(dec).split('.'); return (n < 0 ? '-' : '') + e.replace(/\B(?=(\d{3})+$)/g, en ? ',' : '\u202f') + (d ? (en ? '.' : ',') + d : ''); };
+const jISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; // le jour d'ici, « 2026-12-27 »
+const fmtE = n => nbFR(n) + '\u00a0€';
 const nrm = x => String(x).toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''); // sans majuscule ni accent, pour comparer
 const fmtS = d => `${d.getDate() === 1 ? '1er' : d.getDate()}\u00a0${MOIS[d.getMonth()]}`; // « 2 janv. »
 const NOW0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -30,6 +33,8 @@ const V = {}; // les écrans : V.accueil(), V.fiche()…
 
 /* ---------- Morceaux d'écran communs ---------- */
 const hdr = (title, right = '') => `<header class="tb"><button class="ib" data-act="back" aria-label="Retour">${I('chevron-left', 24, 'currentColor', 2)}</button><h2>${title}</h2>${right || '<span></span>'}</header>`;
+/* l'en-tête de toutes les pages d'un courrier : qui écrit, à gauche. sur : posé sur la photo de la lettre, le nom n'apparaît qu'en défilant */
+const hdrC = (org, right = '', sur) => `<header class="tb tc ${sur ? 'th' : ''}"><button class="ib" data-act="back" aria-label="Retour">${I('chevron-left', 24, 'currentColor', 2)}</button><h2 dir="auto">${esc(org)}</h2><span class="tc-d">${right}</span></header>`;
 const btn = (at, ic, t, cls = '') => `<button class="btn ${cls}" ${at}>${ic ? I(ic, 20, 'currentColor', 2) : ''}${t}</button>`;
 /* une question, une valeur : [libellé, valeur déjà échappée, précision, couleur] */
 const kvs = F => F.length ? `<div class="kvs">${F.map(([k, v, q, c]) => `<div class="kv ${v.length > 17 ? 'col' : ''} ${c || ''}"><span><b>${k}</b>${q ? `<small dir="auto">${esc(String(q))}</small>` : ''}</span><strong dir="auto">${v}</strong></div>`).join('')}</div>` : '';
@@ -37,12 +42,10 @@ const sw = (on, at, label) => `<button role="switch" aria-checked="${!!on}" aria
 const pli = (t, n, h) => `<details class="dt"><summary><b>${t}</b>${n ? `<small>${n}</small>` : ''}${I('chevron-down', 22, 'currentColor', 1.8)}</summary>${h}</details>`; // un détail replié, à mettre dans .bl.dts
 const vide = (o, t, p, b = '') => `<div class="vide">${ob(o, 148)}<b>${t}</b><p>${p}</p>${b}</div>`;
 
-/* ---------- Barre du bas ---------- */
-const TABS = [['accueil', 'house', 'Accueil'], ['calendrier', 'list-todo', 'À faire'], null, ['historique', 'folder', 'Papiers'], ['profil', 'user-round', 'Profil']];
-const isTab = s => TABS.some(t => t && t[0] === s);
-let TAB0 = null; // l'onglet d'avant : la pastille part de là
-const tabbar = active => {
-  const i = TABS.findIndex(t => t && t[0] === active), d = TAB0 == null ? 0 : TAB0 - i; TAB0 = i;
-  return `<nav class="tabbar" aria-label="Navigation principale">${TABS.map((t, k) => t ? `<button class="tab ${k === i ? 'on' : ''}" data-tab="${t[0]}" ${k === i ? 'aria-current="page"' : ''}>${k === i ? `<i class="tab-p" style="--d:${d}"></i>` : ''}${I(t[1], 25, 'currentColor', k === i ? 2.1 : 1.8)}<span>${t[2]}</span></button>`
-    : `<button class="fab" data-go="scan" aria-label="Scanner un courrier"><i data-ouv>${I('camera', 26, '#fff', 2)}</i><span>Scanner</span></button>`).join('')}</nav>`;
-};
+/* ---------- Barre du bas : deux pages, et le geste de l'appli au milieu ----------
+   « À faire » (la cloche) et « Profil » (le rond avec l'initiale) s'ouvrent depuis l'accueil et reviennent en arrière. */
+const TABS = [['accueil', 'house', 'Accueil'], null, ['historique', 'folder', 'Papiers']];
+const isTab = s => s === 'accueil' || s === 'historique';
+const calme = s => isTab(s) || s === 'calendrier' || s === 'profil'; // les pages qui se rouvrent telles quelles, sans rien perdre
+const tabbar = active => `<nav class="tabbar" aria-label="Navigation principale">${TABS.map(t => t ? `<button class="tab ${t[0] === active ? 'on' : ''}" data-tab="${t[0]}" ${t[0] === active ? 'aria-current="page"' : ''}>${I(t[1], 25, 'currentColor', t[0] === active ? 2.1 : 1.8)}<span>${t[2]}</span></button>`
+  : `<button class="fab" data-go="scan" aria-label="Scanner un courrier"><i data-ouv>${I('camera', 24, 'currentColor', 2.1)}Scanner</i></button>`).join('')}</nav>`;

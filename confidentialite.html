@@ -3,35 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#E4DEFB">
+<meta name="theme-color" content="#DFD5FF">
 <title>Confidentialité · C-Plié</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/texte.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Figtree;src:url(assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-@font-face{font-family:Bricolage;src:url(assets/fonts/titre.woff2) format("woff2");font-weight:700;font-display:swap}
-h1,h2{font-family:Bricolage,Figtree,system-ui,sans-serif}
-:root{--bg:#F3F2F6;--card:#fff;--ink:#17151F;--ink2:#605C6B;--line:#EBE9EF;--v:#5B2EE5;--ciel:radial-gradient(78% 300px at 4% -20px,rgba(139,107,255,.34),rgba(139,107,255,0)),radial-gradient(62% 250px at 100% -10px,rgba(62,240,176,.26),rgba(62,240,176,0));--cta:linear-gradient(180deg,#7C55FF 0%,#6234F2 46%,#5125DD 100%)}
-html.dark{--bg:#0B0918;--card:#191530;--ink:#F7F5FF;--ink2:#B9B2D3;--line:#2A2448;--v:#B39CFF;--ciel:radial-gradient(82% 340px at 0% -30px,rgba(104,58,246,.62),rgba(104,58,246,0)),radial-gradient(64% 270px at 102% -20px,rgba(62,240,176,.2),rgba(62,240,176,0));color-scheme:dark}
-*{box-sizing:border-box;margin:0}html{background:var(--ciel) top/100% 420px no-repeat,var(--bg);-webkit-text-size-adjust:100%}
-body{color:var(--ink);font:400 16px/1.55 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+@font-face{font-family:Texte;src:url(assets/fonts/texte.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{--bg:#F5F2FC;--card:#fff;--ink:#160D3B;--ink2:#5A5080;--line:#E7E1F5;--v:#5426E0;--ciel:linear-gradient(180deg,rgba(245,242,252,0) 20%,var(--bg)) top/100% 430px no-repeat,linear-gradient(112deg,#D9CCFF,#E5DCFF 34%,#E0EAFB 64%,#CFF5E6) top/100% 430px no-repeat}
+html.dark{--bg:#0E0A27;--card:#1C1743;--ink:#fff;--ink2:#C3BBE2;--line:rgba(190,170,255,.16);--v:#C4B1FF;--ciel:linear-gradient(180deg,rgba(14,10,39,0) 20%,var(--bg)) top/100% 430px no-repeat,linear-gradient(112deg,#4527BE,#2A1B7C 30%,#17204F 62%,#0C4247) top/100% 430px no-repeat;color-scheme:dark}
+*{box-sizing:border-box;margin:0}html{background:var(--ciel),var(--bg);-webkit-text-size-adjust:100%}
+body{color:var(--ink);font:400 16px/1.55 Texte,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:640px;margin:0 auto;padding:0 20px calc(64px + env(safe-area-inset-bottom,0px))}
 nav{display:flex;align-items:center;height:56px;margin:0 -20px 14px;padding:0 8px}
 nav a{display:grid;place-items:center;width:44px;height:44px;color:var(--ink)}nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-h1{font-size:30px;line-height:35px;letter-spacing:-.035em;font-weight:700;text-wrap:balance}h1+p{margin-top:8px;font-size:15px}
-h2{margin:36px 0 8px;font-size:20px;line-height:26px;letter-spacing:-.025em;font-weight:700}
+h1{font-size:28px;line-height:34px;letter-spacing:-.026em;font-weight:800;text-wrap:balance}h1+p{margin-top:8px;font-size:15px}
+h2{margin:36px 0 8px;font-size:19px;line-height:25px;letter-spacing:-.012em;font-weight:750}
 p,li{color:var(--ink2);text-wrap:pretty}p+p{margin-top:12px}ul{padding:0;list-style:none}strong{color:var(--ink);font-weight:600}a{color:var(--v);font-weight:600;text-decoration:none}
-.box{margin:24px -4px 0;padding:20px;border-radius:24px;background:var(--card)}.box strong{display:block;margin-bottom:4px;font-size:18px;letter-spacing:-.02em;font-weight:700}
+.box{margin:24px -4px 0;padding:20px;border-radius:20px;background:var(--card)}.box strong{display:block;margin-bottom:4px;font-size:18px;letter-spacing:-.012em;font-weight:750}
 .box li{padding:13px 0}.box li+li{border-top:1px solid var(--line)}.box li:last-child{padding-bottom:0}
 main>ul li{position:relative;margin:8px 0;padding-left:18px}main>ul li::before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--v)}
-button{width:100%;min-height:54px;margin-top:18px;padding:0 20px;border:0;border-radius:18px;background:var(--card);color:var(--ink);font:600 16px Figtree,system-ui,sans-serif;cursor:pointer}
+button{width:100%;min-height:54px;margin-top:18px;padding:0 20px;border:0;border-radius:18px;background:var(--card);color:var(--ink);font:650 16px Texte,system-ui,sans-serif;cursor:pointer}
 :focus-visible{outline:3px solid var(--v);outline-offset:2px}
 </style>
-<script>try{const t=localStorage.getItem('cplie-theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#231153'}}catch(e){}</script>
+<script>try{const t=localStorage.getItem('cplie-theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#2D1D86'}}catch(e){}</script>
 </head>
 <body><main>
 <nav><a href="./" aria-label="Retour à l'appli" onclick="if(document.referrer.indexOf(location.origin)===0&&history.length>1){history.back();return false}"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a></nav>
-<h1>Tes données, en clair</h1><p>Version du 26 décembre 2026</p>
+<h1>Tes données, en clair</h1><p>Version du 27 décembre 2026</p>
 <div class="box"><strong>L'essentiel</strong><ul>
 <li>C-Plié n'enregistre ni la photo de ton courrier, ni son analyse sur ses serveurs.</li>
 <li>Pour le lire, l'appli l'envoie à une intelligence artificielle, qui peut le garder jusqu'à 30 jours.</li>
@@ -44,7 +42,8 @@ button{width:100%;min-height:54px;margin-top:18px;padding:0 20px;border:0;border
 <h2>Quand tu vérifies un message louche</h2>
 <p>Le SMS, l'e-mail ou le lien que tu colles reste sur ton téléphone. Il n'est ni envoyé, ni gardé : l'appli cherche les pièges elle-même, sans intelligence artificielle. Nous comptons seulement que l'outil a servi. Si tu touches « Me l'expliquer en entier », le message devient un courrier à analyser, comme ci-dessus.</p>
 <h2>Ce qui reste sur ton téléphone</h2>
-<p>Un résumé de tes courriers (courrier, e-mail ou SMS, arnaque probable ou non, organisme, titre, montant, dates, références, points à vérifier, tes réponses, étapes conseillées et date d'envoi de ta réponse), l'analyse avec des phrases recopiées du courrier, et ta lettre, pour que tu puisses la rouvrir. La photo n'est gardée que si tu le demandes : elle reste alors dans la mémoire de ton navigateur, sur ce téléphone, et toute personne qui utilise ton téléphone peut la voir. Tu peux changer d'avis dans Profil. Effacer les données du navigateur efface aussi ces photos. Il y a aussi tes réglages et l'état de ton abonnement. Pendant une connexion ou un paiement, le courrier en cours y est aussi rangé un moment, pour que tu le retrouves après.</p>
+<p>Un résumé de tes courriers (courrier, e-mail ou SMS, arnaque probable ou non, organisme, titre, montant, dates, références, points à vérifier, tes réponses, étapes conseillées et date d'envoi de ta réponse), l'analyse avec des phrases recopiées du courrier, et ta lettre, pour que tu puisses la rouvrir. La photo n'est gardée que si tu le demandes : elle reste alors dans la mémoire de ton navigateur, sur ce téléphone, et toute personne qui utilise ton téléphone peut la voir. Tu peux changer d'avis dans Profil. Quand ta réponse part, une copie exacte est gardée au même endroit, avec les preuves que tu ajoutes (reçu, accusé de réception, capture). Effacer les données du navigateur efface aussi ces photos et ces preuves. Il y a aussi tes réglages, l'état de ton abonnement et les offres pour lesquelles tu as touché « Préviens-moi ». Pendant une connexion ou un paiement, le courrier en cours y est aussi rangé un moment, pour que tu le retrouves après.</p>
+<p>« Mon dossier de preuves » réunit tout ça dans un PDF. Il est fabriqué sur ton téléphone, sans intelligence artificielle. Il n'est envoyé nulle part, sauf si tu le partages toi-même.</p>
 <p>Pour effacer tes courriers : <strong>Profil, puis « Tout effacer »</strong>.</p>
 <p>Si tu touches « Me le rappeler », ton agenda s'ouvre avec une date et une phrase sans nom d'organisme. Rien n'est ajouté sans ton accord.</p>
 <h2>Ton compte</h2>
@@ -55,8 +54,9 @@ button{width:100%;min-height:54px;margin-top:18px;padding:0 20px;border:0;border
 <h2>Si tu paies</h2>
 <p>Le paiement est géré par <strong>Stripe</strong>. Ta carte ne passe jamais par notre serveur. Stripe reçoit aussi des informations techniques sur ton appareil dès que tu ouvres l'appareil photo, un courrier à traiter ou l'offre, pour préparer le paiement et éviter la fraude.</p>
 <p>Quand tu demandes une solution, notre serveur vérifie ton paiement auprès de Stripe avec son numéro.</p>
+<p>Avec Premium, nous comptons les courriers auxquels l'appli répond dans le mois, pour appliquer la limite. Nous gardons pour cela ton numéro de client et un numéro par courrier, qui ne permet pas de le lire. C'est effacé au bout de trois mois environ.</p>
 <h2>Les statistiques</h2>
-<p>Nous comptons les visites et les grandes étapes : courrier scanné, message vérifié, prix affiché, paiement. Nous notons aussi d'où vient la visite, par exemple d'un lien partagé. Cette provenance est gardée 30 jours sur ton téléphone. Il n'y a ni nom, ni contenu de courrier, ni numéro qui te suit d'une visite à l'autre.</p>
+<p>Nous comptons les visites et les grandes étapes : courrier scanné, message vérifié, prix affiché, « Préviens-moi » touché, paiement. Nous notons aussi d'où vient la visite, par exemple d'un lien partagé. Cette provenance est gardée 30 jours sur ton téléphone. Il n'y a ni nom, ni contenu de courrier, ni numéro qui te suit d'une visite à l'autre.</p>
 <button id="n" type="button" aria-live="polite">Refuser les statistiques</button>
 <h2>Protection contre les abus</h2>
 <p>Ton adresse IP sert à limiter le nombre de demandes. Nous ne la gardons pas telle quelle : seulement une empreinte brouillée, effacée dans les deux jours. Nos prestataires techniques peuvent la traiter de leur côté.</p>

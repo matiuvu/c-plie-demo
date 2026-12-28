@@ -16,7 +16,7 @@ function repPut(o) { // 60 courriers au plus ; si le téléphone manque de place
 function repSave(R) {
   if (!R || !R.dosId || !R.data || !dosGet(R.dosId)) return;
   const o = repAll(), old = o[R.dosId] || {}, D = R.dossier, keep = D && (D.sol || D.cur || D.qa.length);
-  o[R.dosId] = { t: Date.now(), lang: R.lang, demo: R.demo || undefined, data: R.data, paid: R.paid || old.paid ? 1 : 0, pid: R.pid || old.pid || undefined, dossier: keep && !D.rel ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false } : old.dossier || null, envoi: old.envoi, rel: D && D.rel ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false, rel: 1, k: D.k, a: D.a } : old.rel };
+  o[R.dosId] = { t: Date.now(), lang: R.lang, demo: R.demo || undefined, data: R.data, paid: R.paid || old.paid ? 1 : 0, pid: R.pid || old.pid || undefined, dossier: keep && !D.rel ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false } : old.dossier || null, envoi: old.envoi, rl: old.rl, rel: D && D.rel ? { qa: D.qa, cur: D.cur, sol: D.sol, done: D.done || {}, tr: false, rel: 1, k: D.k, a: D.a } : old.rel };
   repPut(o);
 }
 function ansState(x) { // que peut-on rouvrir pour ce courrier ? 'sol' (réponse prête), 'data' (analyse seule), '' (rien de gardé)
@@ -51,7 +51,7 @@ function relSol(x, r) {
   const m0 = normMsg({ ...r.dossier.sol.message }), F = t => applyFill(m0, fillDate(t)), L = F(m0.corps).split('\n').map(l => l.trim()), day = dLong(x.sentAt);
   const i = L.map(l => /salutations|agréer|sentiments/i.test(l)).lastIndexOf(true), appel = (L.find(Boolean) || '').length < 80 && /,$/.test(L.find(Boolean) || '') ? L.find(Boolean) : 'Madame, Monsieur,';
   const sig = (i >= 0 && L.slice(i + 1).find(Boolean)) || F(blk(m0.expediteur)).split('\n')[0] || '[Ton prénom et nom]', refs = (x.refs || []).filter(Boolean).slice(0, 3).join(', ');
-  const copie = (r.envoi && r.envoi.t) || [m0.objet ? 'Objet : ' + m0.objet : '', F(m0.corps)].filter(Boolean).join('\n\n'), obj = String(m0.objet || x.titre || 'mon dossier').trim(), fort = !!m0.postale && m0.mode !== 'paper' && estLettre(x), mot = estLettre(x) ? 'courrier' : 'message';
+  const copie = (r.envoi && r.envoi.t) || [m0.objet ? 'Objet : ' + m0.objet : '', F(m0.corps)].filter(Boolean).join('\n\n'), obj = String(m0.objet || x.titre || 'mon dossier').trim(), fort = !!m0.postale && !isPaper(m0) && estLettre(x), mot = estLettre(x) ? 'courrier' : 'message';
   const corps = [appel, `Je vous ai écrit le ${day} au sujet suivant : « ${obj} ».${refs && !obj.includes(refs.split(', ')[0]) ? ` Références : ${refs}.` : ''}`, 'Sauf erreur de ma part, je n\'ai reçu aucune réponse à ce jour.',
     `Je vous remercie de bien vouloir traiter ma demande et de me répondre par écrit dans un délai de 15 jours à compter de la réception de ce ${mot}. Si votre réponse est déjà partie, merci de m'en envoyer une copie.`, `Vous trouverez ci-après la copie de mon premier ${mot}.`,
     `Je vous prie d'agréer, ${appel.replace(/,\s*$/, '')}, l'expression de mes salutations distinguées.`, sig, '_______________________________', `COPIE DE MON ${mot.toUpperCase()} DU ${day.toUpperCase()}`, copie].join('\n\n');
@@ -92,7 +92,7 @@ function relAgenda(x) {
 function openNoDoc(x) { // le papier est perdu : on repart de ce que dit la fiche, l'IA demande le reste
   realFree(); S.real = { lang: x.lang || 'fr', dosId: x.id, dosH: x.h || '', pages: [], seen: true, dossier: null, data: {
     organisme: x.org || '', type: x.type || '', titre: x.titre || '', montant: x.montant || null, date_limite: x.dl || (x.due ? dayFR(x.due) : null), urgence: x.urg || null, forme: x.forme, arnaque: !!x.arn, references: (x.refs || []).map(v => ({ nom: 'Référence', valeur: v })), a_verifier: x.pts || [], options: [],
-    en_clair: 'Le message d\'origine n\'est plus disponible. Seules les informations de cette fiche sont connues : il faut demander à la personne ce qui manque, sans rien supposer.' } };
+    en_clair: `Je n'ai plus la photo de ton courrier. Je repars de ta fiche, et je te demande ce qui manque, sans rien supposer.` } }; // lu par la personne ET par l'IA
   closeSheet(); return S.premium ? openDossier() : go('reel', 1);
 }
 let repT = 0; const repSoon = () => { if (S.screen !== 'dossier') return; clearTimeout(repT); const R = S.real; repT = setTimeout(() => repSave(R), 700); }; // lettre modifiée : gardée aussi
@@ -132,7 +132,7 @@ async function docSheet(x) {
 function keepCard(R) { // proposé une seule fois, puis la réponse est retenue (modifiable dans Profil)
   if (!R || R.demo || !R.data || !(R.pages || []).length || !dosGet(R.dosId)) return '';
   const p = docPref(); if (p === '1') return `<p class="note">${I('check', 18, 'currentColor', 2.4)}<span>${fo(R, 1)} gardé sur ton téléphone.</span></p>`; if (p === '0') return '';
-  return `<div class="cd"><div class="nw">${ob('dossier', 64)}<div><h2>Garder tes courriers ici ?</h2><p>Tu pourras les revoir sans les rescanner. Les photos restent sur ton téléphone.</p></div></div><div class="b2">${btn('data-dosact="keepno"', '', 'Non merci', 'ghost')}${btn('data-dosact="keepyes"', '', 'Oui, les garder', 'noir')}</div></div>`;
+  return `<div class="cd"><div class="nw">${ob('dossier', 64)}<div><h2>Garder tes courriers ici ?</h2><p>Tu pourras les revoir sans les rescanner. Les photos restent sur ton téléphone.</p></div></div><div class="b2">${btn('data-dosact="keepno"', '', 'Non merci', 'ghost')}${btn('data-dosact="keepyes"', '', 'Oui, les garder')}</div></div>`;
 }
 const dosDate = x => { if (!x || !x.due) return null; const [y, m, d] = x.due.split('-').map(Number); return new Date(y, m - 1, d); };
 const dosLeft = x => { const d = dosDate(x); return d ? Math.round((d - NOW0()) / 86400000) : null; };
@@ -171,7 +171,7 @@ async function dosSave(R) { // crochet appelé par runReal (analyse prête) et n
     const { g } = gainOf(d), gs = s && +s.gain_euros > 0 ? Math.round(+s.gain_euros * 100) / 100 : 0;
     const x = Object.assign(old || { ...(R.demo ? { demo: R.demo } : {}), id: R.demo ? R.dosId : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: new Date().toISOString(), st: 'todo' }, {
       h: R.dosH, org: str(d.organisme, 80), type: str(d.type, 60), titre: str(d.titre, 140), montant: str(d.montant, 40), dl: str(d.date_limite, 90),
-      due: arn ? null : dueOf(d) || parseDue(s && s.date_limite) || (old && old.due) || null, arn: arn ? 1 : 0,
+      due: arn ? null : dueOf(d) || parseDue(s && s.date_limite) || (old && old.due) || null, arn: arn ? 1 : 0, rec: d.sens === 'recevoir' ? 1 : 0,
       gain: gs || g, sens: str((s && s.gain_sens) || (d.gain && d.gain.sens) || '', 12), urg: str(d.urgence, 10), lang: R.lang || 'fr', ...(R.lang && R.lang !== 'fr' ? { cat: catDe(d, R.lang)[0] } : {}), ...(FO[d.forme] ? { forme: d.forme } : {})
     });
     if (R.demo) x.d0 = R.d0;
@@ -194,7 +194,7 @@ const affKey = x => x.aff || x.id, affDay = x => x.dc || String(x.at || '').slic
 const affOf = x => x.demo ? [x] : dosAll().filter(y => affKey(y) === affKey(x)).sort((a, b) => affDay(a).localeCompare(affDay(b)) || (a.at || '').localeCompare(b.at || ''));
 const affHead = x => affOf(x).pop() || x;
 function dosHeads() {
-  const g = {}, t = new Date().toLocaleDateString('sv-SE'); dosAll().forEach(x => (g[affKey(x)] = g[affKey(x)] || []).push(x));
+  const g = {}, t = jISO(new Date()); dosAll().forEach(x => (g[affKey(x)] = g[affKey(x)] || []).push(x));
   return Object.values(g).map(L => { const h = affHead(L[0]), due = L.filter(x => x.st !== 'done' && x.due && x.due >= t).map(x => x.due).sort()[0]; // la date la plus proche encore valable de toute l'affaire
     return { ...h, due: due || h.due, gain: Math.max(...L.map(x => +x.gain || 0)), nb: L.length }; });
 }
@@ -217,25 +217,31 @@ const net = (t, n) => { t = nbsp(String(t || '').trim()); const u = t.replace(/\
 // Nom court d'un organisme : celui que tout le monde emploie, jamais une moitié de nom
 const ORG_N = [[/allocations? familiales|\bcaf\b/i, 'CAF'], [/traitement automatis[ée] des infractions|\bantai\b/i, 'ANTAI'], [/titres s[ée]curis[ée]s|\bants\b/i, 'ANTS'], [/direction g[ée]n[ée]rale des finances|\bdgfip\b|service des imp[ôo]ts/i, 'Impôts'], [/assurance maladie|\bcpam\b|\bameli\b/i, 'Assurance Maladie'], [/france travail|p[ôo]le emploi/i, 'France Travail'], [/\burssaf\b/i, 'URSSAF'], [/mutualit[ée] sociale agricole|\bmsa\b/i, 'MSA']];
 const orgCourt = (o, max = 30) => { const k = ORG_N.find(n => n[0].test(o)), sg = String(o || '').length > 30 && /\(([A-Z][A-Z.&-]{1,8})\)/.exec(o); if (k || sg) return k ? k[1] : sg[1]; let t = String(o || '').replace(/\s*\([^)]*\)?\s*/g, ' ').split(/\s*[,·–—]\s*/)[0].trim(); if (t.length > 26) t = t.replace(/^(?:le|la|les|l')\s*/i, ''); if (t.length > 26) { const i = t.slice(10).search(/\s(?:d[eu]s?|du|d')[\s']?/i); if (i >= 0) t = t.slice(0, i + 10); } t = net(t, max); return t[0].toUpperCase() + t.slice(1); };
+/* Le petit mot juste devant un organisme : « à la CAF », « de l'ANTAI », « du Cabinet Varenne », « de Lumio Télécom ». p : « à » ou « de » */
+const ORG_ART = [[/^(?:antai|ants|urssaf|assurance|agence|office|académie|université|école|étude|hôpital|association|administration|inspection)(?!\p{L})/iu, "l'", "l'"], [/^(?:caf|msa|cpam|mairie|préfecture|sous-préfecture|caisse|banque|société|mutuelle|direction|région|métropole|régie|trésorerie|police|gendarmerie|ville|commune|clinique|commission|cour|maison)(?!\p{L})/iu, 'la ', 'la '], [/^impôts(?!\p{L})/iu, 'aux ', 'des '], [/^(?:cabinet|centre|service|tribunal|département|conseil|syndicat|trésor|greffe|groupe|ministère|rectorat|crous|commissariat|collège|lycée|fonds|pôle)(?!\p{L})/iu, 'au ', 'du ']];
+const orgAvec = (o, p) => { const n = orgCourt(o, 40), a = ORG_ART.find(k => k[0].test(n)), m = a && a[p === 'à' ? 1 : 2]; return (m ? (/^l/.test(m) ? p + ' ' : '') + m : p === 'de' && /^[aeiouyhâàéèêëîïôöûü]/i.test(n) ? "d'" : p + ' ') + n; };
 function etatOf(x) { // [couleur, phrase courte]
-  if (affWait(x)) { const i = relInfo(x); return i.a === 'rien' ? ['g', 'Rien à faire'] : i.left <= 0 ? ['a', i.a === 'recours' ? 'La suite est à préparer' : 'Relance prête'] : ['g', `${i.n ? 'Relance partie' : 'Envoyée'} le ${fmtS(i.from)}`]; }
+  if (affWait(x)) { const i = relInfo(x); return i.a === 'rien' ? ['g', 'Rien à faire'] : i.left <= 0 ? ['a', i.a === 'recours' ? 'La suite est à préparer' : 'Relance prête'] : ['g', `${i.n ? 'Relance partie' : 'Réponse partie'} le ${fmtS(i.from)}`]; }
   if (x.st === 'done') return ['m', x.arn ? 'Arnaque évitée' : 'C\'est plié'];
   if (x.arn && x.st === 'todo') return ['r', 'Arnaque : ne paie pas'];
   const n = dosLeft(x), d = dosDate(x), c = n == null ? 'g' : n <= 7 ? 'r' : n <= 30 ? 'a' : 'g';
   const q = n == null ? '' : n < 0 ? 'Date dépassée' : n === 0 ? 'À faire aujourd\'hui' : n === 1 ? 'À faire demain' : n <= 7 ? `Plus que ${n}\u00a0jours` : `Avant le ${fmtS(d)}`;
-  return x.st === 'ready' ? (c === 'r' ? [c, q] : ['v', x.sl ? 'Solution prête' : 'Prêt à envoyer']) : [c, q || 'À regarder'];
+  return x.st === 'ready' ? (c === 'r' ? [c, q] : ['v', x.sl ? 'Solution prête' : 'Réponse prête']) : [c, q || 'À regarder'];
 }
 const E_C = { v: 'e-v', a: 'e-a', r: 'e-r', m: 'e-m', g: 'e-g' }; // violet prêt, orange bientôt, rouge urgent, vert plié, gris rien ne presse
 const catX = x => x.cat || catOf([x.org, x.type, x.titre].join(' '))[0];
 const gainMini = sens => sens === 'recupere' || sens === 'recevoir' ? 'à récupérer' : 'en moins'; // les deux seuls mots du gain, partout pareils
 const gainTxt = (g, sens) => +g > 0 ? `<b>${fmtE(+g < 100 ? Math.round(+g * 100) / 100 : Math.round(+g))}</b><small>${gainMini(sens)}</small>` : '';
-// o : { date } case du jour à la place de l'objet (1 = date limite, sinon la date donnée) ; { gli } glisser vers la droite = plié ; { q } cherchable ; { nu } sans l'état (le titre du groupe le dit déjà)
+/* La somme d'un courrier, à droite de sa ligne : ce qu'on te demande, ou ce qui te revient. Déjà dite dans le titre : pas deux fois */
+const sommeX = x => { const t = String(x.montant || '').trim(), m = /^\d[\d\s.]*(?:,\d{1,2})?\s*€$/.test(t) && eurDe(t); if (!m || x.arn || [...String(x.titre || '').matchAll(/\d[\d\s.]*(?:,\d{1,2})?\s*€/g)].some(y => eurDe(y[0]) === m)) return ''; const r = x.rec || x.sens === 'recevoir'; return `<span class="li-g ${r ? 'ok' : ''}"><b>${r ? '+\u00a0' : ''}${fmtE(m)}</b></span>`; };
+const minus = t => /^[A-ZÀ-Ý][a-zà-ÿ'’ ]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+/* Un courrier en une ligne : son objet, de quoi il s'agit, qui écrit et avant quand, la somme.
+   o : { gli } glisser vers la droite = plié ; { q } cherchable ; { nu } sans l'état (le titre du groupe le dit déjà) */
 function ligne(x, o = {}) {
-  const e = etatOf(x), d = o.date && (o.date === 1 ? dosDate(x) : o.date), t = d && /^Avant le/.test(e[1]) ? `Dans ${dosLeft(x)} jours` : e[1], q = o.q ? [x.titre, x.org, x.type, CATS.find(c => c[0] === catX(x))[1]].join(' ') : '';
+  const e = etatOf(x), q = o.q ? [x.titre, x.org, x.type, CATS.find(c => c[0] === catX(x))[1]].join(' ') : '', org = orgCourt(x.org, 26);
   return `<div class="fr ${o.gli ? 'gli' : ''}" data-k="${esc(x.id)}" ${q ? `data-q="${esc(q.toLowerCase())}"` : ''}>${o.gli ? `<div class="bg">${I('check', 22, 'currentColor', 2.6)}C'est plié</div>` : ''}<button class="fg" data-dos="${esc(x.id)}">
-    ${d ? `<span class="li-d ${e[0] === 'r' ? 'r' : ''}"><small>${MOIS[d.getMonth()].replace('.', '')}</small><b>${d.getDate()}</b></span>` : `<span class="li-i">${ob(catX(x), 48)}</span>`}
-    <span class="li-t"><b dir="auto">${esc(orgCourt(x.org, 21))}</b><small dir="auto">${esc(net(x.titre || x.type || 'Courrier', 60))}</small>${o.nu ? '' : `<em class="${E_C[e[0]]}">${e[0] === 'm' ? I('check', 15, 'currentColor', 2.6) : ''}${t}${x.nb > 1 ? ` · ${x.nb} courriers` : ''}</em>`}</span>
-    <span class="li-g">${gainTxt(x.gain, x.sens)}</span></button></div>`;
+    <span class="li-i">${ob(catX(x), 48)}</span>
+    <span class="li-t"><b dir="auto">${esc(net(x.titre || x.type || 'Courrier', 58))}</b><small dir="auto">${esc(org)}${o.nu ? '' : `, <em class="${E_C[e[0]]}">${minus(e[1])}</em>`}${x.nb > 1 ? ` (${x.nb} courriers)` : ''}</small></span>${sommeX(x)}</button></div>`;
 }
 const lignes = (L, o) => `<div class="lis">${L.map(x => ligne(x, o)).join('')}</div>`;
 
@@ -255,18 +261,4 @@ function dosRoll(root) {
   const f = v => fmtE(Math.round(v)), t0 = performance.now() + 250, dur = 1300; el.textContent = f(fr);
   const st = t => { if (!el.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0) / dur)); el.textContent = p < 1 ? f(fr + (to - fr) * (1 - Math.pow(1 - p, 4))) : fmtE(to); if (p < 1) requestAnimationFrame(st); };
   requestAnimationFrame(st);
-}
-/* La somme de la jauge : elle monte de zéro à chaque arrivée sur l'écran */
-function monte(root) {
-  const el = root.querySelector('[data-monte]'); if (!el || RM()) return;
-  const to = +el.dataset.monte, t0 = performance.now() + 200, f = v => fmtE(Math.round(v)); el.textContent = f(0);
-  const st = t => { if (!el.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0) / 1250)); el.textContent = f(to * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(st); };
-  requestAnimationFrame(st);
-}
-/* Rappels : ce qui presse, en une fenêtre */
-function dosBellSheet() {
-  const L = dosSoon(), W = S.reminders ? relDue() : [], n = L.length + W.length;
-  if (!n) return sheet(`${shOb('cloche')}<h3>${S.reminders ? 'Rien d\'urgent' : 'Tes rappels sont coupés'}</h3><p>${S.reminders ? 'Aucune date dans les 7 prochains jours. Je te préviens ici dès qu\'une date approche.' : 'Active « Me prévenir » dans ton profil : je te montre ici ce qui presse.'}</p>${btn('data-act="close"', '', 'D\'accord', 'ghost')}`);
-  sheet(`${shOb('cloche')}<h3>${!L.length ? (W.length === 1 ? 'Une relance est prête' : W.length + ' relances sont prêtes') : n === 1 ? 'Une date approche' : n + ' choses à faire'}</h3>${lignes(L.concat(W))}
-    <p class="small">Rappel affiché dans l'appli. Pas encore de notification sur le téléphone.</p>`);
 }

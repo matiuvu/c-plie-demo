@@ -17,7 +17,18 @@ const hits = new Map(); // limite simple par adresse IP (au mieux : remise à z�
    on demande toujours à Stripe si un paiement ou un abonnement est réel, donc impossible de tricher depuis le téléphone. */
 const SITE_GH = 'https://matiuvu.github.io/c-plie-demo/';
 const siteOf = req => (req.headers.get('Origin') === APP ? APP + '/' : SITE_GH); // retour après paiement : là d'où on vient
-let PRICES = null; // { u: price_…, m: price_… } trouvés une fois chez Stripe (1,99 € ponctuel, 4,99 €/mois)
+/* Ce qui se vend, en centimes. Les mêmes prix que dans l'appli (OF, js/19-formules.js), qui envoie toujours celui qu'elle affiche : s'ils diffèrent, rien n'est débité.
+   u : un courrier. m : Premium au mois (abonnement). y : Premium un an, payé une seule fois : c'est un paiement, pas un abonnement, il ne peut donc jamais se renouveler tout seul.
+   PAR_MOIS : les courriers auxquels Premium répond chaque mois (la limite est écrite sous le bouton, avant de payer). */
+const PRIX = { u: 199, m: 499, y: 3999 }, UN_AN = 'C-Plié Premium · 1 an', AN = 366 * 864e5, PAR_MOIS = 10;
+const howOf = h => (h === 'm' || h === 'y' ? h : 'u'), anPaye = p => !!p.metadata && p.metadata.how === 'y';
+/* L'année payée par ce client : la date de fin, ou 0. Un paiement réussi, fait par nous (metadata), pas remboursé, de moins d'un an */
+async function anFin(env, cus) {
+  const l = await stripe(env, 'payment_intents?limit=100&expand%5B0%5D=data.latest_charge&customer=' + cus);
+  return Math.max(0, ...(l.data || []).filter(p => p.status === 'succeeded' && anPaye(p) && !(p.latest_charge && p.latest_charge.refunded)).map(p => p.created * 1000 + AN).filter(t => t > Date.now()));
+}
+const aboOk = l => (l.data || []).some(x => ['active', 'trialing', 'past_due'].includes(x.status));
+let PRICES = null; // { u: price_…, m: price_… } trouvés une fois chez Stripe (1,99 € ponctuel, 4,99 €/mois) ; l'année est décrite dans la demande elle-même
 async function stripe(env, path, form) {
   const r = await fetch('https://api.stripe.com/v1/' + path, {
     method: form ? 'POST' : 'GET',
@@ -32,7 +43,7 @@ async function prices(env) {
   if (PRICES) return PRICES;
   const l = await stripe(env, 'prices?active=true&limit=100');
   const f = (amt, rec) => (l.data || []).find(p => p.currency === 'eur' && p.unit_amount === amt && !!p.recurring === rec && (!rec || p.recurring.interval === 'month'));
-  const u = f(199, false), m = f(499, true);
+  const u = f(PRIX.u, false), m = f(PRIX.m, true);
   if (!u || !m) throw Object.assign(new Error('prices'), { status: 500, detail: 'prices_missing' });
   return (PRICES = { u: u.id, m: m.id });
 }
@@ -41,12 +52,13 @@ async function pay(path, req, env, out, ctx) {
   let b = {}; try { b = await req.json(); } catch (e) {}
   try {
     if (path === '/pay') { // ouvre un paiement : renvoie le secret du formulaire intégré
-      const how = b.how === 'm' ? 'm' : 'u', P = await prices(env);
+      const how = howOf(b.how); if (b.prix !== undefined && b.prix !== PRIX[how]) return out({ code: 'prix' }, 409);
       const f = {
-        ui_mode: 'embedded_page', mode: how === 'm' ? 'subscription' : 'payment',
-        'line_items[0][price]': P[how], 'line_items[0][quantity]': '1',
-        'managed_payments[enabled]': 'true', locale: 'fr'
+        ui_mode: 'embedded_page', mode: how === 'm' ? 'subscription' : 'payment', 'line_items[0][quantity]': '1', 'metadata[how]': how,
+        'managed_payments[enabled]': how === 'y' ? 'false' : 'true', locale: 'fr'
       };
+      if (how === 'y') Object.assign(f, { 'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': String(PRIX.y), 'line_items[0][price_data][product_data][name]': UN_AN, customer_creation: 'always', 'payment_intent_data[description]': UN_AN, 'payment_intent_data[metadata][how]': 'y' });
+      else f['line_items[0][price]'] = (await prices(env))[how];
       if (b.v === 'e') { // paiement 1 toucher (Express Checkout + carte), Stripe classique : C-Plié vendeur officiel
         f['managed_payments[enabled]'] = 'false'; f.ui_mode = 'elements'; f['allowed_payment_method_types[0]'] = 'card'; f['allowed_payment_method_types[1]'] = 'link';
         f.return_url = siteOf(req) + '?sid={CHECKOUT_SESSION_ID}'; // carte = Google Pay + Apple Pay ; pas de Klarna / Amazon Pay
@@ -58,16 +70,17 @@ async function pay(path, req, env, out, ctx) {
       const s = await stripe(env, 'checkout/sessions', f);
       return out(b.page === 1 ? { url: s.url, id: s.id } : { clientSecret: s.client_secret, id: s.id, pk: env.STRIPE_PK });
     }
-    if (path === '/pay/pk') return out({ pk: env.STRIPE_PK }); // clé publique (préparation de Google Pay / Apple Pay)
+    if (path === '/pay/pk') return out({ pk: env.STRIPE_PK, an: PRIX.y, n: PAR_MOIS }); // clé publique (préparation de Google Pay / Apple Pay), et ce qui se vend : l'appli ne montre l'année et la limite que si elles sont ici
     if (path === '/pay/wallet') { // Google Pay / Apple Pay ouvert par le bouton de l'appli : on encaisse avec la carte du portefeuille
-      const how = b.how === 'm' ? 'm' : 'u';
+      const how = howOf(b.how); if (b.prix !== undefined && b.prix !== PRIX[how]) return out({ code: 'prix' }, 409);
       if (typeof b.pm !== 'string' || !/^pm_\w+$/.test(b.pm)) return out({ code: 'bad_request' }, 400);
       const email = typeof b.email === 'string' && b.email.length < 200 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email) ? b.email : null;
       const ref = typeof b.ref === 'string' && /^[\w-]{1,100}$/.test(b.ref) ? b.ref : '';
-      if (how === 'u') {
-        const pi = await stripe(env, 'payment_intents', { amount: '199', currency: 'eur', payment_method: b.pm, confirm: 'true', 'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never', description: 'C-Plié · solution d\'un courrier', ...(email ? { receipt_email: email } : {}), 'metadata[how]': 'u', 'metadata[ref]': ref });
-        if (pi.status === 'succeeded') countPaid(env, ctx, pi.id, 'u', pi.livemode, b.src);
-        return out(pi.status === 'succeeded' ? { paid: true, how, id: pi.id } : pi.status === 'requires_action' ? { action: pi.client_secret, id: pi.id } : { paid: false, code: pi.status });
+      if (how !== 'm') { // l'année a besoin d'un client chez Stripe : c'est lui qui retrouve Premium sur un autre téléphone
+        const cus = how === 'y' ? (await stripe(env, 'customers', { ...(email ? { email } : {}), 'metadata[ref]': ref })).id : null;
+        const pi = await stripe(env, 'payment_intents', { amount: String(PRIX[how]), currency: 'eur', ...(cus ? { customer: cus } : {}), payment_method: b.pm, confirm: 'true', 'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never', description: cus ? UN_AN : 'C-Plié · solution d\'un courrier', ...(email ? { receipt_email: email } : {}), 'metadata[how]': how, 'metadata[ref]': ref });
+        if (pi.status === 'succeeded') countPaid(env, ctx, pi.id, how, pi.livemode, b.src);
+        return out(pi.status === 'succeeded' ? { paid: true, how, id: pi.id, ...(cus ? { customer: cus, fin: pi.created * 1000 + AN } : {}) } : pi.status === 'requires_action' ? { action: pi.client_secret, id: pi.id } : { paid: false, code: pi.status });
       }
       const P = await prices(env);
       const cus = await stripe(env, 'customers', { ...(email ? { email } : {}), 'metadata[ref]': ref });
@@ -78,18 +91,18 @@ async function pay(path, req, env, out, ctx) {
       return out(cs && sub.status === 'incomplete' ? { action: cs, id: sub.id, pm: pm.id } : { paid: false, code: sub.status });
     }
     if (path === '/pay/check') { // le paiement est-il vraiment passé ? (demandé à Stripe)
-      if (typeof b.sid === 'string' && /^pi_\w+$/.test(b.sid)) { const pi = await stripe(env, 'payment_intents/' + b.sid); if (pi.status === 'succeeded') countPaid(env, ctx, pi.id, 'u', pi.livemode, b.src); return out({ id: pi.id, paid: pi.status === 'succeeded', how: 'u', customer: null, test: !pi.livemode }); }
+      if (typeof b.sid === 'string' && /^pi_\w+$/.test(b.sid)) { const pi = await stripe(env, 'payment_intents/' + b.sid), ok = pi.status === 'succeeded', y = anPaye(pi); if (ok) countPaid(env, ctx, pi.id, y ? 'y' : 'u', pi.livemode, b.src); return out({ id: pi.id, paid: ok, how: y ? 'y' : 'u', customer: ok && y ? pi.customer : null, ...(ok && y ? { fin: pi.created * 1000 + AN } : {}), test: !pi.livemode }); }
       if (typeof b.sid === 'string' && /^sub_\w+$/.test(b.sid)) { const sb = await stripe(env, 'subscriptions/' + b.sid); const ok = sb.status === 'active' || sb.status === 'trialing'; if (ok) countPaid(env, ctx, sb.id, 'm', sb.livemode, b.src); return out({ paid: ok, how: 'm', customer: ok ? sb.customer : null, test: !sb.livemode }); }
       if (typeof b.sid !== 'string' || !/^cs_[\w]+$/.test(b.sid)) return out({ code: 'bad_request' }, 400);
       const s = await stripe(env, 'checkout/sessions/' + b.sid);
-      const paid = s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required');
-      if (paid) countPaid(env, ctx, s.id, s.mode === 'subscription' ? 'm' : 'u', s.livemode, b.src);
-      return out({ id: s.id, paid, how: s.mode === 'subscription' ? 'm' : 'u', customer: paid ? s.customer || null : null, test: !s.livemode });
+      const paid = s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required'), how = s.mode === 'subscription' ? 'm' : anPaye(s) ? 'y' : 'u';
+      if (paid) countPaid(env, ctx, s.id, how, s.livemode, b.src);
+      return out({ id: s.id, paid, how, customer: paid ? s.customer || null : null, ...(paid && how === 'y' ? { fin: s.created * 1000 + AN } : {}), test: !s.livemode });
     }
-    if (path === '/pay/premium') { // l'abonnement est-il toujours actif ?
+    if (path === '/pay/premium') { // l'abonnement est-il toujours actif ? Sinon, l'année payée court-elle encore ? (fin : son dernier jour)
       if (typeof b.customer !== 'string' || !/^cus_\w+$/.test(b.customer)) return out({ code: 'bad_request' }, 400);
-      const l = await stripe(env, 'subscriptions?status=all&limit=10&customer=' + b.customer);
-      return out({ active: (l.data || []).some(x => x.status === 'active' || x.status === 'trialing' || x.status === 'past_due') });
+      const [l, fin] = await Promise.all([stripe(env, 'subscriptions?status=all&limit=10&customer=' + b.customer), anFin(env, b.customer)]), abo = aboOk(l);
+      return out({ active: abo || fin > 0, fin: abo ? 0 : fin });
     }
     if (path === '/pay/portal') { // gérer ou résilier l'abonnement (page Stripe)
       if (typeof b.customer !== 'string' || !/^cus_\w+$/.test(b.customer)) return out({ code: 'bad_request' }, 400);
@@ -100,7 +113,8 @@ async function pay(path, req, env, out, ctx) {
   } catch (e) { return out({ code: 'stripe', detail: e.detail || null, msg: e.msg || null }, e.status === 404 ? 404 : 502); }
 }
 /* ---------- Protection de l'argent ----------
-   La solution n'est préparée que si le serveur retrouve le paiement : courrier payé (pid), abonnement actif (cus, ou celui du compte) ou administrateur.
+   La solution n'est préparée que si le serveur retrouve le paiement : courrier payé (pid), Premium au mois ou à l'année (cus, ou celui du compte) ou administrateur.
+   Un courrier payé à part passe toujours, même si les réponses du mois sont prises.
    Chaque appel à l'IA est chiffré ; au-delà du budget du jour (réglable dans le tableau), l'analyse gratuite s'arrête, jamais ce qui est payé. */
 const PRICE = { opus: [4, 20], haiku: [.1, .5] }; // dollars par million de mots-morceaux (entrée, sortie)
 const costOf = (m, u) => u ? Math.round((u.speed === 'fast' ? 2 : 1) * (((u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0)) * PRICE[m][0] + (u.output_tokens || 0) * PRICE[m][1])) : 0; // en millionièmes de dollar
@@ -109,23 +123,28 @@ const gate = async (env, b) => (await book(env, b)).json();
 const ipKey = ip => { if (!ip.includes(':')) return ip; const [a, z = ''] = ip.split('::'), A = a.split(':').filter(Boolean), Z = z.split(':').filter(Boolean); return (ip.includes('::') ? [...A, ...Array(Math.max(0, 8 - A.length - Z.length)).fill('0'), ...Z] : A).slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':'); }; // IPv6 : une box = un bloc /64
 /* L'analyse est gratuite, mais il faut un compte (demande du fondateur, 25 déc. 2026). Rien de l'analyse n'est noté dans le compte. Variable COMPTE = « non » dans Cloudflare : ouvert à tous. */
 const membre = async (env, t) => !env.STATS || !env.GOOGLE_ID || env.COMPTE === 'non' || (typeof t === 'string' && /^[0-9a-f]{64}$/.test(t) && (await acct(env, { a: 'me', t })).status === 200);
+/* Quel courrier ? Le numéro que l'appli lui a donné (tiré au hasard sur le téléphone), sinon une empreinte de l'analyse : le même courrier ne compte jamais deux fois */
+async function courrierId(b) {
+  const i = b.pay && b.pay.id; if (typeof i === 'string' && /^[\w-]{4,40}$/.test(i)) return i; const d = (b.step && b.step.data) || {};
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([d.organisme, d.type, d.titre, d.montant, d.references]))))].slice(0, 10).map(x => x.toString(16).padStart(2, '0')).join('');
+}
 const okPay = new Map(); // paiements déjà vérifiés chez Stripe (quelques minutes, en mémoire)
-async function entitled(env, w) { // → null si rien n'est payé, sinon { k: clé de comptage, max }
+async function entitled(env, w) { // → null si rien n'est payé, sinon { k: clé de comptage, max, c : l'abonné et son mois (le nombre de courriers est limité) }
   w = w && typeof w === 'object' ? w : {}; let cus = typeof w.cus === 'string' && /^cus_\w+$/.test(w.cus) ? w.cus : null, own = null;
   if (typeof w.t === 'string' && w.t && env.STATS) { const u = await (await acct(env, { a: 'me', t: w.t })).json(); if (u.email) { if (isAdmin(env, u.email)) return { k: null }; own = u.cus; } }
   const seen = async (k, f) => { const t = okPay.get(k); if (t && Date.now() - t < 6e5) return true; let ok = false; try { ok = await f(); } catch (e) { if (e.status !== 404 && e.status !== 400) throw e; } if (ok) { if (okPay.size > 2000) okPay.clear(); okPay.set(k, Date.now()); } return ok; };
-  for (const c of new Set([own, cus].filter(Boolean))) if (await seen(c, async () => ((await stripe(env, 'subscriptions?status=all&limit=10&customer=' + c)).data || []).some(x => ['active', 'trialing', 'past_due'].includes(x.status)))) return { k: c + ' ' + dayParis(), max: 120 };
   if (typeof w.pid === 'string' && /^(pi|cs)_\w+$/.test(w.pid) && await seen(w.pid, async () => {
-    if (w.pid.startsWith('pi_')) { const p = await stripe(env, 'payment_intents/' + w.pid); return p.status === 'succeeded' && p.amount_received >= 199; }
-    const s = await stripe(env, 'checkout/sessions/' + w.pid); return s.mode === 'payment' && s.status === 'complete' && s.payment_status === 'paid';
+    if (w.pid.startsWith('pi_')) { const p = await stripe(env, 'payment_intents/' + w.pid); return p.status === 'succeeded' && p.amount_received >= PRIX.u && !anPaye(p); }
+    const s = await stripe(env, 'checkout/sessions/' + w.pid); return s.mode === 'payment' && s.status === 'complete' && s.payment_status === 'paid' && !anPaye(s);
   })) return { k: w.pid, max: STEPS_PER_PAY };
+  for (const c of new Set([own, cus].filter(Boolean))) if (await seen(c, async () => aboOk(await stripe(env, 'subscriptions?status=all&limit=10&customer=' + c)) || (await anFin(env, c)) > 0)) return { k: c + ' ' + dayParis(), max: 120, c: c + ' ' + dayParis().slice(0, 7) };
   return null;
 }
 /* ---------- Tableau de bord : des compteurs, rien d'autre ----------
    On compte des étapes (visite, courrier scanné, prix vu, paiement) par jour et par provenance (lien d'influenceur, pub…).
    Jamais gardés : le courrier, l'analyse, le nom, l'e-mail, l'adresse IP, ni aucun identifiant de visiteur.
    La lecture demande la clé STATS_KEY (secrète, rangée dans Cloudflare). Une panne ici ne bloque jamais l'appli ni un paiement. */
-const EVS = ['visit', 'new', 'demo', 'scan', 'scans', 'ok', 'fail', 'pay', 'porte', 'compte', 'verif']; // verif : l'outil « Vérifier un message » a servi (jamais le message) ; porte : la fenêtre du compte a été montrée ; compte : il a été créé juste après
+const EVS = ['visit', 'new', 'demo', 'scan', 'scans', 'ok', 'fail', 'pay', 'porte', 'compte', 'verif', 'veutf', 'veuta']; // veutf, veuta : « Préviens-moi » touché sur Famille, sur Assistant (pas encore en vente) ; verif : l'outil « Vérifier un message » a servi (jamais le message) ; porte : la fenêtre du compte a été montrée ; compte : il a été créé juste après
 const AUTO = ['direct', 'tiktok', 'instagram', 'facebook', 'snapchat', 'youtube', 'google', 'whatsapp', 'autre'];
 const KINDS = ['influenceur', 'pub', 'video', 'autre'];
 const SLUG = /^[a-z0-9][a-z0-9-]{0,29}$/;
@@ -262,10 +281,13 @@ export class Stats { // un seul petit carnet (base SQLite de Cloudflare, offre g
     const b = await req.json(), J = (o, status = 200) => new Response(JSON.stringify(o), { status }), day = dayParis();
     if (['in', 'me', 'out', 'del', 'link', 'locked'].includes(b.a) && new URL(req.url).hostname === 'comptes') return this.account(b, J);
     if (b.a === 'hit') { const s = this.src(b.s); for (const e of b.e) this.q.exec('INSERT INTO n VALUES(?, ?, ?, 1) ON CONFLICT DO UPDATE SET n = n + 1', day, s, e); return J({ ok: true }); }
-    if (b.a === 'paid') { this.q.exec('INSERT OR IGNORE INTO paid VALUES(?, ?, ?, ?, ?)', String(b.id), day, this.src(b.s), b.how === 'm' ? 'm' : 'u', b.live ? 1 : 0); return J({ ok: true }); }
+    if (b.a === 'paid') { this.q.exec('INSERT OR IGNORE INTO paid VALUES(?, ?, ?, ?, ?)', String(b.id), day, this.src(b.s), ['m', 'y'].includes(b.how) ? b.how : 'u', b.live ? 1 : 0); return J({ ok: true }); }
     if (b.a === 'cost') { this.q.exec('INSERT INTO cost VALUES(?, ?) ON CONFLICT DO UPDATE SET c = c + excluded.c', day, Math.max(0, Math.min(+b.c || 0, 2e7))); return J({ ok: true }); }
     if (b.a === 'gate') return J(await this.gate(b, day));
-    if (b.a === 'use') { const n = (this.q.exec('SELECT n FROM used WHERE k = ?', b.k).toArray()[0] || {}).n || 0; if (n >= b.max) return J({ code: 'used' }); this.q.exec('INSERT INTO used VALUES(?, 1) ON CONFLICT DO UPDATE SET n = n + 1', b.k); return J({ ok: true }); }
+    if (b.a === 'use') { // c : un abonné. Un courrier compte une seule fois dans son mois, quel que soit le nombre de questions
+      const lit = k => (this.q.exec('SELECT n FROM used WHERE k = ?', k).toArray()[0] || {}).n || 0, plus = k => this.q.exec('INSERT INTO used VALUES(?, 1) ON CONFLICT DO UPDATE SET n = n + 1', k), un = b.c && b.c + ' ' + b.id;
+      if (lit(b.k) >= b.max) return J({ code: 'used' }); if (un && !lit(un)) { if (lit(b.c) >= b.n) return J({ code: 'quota' }); plus(b.c); plus(un); this.q.exec("DELETE FROM used WHERE k GLOB 'cus_*' AND substr(k, instr(k, ' ') + 1, 7) < ?", dayMinus(day, 62).slice(0, 7)); } plus(b.k); return J({ ok: true });
+    }
     if (b.a === 'cap') { const v = +b.v; if (!(v >= 1 && v <= 100)) return J({ code: 'bad_request' }, 400); this.q.exec("INSERT INTO meta VALUES('cap', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", String(v)); return J({ ok: true }); }
     const num = (v, max) => (v === null || v === '' || !isFinite(+v) || +v < 0 ? null : Math.min(+v, max));
     if (b.a === 'add') {
@@ -285,7 +307,7 @@ export class Stats { // un seul petit carnet (base SQLite de Cloudflare, offre g
 }
 /* Partagé entre l'appli et le moteur (moteur/worker.js) : copié dans les deux par build.py */
 /* Dates du courrier déjà passées : calculées par le code (pas laissées à l'IA) */
-const pastDates = d => { const t = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); return (Array.isArray(d && d.dates_cles) ? d.dates_cles : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date)) && x.date < t); };
+const pastDates = (d, t = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })) => { return (Array.isArray(d && d.dates_cles) ? d.dates_cles : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date)) && x.date < t); };
 /* Réunit les deux lectures faites en même temps : comprendre (fastPrompt) et recopier (readPrompt) */
 const mergeRead = (d, r) => {
   const A = v => Array.isArray(v) ? v.filter(Boolean) : [], out = { ...d, references: A(r.references), extraits: A(r.extraits), date_courrier: r.date_courrier || null };
@@ -520,7 +542,7 @@ export default {
     const lang = LANGS[body.lang] || LANGS.fr;
     // qui peut demander quoi : la solution = payé ; l'analyse = gratuite, dans la limite du budget du jour
     try {
-      if (body.step) { const w = await entitled(env, body.pay); if (!w) return out({ code: 'unpaid' }, 402); if (w.k && (await gate(env, { a: 'use', k: w.k, max: w.max })).code) return out({ code: 'rate_limited' }, 429); }
+      if (body.step) { const w = await entitled(env, body.pay); if (!w) return out({ code: 'unpaid' }, 402); if (w.k) { const g = await gate(env, { a: 'use', k: w.k, max: w.max, ...(w.c ? { c: w.c, id: await courrierId(body), n: PAR_MOIS } : {}) }); if (g.code) return out({ code: g.code === 'quota' ? 'quota' : 'rate_limited', n: PAR_MOIS }, 429); } }
       else { if (!(await membre(env, body.t))) return out({ code: 'compte' }, 401); const w = await gate(env, { a: 'gate', ip: ipKey(ip), max: PER_IP_PER_DAY }); if (w.code) return out({ code: w.code }, w.code === 'busy' ? 503 : 429); }
     } catch (e) { return out({ code: 'api', detail: 'gate' }, 503); }
     let content, readC = null; // readC : 2e lecture (recopie), faite en même temps que l'analyse

@@ -1,8 +1,16 @@
 /* Les effets « waouh » : lumière, métal, relief. Seulement transform et opacity, rien ne tourne au repos (js/06-effets.js). */
 
-/* le métal : un éclat passe à l'arrivée, puis le reflet suit l'inclinaison du téléphone */
+/* le métal : la matière des cartes de l'offre, pour le bloc fort de chaque écran. Brossé, un liseré de lumière, une tranche, le coin plié (c'est la marque).
+   Un éclat passe à l'arrivée, puis le reflet suit l'inclinaison du téléphone. ${reflet} (js/06-effets.js) dessine la plaque, .metal donne sa matière. */
+.metal{--c1:#8E6BFF;--c2:#5226E4;--c3:#3510B4;--c4:#1D0672;--ep:#23097F;--bi:rgba(236,228,255,.95);--bi2:rgba(190,168,255,.3);--pl1:#C9B7FF;--pl2:#8A64FF;--pl3:#5B31E6;--om:rgba(60,20,190,.55);--co:30px;
+  position:relative;isolation:isolate;border-radius:26px;color:#fff;box-shadow:0 2.5px 0 var(--ep),0 20px 28px -18px var(--om)}
+.metal.nuit{--c1:#40319E;--c2:#1E1462;--c3:#110A3E;--c4:#0B4A44;--ep:#070320;--bi:rgba(196,178,255,.8);--bi2:rgba(150,128,240,.26);--pl1:#A996F2;--pl2:#5E46C8;--pl3:#33218A;--om:rgba(20,6,80,.6)}
 .rfl{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none}
-.scn,.pr,.gn,.so-g,.jg{isolation:isolate}
+.metal>.rfl{clip-path:polygon(0 0,calc(100% - var(--co)) 0,100% var(--co),100% 100%,0 100%);background:url(metal.webp?v=__METV__) 0 0/100% 100%,radial-gradient(85% 90% at 6% -8%,var(--c1),transparent 70%),radial-gradient(80% 110% at 104% 112%,var(--c4),transparent 72%),linear-gradient(120deg,var(--c2) 8%,var(--c3) 92%);background-blend-mode:soft-light,normal,normal,normal}
+.metal>.rfl::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:linear-gradient(135deg,var(--bi),var(--bi2) 30%,rgba(255,255,255,.05) 58%,var(--bi2) 82%,var(--bi));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+/* le coin plié : le dos clair de la plaque, rabattu, et l'arête de lumière sur le pli */
+.metal>.rfl>u{position:absolute;right:0;top:0;width:var(--co);height:var(--co);border-end-start-radius:8px;background:linear-gradient(225deg,transparent 49%,rgba(255,255,255,.9) 49.5%,rgba(255,255,255,.9) 51.5%,var(--pl3) 52%,var(--pl2) 66%,var(--pl1) 96%);box-shadow:-3px 4px 7px -2px rgba(10,0,60,.6)}
+[dir=rtl] .metal>.rfl{transform:scaleX(-1)} /* en arabe, le coin plié passe à gauche : le texte part de la droite */
 .rfl>i{position:absolute;top:0;bottom:0;left:-35%;width:170%;background:linear-gradient(112deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.15) 43%,rgba(255,255,255,.03) 52%,rgba(255,255,255,0) 58%,rgba(255,255,255,.08) 72%,rgba(255,255,255,0) 82%)}
 .rfl::after{content:'';position:absolute;top:0;bottom:0;left:0;width:44%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.3) 50%,rgba(255,255,255,0));transform:translate3d(-160%,0,0) skewX(-16deg)}
 .fx .rfl::after,.ds:not(.still) .rfl::after{animation:rfP 1.15s cubic-bezier(.35,.1,.3,1) .55s}
@@ -15,9 +23,6 @@
 .btn.mt>span{position:relative}
 @keyframes rfB{26%,to{transform:translate3d(420%,0,0) skewX(-18deg)}}
 
-/* l'arrivée sur un onglet : les blocs montent l'un après l'autre */
-.fx .pad>*{animation:efMo .46s var(--eo) both}
-.fx .pad>:nth-child(2){animation-delay:.04s}.fx .pad>:nth-child(3){animation-delay:.08s}.fx .pad>:nth-child(4){animation-delay:.12s}.fx .pad>:nth-child(5){animation-delay:.16s}.fx .pad>:nth-child(n+6){animation-delay:.2s}
 .tri .pg-g{animation:efMo .36s var(--eo) both}
 .mo{display:inline-block}
 .fx .mo,.ds:not(.still) .mo{animation:moIn .5s var(--eo) calc(.05s + var(--i)*.045s) both}
@@ -58,12 +63,8 @@
 .vu:not(.calme) .vr-t>span{animation:efMo .4s var(--eo) both}
 .vu:not(.calme) .vr-t>:nth-child(2){animation-delay:.5s}.vu:not(.calme) .vr-t>:nth-child(3){animation-delay:.85s}.vu:not(.calme) .vr-t>:nth-child(4){animation-delay:1.2s}
 
-/* la solution arrive : le titre, puis chaque bloc ; les pièces sautent */
-.ds:not(.still) .so-h~*{animation:efMo .5s var(--eo) both}
-.ds:not(.still) .so-h+*{animation:soIn .7s cubic-bezier(.2,1.3,.4,1) .42s both}
-.ds:not(.still) .so-h+*+*{animation-delay:.56s}.ds:not(.still) .so-h+*+*+*{animation-delay:.68s}
+/* un objet arrive (le mode d'emploi, l'objet en tête d'une fenêtre) */
 @keyframes soIn{from{opacity:0;transform:translate3d(0,34px,0) scale(.92)}}
-.ds:not(.still) .so-g .o3,.gn.go .o3{animation:gnO .85s cubic-bezier(.3,1.6,.5,1) .75s both}
 @keyframes gnO{from{opacity:0;transform:translate3d(0,26px,0) scale(.5) rotate(-18deg)}}
 
 /* l'objet en tête d'une fenêtre saute à sa place (l'offre a ses propres mouvements, dans 34-offre.css) */

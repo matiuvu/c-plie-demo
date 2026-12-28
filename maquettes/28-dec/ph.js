@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:2400,height:800},deviceScaleFactor:2});await p.goto('file://'+__dirname+'/mq.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);
+for(const n of (process.argv[2]||'a1,a2,b1,b2,c1,c2').split(','))await (await p.$('#'+n)).screenshot({path:n+'.png'});await b.close()})()

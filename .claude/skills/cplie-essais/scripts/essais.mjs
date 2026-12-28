@@ -1,0 +1,21 @@
+/* Lance les essais du projet en parallèle, sans IA et sans rien à préparer, et ne montre que ce qui ne va pas.
+     node essais.mjs                 tous les essais, sauf « maj » (il mesure des temps : le lancer seul)
+     node essais.mjs offre demo      seulement ceux-là            node essais.mjs 1/2     une moitié (deux appels d'environ une minute au lieu d'un long)
+     node essais.mjs --liste         la liste, avec la durée de chacun
+   Les journaux complets et les captures vont dans le dossier donné par SORTIE=… (par défaut : un dossier temporaire, son chemin est affiché). */
+import { spawn } from 'node:child_process'; import { createRequire } from 'node:module'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+const { RACINE, serveur } = createRequire(import.meta.url)('../../cplie-photos/scripts/base.js');
+/* nom : [fichier, durée mesurée seule (s), arguments]. D : dossier des captures, A : adresse. Un essai long est coupé en morceaux indépendants. */
+const T = { offre1: ['offre.js', 58, '1/3'], offre2: ['offre.js', 54, '2/3'], offre3: ['offre.js', 56, '3/3'], verif: ['verif.js', 34], demo: ['demo.js', 33], garder: ['garder.js', 30], preuves: ['preuves.js', 25], formes: ['formes.js', 28], attente: ['attente.js', 45], 'rejoue-a': ['rejoue.js', 24, 'saisie,caf'], 'rejoue-b': ['rejoue.js', 36, 'amende,impots,rendez-vous'],
+  resultat: ['resultat.js', 24], compte: ['compte.js', 24], glissiere: ['glissiere.js', 18], arrivee: ['arrivee.js', 20], capture: ['capture.js', 12], moteur: ['moteur.mjs', 3], maj: ['maj.js', 60] };
+let Q = process.argv.slice(2); if (Q.includes('--liste')) { for (const n in T) console.log(n.padEnd(12), `${T[n][1]} s`); process.exit(0); }
+const part = Q.find(x => /^\d\/\d$/.test(x)); Q = Q.filter(x => x !== part); let N = Object.keys(T).filter(n => Q.length ? Q.some(q => n === q || n.replace(/[-\d].*$/, '') === q) : n !== 'maj'); if (!N.length) { console.log('Essai inconnu. Il y a : ' + Object.keys(T).join(', ')); process.exit(2); }
+N.sort((a, b) => T[b][1] - T[a][1]); if (part) { const [i, k] = part.split('/').map(Number), P = Array.from({ length: k }, () => [0, []]); for (const n of N) { P.sort((a, b) => a[0] - b[0])[0][1].push(n); P[0][0] += T[n][1]; } N = P.sort((a, b) => a[1][0].localeCompare(b[1][0]))[i - 1][1]; } // le plus long d'abord, chaque part aussi longue que l'autre
+const SORTIE = process.env.SORTIE || fs.mkdtempSync(path.join(os.tmpdir(), 'cplie-essais-')), sv = await serveur(), files = Math.max(2, Math.min(4, os.cpus().length)), R = []; fs.mkdirSync(SORTIE, { recursive: true });
+const un = n => new Promise(fini => { const [f, , x] = T[n], d = path.join(SORTIE, n), a = Date.now(), log = path.join(SORTIE, n + '.txt'), o = fs.openSync(log, 'w');
+  const args = f === 'moteur.mjs' ? [] : f === 'arrivee.js' ? [sv.url, d] : [d, sv.url, ...(x ? [x] : [])], env = { ...process.env }; if (f === 'moteur.mjs') delete env.NODE_OPTIONS; else env.NODE_OPTIONS = `-r ${path.join(RACINE, 'tests/sans-ia.js')}`; // le verrou contre l'IA, pour chaque essai
+  const p = spawn(process.execPath, [path.join(RACINE, 'tests', f), ...args], { cwd: RACINE, env, stdio: ['ignore', o, o] }), stop = setTimeout(() => p.kill(), 170e3);
+  p.on('close', c => { clearTimeout(stop); fs.closeSync(o); const t = fs.readFileSync(log, 'utf8').split('\n'), mal = t.filter(l => /^\s*(!!|KO|--|ÉCHEC)|défaut(?!s? *[:=]? *0)|Error|ERREUR|arrêt/.test(l) && !/aucun défaut|\b0 défaut/.test(l)); R.push({ n, c, s: Math.round((Date.now() - a) / 1000), fin: t.filter(l => l.trim() && !/^\[agent-proxy\]|^- |^Use the|^If a host/.test(l)).pop() || '', mal }); fini(); }); });
+const t0 = Date.now(), F = [...N]; await Promise.all(Array.from({ length: files }, async () => { while (F.length) await un(F.shift()); })); sv.ferme();
+R.sort((a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1) || a.n.localeCompare(b.n)); for (const r of R) { console.log(`${r.c ? 'KO ' : 'ok '} ${r.n.padEnd(12)} ${String(r.s).padStart(3)} s  ${r.fin.trim().slice(0, 110)}`); if (r.c) for (const l of r.mal.slice(0, 14)) console.log('      ' + l.trim().slice(0, 260)); }
+console.log(`${R.some(r => r.c) ? 'DES DÉFAUTS' : 'TOUT EST BON'} · ${R.length} essais en ${Math.round((Date.now() - t0) / 1000)} s · journaux : ${SORTIE}`); process.exitCode = R.some(r => r.c) ? 1 : 0;

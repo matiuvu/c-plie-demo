@@ -26,10 +26,7 @@ const formeMot = x => `<span class="fo">${I(fo(x, 0), 16, 'currentColor', 2)}${f
    La solution payante sert à celui qui a déjà payé ou donné sa carte : quoi dire à sa banque, la lettre, où signaler. */
 const estArn = x => !!x && (x.data ? x.data.arnaque === true : !!x.arn);
 const autre = x => !estLettre(x) || estArn(x); // on ne répond pas à une lettre : les phrases « ta lettre », « sur le courrier » ne vont pas
-const arnCarte = (d, X, R) => { const n = (Array.isArray(d.a_verifier) ? d.a_verifier : []).filter(Boolean).length, p = d.gain && d.gain.phrase; return `<div class="gn arn">${reflet}
-    <div class="gn-t"><small>${X[0]}</small><p class="gn-n lg"><b>${X[1]}</b></p>${n && R.lang === 'fr' ? `<p class="gn-w">${n} piège${n > 1 ? 's' : ''} dans ${fo(R, 2)}</p>` : ''}</div>
-    <i data-penche>${ob('alerte', 112)}</i>${p ? `<p class="gn-p" dir="auto">${esc(String(p))}</p>` : ''}</div>`; };
-const arnListe = (d, X) => { const A = (Array.isArray(d.a_verifier) ? d.a_verifier : []).filter(Boolean); return A.length ? `<div class="bl"><div class="bl-h"><h2>${X[3]}</h2></div><ul class="pu pg">${A.map(x => `<li dir="auto">${esc(nbsp(String(x)))}</li>`).join('')}</ul></div>` : ''; };
+const arnListe = (d, X) => { const A = (Array.isArray(d.a_verifier) ? d.a_verifier : []).filter(Boolean); return A.length ? `<div class="se"><h2>${X[3]}</h2></div><ul class="pu pg">${A.map(x => `<li dir="auto">${esc(nbsp(String(x)))}</li>`).join('')}</ul>` : ''; };
 const arnTexte = d => `Attention, une arnaque circule : « ${String(d.titre || 'faux message').replace(/\s*:\s*ne paie pas.*$/i, '')} ». Ne touche pas le lien et ne paie rien. Un message louche ? Vérifie-le ici, c'est gratuit :`;
 /* L'étiquette du résultat. Elle s'ouvre tant que la solution n'est pas faite */
 const formeTag = R => R.dossier && R.dossier.sol ? formeMot(R) : `<button class="fo" data-act="forme" aria-label="Reçu par ${fo(R, 5)}. Ce n'est pas ça ? Corriger">${I(fo(R, 0), 16, 'currentColor', 2)}${fo(R, 1)}${I('chevron-down', 14, 'currentColor', 2.4)}</button>`;

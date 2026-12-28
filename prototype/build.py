@@ -215,7 +215,7 @@ app = serre(js, 'js')
 tout, tout_js = USED, USED_JS
 USED, USED_JS = {c for m in re.findall(r'class="([^"]*)"', ARRIVEE + shell) for c in m.split()} | {'dark', 'big', 'on', 'tot', 'direct', 's-open', 's-scan', 's-clear', 's-first', 's-fold'}, set()
 crit = '\n'.join((SRC / 'css' / f).read_text() for f in ('00-base.css', '10-elements.css', '40-bienvenue.css', '42-mode.css'))
-crit = re.sub(r'@font-face\{font-family:(?:Caveat|Syne|Figtree;src:url\(fonts/figtree-ext)[^}]*\}', '', _strip(crit))
+crit = re.sub(r'@font-face\{font-family:(?:Caveat|Syne|Texte;src:url\(fonts/texte-ext)[^}]*\}', '', _strip(crit))
 crit = serre(_min(_kf(_purge(crit))), 'css').replace('url(fonts/', 'url(assets/fonts/').replace('__LOGOF__', LOGOF) if ARRIVEE else 'body{margin:0}'
 USED, USED_JS = tout, tout_js
 assert 'url(' not in re.sub(r'url\("?(?:assets/|data:)', '', crit), 'adresse à corriger dans les styles de la bienvenue'
@@ -246,7 +246,7 @@ page = re.sub(r'<!--.*?-->\n?', '', page, flags=re.S)
 (ROOT / 'index.html').write_text(page)
 
 # ---------- Ouverture instantanée et hors ligne ----------
-coeur = ['./', CSS, JS, 'manifest.webmanifest', 'assets/fonts/figtree.woff2', 'assets/fonts/titre.woff2', 'assets/fonts/affiche.woff2', 'assets/fonts/frappe.woff2', 'assets/syne-800.woff2', 'assets/favicon.svg']
+coeur = ['./', CSS, JS, 'manifest.webmanifest', 'assets/fonts/texte.woff2', 'assets/syne-800.woff2', 'assets/favicon.svg']
 images = [f'assets/o/{f.name}?v={OBJV}' for f in sorted((ASSETS / 'o').glob('*.webp'))] + [f'demo/{f.name}?v={DEMOV}' for f in sorted((ROOT / 'demo').glob('carte-*.webp'))] + [f'assets/metal.webp?v={METV}']
 sw = lire('sw.js').replace('__COEUR__', json.dumps(coeur)).replace('__IMAGES__', json.dumps(images)).replace('__IMGV__', h8(OBJV + DEMOV + METV))
 sw = sw.replace('__VERSION__', h8(page + sw))
