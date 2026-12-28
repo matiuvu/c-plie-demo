@@ -1,0 +1,120 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T05:00:00Z"
+ },
+ "title": "C-Plié, version 2",
+ "launch": {
+  "view": "focused",
+  "file": "Main.dc.html"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 740,
+   "title": "Accueil",
+   "radius": 28,
+   "is_interactive": true
+  },
+  "Scanner.dc.html": {
+   "x": 440,
+   "y": 0,
+   "w": 360,
+   "h": 740,
+   "title": "Scanner",
+   "radius": 28,
+   "is_interactive": true
+  },
+  "Courrier.dc.html": {
+   "x": 880,
+   "y": 0,
+   "w": 360,
+   "h": 740,
+   "title": "Ton courrier",
+   "radius": 28,
+   "is_interactive": true
+  },
+  "Reponse.dc.html": {
+   "x": 1320,
+   "y": 0,
+   "w": 360,
+   "h": 740,
+   "title": "Ta réponse",
+   "radius": 28,
+   "is_interactive": true
+  },
+  "Papiers.dc.html": {
+   "x": 1760,
+   "y": 0,
+   "w": 360,
+   "h": 740,
+   "title": "Mes papiers",
+   "radius": 28,
+   "is_interactive": true
+  },
+  "AvantAccueil.dc.html": {
+   "x": 0,
+   "y": 1010,
+   "w": 360,
+   "h": 648,
+   "title": "Accueil aujourd’hui",
+   "radius": 28
+  },
+  "AvantCourrier.dc.html": {
+   "x": 880,
+   "y": 1010,
+   "w": 360,
+   "h": 648,
+   "title": "Ton courrier aujourd’hui",
+   "radius": 28
+  },
+  "AvantReponse.dc.html": {
+   "x": 1320,
+   "y": 1010,
+   "w": 360,
+   "h": 648,
+   "title": "Ta réponse aujourd’hui",
+   "radius": 28
+  },
+  "AvantPapiers.dc.html": {
+   "x": 1760,
+   "y": 1010,
+   "w": 360,
+   "h": 648,
+   "title": "Mes papiers aujourd’hui",
+   "radius": 28
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Scanner.dc.html",
+  "Courrier.dc.html",
+  "Reponse.dc.html",
+  "Papiers.dc.html",
+  "AvantAccueil.dc.html",
+  "AvantCourrier.dc.html",
+  "AvantReponse.dc.html",
+  "AvantPapiers.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -240,
+   "text": "Version 2",
+   "kind": "title1",
+   "maxW": 2120
+  },
+  "t2": {
+   "x": 0,
+   "y": 768,
+   "text": "Aujourd’hui",
+   "kind": "title1",
+   "maxW": 2120
+  }
+ },
+ "designSystems": []
+}
