@@ -151,7 +151,7 @@ for i,(n,t,k) in enumerate([('AvantAccueil','Accueil aujourd’hui','a1'),('Avan
 P=S+'v2/project/'
 X=lambda i:i*440
 bd={}
-for i,(n,t) in enumerate([('Main','Accueil'),('Scanner','Scanner'),('Courrier','Ton courrier'),('Reponse','Ta réponse'),('Papiers','Mes papiers')]): bd[n+'.dc.html']={'x':X(i),'y':0,'w':360,'h':740,'title':t,'radius':28,'is_interactive':True}
+for i,(n,t) in enumerate([('Main','Accueil'),('Scanner','Scanner'),('Courrier','Ton courrier'),('Reponse','Ta réponse'),('Papiers','Mes papiers')]): bd[n+'.dc.html']={'x':X(i),'y':0,'w':360,'h':648,'title':t,'radius':28,'is_interactive':True}
 for n,t,i in [('AvantAccueil','Accueil aujourd’hui',0),('AvantCourrier','Ton courrier aujourd’hui',2),('AvantReponse','Ta réponse aujourd’hui',3),('AvantPapiers','Mes papiers aujourd’hui',4)]: bd[n+'.dc.html']={'x':X(i),'y':1010,'w':360,'h':648,'title':t,'radius':28}
 json.dump({'v':3,'createdOnFiles':{'v':1,'at':'2026-12-28T05:00:00Z'},'title':'C-Plié, version 2','launch':{'view':'focused','file':'Main.dc.html'},'pages':[],'boards':bd,'order':list(bd),'notes':{'t1':{'x':0,'y':-240,'text':'Version 2','kind':'title1','maxW':2120},'t2':{'x':0,'y':768,'text':'Aujourd’hui','kind':'title1','maxW':2120}},'designSystems':[]},open(P+'canvas.json','w'),ensure_ascii=False,indent=1)
 for n,x in F.items(): open(P+n+'.dc.html','w').write(x)
