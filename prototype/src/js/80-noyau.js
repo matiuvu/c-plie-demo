@@ -119,8 +119,8 @@ function after(quiet) {
   timers.forEach(clearTimeout); timers = [];
   sayStop(); if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
   const sc = scr(), s = S.screen, h = sc.querySelector('.scroll');
-  if (h) { const lim = sc.querySelector('.hero') ? sc.querySelector('.hero').offsetHeight - 66 : s === 'fiche' ? 40 : s === 'bienvenue' ? h.clientHeight - 90 : 6; // la barre du haut se remplit ; sur la bienvenue : le mode d'emploi est ouvert
-    h.addEventListener('scroll', () => sc.classList.toggle('sc-d', h.scrollTop > lim), { passive: true }); }
+  if (h) { let lim = 0; const L = () => { const e = sc.querySelector('.hero'); return e ? e.offsetHeight - 66 : s === 'fiche' ? 40 : s === 'bienvenue' ? h.clientHeight - 90 : 6; }; // la barre du haut se remplit ; sur la bienvenue : le mode d'emploi est ouvert. Mesuré au premier défilement : à l'arrivée, la page serait mise en place deux fois
+    h.addEventListener('scroll', () => sc.classList.toggle('sc-d', h.scrollTop > (lim = lim || L())), { passive: true }); }
   document.documentElement.classList.toggle('nl', !!S.real && /^(ar|fa|prs|ps|ur|hi|pa|bn|ta|si|am|ti|ka|hy|zh)$/.test(S.real.lang)); // une écriture sans lettres latines à l'écran : ses réglages (52-scanner.css)
   if (!quiet && !RM()) sc.classList.add('fx'); // les entrées animées : à l'arrivée sur l'écran, jamais quand il se redessine
   if (calme(s)) tabAfter(sc, quiet);

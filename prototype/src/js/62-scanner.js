@@ -418,7 +418,7 @@ async function rxFind(sc, R, go2, tot) { // tot : les premières trouvailles, av
       it.box = lnFind(T, nd, rxP(p.toPage, +z.x || 50, +z.y)); }
     if (!it.box && p && it.z && it.z.pb) { const [x, y] = rxP(p.toPage, it.z.x, it.z.y), [w, h] = it.z.pb; it.box = { l: x - w / 2, t: y - h / 2, w, h }; }
     if (!it.box) it.box = p && it.z ? rxSnap(p, it.z, taken) : null; }
-  if (!tot && R.data) setTimeout(() => { try { R.sur = R.sur || surDe(items, P, d); } catch (e) {} }, 60); // la page du courrier s'ouvre avec la vraie lettre, déjà surlignée
+  if (!tot && R.data) setTimeout(async () => { try { const F = await surDe(items, P, d); R.sur = R.sur || F; } catch (e) {} }, 60); // la page du courrier s'ouvre avec la vraie lettre, déjà surlignée
   sc.querySelectorAll('.rx-ln').forEach(e => e.classList.add('off'));
   // La caméra : cadre la ligne (et toute sa ligne si elle tient) sans jamais la couper, la pose au tiers haut ; renvoie sa position à l'écran
   const dpr = window.devicePixelRatio || 2;

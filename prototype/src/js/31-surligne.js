@@ -33,23 +33,24 @@ const SU_H = { l: '#CDBBFF', r: '#FFA9C4', m: '#5CF0B4' }, SURS = new Map(); // 
 /* La couleur d'un endroit de la lettre. « danger » : les points à vérifier de l'analyse, dans le même ordre. Menthe seulement si ce point dit que c'est bon pour toi (pas à payer, prescrit, une erreur de leur part) ; sinon rose. Qui écrit et la référence : pas de trait */
 const SU_X = /menac|\bsaisies?\b|suspen|expuls|coupure|poursui|threat|seiz|amenaz|embarg/i, SU_B = /non dus?\b|pas à (?:toi|les|la|le) |pas (?:à )?payer|charge du cr[ée]ancier|prescri|trop ancien|abusi|ill[ée]gal|erreur|en trop|not owed|not yours|time.barred|unlawful|mistake|no debe|error/i;
 const suZ = (z, d) => { const q = z && z.quoi, n = v => (Array.isArray(v) ? v : []).filter(Boolean); return q === 'montant' ? d.sens === 'recevoir' ? 'm' : d.arnaque ? 'r' : 'l' : q === 'date' ? 'r' : q !== 'danger' ? '' : !d.arnaque && (t => t && !SU_X.test(t) && SU_B.test(t))(n(d.a_verifier)[n(d.zones).filter(o => o.quoi === 'danger').indexOf(z)]) ? 'm' : 'r'; };
-/* Comme une appli de scan : chaque endroit est ramené au blanc de son papier, l'ombre et la lampe s'en vont */
-function scanNet(src, plein) {
+/* Comme une appli de scan : chaque endroit est ramené au blanc de son papier, l'ombre et la lampe s'en vont. En quatre petits morceaux : l'animation du scanner tourne pendant ce temps */
+const souffle = () => new Promise(r => setTimeout(r, 0));
+async function scanNet(src, plein) {
   const W = Math.min(1100, src.width), H = Math.round(W * src.height / src.width), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, W, H); if (plein) return c;
-  try {
-    const w = 160, h = Math.round(w * H / W), s = document.createElement('canvas'); s.width = w; s.height = h; const x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, h);
+  await souffle(); try {
+    const w = 160, h = Math.round(w * H / W), s = document.createElement('canvas'); s.width = w; s.height = h; const x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, h); await souffle();
     const P = x.getImageData(0, 0, w, h).data, gw = 40, gh = Math.ceil(h / 4), M = [0, 1, 2].map(() => new Float32Array(gw * gh)); let moy = 0;
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = (j >> 2) * gw + (i >> 2), p = (j * w + i) * 4; for (let q = 0; q < 3; q++) if (P[p + q] > M[q][k]) M[q][k] = P[p + q]; }
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = (j >> 2) * gw + (i >> 2), p = (j * w + i) * 4; for (let q = 0; q < 3; q++) if (P[p + q] > M[q][k]) M[q][k] = P[p + q]; } await souffle();
     const passe = (A, f) => { const o = new Float32Array(A.length); for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { let v = 0, n = 0; for (let b = Math.max(0, j - 2); b <= Math.min(gh - 1, j + 2); b++) for (let a = Math.max(0, i - 2); a <= Math.min(gw - 1, i + 2); a++) { const z = A[b * gw + a]; if (f) { v += z; n++; } else if (z > v) v = z; } o[j * gw + i] = f ? v / n : v; } return o; };
     const B = M.map(A => passe(passe(A, 0), 1)); B[1].forEach(v => { moy += v / B[1].length; }); if (moy < 110) return c;
-    const t = document.createElement('canvas'); t.width = gw; t.height = gh; const y = t.getContext('2d'), D = y.createImageData(gw, gh); for (let k = 0; k < gw * gh; k++) { for (let q = 0; q < 3; q++) D.data[k * 4 + q] = 255 * (1 - Math.max(134, Math.min(250, B[q][k])) / 250); D.data[k * 4 + 3] = 255; } y.putImageData(D, 0, 0);
+    const t = document.createElement('canvas'); t.width = gw; t.height = gh; const y = t.getContext('2d'), D = y.createImageData(gw, gh); for (let k = 0; k < gw * gh; k++) { for (let q = 0; q < 3; q++) D.data[k * 4 + q] = 255 * (1 - Math.max(134, Math.min(250, B[q][k])) / 250); D.data[k * 4 + 3] = 255; } y.putImageData(D, 0, 0); await souffle();
     g.globalCompositeOperation = 'color-dodge'; g.drawImage(t, 0, 0, W, H); g.globalCompositeOperation = 'source-over';
   } catch (e) {}
   return c;
 }
-function surDe(items, P, d) { // items [{ q, z, box, pg }], P[pg] = une page de rxPage → la feuille prête, ou null
+async function surDe(items, P, d) { // items [{ q, z, box, pg }], P[pg] = une page de rxPage → la feuille prête, ou null
   const B = items.filter(it => it.box && P[it.pg] && suZ(it.z, d)), m = ['montant', 'date', 'danger'].map(q => B.find(it => it.q === q)).find(Boolean), pg = m ? m.pg : 0, p = P[pg]; if (!p || !p.cv) return null;
-  return { cv: scanNet(p.cv, p.plein), a: p.cv.height / p.cv.width, plein: p.plein, L: B.filter(it => it.pg === pg).flatMap(it => { const b = it.box, ex = it.z && it.z.pb, n = ex && it.q === 'danger' && b.h > 4.6 ? 2 : 1, h = b.h / n, e = ex ? -.05 : .2; // un trait par ligne : un exemple mesuré donne parfois deux lignes d'un coup
+  return { cv: await scanNet(p.cv, p.plein), a: p.cv.height / p.cv.width, plein: p.plein, L: B.filter(it => it.pg === pg).flatMap(it => { const b = it.box, ex = it.z && it.z.pb, n = ex && it.q === 'danger' && b.h > 4.6 ? 2 : 1, h = b.h / n, e = ex ? -.05 : .2; // un trait par ligne : un exemple mesuré donne parfois deux lignes d'un coup
     return [...Array(n)].map((_, i) => ({ k: suZ(it.z, d), q: it.q, l: Math.max(0, b.l - .7), t: b.t + h * (i - e), w: b.w + 1.4, h: h * (1 + 2 * e) })); }) };
 }
 async function feuilleCalc(pages, d, vit) { // la même feuille, sans repasser par le scanner : une photo gardée, un exemple rouvert
@@ -82,9 +83,11 @@ function feuilleMots(d) {
   return { sms: d.forme === 'sms', li, M: M < 0 ? Math.max(0, X.indexOf(t)) : M };
 }
 /* Le haut de la page : la place de la lettre. heroPose la remplit une fois la page affichée */
-const heroHTML = (d, pages) => pages || feuilleMots(d) ? `<button class="hero" data-act="malettre" aria-label="Voir ${fo({ forme: d.forme }, 4)}"><span class="hero-p"></span></button>` : '';
+const motsHTML = (Z, d) => `<span class="hero-p hero-m ${Z.sms ? 'bulle' : 'pap'}" data-m="${Z.M}">${Z.sms ? '' : `<b>${esc(orgCourt(d.organisme || '', 34))}</b>`}${Z.li.map(l => `<span class="${l.fort ? 'fort' : ''}" data-l="${l.i}">${l.h}</span>`).join('')}</span>`;
+const heroHTML = (d, pages) => { const Z = pages ? null : feuilleMots(d); return pages || Z ? `<button class="hero" data-act="malettre" aria-label="Voir ${fo({ forme: d.forme }, 4)}">${Z ? motsHTML(Z, d) : '<span class="hero-p"></span>'}</button>` : ''; };
 async function heroPose(sc, quiet) {
-  const h = sc.querySelector('.hero'), el = h && h.firstElementChild; if (!h) return; const R = S.screen === 'reel' ? S.real : null, x = R ? dosGet(R.dosId) : dosGet(S.dosId), d = R ? R.data : (repGet(S.dosId) || {}).data, k = R ? R.dosId || R : S.dosId, vit = () => h.isConnected; if (!d) return;
+  const h = sc.querySelector('.hero'); let el = h && h.firstElementChild; if (!h) return; const R = S.screen === 'reel' ? S.real : null, x = R ? dosGet(R.dosId) : dosGet(S.dosId), d = R ? R.data : (repGet(S.dosId) || {}).data, k = R ? R.dosId || R : S.dosId, vit = () => h.isConnected; if (!d) return;
+  await new Promise(requestAnimationFrame); if (!vit()) return; // la page se met en place une seule fois, avec tout le reste : on mesure juste avant qu'elle s'affiche
   const W = h.clientWidth, H = h.clientHeight; let F = (R && R.sur) || SURS.get(k);
   if (!F) { const P = R ? R.pages || [] : x ? await docPages(x) : []; if (!vit()) return; if (P.length) { try { F = await feuilleCalc(P, d, vit); } catch (e) { F = null; } if (!vit()) return; } }
   if (quiet) h.classList.add('calme');
@@ -92,11 +95,10 @@ async function heroPose(sc, quiet) {
     const m = F.L.find(z => z.q === 'montant') || F.L.find(z => z.q === 'date') || F.L[0] || { l: 6, t: 30, w: 50, h: 3 }, PW = Math.max(W, Math.min(W * (F.plein ? 1.12 : 1.2), (W - 30) / m.w * 100)), PH = PW * F.a, // la somme entière tient dans l'image
       top = Math.max(H + 30 - PH, Math.min(-10, H * .7 - (m.t + m.h / 2) / 100 * PH)); let left = -6;
     if (left + (m.l + m.w) / 100 * PW > W - 14) left = W - 14 - (m.l + m.w) / 100 * PW; if (left + m.l / 100 * PW < 12) left = 12 - m.l / 100 * PW; left = Math.min(-2, Math.max(W - PW + 4, left));
-    el.style.cssText = `left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${PW.toFixed(1)}px;height:${PH.toFixed(1)}px;transform-origin:${((W / 2 - left) / PW * 100).toFixed(1)}% ${((H * .53 - top) / PH * 100).toFixed(1)}%`;
+    el.className = 'hero-p'; el.style.cssText = `left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${PW.toFixed(1)}px;height:${PH.toFixed(1)}px;transform-origin:${((W / 2 - left) / PW * 100).toFixed(1)}% ${((H * .53 - top) / PH * 100).toFixed(1)}%`;
     await peins(el, F); if (vit()) h.classList.add('la'); return; }
-  const Z = feuilleMots(d); if (!Z) return h.classList.add('la');
-  el.className = `hero-p hero-m ${Z.sms ? 'bulle' : 'pap'}`; el.innerHTML = `${Z.sms ? '' : `<b>${esc(orgCourt(d.organisme || '', 34))}</b>`}${Z.li.map(l => `<span class="${l.fort ? 'fort' : ''}" data-l="${l.i}">${l.h}</span>`).join('')}`;
-  heroCale(h, el, el.querySelector(`[data-l="${Z.M}"] .sur`) || el.querySelector(`[data-l="${Z.M}"]`), Z.sms ? 74 : 40); h.classList.add('la');
+  if (!el.dataset.m) { const Z = feuilleMots(d); if (!Z) return h.classList.add('la'); el.outerHTML = motsHTML(Z, d); el = h.firstElementChild; } // la photo attendue n'est plus là : ses mots
+  const M = el.dataset.m; heroCale(h, el, el.querySelector(`[data-l="${M}"] .sur`) || el.querySelector(`[data-l="${M}"]`), el.classList.contains('bulle') ? 74 : 40); h.classList.add('la');
 }
 function heroCale(h, el, c, haut) { // une feuille de mots : la ligne qui compte arrive aux deux tiers de l'image
   const H = h.clientHeight, y = c ? c.offsetTop + c.offsetHeight / 2 + (c.offsetParent === el ? 0 : c.offsetParent.offsetTop) : 0, top = Math.max(Math.min(H + 20 - el.offsetHeight, haut), Math.min(haut, H * .66 - y));

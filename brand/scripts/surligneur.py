@@ -1,5 +1,5 @@
 """Les traits de surligneur de l'appli (27 déc. 2026, « Ton courrier, surligné »). Dessinés ici, écrits dans prototype/src/css/14-surligneur.css.
---tr1 : l'encre se voit (traces, bords plus chargés), pour le papier. --tp1 et --tp2 : pleins, pour écrire en sombre par-dessus sur un fond violet.
+--tr1 à --tr3 : l'encre se voit (traces, bords plus chargés), pour le papier ; `traitsImg` (31-surligne.js) les lit tous les trois pour peindre sur la photo. --tp1 et --tp2 : pleins, pour écrire en sombre par-dessus sur un fond violet.
 Ce sont des masques : la couleur vient de .sur-l (lavande), .sur-r (rose), .sur-m (menthe).
 Dans le CSS et pas en fichiers à part : un masque qui n'arrive pas ferait un bloc plein sur le texte.
   python3 brand/scripts/surligneur.py        (il faut numpy, scipy et Pillow)
@@ -33,7 +33,7 @@ def ecrit(a, w, h, q):
     return 'url(data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode() + ')'
 
 
-T = {f'tr{i + 1}': ecrit(trait(s), 600, 88, 60) for i, s in enumerate((4,))}
+T = {f'tr{i + 1}': ecrit(trait(s), 600, 88, 60) for i, s in enumerate((4, 11, 23))}
 T |= {f'tp{i + 1}': ecrit(trait(s, W=420, pente=13, plein=True, mord=.8), 280, 88, 55) for i, s in enumerate((7, 31))}
 (R / 'prototype/src/css/14-surligneur.css').write_text("""/* Le surligneur : une couleur, un sens, sur leur courrier comme dans nos phrases. Traits dessinés par brand/scripts/surligneur.py (ne pas les écrire à la main).
    lavande : ce qu'on te demande · rose : attention (une date, une menace) · menthe : bon pour toi */

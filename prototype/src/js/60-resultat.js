@@ -76,7 +76,7 @@ function revealHTML(d, L) {
 const recu = d => d.sens === 'recevoir' && !!d.montant && !d.date_limite;
 const eurDe = t => { const m = /(\d[\d\s.]*(?:,\d{1,2})?)\s*€/.exec(String(t || '')), e = !m && /€\s?(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?)/.exec(String(t || '')); return m ? +m[1].replace(/[\s.]/g, '').replace(',', '.') : e ? +e[1].replace(/,/g, '') : 0; };
 const hausseOf = d => { const m = eurDe(d.montant), ph = phrases(d.risque).find(x => /major|devien|passe(?:ra)? à|augment|doubl|goes? up|ris(?:es?|ing) to|increase|becomes|sube|pasa a|aumenta/i.test(x)), M = ph ? eurDe(ph) : 0; return m && M > m && d.sens !== 'recevoir' ? M : 0; };
-const dansJ = (n, l) => { try { return new Intl.RelativeTimeFormat(l === 'ar' ? 'ar-u-nu-latn' : l, { numeric: 'auto' }).format(n, 'day').replace(/(\d)\s/, '$1\u00a0'); } catch (e) { return n > 1 ? `dans ${n} jours` : n ? 'demain' : 'aujourd\'hui'; } };
+const dansJ = (n, l) => { if (!l || l === 'fr') return n > 2 ? `dans ${n}\u00a0jours` : n < -2 ? `il y a ${-n}\u00a0jours` : ['avant-hier', 'hier', 'aujourd\'hui', 'demain', 'après-demain'][n + 2]; try { return new Intl.RelativeTimeFormat(l === 'ar' ? 'ar-u-nu-latn' : l, { numeric: 'auto' }).format(n, 'day').replace(/(\d)\s/, '$1\u00a0'); } catch (e) { return n > 1 ? `dans ${n} jours` : n ? 'demain' : 'aujourd\'hui'; } };
 /* Les quatre gestes, sous l'explication : l'écouter, la lire dans sa langue, s'en souvenir, la montrer à un proche */
 const geste = (at, ic, t, plus = '') => `<button class="gs" ${at}><i>${ic}${plus}</i><span>${t}</span></button>`;
 function gestes(R, d) {
@@ -127,7 +127,7 @@ const phrases = t => String(t || '').replace(/(^|[\s('’])(art|n|MM?|Mme|env|t�
 const ditPasse = d => /(?:délai|date|échéance|rendez-vous)[^.!?]*(?:pass[ée]|dépass)/i.test(phrases(d.en_clair).slice(0, 2).join(' ')); // l'explication dit déjà que la date est passée : on ne l'écrit pas deux fois
 const latePara = d => { // une date du courrier est passée : l'IA le dit, sinon le code le calcule
   if (d.date_passee) return String(d.date_passee);
-  const p = pastDates(d); if (!p.length) return '';
+  const p = pastDates(d, jISO(new Date())); if (!p.length) return ''; // le jour du téléphone : bien plus rapide que de demander l'heure de Paris
   const fd = x => { const D = new Date(x + 'T12:00:00'); return `${jourPlein(D)} ${D.getFullYear()}`; };
   return p.map(x => `${String(x.quoi || 'La date').replace(/^./, c => c.toUpperCase())} : ${fd(x.date)}`).join(' · ') + '. Ce qui est proposé doit partir d\'aujourd\'hui : la solution en tient compte.';
 };

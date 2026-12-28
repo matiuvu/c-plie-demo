@@ -14,6 +14,8 @@ const CAS = {
     const { p } = await neuf(), F = t => p.evaluate(t => sansSi(t), t);
     for (const [t, v] of [['Si tu ne fais rien, la Caf reprend 487 €.', 'La Caf reprend 487 €.'], ['Si tu ne fais rien dans les 45 jours, l\'amende devient majorée : 180 €.', 'Si tu ne fais rien dans les 45 jours, l\'amende devient majorée : 180 €.'], ['Si vous ne faites rien : ton dossier est fermé.', 'Ton dossier est fermé.'], ['If you do nothing, the fine goes up.', 'The fine goes up.'], ['If you do nothing within 45 days, it goes up.', 'If you do nothing within 45 days, it goes up.'], ['Si no haces nada, sube.', 'Sube.'], ['Sans réponse, le créancier peut aller devant un juge.', 'Sans réponse, le créancier peut aller devant un juge.']]) {
       const a = await F(t); ok(plat(a) === v, `« ${t} » → « ${a} »`); } },
+  async traits({ neuf }) { // 28 déc. 2026 : deux des trois traits avaient été enlevés du style par erreur, et sur une photo le surligneur devenait un simple rectangle
+    const { p } = await neuf(), r = await p.evaluate(async () => { const T = await traitsImg(); return T && T.map(i => i.naturalWidth); }); ok(!!r && r.length === 3 && r.every(w => w > 100), `les trois traits du surligneur se chargent : ${r}`); },
   async titres({ neuf }) { // un titre raccourci garde le sujet et ne dit jamais le contraire ; un titre qui tient n'est jamais touché
     const { p } = await neuf(); for (const [t, n, v] of [['Excès de vitesse : agis avant le 2 janvier', 60, 'Excès de vitesse : agis avant le 2 janvier'],
       ['Excès de vitesse : agis avant le 2 janvier', 34, 'Excès de vitesse'],

@@ -307,7 +307,7 @@ export class Stats { // un seul petit carnet (base SQLite de Cloudflare, offre g
 }
 /* Partagé entre l'appli et le moteur (moteur/worker.js) : copié dans les deux par build.py */
 /* Dates du courrier déjà passées : calculées par le code (pas laissées à l'IA) */
-const pastDates = d => { const t = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); return (Array.isArray(d && d.dates_cles) ? d.dates_cles : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date)) && x.date < t); };
+const pastDates = (d, t = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })) => { return (Array.isArray(d && d.dates_cles) ? d.dates_cles : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date)) && x.date < t); };
 /* Réunit les deux lectures faites en même temps : comprendre (fastPrompt) et recopier (readPrompt) */
 const mergeRead = (d, r) => {
   const A = v => Array.isArray(v) ? v.filter(Boolean) : [], out = { ...d, references: A(r.references), extraits: A(r.extraits), date_courrier: r.date_courrier || null };
