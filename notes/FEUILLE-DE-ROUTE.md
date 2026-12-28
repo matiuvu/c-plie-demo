@@ -4,6 +4,8 @@ Avance une étape à la fois. Montre chaque résultat à l'utilisateur en captur
 
 ## Où on en est (28 déc. 2026)
 
+**REFUSÉE (28 déc. 2026, le soir) : direction 9 « Le pli »** (sources : `maquettes/28-dec/9-le-pli/`). Les maquettes 1 à 9 sont refusées. Savoir d'abord ce qui le gêne, avant tout nouveau dessin. Rien n'est codé dans l'appli tant qu'il n'a pas dit « parfait ». Règles de qualité : `.claude/skills/cplie-design/references/qualite.md`.
+
 FAIT : moteur IA, paiement (mode test), comptes Google, tableau de bord, suivi des affaires, relances, photos gardées, style « Nuit violette » avec les effets, vitesse, essais sans IA (`tests/`), mode d'emploi, e-mail entier par capture d'écran, objets Canva, compte demandé au moment d'analyser, courrier / e-mail / SMS / arnaque.
 FAIT le 26 déc. 2026 en son absence, à sa demande (en ligne le même jour à 20 h, avec son accord) : objets en deux métaux, page de l'offre (3e version, avec seulement ce qui se vend), page de bienvenue instantanée, résultat plus clair, « Vérifier un message » (`/verif`), « Garder ou jeter ? » (`/garder`), image d'aperçu des liens, raccourcis de l'icône. Version d'avant : `d62f170`.
 CORRIGÉ le 26 déc. 2026, le soir (en ligne dès que `main` contient ce commit, avec son accord) : avec un exemple, la glissière sautait la page de l'offre ; elle s'ouvre maintenant à chaque fois, avec un bouton gratuit pour continuer. Essai : `tests/demo.js`.
