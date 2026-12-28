@@ -604,4 +604,5 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Fait : toute l'appli dans ce style (accueil, papiers, à faire, profil, page du courrier, fiche, réponse, dossier de preuves, « Vérifier un message », « Garder ou jeter ? », mode d'emploi, page de l'offre, les petites fenêtres), relue en sombre, en clair, sur petit téléphone, en « Grand texte » et en arabe. Une seule police au lieu de quatre.
 - Gardé tel quel parce que validé : la bienvenue (mots, scène, animation), l'appareil photo, le scanner, la glissière, les cartes en métal de l'offre, « C'est plié ».
 - Rendu visible parce qu'utile : « Sans imprimante, La Poste l'imprime et l'envoie en recommandé » est maintenant un des trois choix d'envoi ; une arnaque propose « Prévenir » pour avertir ses proches.
+- 28 déc. : envoyé quatre images « En ligne aujourd'hui / Nouveau » (accueil, courrier scanné, réponse, offre) et la page privée remise à jour, toute l'appli à toucher avec des courriers inventés. Vitesse mesurée : pareille que la version en ligne.
 - PAS EN LIGNE : attend son accord. Retour en arrière : `56f15d9` (avant ce style).
