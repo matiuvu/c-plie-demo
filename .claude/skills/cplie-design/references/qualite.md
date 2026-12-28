@@ -9,6 +9,12 @@
 3. **Des critiques avant lui.** Deux agents qui n'ont pas participé : un directeur artistique dur, et une personne qui découvre l'appli et lit mal le français. Corriger, puis les relancer, jusqu'à ce qu'il ne reste que des détails.
 4. **Lui montrer ensuite**, avec une seule question.
 
+## Regarder de vrais écrans, pas des publicités (28 déc. 2026)
+
+- Les images de l'App Store sont des affiches : grands fonds, photos, téléphones penchés. Il l'a vu tout de suite (« les photos c'est pour la pub »). Regarder des captures de l'appli ouverte, de plusieurs applis, pas seulement Revolut.
+- Leurs blocs et leurs boutons sont presque invisibles : une couleur unie, ni bord, ni reflet, ni halo, ni dégradé. Le titre d'une section est posé hors du bloc. Des lignes de 60 px : rond de 40, titre 16, gris 14, valeur à droite.
+- Un seul dessin fort par appli, et il sert à quelque chose (la courbe de Monzo, la carte de Flighty). Toute la finition va là ; la règle « la matière d'abord » ne vaut que pour ce dessin.
+
 ## Les 12 contrôles, sur la photo de chaque écran
 
 1. Image floutée : un seul point domine.
