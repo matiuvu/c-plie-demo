@@ -2,15 +2,16 @@
 
 Avance une étape à la fois. Montre chaque résultat à l'utilisateur en capture mobile avant de passer à la suite.
 
-## Où on en est (27 déc. 2026)
+## Où on en est (28 déc. 2026)
 
 FAIT : moteur IA, paiement (mode test), comptes Google, tableau de bord, suivi des affaires, relances, photos gardées, style « Nuit violette » avec les effets, vitesse, essais sans IA (`tests/`), mode d'emploi, e-mail entier par capture d'écran, objets Canva, compte demandé au moment d'analyser, courrier / e-mail / SMS / arnaque.
 FAIT le 26 déc. 2026 en son absence, à sa demande (en ligne le même jour à 20 h, avec son accord) : objets en deux métaux, page de l'offre (3e version, avec seulement ce qui se vend), page de bienvenue instantanée, résultat plus clair, « Vérifier un message » (`/verif`), « Garder ou jeter ? » (`/garder`), image d'aperçu des liens, raccourcis de l'icône. Version d'avant : `d62f170`.
 CORRIGÉ le 26 déc. 2026, le soir (en ligne dès que `main` contient ce commit, avec son accord) : avec un exemple, la glissière sautait la page de l'offre ; elle s'ouvre maintenant à chaque fois, avec un bouton gratuit pour continuer. Essai : `tests/demo.js`.
 
-PRÊT, pas en ligne (27 déc. 2026, branche de travail) : **un seul style sur toutes les pages** (skill `cplie-design`, « Le même style sur chaque page »), les quatre formules et l'année, le dos des cartes, les phrases selon le courrier, la question « Pourquoi pas une IA gratuite ? », un moteur qui encaisse l'année et compte les courriers du mois (`node tests/moteur.mjs` : tout bon ; jamais essayé avec le vrai Stripe de test, il faut d'abord l'envoyer). Les skills du projet (`.claude/skills/`).
+PRÊT, pas en ligne (28 déc. 2026, branche de travail) : **le nouveau style « Ton courrier, surligné »** sur toute l'appli (skill `cplie-design`), en violet et menthe, après le refus du style « affiche et métal partout ». Attend : son choix 1 ou 2 pour le violet, puis son accord pour la mise en ligne. Avec lui partiraient aussi : les quatre formules et l'année, le dos des cartes, les phrases selon le courrier, la question « Pourquoi pas une IA gratuite ? », la correction de « Ils te réclament » sur un remboursement.
+Le moteur qui encaisse l'année et compte les courriers du mois est prêt (`node tests/moteur.mjs` : tout bon ; jamais essayé avec le vrai Stripe de test, il faut d'abord l'envoyer, avec son accord).
 PRÊT aussi, pas en ligne : **« Mon dossier de preuves »** (27 déc. 2026, `33-preuves.js`, essai `tests/preuves.js`) : leur courrier, la réponse telle qu'elle est partie, le reçu, la relance, dans un seul PDF fait sur le téléphone. Première des fonctions qui répondent à « pourquoi pas une IA gratuite ? ».
-ENSUITE : « Je te préviens » (un rappel sur le téléphone avant la date limite et pour la relance : il faut envoyer le moteur, donc son accord), puis l'envoi sans imprimante, déjà possible par La Poste, à mieux montrer.
+ENSUITE : « Je te préviens » (un rappel sur le téléphone avant la date limite et pour la relance : il faut envoyer le moteur, donc son accord), puis le lien direct vers le bon site officiel. L'envoi sans imprimante est maintenant un choix visible sur la page de la réponse.
 
 À SAVOIR : il a bloqué lui-même la limite d'IA du jour (24 déc. 2026) pour protéger son crédit. Tant qu'elle est bloquée, un vrai courrier n'est pas analysé (« l'analyse gratuite est à sa limite du jour ») ; les exemples marchent. C'est son choix : ne pas insister, le rappeler seulement avant un lancement ou un essai par sa famille.
 

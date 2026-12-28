@@ -39,7 +39,7 @@ Recettes qui marchent :
 '{"nom":"offre","reponse":"saisie","fais":["js S.after=\"dossier\";sheet(paywall(),\"pw\")","attends 5200","photo","js document.querySelector(\".of-o [data-p=a]\").click()","attends 1500","photo assistant"]}'
 # une question du mode d'emploi, sur deux tailles
 '{"nom":"faq","page":"","tailles":["360x648","320x568"],"fais":["js modeVa()","attends 1800","js modePose(scr(), 99)","touche =Pourquoi pas une IA","attends 3000","photo"]}'
-# toutes les petites fenêtres (langues, cloche, connexion, menu d'un courrier, La Poste, plusieurs courriers…) : à revoir dès qu'un style commun change
+# toutes les petites fenêtres (langues, connexion, menu d'un courrier, La Poste, plusieurs courriers…) : à revoir dès qu'un style commun change
 photo.js <dossier> .claude/skills/cplie-photos/scenes/fenetres.json
 # les quatre onglets
 '[{"nom":"accueil","courriers":1},{"nom":"afaire","courriers":1,"fais":["va calendrier"]},{"nom":"papiers","courriers":1,"fais":["va historique"]},{"nom":"profil","courriers":1,"fais":["va profil"]}]'

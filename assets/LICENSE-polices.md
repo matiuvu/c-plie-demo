@@ -1,4 +1,8 @@
-Polices sous licence SIL Open Font License (OFL), téléchargées depuis Google Fonts :
-Bricolage Grotesque, Onest, Instrument Serif, Unbounded, Syne, Caveat (assets/fonts/, graisse 600, latin + latin étendu). Libres d'usage commercial.
 
-Utilisées par l'appli : « C-Plie Titre » (titres et grands montants : assets/fonts/titre.woff2, graisse 700, latin), notre version modifiée de Bricolage Grotesque (la lettre « f » est redessinée par brand/scripts/police-titre.py ; renommée et gardée sous la même licence, comme l'OFL le demande), Figtree (textes : assets/fonts/, latin + latin étendu, avec le trait d'union insécable ajouté), Syne (le nom C-Plié), Caveat (signatures des exemples), Liberation Sans (assets/fonts/lettre-r et lettre-b, quelques caractères, pour les dates imprimées sur les exemples). Toutes sous SIL Open Font License.
+Polices sous licence SIL Open Font License (OFL), libres d'usage commercial.
+
+Utilisées par l'appli : « Texte », notre coupe de Schibsted Grotesk (assets/fonts/texte.woff2 et texte-ext.woff2, fabriquées par brand/scripts/police-texte.py ; l'originale et sa licence sont dans brand/fonts/) ; Syne (le nom C-Plié) ; Caveat (signatures des exemples : signature.woff2) ; Liberation Sans (lettre-r et lettre-b, quelques caractères, pour les dates imprimées sur les exemples).
+
+Encore dans le dossier pour les téléphones qui ont l'ancienne version ouverte, à enlever une fois la nouvelle en ligne : Bricolage Grotesque (affiche, titre), Figtree (figtree, figtree-ext), Courier Prime (frappe).
+
+Essayées pour le logo (brand/) : Bricolage Grotesque, Onest, Instrument Serif, Unbounded, Syne, Caveat.

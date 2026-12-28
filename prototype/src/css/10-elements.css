@@ -7,6 +7,7 @@
 .tb>:last-child{justify-self:end}
 .tb>.ib:last-child{margin-right:-10px}
 .tb h2{font-size:16px;line-height:20px;font-weight:650;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:340px){.tb{gap:2px}.tb h2{letter-spacing:-.015em}}
 .ib{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);transition:transform .2s var(--eo),background-color .15s}
 .ib:active{transform:scale(.92);background:var(--fill2)}
 .ib.plein{background:var(--card)}.sheet-card .ib.plein{background:var(--fill)}

@@ -34,7 +34,7 @@ Une limite (dix courriers par mois), un prix, un renouvellement se lisent **avan
 
 ## Écrire pour un petit écran
 
-- Une phrase, une idée. Un bouton = un verbe et ce qui se passe (« Activer ma carte · 4,99 €/mois »).
+- Une phrase, une idée. Un bouton = un verbe et ce qui se passe (« Activer Premium · 4,99 €/mois »).
 - Le même mot du début à la fin : si le bouton dit « Débloquer », la suite dit « débloqué ».
 - Une erreur dit quoi faire (« La photo est floue. Reprends-la près d'une fenêtre. »), sans s'excuser.
 - Un titre tient entier, sans « … ». Couper au milieu d'une négation ou d'une date change le sens (`net`, `sansSi`).

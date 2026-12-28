@@ -23,13 +23,13 @@
 .ft-c{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;height:100%;padding:20px 22px;border-radius:inherit;text-align:start}
 .ft-c>span{display:block}
 .ft-c small{display:block;font-size:15px;line-height:20px;font-weight:650;color:var(--ink2)}
-.ft-c b:not(.ft-p b){display:block;margin-top:7px;font-size:27px;line-height:30px;font-weight:800;letter-spacing:-.026em}
-.ft-c b:not(.ft-p b).lg{font-size:23px;line-height:27px}
+.ft-c>span>b{display:block;margin-top:7px;font-size:27px;line-height:30px;font-weight:800;letter-spacing:-.026em}
+.ft-c>span>.lg{font-size:23px;line-height:27px}
 .ft-p{display:block;clear:both;margin-top:11px;font-size:16px;line-height:24px;font-weight:500}
 .ft-p b{font-weight:750}
 .ft-o{float:inline-end;width:76px;height:64px;margin:-11px -10px 0 8px}
 .ft-o .o3{filter:drop-shadow(0 9px 8px rgba(24,14,70,.28))}
-.ftl .btn{position:absolute;left:22px;bottom:20px;width:calc(100% - 44px)}
+.ftl .btn{position:absolute;left:22px;bottom:20px;width:calc(100% - 44px);padding:0 10px;white-space:nowrap}
 .ft-n{position:absolute;left:50%;bottom:0;display:flex;align-items:center;justify-content:center;gap:6px;width:120px;height:26px;margin-left:-60px}
 .ft-n::before{content:'';position:absolute;inset:-9px 0}
 .ft-n i{width:6px;height:6px;border-radius:3px;background:var(--line2)}
@@ -38,7 +38,8 @@
 .fx .ftl{animation:ftIn .55s cubic-bezier(.2,.9,.25,1) both}
 .fx .ft-1{animation-delay:.08s}.fx .ft-0{animation-delay:.16s}
 @keyframes ftIn{from{opacity:0;transform:translate3d(60px,-26px,0) rotate(9deg)}}
-@media (max-width:339px){.ft-c b:not(.ft-p b){font-size:24px;line-height:27px}.ft-c b:not(.ft-p b).lg{font-size:21px;line-height:24px}.ft-c{padding:18px 18px}.ftl .btn{left:18px;width:calc(100% - 36px)}}
+@media (max-width:339px){.ft-c>span>b{font-size:24px;line-height:27px}.ft-c>span>.lg{font-size:21px;line-height:24px}.ft-c{padding:18px 18px}.ftl .btn{left:18px;width:calc(100% - 36px);gap:8px}}
+.big .pile{height:326px}.big .pile.une{height:296px}.big .pile .ftl{height:294px}.big .ft-c>span>b{font-size:24px;line-height:27px}.big .ft-c>span>.lg{font-size:21px;line-height:24px}
 
 /* deux outils, côte à côte */
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}

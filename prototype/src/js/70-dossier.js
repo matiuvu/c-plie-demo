@@ -6,7 +6,7 @@ const DUI = { // petits textes fixes de cet écran, traduits ; le reste vient de
   es: ['Resolver esta carta', 'No lo sé', 'Otra respuesta', 'Lo que te aconsejo', 'A pagar ahora', 'Fecha límite', 'Tu plan', 'Documentos a adjuntar', 'Tu carta está lista', 'Después', 'Cuidado', 'Copiar', 'E-mail', 'Compartir', 'Ver la traducción', 'Ver la carta en francés', 'Pregunta', 'Cambiar mi respuesta', 'Pienso en tu situación…', 'Tus respuestas', 'Expediente listo', 'Para', 'Asunto', 'Aconsejado', 'o']
 };
 const dui = i => { const R = S.real, l = (R && R.lang) || 'fr'; return l === 'fr' && autre(R) && (i === 0 ? `Régler ${fo(R, 2)}` : i === 8 && (estArn(R) ? 'Ta lettre à la banque est prête' : 'Ta réponse est prête')) || (DUI[l] || DUI.fr)[i]; };
-const prete = R => { const s = R.dossier && R.dossier.sol, m = s && s.message; return m && m.corps ? dui(8) : (R.lang || 'fr') === 'fr' ? 'Ta solution est prête' : dui(20); }; // sans lettre à envoyer, on ne dit pas « ta lettre »
+const prete = R => { const s = R.dossier && R.dossier.sol, m = s && s.message; return m && m.corps ? ((R.lang || 'fr') === 'fr' && m.canal_conseille === 'email' && !estArn(R) ? 'Ta réponse est prête' : dui(8)) : (R.lang || 'fr') === 'fr' ? 'Ta solution est prête' : dui(20); }; // sans lettre à envoyer, on ne dit pas « ta lettre »
 const THINK = ['Je relis ton courrier avec tes réponses…', 'Je vérifie les délais et les montants…', 'Je cherche l\'option qui te protège le mieux…', 'Je rédige ta lettre…', 'Je relis tout une dernière fois…'];
 const DUK = { // autres textes fixes de cet écran (mensualités, réflexion, lettre, panneaux), traduits
   fr: { perMonth: 'par mois', months: 'mois', last: 'dernière :', total: 'total :', pick: 'Je choisis ce rythme', nb: 'Nombre de mensualités', oops: 'Oups', retry: 'Réessayer', online: 'Message en ligne', byMail: 'Par e-mail', reco: 'Par la Poste', noPost: 'Adresse postale non indiquée : regarde sur le courrier ou leur site', inbox: 'Dans la messagerie de ton espace en ligne : copie ce message', noMail: 'Pas d\'adresse e-mail sur le courrier : ton e-mail s\'ouvre déjà rempli, il te reste à ajouter l\'adresse (prends-la sur leur site officiel)', copyObj: 'Copier l\'objet', tapEdit: 'Touche le texte pour le modifier si besoin.', legal: 'Information générale et aide à la rédaction produites par une IA, pas un conseil juridique. Relis la lettre avant de l\'envoyer : c\'est toi qui décides.', ifHave: 'si tu l\'as', print: 'Imprimer', dlPdf: 'Télécharger ma lettre en PDF', copyMsg: 'Copier mon message', sendMail: 'Envoyer mon e-mail', holesT: n => `Il reste ${n} case${n > 1 ? 's' : ''} à remplir`, holesP: 'Sans elles, ta lettre partirait avec des [crochets].', holesGo: 'Je complète', holesAny: 'Continuer quand même', freeP: 'Écris ta réponse avec tes mots.', freePh: 'Ex. : j\'ai déjà payé le 3 mars, par virement', freeSend: 'Envoyer ma réponse', freeEmpty: 'Écris d\'abord ta réponse', think: THINK, how: 'Comment l\'envoyer ?', mailP: 'Il s\'ouvre déjà écrit, tu n\'as qu\'à l\'envoyer', sans: 'Sans imprimante', sansP: 'La Poste l\'imprime et l\'envoie en recommandé', moi: 'Je l\'imprime', moiP: 'Ta lettre en PDF, prête à poster', goP: 'Envoyer en recommandé', relis: 'Relire', trad: 'Traduction' },
@@ -16,6 +16,7 @@ const DUK = { // autres textes fixes de cet écran (mensualités, réflexion, le
 };
 /* Les mêmes phrases quand ce n'est pas une lettre (en français) */
 const DUK_F = { __proto__: null,
+  moiP: () => 'Ta réponse en PDF, prête à poster',
   think: R => THINK.map((x, i) => i === 0 ? `Je relis ${fo(R, 3)} avec tes réponses…` : i === 3 ? formeOf(R) === 'sms' || estArn(R) ? 'Je prépare tes étapes…' : 'Je rédige ta réponse…' : x),
   noPost: () => 'Adresse postale non indiquée : regarde sur leur site officiel',
   noMail: () => 'Je n\'ai pas leur adresse e-mail : prends-la sur leur site officiel. Ton e-mail s\'ouvre déjà rempli.',
@@ -227,7 +228,7 @@ const LAPOSTE = 'https://www.laposte.fr/lettre-recommandee-en-ligne';
 const lpAddr = (m, who) => applyFill(m, who === 'me' ? String(m.expediteur || '[Ton prénom et nom]\n[Ton adresse]').trim() : [m.destinataire, m.postale || m.adresse_postale || '[Adresse postale]'].filter(Boolean).join('\n')).trim();
 function dPoste() {
   const m = S.real.dossier.sol.message, to = lpAddr(m, 'to'), me = lpAddr(m, 'me');
-  const box = (k, t, a) => `<div class="adr"><div><small>${t}</small><p>${esc(a).replace(/\n/g, '<br>')}</p></div><button class="lk" data-act="lpcopy" data-k="${k}">Copier</button></div>`;
+  const box = (k, t, a) => `<div class="adr"><div><small>${t}</small><p>${esc(a).replace(/\[([^\]]+)\]/g, (x, y) => su(y, 'l')).replace(/\n/g, '<br>')}</p>${/\[/.test(a) ? `<small>${k === 'to' ? 'Elle est sur ton courrier.' : 'À compléter chez La Poste.'}</small>` : ''}</div><button class="lk" data-act="lpcopy" data-k="${k}">Copier</button></div>`;
   sheet(`<h3>Envoyer avec La Poste</h3><p>Pas besoin d'imprimante, d'enveloppe ni de timbre : La Poste imprime ta lettre et l'envoie en recommandé. Même valeur qu'au guichet.</p>
     <ol class="nu">
       <li><div><b>Télécharge ta lettre</b>${btn('data-act="lppdf"', 'file-down', 'Ma lettre en PDF', 'ghost')}</div></li>
@@ -389,15 +390,8 @@ V.dossier = () => {
 };
 /* Le gain du courrier : l'argent économisé (compteur animé), sinon le temps et la complexité évités */
 const dur = n => { n = Math.round(+n || 0); return n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ' ' + String(n % 60).padStart(2, '0') : ''}`; };
-function winAnim() { // le montant se compte sous les yeux, une seule fois
-  const w = scr().querySelector('[data-win]'); if (!w || w.classList.contains('done')) return;
-  const b = w.querySelector('[data-count]'); w.classList.add('go'); if (!b) return;
-  const to = +b.dataset.count, dec = +b.dataset.dec, t0 = performance.now() + 300, T = 1400, out = v => { b.textContent = nbFR(v, dec); };
-  if (RM()) return out(to);
-  const f = now => { if (!b.isConnected) return; const k = Math.max(0, Math.min(1, (now - t0) / T)); out(to * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
-}
 function dossierAnim() {
-  winAnim(); const sc = scr();
+  const sc = scr();
   // Une réponse choisie se coche, la question s'en va… puis on l'envoie
   sc.addEventListener('click', e => {
     const b = e.target.closest('[data-act=dans],[data-act=dmens]'); if (!b || b.dataset.sent) return;

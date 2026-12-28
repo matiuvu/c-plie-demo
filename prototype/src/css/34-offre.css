@@ -164,7 +164,6 @@ i.w-g{background:radial-gradient(110% 60% at 50% 46%,rgba(12,150,112,.6),transpa
 .po .pw-s{margin-top:3px;color:#A79FC6}.bientot .pw-s{visibility:hidden}
 .po .cv-wal{font-size:13.6px;line-height:17px;font-weight:600;color:#fff;white-space:nowrap}
 .cv-wsub{white-space:nowrap}
-.cv-still{animation:none!important}
 .cv-pay.busy::after,.pay-go.busy::after{content:'';position:absolute;right:20px;width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:tourne .8s linear infinite}
 
 /* l'ouverture : l'enjeu en grand, puis la somme se range dans la pastille */
@@ -256,7 +255,6 @@ i.w-g{background:radial-gradient(110% 60% at 50% 46%,rgba(12,150,112,.6),transpa
 .bv>.bv-a,.bv>.bv-t,.bv .cv-pay{transition:opacity .3s .5s,transform .5s var(--eo) .5s}.bv>.bv-t{transition-delay:.58s}
 .bv:not(.plie)>.bv-a,.bv:not(.plie)>.bv-t,.bv:not(.plie) .cv-pay{opacity:0;transform:translate3d(0,12px,0)}
 .cv-diag{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--fill);font-size:14px;line-height:20px}
-.cv-still{animation:none!important}
 /* le panneau de paiement : toujours clair (champs Stripe) */
 .sheet-card.pay-sheet,html.dark .sheet-card.pay-sheet{--bg:#fff;--card:#fff;--ink:#17151F;--ink2:#605C6B;--line:#E8E6ED;--fill:#F6F5F8;--fill2:#ECEAF1;--line2:#CFCBD8;display:flex;flex-direction:column;height:94%;max-height:94%;padding:22px 0 0;background:#fff;color:#17151F;color-scheme:light;overflow:hidden;animation:payIn .42s var(--eo)}
 @keyframes payIn{from{opacity:0;transform:translate3d(0,64px,0)}}

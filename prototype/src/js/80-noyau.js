@@ -131,7 +131,7 @@ function after(quiet) {
   if (s === 'dossier') dossierAnim();
   if (s === 'verif') vfSaisie(sc); if (s === 'verdict') vfJoue(sc, quiet); if (s === 'garder') gjCherche(sc); if (s === 'preuves') pvPhotos(sc);
   if (s === 'reel' || s === 'fiche') heroPose(sc, quiet); if (s === 'dossier') repPose(sc, sc.classList.contains('still'));
-  if (s === 'reel') { winAnim(); setTimeout(payWarm, 800); if (sc.querySelector('.rv') && !RM()) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
+  if (s === 'reel') { setTimeout(payWarm, 800); if (sc.querySelector('.rv') && !RM()) { for (let t = 420; t < 1800; t += 130) timers.push(setTimeout(() => hap(4), t)); timers.push(setTimeout(() => hap([18, 40, 26]), 1850)); } }
   pencheOn(sc); quandVu(sc, quiet); photoIn(sc); instChip();
   if (s === 'scan') camStart(); else camStop();
   if (s === 'scan' || (s === 'fiche' && (dosAll().find(x => x.id === S.dosId) || {}).st === 'todo')) walSoon(); // Google Pay prêt avant l'offre
@@ -211,7 +211,7 @@ app.addEventListener('click', e => {
     case 'dposte': return checkHoles(() => dPoste());
     case 'lppdf': return dPdf();
     case 'lpgo': return dTried(); // le lien s'ouvre tout seul ; au retour, on demande si c'est parti
-    case 'lpcopy': { const m = S.real.dossier.sol.message, t = lpAddr(m, ds.k); try { navigator.clipboard.writeText(t); } catch (e) {} b.classList.add('ok'); b.innerHTML = I('check', 15, 'currentColor', 2.6) + 'Copié'; return toast(ds.k === 'to' ? 'Adresse du destinataire copiée' : 'Ton adresse copiée'); }
+    case 'lpcopy': { const m = S.real.dossier.sol.message, t = lpAddr(m, ds.k).split('\n').filter(x => !/^\s*\[[^\]]*\]\s*$/.test(x)).join('\n'); try { navigator.clipboard.writeText(t); } catch (e) {} b.classList.add('ok'); b.innerHTML = I('check', 15, 'currentColor', 2.6) + 'Copié'; return toast(ds.k === 'to' ? 'Adresse du destinataire copiée' : 'Ton adresse copiée'); }
     case 'dpdfshare': return checkHoles(() => { dTried(); dPdf('share'); });
     case 'dplie': return dPlie();
     case 'dstl': return stLetter(+ds.i);

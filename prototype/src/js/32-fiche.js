@@ -93,7 +93,6 @@ document.addEventListener('click', e => { // actions de la zone accueil (attribu
   const x = dosGet(S.dosId);
   switch (ds.dosact) {
     case 'more': return x && ficheMenu(x);
-    case 'bell': return dosBellSheet();
     case 'answer': return x && openAnswer(x);
     case 'nodoc': return x && openNoDoc(x);
     case 'relance': return x && openRelance(x);

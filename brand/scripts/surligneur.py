@@ -1,5 +1,5 @@
 """Les traits de surligneur de l'appli (27 déc. 2026, « Ton courrier, surligné »). Dessinés ici, écrits dans prototype/src/css/14-surligneur.css.
---tr1 à --tr3 : l'encre se voit (traces, bords plus chargés), pour le papier. --tp1 et --tp2 : pleins, pour écrire en sombre par-dessus sur un fond violet.
+--tr1 : l'encre se voit (traces, bords plus chargés), pour le papier. --tp1 et --tp2 : pleins, pour écrire en sombre par-dessus sur un fond violet.
 Ce sont des masques : la couleur vient de .sur-l (lavande), .sur-r (rose), .sur-m (menthe).
 Dans le CSS et pas en fichiers à part : un masque qui n'arrive pas ferait un bloc plein sur le texte.
   python3 brand/scripts/surligneur.py        (il faut numpy, scipy et Pillow)
@@ -33,14 +33,14 @@ def ecrit(a, w, h, q):
     return 'url(data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode() + ')'
 
 
-T = {f'tr{i + 1}': ecrit(trait(s), 600, 88, 60) for i, s in enumerate((4, 11, 23))}
+T = {f'tr{i + 1}': ecrit(trait(s), 600, 88, 60) for i, s in enumerate((4,))}
 T |= {f'tp{i + 1}': ecrit(trait(s, W=420, pente=13, plein=True, mord=.8), 280, 88, 55) for i, s in enumerate((7, 31))}
 (R / 'prototype/src/css/14-surligneur.css').write_text("""/* Le surligneur : une couleur, un sens, sur leur courrier comme dans nos phrases. Traits dessinés par brand/scripts/surligneur.py (ne pas les écrire à la main).
    lavande : ce qu'on te demande · rose : attention (une date, une menace) · menthe : bon pour toi */
 :root{""" + ';'.join(f'--{k}:{v}' for k, v in T.items()) + """}
 .sur{position:relative;z-index:0;white-space:nowrap;padding:0 .14em;margin:0 -.05em;color:#120B2E;--k:var(--tp1)}
 .sur::before{content:'';position:absolute;inset:0 -.05em;z-index:-1;background:var(--c);-webkit-mask:var(--k) 0 0/100% 100%;mask:var(--k) 0 0/100% 100%}
-.sur-l{--c:var(--su-l)}.sur-r{--c:var(--su-r);--k:var(--tr2)}.sur-m{--c:var(--su-m);--k:var(--tp2)}
+.sur-l{--c:var(--su-l)}.sur-r{--c:var(--su-r);--k:var(--tp2)}.sur-m{--c:var(--su-m);--k:var(--tp2)}
 .pap .sur{--k:var(--tr1)}
 /* le trait se pose de gauche à droite, une fois, quand la phrase arrive. En sombre, il fait apparaître les mots en passant */
 .trace .sur::before{animation:suT .42s cubic-bezier(.3,.1,.2,1) calc(var(--d,0)*1ms + .25s) both;transform-origin:0 50%}

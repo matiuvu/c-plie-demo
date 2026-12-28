@@ -262,10 +262,3 @@ function dosRoll(root) {
   const st = t => { if (!el.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0) / dur)); el.textContent = p < 1 ? f(fr + (to - fr) * (1 - Math.pow(1 - p, 4))) : fmtE(to); if (p < 1) requestAnimationFrame(st); };
   requestAnimationFrame(st);
 }
-/* Rappels : ce qui presse, en une fenêtre */
-function dosBellSheet() {
-  const L = dosSoon(), W = S.reminders ? relDue() : [], n = L.length + W.length;
-  if (!n) return sheet(`${shOb('cloche')}<h3>${S.reminders ? 'Rien d\'urgent' : 'Tes rappels sont coupés'}</h3><p>${S.reminders ? 'Aucune date dans les 7 prochains jours. Je te préviens ici dès qu\'une date approche.' : 'Active « Me prévenir » dans ton profil : je te montre ici ce qui presse.'}</p>${btn('data-act="close"', '', 'D\'accord', 'ghost')}`);
-  sheet(`${shOb('cloche')}<h3>${!L.length ? (W.length === 1 ? 'Une relance est prête' : W.length + ' relances sont prêtes') : n === 1 ? 'Une date approche' : n + ' choses à faire'}</h3>${lignes(L.concat(W))}
-    <p class="small">Rappel affiché dans l'appli. Pas encore de notification sur le téléphone.</p>`);
-}

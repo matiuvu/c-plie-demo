@@ -592,3 +592,16 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Fait : dès qu'une réponse est partie, la fiche mène à une pochette avec les vraies pages. L'appli dit ce qui manque (souvent le reçu de La Poste), on le prend en photo, et un seul PDF réunit tout : une première page claire, puis chaque pièce avec son numéro.
 - Sans IA (donc gratuit pour lui) et sans rien envoyer : tout est fabriqué sur le téléphone. La page de confidentialité le dit.
 - PAS EN LIGNE : attend son accord, avec le reste.
+
+## 27 déc. 2026 : le style commun refusé, puis « garde nos codes couleur »
+
+- **Le style commun (affiche, étiquettes tapées à la machine, métal et coins pliés partout) est REFUSÉ** : « Franchement j'ai pas […] ça fait encore IA, ça se voit que c'est pas des dizaines de développeurs expérimentés qui ont fait ça. Je te laisse faire tes recherches pour que tu puisses voir comment les applications professionnelles sont dessinées. Là les finitions sont pas pro, on comprend pas tout. Fais-moi quelque chose de beau, agréable à voir et facile à comprendre, et surtout utile. »
+- La leçon : un effet qui marche sur une page (l'offre) devient du décor quand on le met partout, et un slogan malin se comprend moins bien qu'une phrase simple.
+- Cherché : 18 pages de vraies applis (banques, impôts, santé, courrier). Ce qu'elles ont en commun : le vrai contenu en grand, une couleur qui veut dire quelque chose, une seule police, une grande chose par écran, des lignes toutes pareilles, des mots de tous les jours.
+- Proposé : « Ton courrier, surligné » (la vraie lettre en haut, le surligneur sur ce qui compte, une grande phrase, des lignes simples), d'abord en noir et surligneur jaune.
+- Sa réponse : « Non, faut garder nos codes couleur mais les adapter en professionnel, même si c'est léger, car sinon on ressemble à toutes les autres applications. Je veux me démarquer un peu mais tout en restant pro et agréable à regarder. » **L'idée est gardée, le noir et jaune est refusé** : violet et menthe, jusque dans le surligneur.
+- Montré ensuite : deux réglages du violet, 1 « Violet nuit » et 2 « Violet vif ». Sa réponse est attendue ; le 1 est posé en attendant.
+- Fait : toute l'appli dans ce style (accueil, papiers, à faire, profil, page du courrier, fiche, réponse, dossier de preuves, « Vérifier un message », « Garder ou jeter ? », mode d'emploi, page de l'offre, les petites fenêtres), relue en sombre, en clair, sur petit téléphone, en « Grand texte » et en arabe. Une seule police au lieu de quatre.
+- Gardé tel quel parce que validé : la bienvenue (mots, scène, animation), l'appareil photo, le scanner, la glissière, les cartes en métal de l'offre, « C'est plié ».
+- Rendu visible parce qu'utile : « Sans imprimante, La Poste l'imprime et l'envoie en recommandé » est maintenant un des trois choix d'envoi ; une arnaque propose « Prévenir » pour avertir ses proches.
+- PAS EN LIGNE : attend son accord. Retour en arrière : `56f15d9` (avant ce style).

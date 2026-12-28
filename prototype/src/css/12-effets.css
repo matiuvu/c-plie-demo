@@ -5,9 +5,6 @@
 .metal{--c1:#8E6BFF;--c2:#5226E4;--c3:#3510B4;--c4:#1D0672;--ep:#23097F;--bi:rgba(236,228,255,.95);--bi2:rgba(190,168,255,.3);--pl1:#C9B7FF;--pl2:#8A64FF;--pl3:#5B31E6;--om:rgba(60,20,190,.55);--co:30px;
   position:relative;isolation:isolate;border-radius:26px;color:#fff;box-shadow:0 2.5px 0 var(--ep),0 20px 28px -18px var(--om)}
 .metal.nuit{--c1:#40319E;--c2:#1E1462;--c3:#110A3E;--c4:#0B4A44;--ep:#070320;--bi:rgba(196,178,255,.8);--bi2:rgba(150,128,240,.26);--pl1:#A996F2;--pl2:#5E46C8;--pl3:#33218A;--om:rgba(20,6,80,.6)}
-.metal.rge{--c1:#E04A6F;--c2:#CB2650;--c3:#9A143C;--c4:#5C0726;--ep:#5C0726;--bi:rgba(255,226,233,.95);--bi2:rgba(255,170,188,.34);--pl1:#FFC4D0;--pl2:#F4648A;--pl3:#B8204C;--om:rgba(160,22,64,.6)}
-.metal.ora{--c1:#E8932C;--c2:#B8660C;--c3:#8A4604;--c4:#522902;--ep:#522902;--bi:rgba(255,238,208,.95);--bi2:rgba(255,206,140,.34);--pl1:#FFDCA8;--pl2:#EE9A35;--pl3:#B05F0A;--om:rgba(140,74,8,.6)}
-.metal.vrt{--c1:#12805C;--c2:#0B7856;--c3:#086348;--c4:#033A2B;--ep:#033A2B;--bi:rgba(214,255,240,.95);--bi2:rgba(140,240,205,.34);--pl1:#C4FFE8;--pl2:#4FDDA8;--pl3:#12946B;--om:rgba(6,110,76,.6)}
 .rfl{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none}
 .metal>.rfl{clip-path:polygon(0 0,calc(100% - var(--co)) 0,100% var(--co),100% 100%,0 100%);background:url(metal.webp?v=__METV__) 0 0/100% 100%,radial-gradient(85% 90% at 6% -8%,var(--c1),transparent 70%),radial-gradient(80% 110% at 104% 112%,var(--c4),transparent 72%),linear-gradient(120deg,var(--c2) 8%,var(--c3) 92%);background-blend-mode:soft-light,normal,normal,normal}
 .metal>.rfl::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:linear-gradient(135deg,var(--bi),var(--bi2) 30%,rgba(255,255,255,.05) 58%,var(--bi2) 82%,var(--bi));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
@@ -66,9 +63,8 @@
 .vu:not(.calme) .vr-t>span{animation:efMo .4s var(--eo) both}
 .vu:not(.calme) .vr-t>:nth-child(2){animation-delay:.5s}.vu:not(.calme) .vr-t>:nth-child(3){animation-delay:.85s}.vu:not(.calme) .vr-t>:nth-child(4){animation-delay:1.2s}
 
-/* la solution arrive : le titre, puis chaque bloc ; les pièces sautent */
+/* un objet arrive (le mode d'emploi, l'objet en tête d'une fenêtre) */
 @keyframes soIn{from{opacity:0;transform:translate3d(0,34px,0) scale(.92)}}
-.gn.go .o3{animation:gnO .85s cubic-bezier(.3,1.6,.5,1) .75s both}
 @keyframes gnO{from{opacity:0;transform:translate3d(0,26px,0) scale(.5) rotate(-18deg)}}
 
 /* l'objet en tête d'une fenêtre saute à sa place (l'offre a ses propres mouvements, dans 34-offre.css) */

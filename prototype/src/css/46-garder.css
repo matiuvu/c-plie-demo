@@ -66,4 +66,4 @@ html:not(.dark) .gj-e{box-shadow:0 0 0 .5px rgba(60,44,130,.28),0 8px 14px -10px
 @keyframes gjCoupe{from{transform:translate3d(-120px,0,0);opacity:0}25%{opacity:1}}
 .fx .gj-c>g{animation:gjTombe .5s var(--eo) calc(.32s + var(--i)*.05s) backwards}
 @keyframes gjTombe{from{transform:translate(8px,-9px);opacity:1}}
-@media (max-width:340px){.gj-r{gap:10px;padding-inline:15px}.gj-r+.gj-r::before{left:15px;right:15px}}
+@media (max-width:340px){.gj-r{gap:8px;padding-inline:14px}.gj-r+.gj-r::before{left:14px;right:14px}.gj-r strong{max-width:102px}}

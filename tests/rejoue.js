@@ -20,6 +20,7 @@ const defauts = () => {
   const L = document.querySelectorAll('.screen'), sc = L[L.length - 1], o = [];
   sc.querySelectorAll('*').forEach(e => {
     if (e.closest('.car,.pcs,.rfl,svg,.scn-p,.rv,[aria-hidden=true]')) return; const r = e.getBoundingClientRect(); if (!r.width) return;
+    if (e.closest('.hero') && !e.matches('.hero-s,.sur')) return; // la lettre du haut est penchée et plus large que l'écran, exprès : seul ce qui y est surligné doit se voir en entier
     if (r.right > innerWidth + 1 || r.left < -1) o.push(`dépasse : ${e.className || e.tagName} ${Math.round(r.left)}-${Math.round(r.right)}`);
     if (!e.children.length && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') o.push(`coupé : « ${e.textContent.slice(0, 40)} »`);
   }); return o.slice(0, 5);
