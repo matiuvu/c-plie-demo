@@ -605,4 +605,11 @@ Tout cela doit marcher sur GitHub Pages : à vérifier une fois en ligne.
 - Gardé tel quel parce que validé : la bienvenue (mots, scène, animation), l'appareil photo, le scanner, la glissière, les cartes en métal de l'offre, « C'est plié ».
 - Rendu visible parce qu'utile : « Sans imprimante, La Poste l'imprime et l'envoie en recommandé » est maintenant un des trois choix d'envoi ; une arnaque propose « Prévenir » pour avertir ses proches.
 - 28 déc. : envoyé quatre images « En ligne aujourd'hui / Nouveau » (accueil, courrier scanné, réponse, offre) et la page privée remise à jour, toute l'appli à toucher avec des courriers inventés. Vitesse mesurée : pareille que la version en ligne.
-- PAS EN LIGNE : attend son accord. Retour en arrière : `56f15d9` (avant ce style).
+- PAS EN LIGNE. Retour en arrière : `56f15d9` (avant ce style).
+
+## 28 déc. 2026 : le nouveau style refusé, « des maquettes d'abord »
+
+- « Non franchement j'aime pas cette nouvelle version, elle fait toujours trop IA, la qualité UI/UX n'est pas au rendez-vous. Stp, avant de te lancer dans des travaux complets qui gaspillent mon quota pour rien […], prépare-moi des maquettes. Une fois que les maquettes sont parfaites, là tu attaques le travail. »
+- La règle : deux ou trois écrans en image, il corrige, et seulement après on code.
+- Le diagnostic, en comparant avec de vraies applis (Kivra, Doctolib, Monzo, Yuka) : elles sont claires, une seule couleur posée à plat, des titres de taille normale, de petits détails précis. Chez nous, le violet sombre en dégradé, les objets brillants partout et les titres énormes font « IA ».
+- Montré : trois directions, deux écrans chacune (accueil, courrier). 1 « Clair » (une boîte aux lettres), 2 « Violet » (nos couleurs en grand, à plat, « ils demandent 1 248 € / à payer, sans doute 0 € »), 3 « Nuit » (la semaine, puis la facture vérifiée ligne par ligne). Sources : `maquettes/28-dec/`. Sa réponse est attendue. Rien n'est codé dans l'appli.

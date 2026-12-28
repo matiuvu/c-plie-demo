@@ -9,6 +9,8 @@ Charger aussi le skill `frontend-design` (conseils généraux d'Anthropic contre
 
 **Avant de toucher un écran, lire sa partie dans `references/ecrans.md`** : ce qui est validé, ce qui a été refusé et pourquoi. Redessiner un écran validé, ou ramener une idée refusée, est ce qui l'a le plus fâché.
 
+> **28 déc. 2026 : le style décrit plus bas (« Ton courrier, surligné », nuit violette) est REFUSÉ** (« toujours trop IA, la qualité UI/UX n'est pas au rendez-vous »). Il reste sur la branche, pas en ligne. **Avant tout nouveau style : deux ou trois écrans en maquette (image), et rien n'est codé avant qu'il dise que c'est parfait.** Ce fichier sera réécrit d'après la maquette choisie.
+
 ## Ce qu'il aime, ce qu'il refuse
 
 | Il aime | Il refuse |

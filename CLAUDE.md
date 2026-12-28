@@ -23,6 +23,7 @@ Quand une décision est prise avec lui, l'écrire tout de suite dans le skill co
 - Un entrepreneur français, **débutant complet** en code. Il a peu de mémoire, **aucun budget**, **pas d'ordinateur** : il fait tout depuis son **téléphone Android**.
 - Il veut que tu sois **très autonome et franc**, et que tu agisses en expert de A à Z : produit, UI/UX, code, lancement, marketing TikTok.
 - Il juge **sur son téléphone, avec des captures d'écran** : 360×648, en **mode sombre**. Teste là d'abord, puis en 390×633 et 360×592.
+- **Des maquettes d'abord, toujours** (28 déc. 2026). Pour tout changement de design : deux ou trois écrans dessinés en image, il corrige, et **rien n'est codé dans l'appli avant qu'il dise que la maquette est parfaite**. Il a vu son quota partir dans un style complet qu'il a refusé. Peu d'écrans, peu d'outils, des messages courts.
 - Il avance **étape par étape**. Une étape à la fois, puis tu lui montres le résultat.
 - Parle-lui en français simple, avec des messages courts. Pas de jargon. Si une étape doit être faite par lui (réglage GitHub, paiement, compte), donne-lui les étapes exactes, bouton par bouton, sur téléphone.
 - Il n'aime pas : ce qui est simpliste, ce qui fait « 2008 », les pages surchargées (« trop d'informations »), ce qui tourne uniquement autour de la CAF et des amendes.
@@ -104,6 +105,8 @@ Quand une décision est prise avec lui, l'écrire tout de suite dans le skill co
 **En ligne** (`main`, `da388c0`, 26 déc. 2026 au soir) : objets en deux métaux, page de l'offre (3e version), page de bienvenue instantanée, résultat plus clair, « Vérifier un message », « Garder ou jeter ? ».
 
 **Sur la branche de travail, pas encore en ligne** : le nouveau style « **Ton courrier, surligné** » sur toute l'appli (27 et 28 déc. 2026 : la vraie lettre en haut, le surligneur sur ce qui compte, une grande phrase simple, **nos couleurs violet et menthe**, une seule police), les quatre formules et l'année sur la page de l'offre, le dos des cartes en métal gravé, les phrases selon le courrier, le dossier de preuves, la correction de « Ils te réclament » sur un remboursement, et un moteur qui sait encaisser l'année (essayé sans argent réel, pas encore envoyé sur Cloudflare).
+
+**Refusé le 28 déc. 2026** : le style « Ton courrier, surligné » en violet nuit, construit sur toute l'appli (« elle fait toujours trop IA, la qualité UI/UX n'est pas au rendez-vous »). Ne pas le mettre en ligne. On repart de maquettes.
 
 **Refusés le 27 déc. 2026** : l'affiche, les étiquettes à la machine et le métal sur toutes les pages (« ça fait encore IA, on comprend pas tout ») ; le noir et le surligneur jaune (« garde nos codes couleur »).
 
